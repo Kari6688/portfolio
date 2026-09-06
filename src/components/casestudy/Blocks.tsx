@@ -1,0 +1,190 @@
+import type { Block } from "@/data/case-studies/types";
+import Reveal from "@/components/Reveal";
+import styles from "./casestudy.module.css";
+
+/** Every grey box in the Figma is an image slot waiting for artwork. */
+function Placeholder({ label, ratio }: { label: string; ratio?: number }) {
+  return (
+    <div
+      className={`${styles.figureBox} ph`}
+      style={ratio ? ({ ["--ratio" as string]: String(ratio) } as object) : undefined}
+      role="img"
+      aria-label={label}
+    >
+      <span className={`ph-label bit`}>{label}</span>
+    </div>
+  );
+}
+
+export default function Blocks({ blocks }: { blocks: Block[] }) {
+  return (
+    <>
+      {blocks.map((block, i) => {
+        const key = `${block.type}-${i}`;
+
+        switch (block.type) {
+          case "text":
+            return (
+              <Reveal key={key} className={styles.text}>
+                {block.body.map((p, j) => (
+                  <p key={j}>{p}</p>
+                ))}
+              </Reveal>
+            );
+
+          case "lede":
+            return (
+              <Reveal key={key}>
+                <p className={styles.lede}>{block.body}</p>
+              </Reveal>
+            );
+
+          case "quote":
+            return (
+              <Reveal key={key}>
+                <blockquote className={styles.quote}>{block.body}</blockquote>
+              </Reveal>
+            );
+
+          case "callout":
+            return (
+              <Reveal key={key}>
+                <aside className={styles.callout}>
+                  {block.icon ? (
+                    <span className={styles.calloutIcon} aria-hidden="true">
+                      {block.icon}
+                    </span>
+                  ) : null}
+                  <div>
+                    {block.title ? (
+                      <p className={styles.calloutTitle}>{block.title}</p>
+                    ) : null}
+                    <p className={styles.calloutBody}>{block.body}</p>
+                  </div>
+                </aside>
+              </Reveal>
+            );
+
+          case "facts":
+            return (
+              <Reveal key={key}>
+                <dl className={styles.facts}>
+                  {block.items.map((item) => (
+                    <div className={styles.factRow} key={item.term}>
+                      <dt className={styles.factTerm}>{item.term}</dt>
+                      <dd className={styles.factDetail}>{item.detail}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </Reveal>
+            );
+
+          case "list":
+            return (
+              <Reveal key={key}>
+                <ul className={styles.list}>
+                  {block.items.map((item, j) => (
+                    <li className={styles.listItem} key={item.title}>
+                      <span className={styles.listIndex} aria-hidden="true">
+                        {String(j + 1).padStart(2, "0")}
+                      </span>
+                      <div>
+                        <p className={styles.listTitle}>{item.title}</p>
+                        {item.body ? <p className={styles.listBody}>{item.body}</p> : null}
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              </Reveal>
+            );
+
+          case "steps":
+            return (
+              <Reveal key={key}>
+                <ol className={styles.steps}>
+                  {block.items.map((step, j) => (
+                    <li key={step} style={{ display: "contents" }}>
+                      <span className={`${styles.step} bit bit-14`}>{step}</span>
+                      {j < block.items.length - 1 ? (
+                        <span className={styles.stepArrow} aria-hidden="true">
+                          →
+                        </span>
+                      ) : null}
+                    </li>
+                  ))}
+                </ol>
+              </Reveal>
+            );
+
+          case "stats":
+            return (
+              <Reveal key={key}>
+                <dl className={styles.stats}>
+                  {block.items.map((stat) => (
+                    <div className={styles.stat} key={stat.label}>
+                      <dt className="visually-hidden">{stat.label}</dt>
+                      <dd className={styles.statValue}>{stat.value}</dd>
+                      <p className={styles.statLabel} aria-hidden="true">
+                        {stat.label}
+                      </p>
+                    </div>
+                  ))}
+                </dl>
+              </Reveal>
+            );
+
+          case "findings":
+            return (
+              <Reveal key={key}>
+                <div className={styles.findings}>
+                  {block.items.map((item) => (
+                    <article className={styles.finding} key={item.finding}>
+                      <h3 className={styles.findingTitle}>{item.finding}</h3>
+                      <p className={styles.findingBody}>{item.body}</p>
+                      <p className={styles.findingDecision}>
+                        <span className={styles.findingArrow} aria-hidden="true">
+                          →
+                        </span>
+                        {item.decision}
+                      </p>
+                    </article>
+                  ))}
+                </div>
+              </Reveal>
+            );
+
+          case "image":
+            return (
+              <Reveal key={key} as="figure" className={styles.figure}>
+                <Placeholder label={block.label} ratio={block.ratio} />
+                {block.caption ? (
+                  <figcaption className={styles.figureCaption}>{block.caption}</figcaption>
+                ) : null}
+              </Reveal>
+            );
+
+          case "images":
+            return (
+              <Reveal key={key} as="figure" className={styles.figure}>
+                <div
+                  className={`${styles.figureRow} ${
+                    block.items.length === 3 ? styles.figureRow3 : ""
+                  }`}
+                >
+                  {block.items.map((item) => (
+                    <Placeholder key={item.label} label={item.label} ratio={item.ratio} />
+                  ))}
+                </div>
+                {block.caption ? (
+                  <figcaption className={styles.figureCaption}>{block.caption}</figcaption>
+                ) : null}
+              </Reveal>
+            );
+
+          default:
+            return null;
+        }
+      })}
+    </>
+  );
+}

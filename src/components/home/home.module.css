@@ -1,0 +1,437 @@
+.page {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
+  max-width: 1512px;
+  margin-inline: auto;
+  padding: 32px clamp(20px, 6.4vw, 97px) 28px var(--gutter);
+}
+
+/* --------------------------------------------------------------- top */
+.top {
+  display: grid;
+  grid-template-columns: minmax(170px, 412fr) minmax(0, 495fr) minmax(0, 462fr);
+  column-gap: clamp(16px, 1.4vw, 21px);
+  align-items: start;
+}
+
+.rail {
+  display: flex;
+  flex-direction: column;
+  gap: 63px;
+}
+
+.column {
+  display: flex;
+  flex-direction: column;
+  /* cards begin at y=106 in the frame, identity at y=32 */
+  padding-top: 74px;
+}
+
+.centre {
+  gap: 22px;
+}
+
+.right {
+  gap: 38px;
+}
+
+.smallRow {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 21px;
+}
+
+/* ------------------------------------------------------------ footer */
+.footer {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: end;
+  gap: 24px;
+  margin-top: auto;
+  padding-top: 72px;
+}
+
+.headline {
+  font-size: clamp(38px, 4.6vw, 59.294px);
+  min-width: 0;
+}
+
+.headlineLine {
+  display: block;
+  overflow: hidden;
+  /* the mask must not clip descenders on the display face */
+  padding-bottom: 0.14em;
+  margin-bottom: -0.14em;
+}
+
+.headlineInner {
+  display: block;
+}
+
+.footerMid {
+  justify-self: center;
+  padding-bottom: 4px;
+}
+
+.footerEnd {
+  justify-self: end;
+  padding-bottom: 2px;
+}
+
+/* ------------------------------------------------------------- cards */
+.card {
+  position: relative;
+  display: block;
+  border-radius: var(--radius-card);
+  /* the blue handles sit on the card edge, so they must not be clipped */
+  overflow: visible;
+}
+
+.cardBody {
+  position: relative;
+  display: block;
+  width: 100%;
+  border-radius: var(--radius-card);
+  overflow: hidden;
+  background: var(--ph);
+  transition:
+    transform 520ms var(--ease-out),
+    box-shadow 520ms var(--ease-out);
+  will-change: transform;
+}
+
+.cardLink:hover .cardBody {
+  transform: translateY(-4px);
+  box-shadow: 0 18px 40px -18px rgba(20, 18, 40, 0.34);
+}
+
+.cardMedia {
+  position: absolute;
+  display: block;
+  inset: 0;
+  transition: transform 900ms var(--ease-out);
+}
+
+.cardLink:hover .cardMedia {
+  transform: scale(1.035);
+}
+
+/* Figma-style selection handles on the corners of a frame. */
+.handle {
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
+  background: var(--blue);
+  transition:
+    transform 300ms var(--ease-out),
+    opacity 300ms var(--ease-out);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.handle:nth-child(1) {
+  top: 1px;
+  left: 1px;
+}
+.handle:nth-child(2) {
+  top: 1px;
+  right: 1px;
+}
+.handle:nth-child(3) {
+  bottom: 1px;
+  left: 1px;
+}
+.handle:nth-child(4) {
+  bottom: 1px;
+  right: 1px;
+}
+
+.cardLink:hover .handle {
+  transform: scale(1.35);
+}
+
+.selectRing {
+  position: absolute;
+  inset: 0;
+  border: 1px solid var(--blue);
+  border-radius: var(--radius-card);
+  opacity: 0;
+  transition: opacity 260ms var(--ease-out);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.cardLink:hover .selectRing {
+  opacity: 1;
+}
+
+/* Caption printed on the card, bottom edge. */
+.cardCaption {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 9px;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  z-index: 2;
+  color: var(--ink);
+  pointer-events: none;
+}
+
+.cardMetric {
+  transition:
+    transform 380ms var(--ease-out),
+    color 380ms var(--ease-out);
+}
+
+.cardLink:hover .cardMetric {
+  color: var(--blue);
+  transform: translateX(-2px);
+}
+
+/* A tiny "open" affordance that slides in on hover. */
+.cardOpen {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 7px 3px;
+  border-radius: 3px;
+  background: var(--ink);
+  color: #fff;
+  opacity: 0;
+  transform: translateY(-4px);
+  transition:
+    opacity 260ms var(--ease-out),
+    transform 260ms var(--ease-out);
+  pointer-events: none;
+}
+
+.cardLink:hover .cardOpen {
+  opacity: 1;
+  transform: none;
+}
+
+/* ---------------------------------------------------- featured card */
+.featured .cardBody {
+  background: var(--blue);
+  aspect-ratio: 495 / 388;
+}
+
+.featuredArt {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+
+/* A soft bloom sitting behind the type, kept low so the card reads flat
+   and printed rather than glossy. */
+.featuredGlow {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    46% 42% at 50% 50%,
+    rgba(255, 255, 255, 0.18),
+    rgba(255, 255, 255, 0) 70%
+  );
+  animation: breathe 14s var(--ease-in-out) infinite alternate;
+}
+
+@keyframes breathe {
+  from {
+    transform: scale(1);
+    opacity: 0.85;
+  }
+  to {
+    transform: scale(1.12);
+    opacity: 1;
+  }
+}
+
+/* The dithered X that runs behind the headline in the source artwork. */
+.featuredDither {
+  position: absolute;
+  inset: 0;
+  opacity: 0.55;
+  background-image: radial-gradient(
+    rgba(255, 255, 255, 0.85) 0.5px,
+    transparent 0.6px
+  );
+  background-size: 4px 4px;
+  -webkit-mask-image: linear-gradient(
+      66deg,
+      transparent 34%,
+      #000 50%,
+      transparent 66%
+    ),
+    linear-gradient(-66deg, transparent 34%, #000 50%, transparent 66%);
+  mask-image: linear-gradient(66deg, transparent 34%, #000 50%, transparent 66%),
+    linear-gradient(-66deg, transparent 34%, #000 50%, transparent 66%);
+  -webkit-mask-composite: source-over;
+  mask-composite: add;
+}
+
+.featuredCopy {
+  position: relative;
+  display: block;
+  z-index: 1;
+  text-align: center;
+  color: #fff;
+  padding: 0 32px;
+}
+
+.featuredTitle {
+  display: block;
+  font-family: var(--font-display);
+  font-size: clamp(22px, 2.5vw, 34px);
+  line-height: 1.08;
+  letter-spacing: -0.01em;
+}
+
+.featuredMark {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 14px;
+  font-family: var(--font-text);
+  font-size: 15px;
+  letter-spacing: 0.01em;
+  opacity: 0.92;
+}
+
+/* Lighter bands across the top and bottom of the artwork. */
+.featuredBar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 16%;
+  background: rgba(255, 255, 255, 0.07);
+}
+
+.featuredBarTop {
+  top: 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.featuredBarBottom {
+  bottom: 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+/* --------------------------------------------------------- wide card */
+.wide .cardBody {
+  aspect-ratio: 462 / 254;
+}
+
+.small .cardBody {
+  aspect-ratio: 151 / 131;
+  background: var(--ph-soft);
+  border: 1px solid var(--ph-line);
+}
+
+.small .cardLabel {
+  position: absolute;
+  display: block;
+  left: 10px;
+  right: 10px;
+  bottom: 8px;
+  color: var(--muted);
+  z-index: 2;
+}
+
+/* ------------------------------------------------------- responsive */
+@media (max-width: 1080px) {
+  .top {
+    grid-template-columns: 1fr 1fr;
+    row-gap: 40px;
+  }
+
+  .rail {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    justify-content: space-between;
+    gap: 32px;
+  }
+
+  .column {
+    padding-top: 0;
+  }
+}
+
+@media (max-width: 720px) {
+  .page {
+    padding: 24px 20px 24px;
+  }
+
+  .top {
+    grid-template-columns: 1fr;
+  }
+
+  .rail {
+    flex-direction: column;
+    gap: 28px;
+  }
+
+  .smallRow {
+    gap: 12px;
+  }
+
+  .footer {
+    grid-template-columns: 1fr;
+    justify-items: start;
+    gap: 28px;
+    padding-top: 48px;
+  }
+
+  .footerMid,
+  .footerEnd {
+    justify-self: start;
+  }
+}
+
+/* ------------------------------------------------------------ entrance */
+.enter {
+  animation: enterUp 760ms var(--ease-out) both;
+  animation-delay: var(--d, 0ms);
+}
+
+@keyframes enterUp {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.headlineInner {
+  animation: riseIn 980ms var(--ease-paper) both;
+  animation-delay: var(--d, 0ms);
+}
+
+@keyframes riseIn {
+  from {
+    transform: translateY(106%);
+  }
+  to {
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .enter,
+  .headlineInner {
+    animation: none;
+  }
+}

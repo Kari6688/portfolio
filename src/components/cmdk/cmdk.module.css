@@ -1,0 +1,172 @@
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: var(--scrim);
+  backdrop-filter: blur(6.25px);
+  -webkit-backdrop-filter: blur(6.25px);
+  animation: fade var(--dur) var(--ease-out) both;
+}
+
+.backdropOut {
+  animation: fadeOut 200ms var(--ease-out) both;
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes fadeOut {
+  to {
+    opacity: 0;
+  }
+}
+
+.panel {
+  width: min(443px, 100%);
+  max-height: min(560px, 82svh);
+  display: flex;
+  flex-direction: column;
+  padding: 20px;
+  border-radius: var(--radius-card);
+  background: #fff;
+  filter: drop-shadow(4px 6px 6.45px rgba(217, 217, 217, 0.5));
+  animation: rise 320ms var(--ease-out) both;
+}
+
+.panelOut {
+  animation: sink 180ms var(--ease-in-out) both;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes sink {
+  to {
+    opacity: 0;
+    transform: translateY(6px) scale(0.99);
+  }
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 24px;
+}
+
+.input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: none;
+  background: none;
+  font-family: var(--font-bit);
+  font-weight: 700;
+  font-size: 14px;
+  letter-spacing: var(--bit-tracking);
+  text-transform: uppercase;
+  color: var(--ink);
+}
+
+.input::placeholder {
+  color: var(--ink);
+  opacity: 1;
+}
+
+.scroll {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.groupHead {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--muted-4);
+}
+
+.rule {
+  flex: 1;
+  height: 1px;
+  background: var(--chip-line);
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 3px 6px 2px;
+  margin-left: -6px;
+  border-radius: 3px;
+  text-align: left;
+  color: var(--ink);
+  transition: background 140ms var(--ease-out);
+}
+
+.itemElbow {
+  flex: none;
+  color: var(--blue);
+}
+
+.itemLabel {
+  flex: 1;
+  min-width: 0;
+}
+
+.itemKey {
+  color: var(--muted-4);
+}
+
+.itemActive {
+  background: var(--blue-soft);
+}
+
+.itemActive .itemKey {
+  color: var(--blue);
+}
+
+.itemSoon {
+  color: var(--muted);
+  cursor: default;
+}
+
+.itemSoon .itemElbow {
+  color: var(--muted-3);
+}
+
+.empty {
+  padding: 4px 0 2px;
+  color: var(--muted-4);
+}
+
+/* Confirmation that briefly replaces the wordmark. */
+.toast {
+  color: var(--blue);
+}

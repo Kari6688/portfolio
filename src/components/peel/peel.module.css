@@ -1,0 +1,212 @@
+.stage {
+  position: relative;
+  width: 100%;
+  min-height: 100svh;
+  isolation: isolate;
+  background: var(--paper);
+}
+
+/* ---------------------------------------------- the page being revealed */
+.under {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+}
+
+.underInert {
+  pointer-events: none;
+  user-select: none;
+}
+
+/* Shadow the lifted flap casts onto the page underneath. Clipped to the
+   folded region so it only darkens what the flap is actually above. */
+.castShadow {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0;
+  /* Painted from JS so the falloff stays anchored to the crease. */
+}
+
+/* Pill + hint. Printed on the sheet, so they fade as the fold takes them. */
+.chrome {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  transition: opacity 120ms linear;
+}
+
+.chrome > * {
+  pointer-events: auto;
+}
+
+/* ------------------------------------------------------ the front sheet */
+.sheet {
+  position: relative;
+  z-index: 2;
+  min-height: 100svh;
+  background: var(--paper);
+}
+
+/* ------------------------------------------------------------- the flap */
+.flapWrap {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  transform-origin: 0 0;
+  pointer-events: none;
+  filter: drop-shadow(-10px 10px 18px rgba(30, 28, 38, 0.18))
+    drop-shadow(-2px 2px 3px rgba(30, 28, 38, 0.12));
+}
+
+.flap {
+  position: absolute;
+  inset: 0;
+}
+
+/* Back of the sheet: paper colour, then fibre, then the light raking
+   across the fold, then the bright crease itself. */
+.flapPaper {
+  position: absolute;
+  inset: 0;
+  background: var(--paper-back);
+}
+
+.flapFibre {
+  position: absolute;
+  inset: 0;
+  opacity: 0.5;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.055'/%3E%3C/svg%3E");
+  background-size: 160px 160px;
+}
+
+/* Light falls off away from the crease — the flap curves away from the
+   viewer, so it darkens towards its free edge. */
+.flapShade {
+  position: absolute;
+  inset: 0;
+  /* Painted from JS, anchored to the crease. */
+}
+
+/* Specular band sitting on the crease itself. */
+.flapSheen {
+  position: absolute;
+  inset: 0;
+  mix-blend-mode: screen;
+  /* Painted from JS, anchored to the crease. */
+}
+
+/* Ink bleeding faintly through the paper from the printed side. */
+.flapBleed {
+  position: absolute;
+  inset: 0;
+  opacity: 0.055;
+  filter: blur(2.5px) grayscale(1);
+  background:
+    radial-gradient(60% 40% at 18% 18%, rgba(0, 0, 0, 0.9), transparent 70%),
+    radial-gradient(45% 30% at 72% 34%, rgba(0, 0, 0, 0.8), transparent 72%),
+    radial-gradient(50% 26% at 22% 86%, rgba(0, 0, 0, 0.85), transparent 70%);
+}
+
+/* ------------------------------------------------------- the hit target */
+.grab {
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: 4;
+  display: block;
+  border-radius: 0 0 0 100%;
+  background: transparent;
+  cursor: grab;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.grab:active {
+  cursor: grabbing;
+}
+
+.grab:focus-visible {
+  outline-offset: -6px;
+}
+
+/* The blue "view past chapter" pill from the Figma. */
+.pill {
+  position: absolute;
+  top: 39px;
+  right: 23px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 11px 5px;
+  border-radius: var(--radius-chip);
+  background: var(--blue);
+  color: #fff;
+  white-space: nowrap;
+  transition:
+    transform var(--dur-fast) var(--ease-out),
+    box-shadow var(--dur-fast) var(--ease-out),
+    opacity var(--dur) var(--ease-out);
+  box-shadow: 0 2px 10px rgba(38, 0, 255, 0.24);
+}
+
+.pill:hover,
+.grab:hover ~ .pill {
+  transform: translate(-2px, 1px);
+  box-shadow: 0 4px 16px rgba(38, 0, 255, 0.32);
+}
+
+.pillArrow {
+  display: inline-block;
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+
+.pill:hover .pillArrow {
+  transform: translate(2px, -2px);
+}
+
+.pillHidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Hint that appears the first time you get near the corner. */
+.hint {
+  position: absolute;
+  top: 74px;
+  right: 25px;
+  color: var(--muted-2);
+  opacity: 0;
+  transform: translateY(-4px);
+  transition:
+    opacity var(--dur) var(--ease-out),
+    transform var(--dur) var(--ease-out);
+  pointer-events: none;
+  text-align: right;
+}
+
+.hintOn {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (max-width: 860px) {
+  .pill {
+    top: 18px;
+    right: 16px;
+  }
+
+  /* a corner-sized target rather than a quarter of a phone screen */
+  .grab {
+    width: 132px !important;
+    height: 132px !important;
+  }
+
+  .hint {
+    display: none;
+  }
+}

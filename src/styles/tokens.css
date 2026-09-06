@@ -1,0 +1,69 @@
+/* ------------------------------------------------------------------
+   Design tokens — lifted from the 2026 portfolio Figma file
+   (file z9acgtpDZSSGOFvWRNxS4i)
+   ------------------------------------------------------------------ */
+
+:root {
+  /* --- Colour ------------------------------------------------------ */
+  --paper: #ffffff;
+  --paper-back: #fcfcfb; /* reverse side of a sheet, for the peel */
+  --ink: #000000;
+
+  --blue: #2600ff; /* the one accent: dots, pills, underlines */
+  --blue-soft: rgba(38, 0, 255, 0.08);
+
+  --ph: #d9d9d9; /* image placeholder */
+  --ph-soft: #eeeeee; /* lighter placeholder w/ border */
+  --ph-line: #d9d9d9;
+
+  --chip: #eeeded;
+  --chip-alt: #f4f4f4;
+  --chip-menu: #f6f6f6;
+  --chip-line: #e8e8e8;
+
+  --muted: #7a7368; /* chip + shortcut text */
+  --muted-2: #9192a1; /* colophon */
+  --muted-3: #c4c4c4; /* sidebar section label */
+  --muted-4: #9c9996; /* command menu group label */
+  --muted-5: #938d8d; /* case study body copy */
+
+  --scrim: rgba(91, 89, 103, 0.05);
+
+  /* --- Type -------------------------------------------------------- */
+  /*
+    The Figma uses three licensed Pangram Pangram faces. They are listed
+    first so that a licensed copy — installed locally, or dropped into
+    /public/fonts and declared in fonts.css — is always preferred. The
+    Google fallbacks behind them are metric-sympathetic stand-ins so the
+    site looks right without them. See README.
+  */
+  --font-bit: "PP NeueBit", "PPNeueBit", "Barlow Condensed", "Oswald",
+    "Arial Narrow", sans-serif;
+  --font-display: "PP Cirka", "PPCirka", "Instrument Serif", "Times New Roman",
+    serif;
+  --font-text: "PP Neue Montreal", "PPNeueMontreal", "Inter Tight", "Inter",
+    -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+
+  /* NeueBit runs very tall and narrow; the stand-ins do not, so micro
+     type gets a nudge to keep the designed rhythm. */
+  --bit-tracking: 0.06em;
+
+  /* --- Layout ------------------------------------------------------ */
+  --gutter: 25px;
+  --sidebar-w: 190px;
+  --radius-card: 12px;
+  --radius-img: 8px;
+  --radius-chip: 4px;
+
+  /* Figma artboard, used to scale the fixed home composition */
+  --frame-w: 1512;
+  --frame-h: 871;
+
+  /* --- Motion ------------------------------------------------------ */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-paper: cubic-bezier(0.33, 0.9, 0.28, 1);
+  --dur-fast: 180ms;
+  --dur: 380ms;
+  --dur-slow: 720ms;
+}
