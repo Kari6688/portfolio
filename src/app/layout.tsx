@@ -21,19 +21,21 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en">
       <head>
-        {/*
-          The design is set in three licensed Pangram Pangram faces. These are
-          the metric-sympathetic stand-ins used when a licensed copy is not
-          present — see README for dropping the real files in.
-        */}
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
-        {/* eslint-disable-next-line @next/next/no-page-custom-font --
-            that rule is about pages/_document.js; a <link> in the App Router
-            root layout head already applies to every route. */}
+        {/* The three faces the design is set in are self-hosted; these are
+            the two that paint first, so they are fetched up front. */}
         <link
-          rel="stylesheet"
-          href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Instrument+Serif:ital@0;1&family=Inter+Tight:wght@400;500;600&display=swap"
+          rel="preload"
+          href="/fonts/PPNeueBit-Bold.woff2"
+          as="font"
+          type="font/woff2"
+          crossOrigin="anonymous"
+        />
+        <link
+          rel="preload"
+          href="/fonts/PPCirka-Variable.woff2"
+          as="font"
+          type="font/woff2"
+          crossOrigin="anonymous"
         />
       </head>
       <body>

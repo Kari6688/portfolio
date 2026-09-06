@@ -30,23 +30,16 @@
   --scrim: rgba(91, 89, 103, 0.05);
 
   /* --- Type -------------------------------------------------------- */
-  /*
-    The Figma uses three licensed Pangram Pangram faces. They are listed
-    first so that a licensed copy — installed locally, or dropped into
-    /public/fonts and declared in fonts.css — is always preferred. The
-    Google fallbacks behind them are metric-sympathetic stand-ins so the
-    site looks right without them. See README.
-  */
-  --font-bit: "PP NeueBit", "PPNeueBit", "Barlow Condensed", "Oswald",
-    "Arial Narrow", sans-serif;
-  --font-display: "PP Cirka", "PPCirka", "Instrument Serif", "Times New Roman",
-    serif;
-  --font-text: "PP Neue Montreal", "PPNeueMontreal", "Inter Tight", "Inter",
-    -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  /* The three Pangram Pangram faces the design is set in, self-hosted in
+     /public/fonts and declared in fonts.css. The stacks behind them are
+     only a safety net for a failed font load. */
+  --font-bit: "PP NeueBit", "Arial Narrow", sans-serif;
+  --font-display: "PP Cirka", "Times New Roman", serif;
+  --font-text: "PP Neue Montreal", -apple-system, BlinkMacSystemFont,
+    "Segoe UI", sans-serif;
 
-  /* NeueBit runs very tall and narrow; the stand-ins do not, so micro
-     type gets a nudge to keep the designed rhythm. */
-  --bit-tracking: 0.06em;
+  /* NeueBit is drawn to be set solid — no tracking, as in the Figma. */
+  --bit-tracking: 0;
 
   /* --- Layout ------------------------------------------------------ */
   --gutter: 25px;

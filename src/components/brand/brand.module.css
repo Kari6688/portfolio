@@ -34,7 +34,8 @@
 .galleryWrap {
   position: relative;
   margin-top: auto;
-  padding-bottom: clamp(26px, 4.5vh, 60px);
+  /* lands the run's baseline where it sits on the artboard */
+  padding-bottom: clamp(26px, 13vh, 116px);
 }
 
 .gallery {

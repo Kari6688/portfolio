@@ -21,7 +21,8 @@
 }
 
 .role {
-  max-width: 152px;
+  /* the width the role sits in on the artboard */
+  max-width: 132px;
   color: var(--ink);
 }
 

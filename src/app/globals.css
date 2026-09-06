@@ -1,3 +1,4 @@
+@import "../styles/fonts.css";
 @import "../styles/tokens.css";
 
 /* ---------------------------------------------------------------- reset */
@@ -87,7 +88,10 @@ a {
   font-family: var(--font-bit);
   font-weight: 700;
   font-size: 12px;
-  line-height: 1.15;
+  /* NeueBit carries very tight vertical metrics — three lines of the role
+     set solid come to 24px at 12px, which is the rhythm the artboard uses.
+     Anything explicit here loosens it. */
+  line-height: normal;
   letter-spacing: var(--bit-tracking);
   text-transform: uppercase;
 }
