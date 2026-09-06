@@ -52,17 +52,30 @@ The geometry is in `src/components/peel/geometry.ts`, the component in
 
 ## Fonts
 
-The design is set in three licensed Pangram Pangram faces — **PP NeueBit**
-(all the uppercase micro type), **PP Cirka** (the display serif), and **PP
-Neue Montreal** (case study body copy). They are not redistributable, so
-they are not committed here.
+Set in three Pangram Pangram faces, self-hosted from `public/fonts/` and
+declared in `src/styles/fonts.css`:
 
-`src/styles/tokens.css` lists them first in each stack, followed by
-metric-sympathetic Google fallbacks (Barlow Condensed, Instrument Serif,
-Inter Tight) that load over the network. To use the real faces, drop the
-`.woff2` files into `public/fonts/` and add the `@font-face` rules — the
-family names in the token stacks already point at them, so nothing else
-needs to change.
+| Face | File | Used for |
+| --- | --- | --- |
+| **PP NeueBit** Bold | `PPNeueBit-Bold.woff2` | every uppercase micro label |
+| **PP Cirka** variable (300–700) | `PPCirka-Variable.woff2` | the display serif |
+| **PP Neue Montreal** Book / Medium / Bold / Italic | four `.woff2` | case study body copy |
+
+Converted from the supplied `.otf`/`.ttf` to `.woff2` — 312 KB for the set.
+The foundry ships Neue Montreal's weights as separate families ("PP Neue
+Montreal Book", "PP Neue Montreal Medium", …); `fonts.css` redeclares them
+under one family so `font-weight` selects between them normally. Cirka is
+the variable file, so one 28 KB face covers Light through Bold.
+
+NeueBit carries very tight vertical metrics — three lines of the role set
+solid come to 24px at 12px, which is the rhythm the artboard uses. `.bit`
+therefore leaves `line-height` at `normal`; setting it explicitly loosens
+every label on the site.
+
+> **These are licensed fonts in a public repository.** A typical foundry web
+> licence covers self-hosting on your own domain but not redistribution, and
+> a public repo redistributes them. Either make the repo private, or
+> `.gitignore` `public/fonts/` and supply the files at deploy time.
 
 ## Content
 
