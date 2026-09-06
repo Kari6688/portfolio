@@ -1,0 +1,37 @@
+/** Content blocks a case study section can be built from. */
+export type Block =
+  | { type: "text"; body: string[] }
+  | { type: "lede"; body: string }
+  /** A grey box. Every image in the Figma is one of these until art lands. */
+  | { type: "image"; label: string; caption?: string; ratio?: number; bleed?: boolean }
+  | { type: "images"; items: { label: string; ratio?: number }[]; caption?: string }
+  | { type: "quote"; body: string }
+  | { type: "callout"; icon?: string; title?: string; body: string }
+  | { type: "list"; items: { title: string; body?: string }[] }
+  /** Numbered journey steps, drawn as a connected run. */
+  | { type: "steps"; items: string[] }
+  | { type: "stats"; items: { value: string; label: string }[] }
+  /** Definition pairs — Role / Scope / Team / What I owned. */
+  | { type: "facts"; items: { term: string; detail: string }[] }
+  /** A finding and the decision it produced. */
+  | { type: "findings"; items: { finding: string; body: string; decision: string }[] };
+
+export type Section = {
+  id: string;
+  /** Label in the sticky left rail. */
+  nav: string;
+  /** Small grey line above the heading. */
+  eyebrow: string;
+  heading: string;
+  blocks: Block[];
+};
+
+export type CaseStudy = {
+  slug: string;
+  client: string;
+  title: string;
+  standfirst: string;
+  meta: { label: string; lines: string[] }[];
+  hero: { label: string };
+  sections: Section[];
+};
