@@ -1,7 +1,6 @@
 .page {
+  --col: 864px;
   position: relative;
-  max-width: 1512px;
-  margin-inline: auto;
 }
 
 /* --------------------------------------------------------- reading bar */
@@ -92,7 +91,7 @@
 /* --------------------------------------------------------------- hero */
 .hero {
   /* clears the fixed top bar */
-  margin-top: clamp(78px, 9vw, 118px);
+  margin-top: clamp(70px, 7vw, 96px);
   height: clamp(240px, 31vw, 473px);
 }
 
@@ -101,26 +100,22 @@
   border-radius: var(--radius-img);
 }
 
-.titleBlock {
-  padding: 40px clamp(20px, 12.4vw, 187px) 0 var(--gutter);
-  max-width: 1120px;
-}
-
 .client {
   color: var(--muted-5);
-  margin-bottom: 12px;
+  margin-bottom: 14px;
 }
 
 .title {
   font-family: var(--font-display);
-  font-size: clamp(30px, 3.6vw, 50px);
-  line-height: 1.02;
+  font-size: clamp(30px, 3.4vw, 46px);
+  line-height: 1.04;
   letter-spacing: -0.015em;
-  max-width: 18ch;
+  max-width: 20ch;
 }
 
 .standfirst {
   margin-top: 20px;
+  margin-bottom: 34px;
   max-width: 62ch;
   font-size: 17px;
   line-height: 1.5;
@@ -130,15 +125,23 @@
 /* --------------------------------------------------------------- body */
 .body {
   display: grid;
-  grid-template-columns: minmax(150px, 364fr) minmax(0, 936fr);
-  padding: 26px clamp(20px, 12.4vw, 187px) 120px var(--gutter);
+  /* one 864 column, centred, with the rail living in the left margin */
+  grid-template-columns:
+    minmax(0, 1fr)
+    minmax(0, var(--col))
+    minmax(0, 1fr);
+  padding: 34px clamp(20px, 4vw, 40px) 120px;
   align-items: start;
 }
 
 /* ---------------------------------------------------------- side rail */
 .rail {
+  grid-column: 1;
+  justify-self: end;
+  width: min(200px, 100%);
+  padding-right: clamp(24px, 4vw, 64px);
   position: sticky;
-  /* sits just under the top bar once it is pinned */
+  /* level with the meta row, just under the bar once pinned */
   top: 84px;
   align-self: start;
 }
@@ -146,7 +149,7 @@
 .railNav {
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 18px;
 }
 
 .railItem {
@@ -158,7 +161,6 @@
   font-family: var(--font-text);
   font-size: 15px;
   line-height: 1.2;
-  text-transform: capitalize;
   color: var(--muted-5);
   transition: color 300ms var(--ease-out);
 }
@@ -168,9 +170,9 @@
 }
 
 .railDot {
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
+  width: 6px;
+  height: 6px;
+  border-radius: 1px;
   background: currentColor;
   opacity: 0;
   transform: scale(0.4);
@@ -192,19 +194,21 @@
 
 /* ------------------------------------------------------------ content */
 .content {
+  grid-column: 2;
   display: flex;
   flex-direction: column;
-  gap: 130px;
+  gap: 118px;
   min-width: 0;
+  max-width: var(--col);
 }
 
 /* ---------------------------------------------------------- meta row */
 .meta {
   display: flex;
   flex-wrap: wrap;
-  gap: 40px 56px;
-  /* the rest of the run is spaced by .content's gap; the chips sit closer */
-  margin-bottom: -62px;
+  gap: 32px 52px;
+  /* the run is spaced by .content's gap; the chips sit right under the art */
+  margin-bottom: -50px;
 }
 
 .metaItem {
@@ -217,7 +221,6 @@
 .metaLabel {
   font-size: 16.839px;
   line-height: 1.2;
-  text-transform: capitalize;
   color: var(--ink);
 }
 
@@ -242,7 +245,6 @@
   font-size: 16.839px;
   line-height: 1.2;
   font-weight: 500;
-  text-transform: capitalize;
   color: var(--muted-5);
 }
 
@@ -522,7 +524,9 @@
   align-items: flex-end;
   justify-content: space-between;
   gap: 24px;
-  padding: 0 clamp(20px, 6vw, 45px) 34px var(--gutter);
+  max-width: var(--col);
+  margin-inline: auto;
+  padding: 0 clamp(20px, 4vw, 40px) 40px;
 }
 
 .nextStudy {
@@ -604,5 +608,58 @@
 
   .figureRow3 {
     grid-template-columns: 1fr;
+  }
+}
+
+/* -------------------------------------------------------------- rules */
+.rulesWrap {
+  overflow-x: auto;
+  max-width: 100%;
+}
+
+.rules {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.rules th {
+  padding: 0 20px 10px 0;
+  border-bottom: 1px solid var(--chip-line);
+  font-weight: 500;
+  color: var(--ink);
+  vertical-align: bottom;
+}
+
+.rules td {
+  padding: 16px 20px 16px 0;
+  border-bottom: 1px solid var(--chip-line);
+  color: var(--muted-5);
+  vertical-align: top;
+}
+
+.rules tr td:first-child {
+  color: var(--ink);
+}
+
+/* ---------------------------------------------------------- narrow */
+@media (max-width: 1200px) {
+  .body {
+    grid-template-columns: minmax(150px, 240px) minmax(0, var(--col));
+    justify-content: center;
+    column-gap: clamp(24px, 3vw, 48px);
+    padding-inline: clamp(20px, 4vw, 40px);
+  }
+
+  .rail {
+    grid-column: 1;
+    justify-self: start;
+    padding-right: 0;
+  }
+
+  .content {
+    grid-column: 2;
   }
 }

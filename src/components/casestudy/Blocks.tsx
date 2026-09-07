@@ -153,6 +153,32 @@ export default function Blocks({ blocks }: { blocks: Block[] }) {
               </Reveal>
             );
 
+          case "rules":
+            return (
+              <Reveal key={key}>
+                <div className={styles.rulesWrap}>
+                  <table className={styles.rules}>
+                    <thead>
+                      <tr>
+                        {block.head.map((h) => (
+                          <th key={h}>{h}</th>
+                        ))}
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {block.rows.map((row, j) => (
+                        <tr key={j}>
+                          {row.map((cell, k) => (
+                            <td key={k}>{cell}</td>
+                          ))}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </Reveal>
+            );
+
           case "image":
             return (
               <Reveal key={key} as="figure" className={styles.figure}>

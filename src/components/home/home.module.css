@@ -367,32 +367,24 @@
   mask-composite: add;
 }
 
-.featuredCopy {
+/* Names the artwork that belongs in this slot, as the grey boxes do. */
+.featuredLabel {
   position: relative;
-  display: block;
   z-index: 1;
+  display: block;
+  max-width: 24ch;
   text-align: center;
-  color: #fff;
+  color: rgba(255, 255, 255, 0.72);
   padding: 0 32px;
 }
 
-.featuredTitle {
-  display: block;
-  font-family: var(--font-display);
-  font-size: clamp(20px, min(2.5vw, 4vh), 34px);
-  line-height: 1.08;
-  letter-spacing: -0.01em;
+.featured .cardCaption {
+  color: #fff;
 }
 
-.featuredMark {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  margin-top: 14px;
-  font-family: var(--font-text);
-  font-size: 15px;
-  letter-spacing: 0.01em;
-  opacity: 0.92;
+.featured .cardLink:hover .cardMetric,
+.cardLink:hover .featured .cardMetric {
+  color: #fff;
 }
 
 .featuredBar {

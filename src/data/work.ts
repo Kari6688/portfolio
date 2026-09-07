@@ -1,44 +1,46 @@
 export type WorkCard = {
   slug: string;
   title: string;
-  /** Small caption printed under the card, as in the Figma. */
+  /** Small caption printed on the card, as in the Figma. */
   caption: string;
   /** Right-aligned metric printed beside the caption. */
   metric?: string;
   year: string;
   href?: string;
   /**
-   * Gated work. The card veils its art on hover and asks for a password
+   * Gated work. The card frosts its art on hover and asks for a password
    * instead of offering to open — for client work still under wraps.
    */
   locked?: boolean;
 };
 
-/** The three large rectangles across the top are the case studies. */
+/** The large rectangle in the centre: the lead case study. */
 export const featured: WorkCard = {
-  slug: "exa",
-  title: "The world's most powerful search",
-  caption: "Exa — brand & product surface",
-  year: "2026",
-  locked: true,
+  slug: "rebates",
+  title: "Designing trust into a high-converting membership flow",
+  caption: "Building 0→1 in ambiguity",
+  metric: "+27%",
+  year: "2025",
+  href: "/work/rebates",
 };
 
+/** The two rectangles down the right: the other case studies. */
 export const work: WorkCard[] = [
   {
-    slug: "rebates",
-    title: "Designing trust into a high-converting membership flow",
-    caption: "Building 0→1 in ambiguity",
-    metric: "+27%",
-    year: "2025",
-    href: "/work/rebates",
+    slug: "protection",
+    title: "Building a protection product from 0→1 to scale",
+    caption: "Protection, 0→1 to scale",
+    metric: "+27.8%",
+    year: "2026",
+    href: "/work/protection",
   },
   {
-    slug: "magic-extractor",
-    title: "One prompt for your whole workflow",
-    caption: "Magic Extractor for macOS",
-    metric: "0→1",
+    slug: "personalized-rewards",
+    title: "Giving members control over their monthly reward",
+    caption: "Personalized rewards",
+    metric: "3 surfaces",
     year: "2026",
-    locked: true,
+    href: "/work/personalized-rewards",
   },
 ];
 

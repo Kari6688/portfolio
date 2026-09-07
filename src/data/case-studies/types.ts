@@ -14,7 +14,9 @@ export type Block =
   /** Definition pairs — Role / Scope / Team / What I owned. */
   | { type: "facts"; items: { term: string; detail: string }[] }
   /** A finding and the decision it produced. */
-  | { type: "findings"; items: { finding: string; body: string; decision: string }[] };
+  | { type: "findings"; items: { finding: string; body: string; decision: string }[] }
+  /** A small comparison table — policy vs product logic, outcome vs proof. */
+  | { type: "rules"; head: string[]; rows: string[][] };
 
 export type Section = {
   id: string;

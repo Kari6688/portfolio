@@ -7,8 +7,9 @@ type Props = {
   /** Which top-level page is current. */
   active?: "work" | "about" | "kitchen";
   /**
-   * Pins the Work branch open and marks which side is current. Without it
-   * the branch is still there, revealed by hovering Work.
+   * Marks which side of the Work branch is current. The branch still opens
+   * on hover rather than being pinned, so the menu reads the same on every
+   * page — this only says which item is underlined once it is open.
    */
   branch?: "product" | "brand";
 };
@@ -28,13 +29,11 @@ export default function Sidebar({ active, branch }: Props) {
           pointer. The branch opens on a 0fr→1fr grid row, which is the one
           way to ease a height from nothing without measuring it.
         */}
-        <div
-          className={`${styles.workGroup} ${branch ? styles.workGroupOpen : ""}`}
-        >
+        <div className={styles.workGroup}>
           <Link
             href="/"
             className={`${styles.navItem} ${
-              active === "work" && !branch ? styles.navItemActive : ""
+              active === "work" ? styles.navItemActive : ""
             }`}
           >
             Work

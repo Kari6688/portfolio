@@ -8,7 +8,14 @@ import TopBar from "./TopBar";
 import ReadingProgress from "./ReadingProgress";
 import styles from "./casestudy.module.css";
 
-/** Case study layout — Figma node 412:1534. */
+/**
+ * Case study layout.
+ *
+ * Full-bleed hero, then one 864px content column with the section rail
+ * sitting in its left margin. The meta row and the rail both start level
+ * with each other directly under the image, and the title block opens the
+ * column as the overview rather than sitting above the fold on its own.
+ */
 export default function CaseStudySurface({
   study,
   next,
@@ -16,6 +23,8 @@ export default function CaseStudySurface({
   study: CaseStudy;
   next?: { slug: string; title: string };
 }) {
+  const [overview, ...rest] = study.sections;
+
   return (
     <article className={styles.page}>
       <ReadingProgress />
@@ -25,12 +34,6 @@ export default function CaseStudySurface({
         <div className={`${styles.heroInner} ph`} role="img" aria-label={study.hero.label}>
           <span className="ph-label bit">{study.hero.label}</span>
         </div>
-      </div>
-
-      <div className={styles.titleBlock}>
-        <p className={`${styles.client} bit`}>{study.client}</p>
-        <h1 className={styles.title}>{study.title}</h1>
-        <p className={styles.standfirst}>{study.standfirst}</p>
       </div>
 
       <div className={styles.body}>
@@ -52,7 +55,23 @@ export default function CaseStudySurface({
             ))}
           </Reveal>
 
-          {study.sections.map((section) => (
+          {/* The title block opens the overview. */}
+          <section className={styles.section} id={overview.id}>
+            <Reveal>
+              <p className={`${styles.client} bit`}>{study.client}</p>
+              <h1 className={styles.title}>{study.title}</h1>
+              <p className={styles.standfirst}>{study.standfirst}</p>
+            </Reveal>
+
+            <Reveal delay={60}>
+              <p className={styles.eyebrow}>{overview.eyebrow}</p>
+              <h2 className={styles.heading}>{overview.heading}</h2>
+            </Reveal>
+
+            <Blocks blocks={overview.blocks} />
+          </section>
+
+          {rest.map((section) => (
             <section className={styles.section} id={section.id} key={section.id}>
               <Reveal>
                 <p className={styles.eyebrow}>{section.eyebrow}</p>
@@ -67,10 +86,7 @@ export default function CaseStudySurface({
       </div>
 
       <div className={styles.foot}>
-        <Link
-          href={next ? `/work/${next.slug}` : "/"}
-          className={styles.nextStudy}
-        >
+        <Link href={next ? `/work/${next.slug}` : "/"} className={styles.nextStudy}>
           <span className={`${styles.nextLabel} bit`}>Next case study</span>
           {next ? <span className={styles.nextTitle}>{next.title}</span> : null}
           <span className={styles.nextArrow} aria-hidden="true">
