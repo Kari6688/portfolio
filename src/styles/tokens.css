@@ -44,7 +44,8 @@
   /* --- Layout ------------------------------------------------------ */
   --gutter: 25px;
   --sidebar-w: 190px;
-  --radius-card: 12px;
+  /* every rectangle on the site shares one corner */
+  --radius-card: 8px;
   --radius-img: 8px;
   --radius-chip: 4px;
 

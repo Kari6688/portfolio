@@ -6,22 +6,21 @@ export type WorkCard = {
   /** Right-aligned metric printed beside the caption. */
   metric?: string;
   year: string;
-  /** Featured cards get the large blue treatment on the homepage. */
-  featured?: boolean;
-  /** Cards without a case study behind them are not clickable yet. */
   href?: string;
+  /**
+   * Gated work. The card veils its art on hover and asks for a password
+   * instead of offering to open — for client work still under wraps.
+   */
+  locked?: boolean;
 };
 
-/**
- * The homepage composition in the Figma is: one large featured card, two
- * tall cards down the right, and three small cards in a row underneath.
- */
+/** The three large rectangles across the top are the case studies. */
 export const featured: WorkCard = {
   slug: "exa",
   title: "The world's most powerful search",
   caption: "Exa — brand & product surface",
   year: "2026",
-  featured: true,
+  locked: true,
 };
 
 export const work: WorkCard[] = [
@@ -39,11 +38,13 @@ export const work: WorkCard[] = [
     caption: "Magic Extractor for macOS",
     metric: "0→1",
     year: "2026",
+    locked: true,
   },
 ];
 
-export const smallWork: WorkCard[] = [
-  { slug: "hub", title: "Rebates Hub", caption: "Rewards surface", year: "2026" },
-  { slug: "system", title: "Design system", caption: "Tokens & primitives", year: "2025" },
-  { slug: "kitchen", title: "Kitchen", caption: "Experiments", year: "2026" },
+/** The three squares underneath are personal projects. */
+export const personal: WorkCard[] = [
+  { slug: "hub", title: "Rewards surface studies", caption: "Rewards surface", year: "2026", href: "/kitchen" },
+  { slug: "system", title: "Tokens & primitives", caption: "Tokens & primitives", year: "2025", href: "/kitchen" },
+  { slug: "kitchen", title: "Experiments", caption: "Experiments", year: "2026", href: "/kitchen" },
 ];

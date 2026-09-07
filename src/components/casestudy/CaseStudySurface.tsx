@@ -1,26 +1,25 @@
-import Identity from "@/components/shell/Identity";
-import BackLink from "@/components/shell/BackLink";
-import CmdChip from "@/components/shell/CmdChip";
+import Link from "next/link";
 import Colophon from "@/components/shell/Colophon";
 import Reveal from "@/components/Reveal";
 import type { CaseStudy } from "@/data/case-studies/types";
 import Blocks from "./Blocks";
 import SectionNav from "./SectionNav";
+import TopBar from "./TopBar";
+import ReadingProgress from "./ReadingProgress";
 import styles from "./casestudy.module.css";
 
 /** Case study layout — Figma node 412:1534. */
-export default function CaseStudySurface({ study }: { study: CaseStudy }) {
+export default function CaseStudySurface({
+  study,
+  next,
+}: {
+  study: CaseStudy;
+  next?: { slug: string; title: string };
+}) {
   return (
     <article className={styles.page}>
-      <header className={styles.head}>
-        <Identity />
-        <div className={styles.headBack}>
-          <BackLink />
-        </div>
-        <div className={styles.headEnd}>
-          <CmdChip />
-        </div>
-      </header>
+      <ReadingProgress />
+      <TopBar />
 
       <div className={styles.hero}>
         <div className={`${styles.heroInner} ph`} role="img" aria-label={study.hero.label}>
@@ -36,7 +35,6 @@ export default function CaseStudySurface({ study }: { study: CaseStudy }) {
 
       <div className={styles.body}>
         <div className={styles.rail}>
-          <BackLink />
           <SectionNav items={study.sections.map((s) => ({ id: s.id, nav: s.nav }))} />
         </div>
 
@@ -69,10 +67,17 @@ export default function CaseStudySurface({ study }: { study: CaseStudy }) {
       </div>
 
       <div className={styles.foot}>
-        <BackLink />
-        <div className={styles.footMid}>
-          <CmdChip />
-        </div>
+        <Link
+          href={next ? `/work/${next.slug}` : "/"}
+          className={styles.nextStudy}
+        >
+          <span className={`${styles.nextLabel} bit`}>Next case study</span>
+          {next ? <span className={styles.nextTitle}>{next.title}</span> : null}
+          <span className={styles.nextArrow} aria-hidden="true">
+            →
+          </span>
+        </Link>
+
         <div className={styles.footEnd}>
           <Colophon />
         </div>

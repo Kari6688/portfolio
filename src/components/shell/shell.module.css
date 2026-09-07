@@ -8,7 +8,8 @@
 .wordmark {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 7px;
+  font-size: 16px;
 }
 
 .wordmarkStar {
@@ -21,8 +22,8 @@
 }
 
 .role {
-  /* the width the role sits in on the artboard */
-  max-width: 132px;
+  max-width: 172px;
+  font-size: 14px;
   color: var(--ink);
 }
 
@@ -52,52 +53,75 @@
   color: var(--ink);
 }
 
-/* Underline wipes in from the left rather than fading. */
+/*
+  Hover underline is the supplied hand-drawn scribble. It is revealed left
+  to right with clip-path rather than scaled in, so the stroke keeps its
+  drawn weight instead of stretching as it appears.
+*/
 .navItem::after {
   content: "";
   position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 1px;
-  background: currentColor;
-  transform: scaleX(0);
-  transform-origin: left;
-  transition: transform 320ms var(--ease-out);
+  left: -1px;
+  right: -1px;
+  bottom: -3px;
+  height: 2px;
+  background: url("/img/underline.svg") left center / 100% 2px no-repeat;
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path 360ms var(--ease-out);
+  pointer-events: none;
 }
 
 .navItem:hover::after,
 .navItemActive::after {
-  transform: scaleX(1);
+  clip-path: inset(0 0 0 0);
 }
 
 .navItemActive {
   color: var(--ink);
 }
 
+.workGroup {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
 .subNav {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 420ms var(--ease-in-out),
+    opacity 260ms var(--ease-in-out);
+}
+
+.workGroup:hover .subNav,
+.workGroup:focus-within .subNav,
+.workGroupOpen .subNav {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.subNavInner {
   display: flex;
   flex-direction: column;
   gap: 7px;
   align-items: flex-start;
-  margin-top: 5px;
   overflow: hidden;
+  /* the row collapses to nothing, so the padding has to live inside it */
+  padding-top: 5px;
 }
 
 .subItem {
   display: inline-flex;
   align-items: flex-start;
-  gap: 3px;
+  gap: 4px;
   color: var(--ink);
-}
-
-.subItem .navItem {
-  margin-top: 3px;
 }
 
 .subItemElbow {
   flex: none;
-  margin-top: 2px;
+  margin-top: 1px;
   color: var(--blue);
 }
 

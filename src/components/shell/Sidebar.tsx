@@ -7,60 +7,77 @@ type Props = {
   /** Which top-level page is current. */
   active?: "work" | "about" | "kitchen";
   /**
-   * When on a work sub-page the WORK item expands to show its two
-   * branches, matching the brand project layout in the Figma.
+   * Pins the Work branch open and marks which side is current. Without it
+   * the branch is still there, revealed by hovering Work.
    */
   branch?: "product" | "brand";
 };
 
 const PAGES = [
-  { label: "Work", href: "/", key: "work" },
   { label: "About", href: "/about", key: "about" },
   { label: "Kitchen", href: "/kitchen", key: "kitchen" },
 ] as const;
 
 export default function Sidebar({ active, branch }: Props) {
   return (
-    <nav className={`${styles.sidebar} bit`} aria-label="Primary">
+    <nav className={`${styles.sidebar} bit bit-14`} aria-label="Primary">
       <div className={styles.navGroup}>
-        {PAGES.map((page) => (
-          <div key={page.key}>
-            <Link
-              href={page.href}
-              className={`${styles.navItem} ${
-                active === page.key && !branch ? styles.navItemActive : ""
-              }`}
-            >
-              {page.label}
-            </Link>
+        {/*
+          Work and its branch share a hover target, so moving down into
+          Product/Brand does not collapse the group out from under the
+          pointer. The branch opens on a 0fr→1fr grid row, which is the one
+          way to ease a height from nothing without measuring it.
+        */}
+        <div
+          className={`${styles.workGroup} ${branch ? styles.workGroupOpen : ""}`}
+        >
+          <Link
+            href="/"
+            className={`${styles.navItem} ${
+              active === "work" && !branch ? styles.navItemActive : ""
+            }`}
+          >
+            Work
+          </Link>
 
-            {page.key === "work" && branch ? (
-              <div className={styles.subNav}>
-                <span className={styles.subItem}>
-                  <Corner className={styles.subItemElbow} />
-                  <Link
-                    href="/"
-                    className={`${styles.navItem} bit-14 ${
-                      branch === "product" ? styles.navItemActive : ""
-                    }`}
-                  >
-                    Product
-                  </Link>
-                </span>
-                <span className={styles.subItem}>
-                  <Corner className={styles.subItemElbow} />
-                  <Link
-                    href="/brand"
-                    className={`${styles.navItem} bit-14 ${
-                      branch === "brand" ? styles.navItemActive : ""
-                    }`}
-                  >
-                    Brand
-                  </Link>
-                </span>
-              </div>
-            ) : null}
+          <div className={styles.subNav}>
+            <div className={styles.subNavInner}>
+              <span className={styles.subItem}>
+                <Corner className={styles.subItemElbow} />
+                <Link
+                  href="/"
+                  className={`${styles.navItem} ${
+                    branch === "product" ? styles.navItemActive : ""
+                  }`}
+                >
+                  Product
+                </Link>
+              </span>
+              <span className={styles.subItem}>
+                <Corner className={styles.subItemElbow} />
+                <Link
+                  href="/brand"
+                  className={`${styles.navItem} ${
+                    branch === "brand" ? styles.navItemActive : ""
+                  }`}
+                >
+                  Brand
+                </Link>
+              </span>
+            </div>
           </div>
+        </div>
+
+        {PAGES.map((page) => (
+          <Link
+            key={page.key}
+            href={page.href}
+            className={`${styles.navItem} ${
+              active === page.key ? styles.navItemActive : ""
+            }`}
+          >
+            {page.label}
+          </Link>
         ))}
       </div>
 
