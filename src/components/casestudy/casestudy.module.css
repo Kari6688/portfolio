@@ -241,11 +241,19 @@
   scroll-margin-top: 96px;
 }
 
+/*
+  Eyebrow and heading are one unit and always sit in the same wrapper, so
+  the space between them is set here rather than by cancelling the section
+  gap with a negative margin — that only held while they were separate
+  flex children, and collapsed them onto each other the moment they were
+  not.
+*/
 .eyebrow {
   font-size: 16.839px;
   line-height: 1.2;
   font-weight: 500;
   color: var(--muted-5);
+  margin-bottom: 9px;
 }
 
 .heading {
@@ -254,7 +262,6 @@
   font-weight: 500;
   letter-spacing: -0.008em;
   max-width: 30ch;
-  margin-top: -18px;
 }
 
 /* ------------------------------------------------------------- blocks */
