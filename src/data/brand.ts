@@ -20,4 +20,9 @@ export const brandPieces: BrandPiece[] = [
   { label: "Wordmark", h: 206, note: "2025" },
   { label: "Colour studies", h: 244, note: "2026" },
   { label: "Signage", h: 178, note: "2024" },
+  { label: "Iconography", h: 224, note: "2025" },
+  { label: "Merch", h: 268, note: "2024" },
+  { label: "Exhibition graphics", h: 186, note: "2026" },
+  { label: "Brand guidelines", h: 300, note: "2025" },
+  { label: "Illustration", h: 212, note: "2024" },
 ];

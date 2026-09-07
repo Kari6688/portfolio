@@ -22,8 +22,10 @@ export default function Gallery() {
       if (Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
       // Only hijack the vertical axis while there is somewhere to go.
       const max = el.scrollWidth - el.clientWidth;
-      const next = el.scrollLeft + e.deltaY;
-      if (next < 0 || next > max) return;
+      // Clamp instead of bailing out: refusing any delta that overshot left
+      // the last stretch of the run unreachable by wheel.
+      const next = Math.max(0, Math.min(max, el.scrollLeft + e.deltaY));
+      if (next === el.scrollLeft) return; // at an end — let the page have it
       e.preventDefault();
       el.scrollLeft = next;
     };
@@ -76,7 +78,7 @@ export default function Gallery() {
             key={piece.label}
             className={`${styles.piece} ph`}
             style={{
-              height: piece.h,
+              ["--h" as string]: piece.h,
               ["--d" as string]: `${120 + i * 55}ms`,
             }}
           >
