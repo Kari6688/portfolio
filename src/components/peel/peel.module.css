@@ -41,6 +41,19 @@
   animation: comeIntoFocus 820ms var(--ease-out) both;
 }
 
+/*
+  Arriving from a turn, the sheet resolves as one piece — so the page's own
+  load reveal must not also run underneath it, or every element blurs in a
+  second time inside a surface that is already blurring. Snapping durations
+  to zero lands them all on their final state at once.
+*/
+.sheetArriving *,
+.sheetArriving *::before,
+.sheetArriving *::after {
+  animation-duration: 0s !important;
+  animation-delay: 0s !important;
+}
+
 @keyframes comeIntoFocus {
   from {
     filter: blur(9px);

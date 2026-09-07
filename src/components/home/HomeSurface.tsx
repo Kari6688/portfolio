@@ -17,15 +17,19 @@ export default function HomeSurface() {
     <div className={styles.page}>
       <div className={styles.top}>
         <div className={styles.rail}>
-          <Identity />
-          <Sidebar active="work" />
+          <div className={styles.enter}>
+            <Identity />
+          </div>
+          <div className={styles.enter} style={{ ["--d" as string]: "80ms" }}>
+            <Sidebar active="work" />
+          </div>
         </div>
 
         <div className={`${styles.column} ${styles.centre}`}>
           <Card
             variant={styles.featured}
             title={featured.title}
-            delay={60}
+            delay={150}
             href={featured.href}
             locked={featured.locked}
             caption={featured.caption}
@@ -50,7 +54,7 @@ export default function HomeSurface() {
                 title={item.title}
                 href={item.href}
                 kind="personal"
-                delay={260 + i * 70}
+                delay={330 + i * 55}
               >
                 <span className={`${styles.cardLabel} bit`}>{item.caption}</span>
               </Card>
@@ -68,7 +72,7 @@ export default function HomeSurface() {
               caption={item.caption}
               metric={item.metric}
               locked={item.locked}
-              delay={120 + i * 90}
+              delay={210 + i * 60}
             />
           ))}
         </div>
@@ -80,7 +84,7 @@ export default function HomeSurface() {
             <span className={styles.headlineLine} key={line}>
               <span
                 className={styles.headlineInner}
-                style={{ ["--d" as string]: `${360 + i * 90}ms` }}
+                style={{ ["--d" as string]: `${470 + i * 70}ms` }}
               >
                 {line}
               </span>
@@ -88,11 +92,17 @@ export default function HomeSurface() {
           ))}
         </h1>
 
-        <div className={styles.footerMid}>
+        <div
+          className={`${styles.footerMid} ${styles.enter}`}
+          style={{ ["--d" as string]: "640ms" }}
+        >
           <CmdChip />
         </div>
 
-        <div className={styles.footerEnd}>
+        <div
+          className={`${styles.footerEnd} ${styles.enter}`}
+          style={{ ["--d" as string]: "690ms" }}
+        >
           <Colophon />
         </div>
       </div>
