@@ -164,7 +164,7 @@
 }
 
 .railItem:hover {
-  color: var(--ink);
+  color: var(--blue);
 }
 
 .railDot {
@@ -365,7 +365,7 @@
   font-weight: 700;
   font-size: 14px;
   letter-spacing: var(--bit-tracking);
-  color: var(--muted-3);
+  color: var(--blue);
   padding-top: 3px;
 }
 
@@ -435,6 +435,7 @@
   font-size: clamp(24px, 2.2vw, 32px);
   line-height: 1.06;
   letter-spacing: -0.01em;
+  color: var(--blue);
 }
 
 .statLabel {
@@ -486,7 +487,7 @@
 }
 
 .findingArrow {
-  color: var(--muted-3);
+  color: var(--blue);
   flex: none;
 }
 
