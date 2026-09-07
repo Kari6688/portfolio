@@ -8,7 +8,7 @@ export default function Home() {
       href="/brand"
       pillLabel="View past chapter"
       handleLabel="Peel back the corner to view brand work"
-      hint="Drag the corner"
+
       under={<BrandSurface />}
     >
       <HomeSurface />

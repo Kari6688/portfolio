@@ -17,10 +17,6 @@
   padding: 32px clamp(20px, 6.4vw, 97px) 0 var(--gutter);
 }
 
-.headBack {
-  padding-top: 27px;
-}
-
 .rail {
   padding: 63px 0 0 0;
 }
@@ -174,10 +170,6 @@
     flex-direction: column;
     gap: 24px;
     padding: 24px 20px 0;
-  }
-
-  .headBack {
-    padding-top: 0;
   }
 
   .rail {

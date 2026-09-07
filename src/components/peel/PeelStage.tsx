@@ -3,12 +3,15 @@
 import {
   useCallback,
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
   type ReactNode,
 } from "react";
 import { useRouter } from "next/navigation";
 import { animate, useMotionValue, type AnimationPlaybackControls } from "motion/react";
+import Pill from "@/components/ui/Pill";
+import CursorFollow from "@/components/ui/CursorFollow";
 import {
   creaseGradientOffset,
   creaseK,
@@ -29,10 +32,13 @@ type Props = {
   pillLabel: string;
   /** Screen-reader label for the drag handle. */
   handleLabel: string;
-  hint?: string;
 };
 
 const COMMIT_RATIO = 0.42;
+
+/* Server-rendered too, so fall back to useEffect where there is no layout. */
+const useIsoLayoutEffect =
+  typeof window !== "undefined" ? useLayoutEffect : useEffect;
 
 export default function PeelStage({
   children,
@@ -40,7 +46,6 @@ export default function PeelStage({
   href,
   pillLabel,
   handleLabel,
-  hint,
 }: Props) {
   const router = useRouter();
 
@@ -49,6 +54,8 @@ export default function PeelStage({
   const flapWrapRef = useRef<HTMLDivElement>(null);
   const flapRef = useRef<HTMLDivElement>(null);
   const shadowRef = useRef<HTMLDivElement>(null);
+  const cornerRef = useRef<HTMLDivElement>(null);
+  const underRef = useRef<HTMLDivElement>(null);
   const shadeRef = useRef<HTMLDivElement>(null);
   const sheenRef = useRef<HTMLDivElement>(null);
 
@@ -60,8 +67,6 @@ export default function PeelStage({
   const lastPaintedRef = useRef(-1);
 
   const [reduced, setReduced] = useState(false);
-  const [arriving, setArriving] = useState(false);
-  const [hovering, setHovering] = useState(false);
   const [committing, setCommitting] = useState(false);
 
   /* ------------------------------------------------------------- paint */
@@ -149,9 +154,22 @@ export default function PeelStage({
     return () => unsub();
   }, [fold, paint]);
 
-  /* Arriving from a turn: the sheet starts as soft as the preview that was
-     showing under the fold a moment ago, then comes into focus. */
-  useEffect(() => {
+  /*
+    Arriving from a turn: the sheet starts as soft as the preview that was
+    showing under the fold a moment ago, then comes into focus.
+
+    Applied in a layout effect, straight onto the nodes, for two reasons.
+    Setting state would paint one sharp frame before the class landed —
+    a visible pop — and putting it in the rendered className would make the
+    client's first render disagree with the prerendered HTML. Writing to the
+    DOM before the browser paints avoids both.
+
+    The page underneath is hidden for the duration. On the destination it is
+    the page we just left, so anything that lets it through — the blur
+    feathering the sheet's edges, or the sheet being briefly translucent —
+    reads as the old page flashing back.
+  */
+  useIsoLayoutEffect(() => {
     let flagged = false;
     try {
       flagged = sessionStorage.getItem("peel:arrived") === "1";
@@ -162,8 +180,15 @@ export default function PeelStage({
     if (!flagged) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-    setArriving(true);
-    const t = window.setTimeout(() => setArriving(false), 900);
+    const sheet = sheetRef.current;
+    const under = underRef.current;
+    sheet?.classList.add(styles.sheetArriving);
+    under?.classList.add(styles.underHidden);
+
+    const t = window.setTimeout(() => {
+      sheet?.classList.remove(styles.sheetArriving);
+      under?.classList.remove(styles.underHidden);
+    }, 880);
     return () => window.clearTimeout(t);
   }, []);
 
@@ -265,7 +290,6 @@ export default function PeelStage({
 
   const onEnter = () => {
     if (committedRef.current) return;
-    setHovering(true);
     // warm the destination while the corner is being considered
     router.prefetch(href);
     if (draggingRef.current || reduced) return;
@@ -273,7 +297,6 @@ export default function PeelStage({
   };
 
   const onLeave = () => {
-    setHovering(false);
     if (draggingRef.current || committedRef.current || reduced) return;
     springTo(RESTING_FOLD, { stiffness: 200, damping: 26 });
   };
@@ -286,16 +309,13 @@ export default function PeelStage({
         the page you are on — `inert` takes it out of the tab order and the
         accessibility tree, which `aria-hidden` alone does not do.
       */}
-      <div className={`${styles.under} ${styles.underInert}`} inert>
+      <div className={`${styles.under} ${styles.underInert}`} ref={underRef} inert>
         {under}
       </div>
 
       <div className={styles.castShadow} ref={shadowRef} />
 
-      <div
-        className={`${styles.sheet} ${arriving ? styles.sheetArriving : ""}`}
-        ref={sheetRef}
-      >
+      <div className={styles.sheet} ref={sheetRef}>
         {children}
       </div>
 
@@ -310,12 +330,13 @@ export default function PeelStage({
       </div>
 
       {/*
-        Corner group. The drag handle and the pill live in the same hover
-        zone so moving from one to the other never drops the hover, and the
-        zone is a shallow strip that clears the cards below it.
+        Corner group. The drag handle fills the zone and owns both the click
+        and the keyboard path; the pill is a label that rides the pointer,
+        so it never gets between you and the target it is describing.
       */}
       <div
         className={styles.corner}
+        ref={cornerRef}
         onPointerEnter={onEnter}
         onPointerLeave={onLeave}
       >
@@ -332,33 +353,10 @@ export default function PeelStage({
           aria-label={handleLabel}
         />
 
-        <a
-          href={href}
-          className={`${styles.pill} bit ${
-            hovering && !committing ? styles.pillOn : ""
-          }`}
-          tabIndex={hovering ? 0 : -1}
-          onClick={(e) => {
-            if (reduced) return;
-            e.preventDefault();
-            commit();
-          }}
-        >
-          {pillLabel}
-          <span className={styles.pillArrow} aria-hidden="true">
-            ↗
-          </span>
-        </a>
-
-        {hint ? (
-          <p
-            className={`${styles.hint} bit ${
-              hovering && !committing ? styles.hintOn : ""
-            }`}
-            aria-hidden="true"
-          >
-            {hint}
-          </p>
+        {!committing ? (
+          <CursorFollow containerRef={cornerRef} className={styles.pillFollow}>
+            <Pill>{pillLabel}</Pill>
+          </CursorFollow>
         ) : null}
       </div>
     </div>

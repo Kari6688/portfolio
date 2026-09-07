@@ -1,6 +1,5 @@
 import Identity from "@/components/shell/Identity";
 import Sidebar from "@/components/shell/Sidebar";
-import BackLink from "@/components/shell/BackLink";
 import CmdChip from "@/components/shell/CmdChip";
 import Colophon from "@/components/shell/Colophon";
 import Gallery from "./Gallery";
@@ -16,9 +15,6 @@ export default function BrandSurface() {
           <div className={styles.rail}>
             <Sidebar active="work" branch="brand" />
           </div>
-        </div>
-        <div className={styles.headBack}>
-          <BackLink />
         </div>
       </header>
 

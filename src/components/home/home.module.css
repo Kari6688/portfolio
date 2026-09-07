@@ -155,18 +155,7 @@
   transform: scale(1.035);
 }
 
-/* --- selection ring + handles: hover only ---------------------------- */
-.selectRing {
-  position: absolute;
-  inset: 0;
-  border: 1px solid var(--blue);
-  border-radius: var(--radius-card);
-  opacity: 0;
-  transition: opacity 260ms var(--ease-out);
-  pointer-events: none;
-  z-index: 2;
-}
-
+/* --- corner handles: hover only -------------------------------------- */
 .handle {
   position: absolute;
   width: 9px;
@@ -200,11 +189,6 @@
   right: -4px;
 }
 
-.cardLink:hover .selectRing,
-.cardLink:focus-visible .selectRing {
-  opacity: 1;
-}
-
 .cardLink:hover .handle,
 .cardLink:focus-visible .handle {
   opacity: 1;
@@ -212,23 +196,9 @@
 }
 
 /* --- hover callout ---------------------------------------------------- */
+/* Rides the pointer; CursorFollow owns its position and visibility. */
 .callout {
-  position: absolute;
-  top: 50%;
-  left: 50%;
   z-index: 4;
-  opacity: 0;
-  transform: translate(-50%, -46%) scale(0.96);
-  transition:
-    opacity 240ms var(--ease-out),
-    transform 320ms var(--ease-out);
-  pointer-events: none;
-}
-
-.cardLink:hover .callout,
-.cardLink:focus-visible .callout {
-  opacity: 1;
-  transform: translate(-50%, -50%) scale(1);
 }
 
 /* --- password-gated work ---------------------------------------------- */
@@ -302,7 +272,6 @@
 }
 
 .cardLink:hover .cardMetric {
-  color: var(--blue);
   transform: translateX(-2px);
 }
 
