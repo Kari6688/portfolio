@@ -36,6 +36,10 @@ type Props = {
 
 const COMMIT_RATIO = 0.42;
 
+/* Same curve as the --ease-out token, so the turn settles like everything
+   else on the site rather than on its own timing. */
+const EASE_OUT: [number, number, number, number] = [0.22, 1, 0.36, 1];
+
 /* Server-rendered too, so fall back to useEffect where there is no layout. */
 const useIsoLayoutEffect =
   typeof window !== "undefined" ? useLayoutEffect : useEffect;
@@ -237,8 +241,8 @@ export default function PeelStage({
       actually changes, so the swap has nothing left to show.
     */
     const run = animate(fold, w + h, {
-      duration: 0.92,
-      ease: [0.4, 0.0, 0.2, 1],
+      duration: 1,
+      ease: EASE_OUT,
     });
     runRef.current = run;
     void run.then(() => {
