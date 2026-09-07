@@ -75,8 +75,6 @@ export default function CaseStudySurface({
             <section className={styles.section} id={section.id} key={section.id}>
               <Reveal>
                 <p className={styles.eyebrow}>{section.eyebrow}</p>
-              </Reveal>
-              <Reveal delay={60}>
                 <h2 className={styles.heading}>{section.heading}</h2>
               </Reveal>
               <Blocks blocks={section.blocks} />
