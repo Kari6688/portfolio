@@ -272,6 +272,7 @@
 }
 
 .cardLink:hover .cardMetric {
+  color: var(--blue);
   transform: translateX(-2px);
 }
 
