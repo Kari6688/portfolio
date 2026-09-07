@@ -86,10 +86,6 @@
 
 .headlineLine {
   display: block;
-  overflow: hidden;
-  /* the mask must not clip descenders on the display face */
-  padding-bottom: 0.14em;
-  margin-bottom: -0.14em;
 }
 
 .headlineInner {
@@ -422,33 +418,50 @@
 }
 
 /* ------------------------------------------------------------ entrance */
+/*
+  The page resolves into focus on load: everything rises a little and comes
+  out of a blur on one shared curve, staggered top-left to bottom-right so
+  it reads as one deliberate reveal rather than a dozen separate ones.
+*/
 .enter {
-  animation: enterUp 760ms var(--ease-out) both;
+  animation: focusIn 780ms var(--ease-out) both;
   animation-delay: var(--d, 0ms);
 }
 
-@keyframes enterUp {
+@keyframes focusIn {
   from {
     opacity: 0;
     transform: translateY(14px);
+    filter: blur(11px);
   }
   to {
     opacity: 1;
     transform: none;
+    filter: blur(0);
   }
 }
 
+/*
+  The display line uses the same curve but runs noticeably slower, drifts
+  further and holds its blur longer — the largest type on the page is the
+  last thing to settle, and it takes its time getting there.
+*/
 .headlineInner {
-  animation: riseIn 980ms var(--ease-paper) both;
+  display: block;
+  animation: focusInDisplay 1480ms var(--ease-out) both;
   animation-delay: var(--d, 0ms);
 }
 
-@keyframes riseIn {
+@keyframes focusInDisplay {
   from {
-    transform: translateY(106%);
+    opacity: 0;
+    transform: translateY(28px);
+    filter: blur(18px);
   }
   to {
+    opacity: 1;
     transform: none;
+    filter: blur(0);
   }
 }
 
