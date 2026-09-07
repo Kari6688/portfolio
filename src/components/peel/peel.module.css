@@ -113,13 +113,26 @@
 }
 
 /* ------------------------------------------------------- the hit target */
-.grab {
+
+/*
+  Hover zone for the whole corner affordance. Kept to a shallow strip so it
+  sits above the card grid rather than stealing hover from the top card, and
+  it holds both the drag handle and the pill so moving between them never
+  drops the hover.
+*/
+.corner {
   position: absolute;
   top: 0;
   right: 0;
-  z-index: 4;
+  z-index: 5;
+  width: min(320px, 42vw);
+  height: 96px;
+}
+
+.grab {
+  position: absolute;
+  inset: 0;
   display: block;
-  border-radius: 0 0 0 100%;
   background: transparent;
   cursor: grab;
   touch-action: none;
@@ -134,7 +147,7 @@
   outline-offset: -6px;
 }
 
-/* The blue "view past chapter" pill from the Figma. */
+/* The blue pill from the Figma — only present while the corner is hovered. */
 .pill {
   position: absolute;
   top: 39px;
@@ -147,16 +160,24 @@
   background: var(--blue);
   color: #fff;
   white-space: nowrap;
-  transition:
-    transform var(--dur-fast) var(--ease-out),
-    box-shadow var(--dur-fast) var(--ease-out),
-    opacity var(--dur) var(--ease-out);
   box-shadow: 0 2px 10px rgba(38, 0, 255, 0.24);
+  opacity: 0;
+  transform: translateY(-4px) scale(0.96);
+  transform-origin: top right;
+  pointer-events: none;
+  transition:
+    opacity 260ms var(--ease-out),
+    transform 260ms var(--ease-out),
+    box-shadow var(--dur-fast) var(--ease-out);
 }
 
-.pill:hover,
-.grab:hover ~ .pill {
-  transform: translate(-2px, 1px);
+.pillOn {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+
+.pillOn:hover {
   box-shadow: 0 4px 16px rgba(38, 0, 255, 0.32);
 }
 
@@ -169,15 +190,10 @@
   transform: translate(2px, -2px);
 }
 
-.pillHidden {
-  opacity: 0;
-  pointer-events: none;
-}
-
-/* Hint that appears the first time you get near the corner. */
+/* Drag affordance, under the pill. */
 .hint {
   position: absolute;
-  top: 74px;
+  top: 66px;
   right: 25px;
   color: var(--muted-2);
   opacity: 0;
@@ -191,19 +207,22 @@
 
 .hintOn {
   opacity: 1;
-  transform: translateY(0);
+  transform: none;
+  transition-delay: 90ms;
 }
 
 @media (max-width: 860px) {
+  .corner {
+    height: 64px;
+  }
+
   .pill {
     top: 18px;
     right: 16px;
-  }
-
-  /* a corner-sized target rather than a quarter of a phone screen */
-  .grab {
-    width: 132px !important;
-    height: 132px !important;
+    /* no hover on touch — keep it reachable */
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
   }
 
   .hint {

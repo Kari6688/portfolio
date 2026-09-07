@@ -30,11 +30,6 @@ type Props = {
   /** Screen-reader label for the drag handle. */
   handleLabel: string;
   hint?: string;
-  /**
-   * Play the fold in reverse on mount — used when arriving from the other
-   * side so the sheet appears to settle back down rather than cutting in.
-   */
-  settleOnMount?: boolean;
 };
 
 const COMMIT_RATIO = 0.42;
@@ -46,7 +41,6 @@ export default function PeelStage({
   pillLabel,
   handleLabel,
   hint,
-  settleOnMount = false,
 }: Props) {
   const router = useRouter();
 
@@ -57,9 +51,8 @@ export default function PeelStage({
   const shadowRef = useRef<HTMLDivElement>(null);
   const shadeRef = useRef<HTMLDivElement>(null);
   const sheenRef = useRef<HTMLDivElement>(null);
-  const chromeRef = useRef<HTMLDivElement>(null);
 
-  const fold = useMotionValue(settleOnMount ? 0 : RESTING_FOLD);
+  const fold = useMotionValue(RESTING_FOLD);
   const runRef = useRef<AnimationPlaybackControls | null>(null);
   const sizeRef = useRef({ w: 0, h: 0 });
   const draggingRef = useRef(false);
@@ -67,7 +60,7 @@ export default function PeelStage({
   const lastPaintedRef = useRef(-1);
 
   const [reduced, setReduced] = useState(false);
-  const [showHint, setShowHint] = useState(false);
+  const [hovering, setHovering] = useState(false);
   const [committing, setCommitting] = useState(false);
 
   /* ------------------------------------------------------------- paint */
@@ -131,13 +124,6 @@ export default function PeelStage({
         rgba(255,255,255,0.1) ${a + w2}px,
         rgba(255,255,255,0) ${a + w3}px)`;
     }
-
-    if (chromeRef.current) {
-      // The pill is printed on the sheet, so it leaves with the fold.
-      const fade = 1 - Math.min(1, Math.max(0, (t - 150) / 80));
-      chromeRef.current.style.opacity = String(fade);
-      chromeRef.current.style.pointerEvents = fade < 0.35 ? "none" : "";
-    }
   }, []);
 
   /* --------------------------------------------------- size + listeners */
@@ -170,22 +156,6 @@ export default function PeelStage({
     return () => mq.removeEventListener("change", sync);
   }, []);
 
-  /* ------------------------------------------- settle in when arriving */
-  useEffect(() => {
-    if (!settleOnMount) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      fold.set(RESTING_FOLD);
-      return;
-    }
-    const { w, h } = sizeRef.current;
-    fold.set(w + h);
-    runRef.current = animate(fold, RESTING_FOLD, {
-      duration: 0.86,
-      ease: [0.22, 1, 0.36, 1],
-    });
-    return () => runRef.current?.stop();
-  }, [settleOnMount, fold]);
-
   const stop = () => {
     runRef.current?.stop();
     runRef.current = null;
@@ -214,15 +184,20 @@ export default function PeelStage({
 
     stop();
     const { w, h } = sizeRef.current;
-    // Turning the sheet the rest of the way: quick to lift, easing out as
-    // the page lies flat on the other side.
-    runRef.current = animate(fold, w + h, {
-      duration: 0.72,
-      ease: [0.32, 0.86, 0.28, 1],
+    /*
+      One continuous turn, then hand over. Navigating mid-turn used to swap
+      a half-folded sheet for a freshly-mounted one at rest, which read as
+      the page folding back on itself. Waiting for the fold to finish means
+      the sheet is entirely off-screen and the destination — already painted
+      underneath this whole time — is what you are looking at when the route
+      actually changes, so the swap has nothing left to show.
+    */
+    const run = animate(fold, w + h, {
+      duration: 0.92,
+      ease: [0.4, 0.0, 0.2, 1],
     });
-    // Hand over slightly before the fold finishes: the destination is
-    // already painted underneath, so the swap lands inside the motion.
-    window.setTimeout(() => router.push(href), 520);
+    runRef.current = run;
+    void run.then(() => router.push(href));
   }, [fold, href, reduced, router]);
 
   /* -------------------------------------------------------- pointer UX */
@@ -261,13 +236,16 @@ export default function PeelStage({
   };
 
   const onEnter = () => {
-    if (draggingRef.current || committedRef.current || reduced) return;
-    setShowHint(true);
+    if (committedRef.current) return;
+    setHovering(true);
+    // warm the destination while the corner is being considered
+    router.prefetch(href);
+    if (draggingRef.current || reduced) return;
     springTo(HOVER_FOLD, { stiffness: 260, damping: 30 });
   };
 
   const onLeave = () => {
-    setShowHint(false);
+    setHovering(false);
     if (draggingRef.current || committedRef.current || reduced) return;
     springTo(RESTING_FOLD, { stiffness: 200, damping: 26 });
   };
@@ -300,26 +278,35 @@ export default function PeelStage({
         </div>
       </div>
 
-      <button
-        type="button"
-        className={styles.grab}
-        style={{ width: 220, height: 220 }}
-        onPointerDown={onPointerDown}
-        onPointerMove={onPointerMove}
-        onPointerUp={endDrag}
-        onPointerCancel={endDrag}
+      {/*
+        Corner group. The drag handle and the pill live in the same hover
+        zone so moving from one to the other never drops the hover, and the
+        zone is a shallow strip that clears the cards below it.
+      */}
+      <div
+        className={styles.corner}
         onPointerEnter={onEnter}
         onPointerLeave={onLeave}
-        onFocus={onEnter}
-        onBlur={onLeave}
-        onClick={commit}
-        aria-label={handleLabel}
-      />
+      >
+        <button
+          type="button"
+          className={styles.grab}
+          onPointerDown={onPointerDown}
+          onPointerMove={onPointerMove}
+          onPointerUp={endDrag}
+          onPointerCancel={endDrag}
+          onFocus={onEnter}
+          onBlur={onLeave}
+          onClick={commit}
+          aria-label={handleLabel}
+        />
 
-      <div className={styles.chrome} ref={chromeRef}>
         <a
           href={href}
-          className={`${styles.pill} bit ${committing ? styles.pillHidden : ""}`}
+          className={`${styles.pill} bit ${
+            hovering && !committing ? styles.pillOn : ""
+          }`}
+          tabIndex={hovering ? 0 : -1}
           onClick={(e) => {
             if (reduced) return;
             e.preventDefault();
@@ -334,7 +321,9 @@ export default function PeelStage({
 
         {hint ? (
           <p
-            className={`${styles.hint} bit ${showHint && !committing ? styles.hintOn : ""}`}
+            className={`${styles.hint} bit ${
+              hovering && !committing ? styles.hintOn : ""
+            }`}
             aria-hidden="true"
           >
             {hint}

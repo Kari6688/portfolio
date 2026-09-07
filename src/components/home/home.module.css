@@ -1,46 +1,72 @@
+/*
+  The homepage is a single screen — it never scrolls. Everything below is
+  sized off the available height rather than off width, so the composition
+  compresses to fit whatever window it lands in instead of spilling past
+  the fold.
+*/
 .page {
   position: relative;
   display: flex;
   flex-direction: column;
-  min-height: 100svh;
+  height: 100svh;
+  overflow: hidden;
   max-width: 1512px;
   margin-inline: auto;
-  padding: 32px clamp(20px, 6.4vw, 97px) 28px var(--gutter);
+  padding: clamp(18px, 3.7vh, 32px) clamp(20px, 6.4vw, 97px)
+    clamp(16px, 3.2vh, 28px) var(--gutter);
 }
 
-/* --------------------------------------------------------------- top */
 .top {
   display: grid;
   grid-template-columns: minmax(170px, 412fr) minmax(0, 495fr) minmax(0, 462fr);
   column-gap: clamp(16px, 1.4vw, 21px);
   align-items: start;
+  flex: 1 1 auto;
+  min-height: 0;
 }
 
 .rail {
   display: flex;
   flex-direction: column;
-  gap: 63px;
+  gap: clamp(28px, 7.2vh, 63px);
 }
 
+/* Cards begin below the identity block, as on the artboard. */
 .column {
   display: flex;
   flex-direction: column;
-  /* cards begin at y=106 in the frame, identity at y=32 */
-  padding-top: 74px;
+  height: 100%;
+  min-height: 0;
+  padding-top: clamp(28px, 8.5vh, 74px);
+  padding-bottom: clamp(8px, 2vh, 18px);
 }
 
 .centre {
-  gap: 22px;
+  gap: clamp(10px, 2.5vh, 22px);
 }
 
 .right {
-  gap: 38px;
+  gap: clamp(14px, 4.4vh, 38px);
+}
+
+/* Flex weights are the designed heights, so the proportions hold as the
+   column shrinks: featured 388, small row 131, the two wide cards 254 each. */
+.featured {
+  flex: 388 1 0;
+  min-height: 0;
 }
 
 .smallRow {
+  flex: 131 1 0;
+  min-height: 0;
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 21px;
+  gap: clamp(10px, 1.4vw, 21px);
+}
+
+.wide {
+  flex: 1 1 0;
+  min-height: 0;
 }
 
 /* ------------------------------------------------------------ footer */
@@ -49,12 +75,12 @@
   grid-template-columns: 1fr auto 1fr;
   align-items: end;
   gap: 24px;
-  margin-top: auto;
-  padding-top: 72px;
+  flex: none;
+  padding-top: clamp(20px, 6vh, 52px);
 }
 
 .headline {
-  font-size: clamp(38px, 4.6vw, 59.294px);
+  font-size: clamp(30px, min(4.6vw, 7.2vh), 59.294px);
   min-width: 0;
 }
 
@@ -84,26 +110,39 @@
 .card {
   position: relative;
   display: block;
+  height: 100%;
+  min-height: 0;
   border-radius: var(--radius-card);
-  /* the blue handles sit on the card edge, so they must not be clipped */
-  overflow: visible;
+}
+
+/* Everything that makes up a card lives in here, so the hover lift moves
+   the art, the ring and the handles as one piece. */
+.cardInner {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  transition: transform 520ms var(--ease-out);
+  will-change: transform;
+}
+
+.cardLink:hover .cardInner,
+.cardLink:focus-visible .cardInner {
+  transform: translateY(-4px);
 }
 
 .cardBody {
   position: relative;
   display: block;
   width: 100%;
+  height: 100%;
   border-radius: var(--radius-card);
   overflow: hidden;
   background: var(--ph);
-  transition:
-    transform 520ms var(--ease-out),
-    box-shadow 520ms var(--ease-out);
-  will-change: transform;
+  transition: box-shadow 520ms var(--ease-out);
 }
 
 .cardLink:hover .cardBody {
-  transform: translateY(-4px);
   box-shadow: 0 18px 40px -18px rgba(20, 18, 40, 0.34);
 }
 
@@ -111,48 +150,16 @@
   position: absolute;
   display: block;
   inset: 0;
-  transition: transform 900ms var(--ease-out);
+  transition:
+    transform 900ms var(--ease-out),
+    filter 420ms var(--ease-out);
 }
 
 .cardLink:hover .cardMedia {
   transform: scale(1.035);
 }
 
-/* Figma-style selection handles on the corners of a frame. */
-.handle {
-  position: absolute;
-  width: 9px;
-  height: 9px;
-  border-radius: 2px;
-  background: var(--blue);
-  transition:
-    transform 300ms var(--ease-out),
-    opacity 300ms var(--ease-out);
-  pointer-events: none;
-  z-index: 2;
-}
-
-.handle:nth-child(1) {
-  top: 1px;
-  left: 1px;
-}
-.handle:nth-child(2) {
-  top: 1px;
-  right: 1px;
-}
-.handle:nth-child(3) {
-  bottom: 1px;
-  left: 1px;
-}
-.handle:nth-child(4) {
-  bottom: 1px;
-  right: 1px;
-}
-
-.cardLink:hover .handle {
-  transform: scale(1.35);
-}
-
+/* --- selection ring + handles: hover only ---------------------------- */
 .selectRing {
   position: absolute;
   inset: 0;
@@ -161,11 +168,112 @@
   opacity: 0;
   transition: opacity 260ms var(--ease-out);
   pointer-events: none;
-  z-index: 1;
+  z-index: 2;
 }
 
-.cardLink:hover .selectRing {
+.handle {
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
+  background: var(--blue);
+  opacity: 0;
+  transform: scale(0.4);
+  transition:
+    opacity 240ms var(--ease-out),
+    transform 320ms var(--ease-out);
+  pointer-events: none;
+  z-index: 3;
+}
+
+/* Handles straddle the corner, as a frame selection does. */
+.handleTL {
+  top: -4px;
+  left: -4px;
+}
+.handleTR {
+  top: -4px;
+  right: -4px;
+}
+.handleBL {
+  bottom: -4px;
+  left: -4px;
+}
+.handleBR {
+  bottom: -4px;
+  right: -4px;
+}
+
+.cardLink:hover .selectRing,
+.cardLink:focus-visible .selectRing {
   opacity: 1;
+}
+
+.cardLink:hover .handle,
+.cardLink:focus-visible .handle {
+  opacity: 1;
+  transform: none;
+}
+
+/* --- hover callout ---------------------------------------------------- */
+.callout {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 4;
+  opacity: 0;
+  transform: translate(-50%, -46%) scale(0.96);
+  transition:
+    opacity 240ms var(--ease-out),
+    transform 320ms var(--ease-out);
+  pointer-events: none;
+}
+
+.cardLink:hover .callout,
+.cardLink:focus-visible .callout {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1);
+}
+
+/* --- password-gated work ---------------------------------------------- */
+.cardLocked {
+  cursor: default;
+}
+
+.lockVeil {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 16px;
+  text-align: center;
+  color: #fff;
+  background: rgba(38, 0, 255, 0.86);
+  opacity: 0;
+  transition: opacity 300ms var(--ease-out);
+  pointer-events: none;
+}
+
+.cardLocked:hover .lockVeil,
+.cardLocked:focus-within .lockVeil {
+  opacity: 1;
+}
+
+.cardLocked:hover .cardMedia {
+  filter: blur(7px);
+  transform: scale(1.06);
+}
+
+.lockMark {
+  color: #fff;
+}
+
+.lockCopy {
+  line-height: 1.25;
 }
 
 /* Caption printed on the card, bottom edge. */
@@ -180,6 +288,11 @@
   z-index: 2;
   color: var(--ink);
   pointer-events: none;
+  transition: opacity 240ms var(--ease-out);
+}
+
+.cardLocked:hover .cardCaption {
+  opacity: 0;
 }
 
 .cardMetric {
@@ -193,36 +306,9 @@
   transform: translateX(-2px);
 }
 
-/* A tiny "open" affordance that slides in on hover. */
-.cardOpen {
-  position: absolute;
-  top: 12px;
-  right: 12px;
-  z-index: 2;
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 4px 7px 3px;
-  border-radius: 3px;
-  background: var(--ink);
-  color: #fff;
-  opacity: 0;
-  transform: translateY(-4px);
-  transition:
-    opacity 260ms var(--ease-out),
-    transform 260ms var(--ease-out);
-  pointer-events: none;
-}
-
-.cardLink:hover .cardOpen {
-  opacity: 1;
-  transform: none;
-}
-
 /* ---------------------------------------------------- featured card */
 .featured .cardBody {
   background: var(--blue);
-  aspect-ratio: 495 / 388;
 }
 
 .featuredArt {
@@ -233,8 +319,6 @@
   overflow: hidden;
 }
 
-/* A soft bloom sitting behind the type, kept low so the card reads flat
-   and printed rather than glossy. */
 .featuredGlow {
   position: absolute;
   inset: 0;
@@ -257,7 +341,6 @@
   }
 }
 
-/* The dithered X that runs behind the headline in the source artwork. */
 .featuredDither {
   position: absolute;
   inset: 0;
@@ -292,7 +375,7 @@
 .featuredTitle {
   display: block;
   font-family: var(--font-display);
-  font-size: clamp(22px, 2.5vw, 34px);
+  font-size: clamp(20px, min(2.5vw, 4vh), 34px);
   line-height: 1.08;
   letter-spacing: -0.01em;
 }
@@ -308,7 +391,6 @@
   opacity: 0.92;
 }
 
-/* Lighter bands across the top and bottom of the artwork. */
 .featuredBar {
   position: absolute;
   left: 0;
@@ -327,13 +409,8 @@
   border-top: 1px solid rgba(255, 255, 255, 0.14);
 }
 
-/* --------------------------------------------------------- wide card */
-.wide .cardBody {
-  aspect-ratio: 462 / 254;
-}
-
+/* --------------------------------------------------------- small cards */
 .small .cardBody {
-  aspect-ratio: 151 / 131;
   background: var(--ph-soft);
   border: 1px solid var(--ph-line);
 }
@@ -346,56 +423,6 @@
   bottom: 8px;
   color: var(--muted);
   z-index: 2;
-}
-
-/* ------------------------------------------------------- responsive */
-@media (max-width: 1080px) {
-  .top {
-    grid-template-columns: 1fr 1fr;
-    row-gap: 40px;
-  }
-
-  .rail {
-    grid-column: 1 / -1;
-    flex-direction: row;
-    justify-content: space-between;
-    gap: 32px;
-  }
-
-  .column {
-    padding-top: 0;
-  }
-}
-
-@media (max-width: 720px) {
-  .page {
-    padding: 24px 20px 24px;
-  }
-
-  .top {
-    grid-template-columns: 1fr;
-  }
-
-  .rail {
-    flex-direction: column;
-    gap: 28px;
-  }
-
-  .smallRow {
-    gap: 12px;
-  }
-
-  .footer {
-    grid-template-columns: 1fr;
-    justify-items: start;
-    gap: 28px;
-    padding-top: 48px;
-  }
-
-  .footerMid,
-  .footerEnd {
-    justify-self: start;
-  }
 }
 
 /* ------------------------------------------------------------ entrance */
@@ -433,5 +460,76 @@
   .enter,
   .headlineInner {
     animation: none;
+  }
+}
+
+/* ------------------------------------------------------- responsive */
+@media (max-width: 1080px) {
+  .page {
+    height: auto;
+    min-height: 100svh;
+    overflow: visible;
+  }
+
+  .top {
+    grid-template-columns: 1fr 1fr;
+    row-gap: 40px;
+  }
+
+  .rail {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    justify-content: space-between;
+    gap: 32px;
+  }
+
+  .column {
+    height: auto;
+    padding-top: 0;
+  }
+
+  .featured,
+  .wide,
+  .smallRow {
+    flex: none;
+  }
+
+  .featured .cardBody {
+    aspect-ratio: 495 / 388;
+  }
+
+  .wide .cardBody {
+    aspect-ratio: 462 / 254;
+  }
+
+  .small .cardBody {
+    aspect-ratio: 151 / 131;
+  }
+}
+
+@media (max-width: 720px) {
+  .page {
+    padding: 24px 20px;
+  }
+
+  .top {
+    grid-template-columns: 1fr;
+  }
+
+  .rail {
+    flex-direction: column;
+    gap: 28px;
+  }
+
+  .footer {
+    grid-template-columns: 1fr;
+    justify-items: start;
+    gap: 28px;
+    padding-top: 48px;
+  }
+
+  .footerMid,
+  .footerEnd {
+    justify-self: start;
   }
 }

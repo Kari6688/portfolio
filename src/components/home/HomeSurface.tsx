@@ -3,7 +3,7 @@ import Sidebar from "@/components/shell/Sidebar";
 import CmdChip from "@/components/shell/CmdChip";
 import Colophon from "@/components/shell/Colophon";
 import { site } from "@/data/site";
-import { featured, smallWork, work } from "@/data/work";
+import { featured, personal, work } from "@/data/work";
 import Card from "./Card";
 import styles from "./home.module.css";
 
@@ -27,6 +27,7 @@ export default function HomeSurface() {
             title={featured.title}
             delay={60}
             href={featured.href}
+            locked={featured.locked}
           >
             <span className={styles.featuredArt}>
               <span className={styles.featuredGlow} />
@@ -60,12 +61,13 @@ export default function HomeSurface() {
           </Card>
 
           <div className={styles.smallRow}>
-            {smallWork.map((item, i) => (
+            {personal.map((item, i) => (
               <Card
                 key={item.slug}
                 variant={styles.small}
                 title={item.title}
                 href={item.href}
+                kind="personal"
                 delay={260 + i * 70}
               >
                 <span className={`${styles.cardLabel} bit`}>{item.caption}</span>
@@ -83,7 +85,7 @@ export default function HomeSurface() {
               href={item.href}
               caption={item.caption}
               metric={item.metric}
-              handles
+              locked={item.locked}
               delay={120 + i * 90}
             />
           ))}

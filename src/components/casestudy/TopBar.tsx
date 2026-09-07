@@ -1,0 +1,71 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import Star from "@/components/shell/Star";
+import CmdChip from "@/components/shell/CmdChip";
+import { site } from "@/data/site";
+import styles from "./casestudy.module.css";
+
+const LINKS = [
+  { label: "Work", href: "/" },
+  { label: "About", href: "/about" },
+  { label: "Kitchen", href: "/kitchen" },
+];
+
+/**
+ * The main menu, laid out inline across the top. It gets out of the way as
+ * you read down and comes back the moment you scroll up.
+ */
+export default function TopBar() {
+  const [hidden, setHidden] = useState(false);
+  const lastY = useRef(0);
+
+  useEffect(() => {
+    lastY.current = window.scrollY;
+    let frame = 0;
+
+    const update = () => {
+      frame = 0;
+      const y = window.scrollY;
+      const delta = y - lastY.current;
+
+      // Ignore jitter, and never hide while still near the top of the page.
+      if (Math.abs(delta) > 6) {
+        setHidden(delta > 0 && y > 120);
+        lastY.current = y;
+      }
+    };
+
+    const onScroll = () => {
+      if (!frame) frame = window.requestAnimationFrame(update);
+    };
+
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      if (frame) window.cancelAnimationFrame(frame);
+    };
+  }, []);
+
+  return (
+    <header className={`${styles.topBar} ${hidden ? styles.topBarHidden : ""}`}>
+      <div className={styles.topBarInner}>
+        <Link href="/" className={`${styles.topWordmark} bit bit-14`}>
+          <Star size={7} />
+          {site.name}
+        </Link>
+
+        <nav className={`${styles.topNav} bit bit-14`} aria-label="Primary">
+          {LINKS.map((l) => (
+            <Link key={l.href} href={l.href} className={styles.topNavItem}>
+              {l.label}
+            </Link>
+          ))}
+        </nav>
+
+        <CmdChip />
+      </div>
+    </header>
+  );
+}

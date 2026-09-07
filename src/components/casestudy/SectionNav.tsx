@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import styles from "./casestudy.module.css";
 
 type Item = { id: string; nav: string };
@@ -12,7 +12,6 @@ type Item = { id: string; nav: string };
  */
 export default function SectionNav({ items }: { items: Item[] }) {
   const [active, setActive] = useState(items[0]?.id ?? "");
-  const barRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const sections = items
@@ -30,13 +29,6 @@ export default function SectionNav({ items }: { items: Item[] }) {
         if (section.getBoundingClientRect().top <= line) current = section.id;
       }
       setActive(current);
-
-      if (barRef.current) {
-        const doc = document.documentElement;
-        const max = doc.scrollHeight - doc.clientHeight;
-        const p = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
-        barRef.current.style.transform = `scaleX(${p})`;
-      }
     };
 
     const onScroll = () => {
@@ -65,9 +57,7 @@ export default function SectionNav({ items }: { items: Item[] }) {
   };
 
   return (
-    <>
-      <div className={styles.progress} ref={barRef} aria-hidden="true" />
-      <nav className={styles.railNav} aria-label="Sections">
+    <nav className={styles.railNav} aria-label="Sections">
         {items.map((item) => (
           <button
             key={item.id}
@@ -81,8 +71,7 @@ export default function SectionNav({ items }: { items: Item[] }) {
             <span className={styles.railDot} aria-hidden="true" />
             {item.nav}
           </button>
-        ))}
-      </nav>
-    </>
+      ))}
+    </nav>
   );
 }
