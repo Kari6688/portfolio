@@ -110,13 +110,11 @@
   font-size: clamp(30px, 3.4vw, 46px);
   line-height: 1.04;
   letter-spacing: -0.015em;
-  max-width: 20ch;
 }
 
 .standfirst {
   margin-top: 20px;
   margin-bottom: 34px;
-  max-width: 62ch;
   font-size: 17px;
   line-height: 1.5;
   color: var(--muted-5);
@@ -206,7 +204,8 @@
 .meta {
   display: flex;
   flex-wrap: wrap;
-  gap: 32px 52px;
+  align-items: flex-start;
+  gap: 28px 44px;
   /* the run is spaced by .content's gap; the chips sit right under the art */
   margin-bottom: -50px;
 }
@@ -224,13 +223,19 @@
   color: var(--ink);
 }
 
+/* One line per item: the values read across rather than stacking. */
 .metaChip {
-  display: inline-flex;
-  flex-direction: column;
+  display: inline-block;
   padding: 7px 13px 6px 14px;
   border-radius: var(--radius-chip);
   background: var(--chip-alt);
   color: var(--muted);
+  white-space: nowrap;
+}
+
+.metaSep {
+  padding-inline: 5px;
+  color: var(--muted-3);
 }
 
 /* ------------------------------------------------------------ section */
@@ -261,7 +266,6 @@
   line-height: 1.24;
   font-weight: 500;
   letter-spacing: -0.008em;
-  max-width: 30ch;
 }
 
 /* ------------------------------------------------------------- blocks */
@@ -269,7 +273,6 @@
   font-size: 16px;
   line-height: 1.62;
   color: var(--muted-5);
-  max-width: 74ch;
 }
 
 .text p + p {
@@ -281,18 +284,16 @@
   line-height: 1.34;
   font-weight: 500;
   color: var(--ink);
-  max-width: 26ch;
 }
 
 .quote {
   position: relative;
   padding-left: 22px;
-  border-left: 2px solid var(--blue);
+  border-left: 2px solid var(--muted-3);
   font-size: clamp(18px, 1.4vw, 21px);
   line-height: 1.4;
   font-weight: 500;
   color: var(--ink);
-  max-width: 42ch;
 }
 
 .callout {
@@ -305,7 +306,7 @@
 
 .calloutIcon {
   flex: none;
-  color: var(--blue);
+  color: var(--ink);
   font-size: 15px;
   line-height: 1.4;
 }
@@ -320,7 +321,6 @@
   font-size: 15px;
   line-height: 1.55;
   color: var(--muted-5);
-  max-width: 68ch;
 }
 
 /* ------------------------------------------------------------- facts */
@@ -329,7 +329,6 @@
   grid-template-columns: 168px minmax(0, 1fr);
   gap: 14px 24px;
   padding-block: 4px;
-  max-width: 74ch;
 }
 
 .factTerm {
@@ -353,7 +352,6 @@
   display: flex;
   flex-direction: column;
   gap: 20px;
-  max-width: 74ch;
 }
 
 .listItem {
@@ -367,7 +365,7 @@
   font-weight: 700;
   font-size: 14px;
   letter-spacing: var(--bit-tracking);
-  color: var(--blue);
+  color: var(--muted-3);
   padding-top: 3px;
 }
 
@@ -406,7 +404,7 @@
 }
 
 .step:hover {
-  background: var(--blue);
+  background: var(--ink);
   color: #fff;
   transform: translateY(-2px);
 }
@@ -443,7 +441,6 @@
   font-size: 14px;
   line-height: 1.4;
   color: var(--muted-5);
-  max-width: 24ch;
 }
 
 /* ---------------------------------------------------------- findings */
@@ -461,7 +458,7 @@
 }
 
 .finding:hover {
-  border-color: var(--blue);
+  border-color: var(--muted-3);
 }
 
 .findingTitle {
@@ -475,7 +472,6 @@
   font-size: 15px;
   line-height: 1.58;
   color: var(--muted-5);
-  max-width: 68ch;
 }
 
 .findingDecision {
@@ -490,7 +486,7 @@
 }
 
 .findingArrow {
-  color: var(--blue);
+  color: var(--muted-3);
   flex: none;
 }
 
@@ -526,14 +522,23 @@
 }
 
 /* -------------------------------------------------------------- foot */
+/* Same three-column grid as .body, so the foot starts on the text column
+   rather than on its own centred box a padding-width to the right of it. */
 .foot {
+  display: grid;
+  grid-template-columns:
+    minmax(0, 1fr)
+    minmax(0, var(--col))
+    minmax(0, 1fr);
+  padding: 0 clamp(20px, 4vw, 40px) 40px;
+}
+
+.footInner {
+  grid-column: 2;
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
   gap: 24px;
-  max-width: var(--col);
-  margin-inline: auto;
-  padding: 0 clamp(20px, 4vw, 40px) 40px;
 }
 
 .nextStudy {
@@ -541,7 +546,7 @@
   align-items: baseline;
   flex-wrap: wrap;
   gap: 4px 12px;
-  max-width: 46ch;
+  max-width: min(46ch, 60%);
   color: var(--ink);
 }
 
@@ -551,7 +556,7 @@
 }
 
 .nextStudy:hover .nextLabel {
-  color: var(--blue);
+  color: var(--ink);
 }
 
 .nextTitle {
@@ -577,15 +582,45 @@
 
 @media (max-width: 900px) {
   .body {
-    grid-template-columns: 1fr;
-    padding: 40px 20px 100px;
-    gap: 40px;
+    grid-template-columns: minmax(0, 1fr);
+    padding: 34px 20px 90px;
+    gap: 34px;
+  }
+
+  /* The three-column grid is gone here, so both children have to come back
+     to column one or they land in an implicit second column and the text
+     gets squeezed into whatever is left. */
+  .rail,
+  .content {
+    grid-column: 1;
   }
 
   .rail {
     position: static;
+    width: auto;
+    padding-right: 0;
     padding-bottom: 8px;
     border-bottom: 1px solid var(--chip-line);
+  }
+
+  .foot {
+    grid-template-columns: minmax(0, 1fr);
+    padding-inline: 20px;
+  }
+
+  .footInner {
+    grid-column: 1;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 28px;
+  }
+
+  .content {
+    max-width: none;
+  }
+
+  .meta {
+    gap: 22px 32px;
   }
 
   .railNav {
@@ -652,7 +687,7 @@
 }
 
 /* ---------------------------------------------------------- narrow */
-@media (max-width: 1200px) {
+@media (max-width: 1200px) and (min-width: 901px) {
   .body {
     grid-template-columns: minmax(150px, 240px) minmax(0, var(--col));
     justify-content: center;

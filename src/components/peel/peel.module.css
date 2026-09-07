@@ -54,15 +54,20 @@
   animation-delay: 0s !important;
 }
 
+/* Blur only — any translucency here shows the page we just left. */
 @keyframes comeIntoFocus {
   from {
     filter: blur(9px);
-    opacity: 0.72;
   }
   to {
     filter: blur(0);
-    opacity: 1;
   }
+}
+
+/* The preview is the previous page on arrival; keep it out of sight while
+   the sheet resolves, or the blurred edges let it bleed back in. */
+.underHidden {
+  opacity: 0;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -203,68 +208,9 @@
   outline-offset: -6px;
 }
 
-/* The blue pill from the Figma — only present while the corner is hovered. */
-.pill {
-  position: absolute;
-  top: 39px;
-  right: 23px;
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  padding: 6px 11px 5px;
-  border-radius: var(--radius-chip);
-  background: var(--blue);
-  color: #fff;
-  white-space: nowrap;
-  box-shadow: 0 2px 10px rgba(38, 0, 255, 0.24);
-  opacity: 0;
-  transform: translateY(-4px) scale(0.96);
-  transform-origin: top right;
-  pointer-events: none;
-  transition:
-    opacity 260ms var(--ease-out),
-    transform 260ms var(--ease-out),
-    box-shadow var(--dur-fast) var(--ease-out);
-}
-
-.pillOn {
-  opacity: 1;
-  transform: none;
-  pointer-events: auto;
-}
-
-.pillOn:hover {
-  box-shadow: 0 4px 16px rgba(38, 0, 255, 0.32);
-}
-
-.pillArrow {
-  display: inline-block;
-  transition: transform var(--dur-fast) var(--ease-out);
-}
-
-.pill:hover .pillArrow {
-  transform: translate(2px, -2px);
-}
-
-/* Drag affordance, under the pill. */
-.hint {
-  position: absolute;
-  top: 66px;
-  right: 25px;
-  color: var(--muted-2);
-  opacity: 0;
-  transform: translateY(-4px);
-  transition:
-    opacity var(--dur) var(--ease-out),
-    transform var(--dur) var(--ease-out);
-  pointer-events: none;
-  text-align: right;
-}
-
-.hintOn {
-  opacity: 1;
-  transform: none;
-  transition-delay: 90ms;
+/* The pill rides the pointer inside the corner zone. */
+.pillFollow {
+  z-index: 6;
 }
 
 @media (max-width: 860px) {
@@ -272,16 +218,10 @@
     height: 64px;
   }
 
-  .pill {
+  /* No pointer to ride — pin the label into the corner instead. */
+  .pillFollow {
     top: 18px;
     right: 16px;
-    /* no hover on touch — keep it reachable */
-    opacity: 1;
-    transform: none;
-    pointer-events: auto;
-  }
-
-  .hint {
-    display: none;
+    left: auto;
   }
 }

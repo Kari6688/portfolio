@@ -11,7 +11,7 @@ export default function BrandPage() {
       href="/"
       pillLabel="Back to the present"
       handleLabel="Peel back the corner to return to the homepage"
-      hint="Drag the corner"
+
 
       under={<HomeSurface />}
     >

@@ -47,8 +47,15 @@ export default function CaseStudySurface({
               <div className={styles.metaItem} key={item.label}>
                 <p className={styles.metaLabel}>{item.label}</p>
                 <p className={`${styles.metaChip} bit bit-16`}>
-                  {item.lines.map((line) => (
-                    <span key={line}>{line}</span>
+                  {item.lines.map((line, i) => (
+                    <span key={line}>
+                      {i > 0 ? (
+                        <span className={styles.metaSep} aria-hidden="true">
+                          ·
+                        </span>
+                      ) : null}
+                      {line}
+                    </span>
                   ))}
                 </p>
               </div>
@@ -84,16 +91,18 @@ export default function CaseStudySurface({
       </div>
 
       <div className={styles.foot}>
-        <Link href={next ? `/work/${next.slug}` : "/"} className={styles.nextStudy}>
-          <span className={`${styles.nextLabel} bit`}>Next case study</span>
-          {next ? <span className={styles.nextTitle}>{next.title}</span> : null}
-          <span className={styles.nextArrow} aria-hidden="true">
-            →
-          </span>
-        </Link>
+        <div className={styles.footInner}>
+          <Link href={next ? `/work/${next.slug}` : "/"} className={styles.nextStudy}>
+            <span className={`${styles.nextLabel} bit`}>Next case study</span>
+            {next ? <span className={styles.nextTitle}>{next.title}</span> : null}
+            <span className={styles.nextArrow} aria-hidden="true">
+              →
+            </span>
+          </Link>
 
-        <div className={styles.footEnd}>
-          <Colophon />
+          <div className={styles.footEnd}>
+            <Colophon />
+          </div>
         </div>
       </div>
     </article>

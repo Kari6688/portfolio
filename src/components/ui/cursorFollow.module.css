@@ -1,0 +1,33 @@
+/*
+  A badge that rides the pointer inside its container. It is decorative —
+  whatever it sits on owns the click and the keyboard path — so it never
+  takes pointer events itself and never becomes an obstacle to the target
+  it is labelling.
+*/
+.follow {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 5;
+  pointer-events: none;
+  will-change: transform;
+  opacity: 0;
+  transition: opacity 220ms var(--ease-out);
+}
+
+.on {
+  opacity: 1;
+}
+
+/* Centres the badge on the pointer; the wrapper carries the tracking. */
+.inner {
+  display: block;
+  transform: translate(-50%, -50%);
+}
+
+/* No pointer to follow — pin it and let the consumer place it. */
+@media (hover: none) {
+  .follow {
+    transform: none !important;
+  }
+}
