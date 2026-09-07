@@ -1,7 +1,10 @@
 import type { CaseStudy } from "./types";
 import { rebates } from "./rebates";
+import { protection } from "./protection";
+import { personalizedRewards } from "./personalized-rewards";
 
-export const caseStudies: CaseStudy[] = [rebates];
+/** Order here drives both the homepage cards and the "next study" run. */
+export const caseStudies: CaseStudy[] = [rebates, protection, personalizedRewards];
 
 export function getCaseStudy(slug: string): CaseStudy | undefined {
   return caseStudies.find((c) => c.slug === slug);

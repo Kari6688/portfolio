@@ -96,8 +96,7 @@
 }
 
 .workGroup:hover .subNav,
-.workGroup:focus-within .subNav,
-.workGroupOpen .subNav {
+.workGroup:focus-within .subNav {
   grid-template-rows: 1fr;
   opacity: 1;
 }

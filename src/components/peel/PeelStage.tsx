@@ -60,6 +60,7 @@ export default function PeelStage({
   const lastPaintedRef = useRef(-1);
 
   const [reduced, setReduced] = useState(false);
+  const [arriving, setArriving] = useState(false);
   const [hovering, setHovering] = useState(false);
   const [committing, setCommitting] = useState(false);
 
@@ -148,6 +149,24 @@ export default function PeelStage({
     return () => unsub();
   }, [fold, paint]);
 
+  /* Arriving from a turn: the sheet starts as soft as the preview that was
+     showing under the fold a moment ago, then comes into focus. */
+  useEffect(() => {
+    let flagged = false;
+    try {
+      flagged = sessionStorage.getItem("peel:arrived") === "1";
+      if (flagged) sessionStorage.removeItem("peel:arrived");
+    } catch {
+      return;
+    }
+    if (!flagged) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    setArriving(true);
+    const t = window.setTimeout(() => setArriving(false), 900);
+    return () => window.clearTimeout(t);
+  }, []);
+
   useEffect(() => {
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
     const sync = () => setReduced(mq.matches);
@@ -197,7 +216,16 @@ export default function PeelStage({
       ease: [0.4, 0.0, 0.2, 1],
     });
     runRef.current = run;
-    void run.then(() => router.push(href));
+    void run.then(() => {
+      // The page under the fold has been soft this whole time; tell the
+      // destination to pick that up and resolve into focus on arrival.
+      try {
+        sessionStorage.setItem("peel:arrived", "1");
+      } catch {
+        /* private mode — the page just arrives sharp */
+      }
+      router.push(href);
+    });
   }, [fold, href, reduced, router]);
 
   /* -------------------------------------------------------- pointer UX */
@@ -264,7 +292,10 @@ export default function PeelStage({
 
       <div className={styles.castShadow} ref={shadowRef} />
 
-      <div className={styles.sheet} ref={sheetRef}>
+      <div
+        className={`${styles.sheet} ${arriving ? styles.sheetArriving : ""}`}
+        ref={sheetRef}
+      >
         {children}
       </div>
 

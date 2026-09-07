@@ -12,11 +12,54 @@
   inset: 0;
   z-index: 0;
   overflow: hidden;
+  /* Held soft while it is only a preview, so the turn reveals something
+     that then resolves rather than snapping in fully formed. */
+  filter: blur(9px);
 }
 
 .underInert {
   pointer-events: none;
   user-select: none;
+}
+
+/*
+  It is a still preview, so nothing in it should be animating: a looping
+  animation under a blur forces the filter to re-render every frame for
+  something nobody can read. Snapping durations to zero lands every
+  entrance on its final state at once.
+*/
+.underInert *,
+.underInert *::before,
+.underInert *::after {
+  animation-duration: 0s !important;
+  animation-delay: 0s !important;
+  transition: none !important;
+}
+
+/* Picks up where the preview left off and comes into focus. */
+.sheetArriving {
+  animation: comeIntoFocus 820ms var(--ease-out) both;
+}
+
+@keyframes comeIntoFocus {
+  from {
+    filter: blur(9px);
+    opacity: 0.72;
+  }
+  to {
+    filter: blur(0);
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .under {
+    filter: none;
+  }
+
+  .sheetArriving {
+    animation: none;
+  }
 }
 
 /* Shadow the lifted flap casts onto the page underneath. Clipped to the

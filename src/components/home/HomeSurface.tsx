@@ -28,34 +28,16 @@ export default function HomeSurface() {
             delay={60}
             href={featured.href}
             locked={featured.locked}
+            caption={featured.caption}
+            metric={featured.metric}
           >
             <span className={styles.featuredArt}>
               <span className={styles.featuredGlow} />
               <span className={styles.featuredDither} />
               <span className={`${styles.featuredBar} ${styles.featuredBarTop}`} />
               <span className={`${styles.featuredBar} ${styles.featuredBarBottom}`} />
-              <span className={styles.featuredCopy}>
-                <span className={styles.featuredTitle}>
-                  The world&rsquo;s
-                  <br />
-                  most powerful search
-                </span>
-                <span className={styles.featuredMark}>
-                  <svg width="13" height="13" viewBox="0 0 13 13" aria-hidden="true">
-                    <rect
-                      x="0.6"
-                      y="0.6"
-                      width="11.8"
-                      height="11.8"
-                      rx="2"
-                      stroke="currentColor"
-                      strokeWidth="1.2"
-                      fill="none"
-                    />
-                    <path d="M4 4h5M4 6.5h5M4 9h3" stroke="currentColor" strokeWidth="1.2" />
-                  </svg>
-                  exa
-                </span>
+              <span className={`${styles.featuredLabel} bit`}>
+                {featured.title}
               </span>
             </span>
           </Card>
