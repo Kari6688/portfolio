@@ -289,7 +289,7 @@
 .quote {
   position: relative;
   padding-left: 22px;
-  border-left: 2px solid var(--muted-3);
+  border-left: 2px solid var(--blue);
   font-size: clamp(18px, 1.4vw, 21px);
   line-height: 1.4;
   font-weight: 500;
@@ -306,7 +306,7 @@
 
 .calloutIcon {
   flex: none;
-  color: var(--ink);
+  color: var(--blue);
   font-size: 15px;
   line-height: 1.4;
 }
@@ -404,7 +404,7 @@
 }
 
 .step:hover {
-  background: var(--ink);
+  background: var(--blue);
   color: #fff;
   transform: translateY(-2px);
 }
@@ -458,7 +458,7 @@
 }
 
 .finding:hover {
-  border-color: var(--muted-3);
+  border-color: var(--blue);
 }
 
 .findingTitle {
@@ -556,7 +556,7 @@
 }
 
 .nextStudy:hover .nextLabel {
-  color: var(--ink);
+  color: var(--blue);
 }
 
 .nextTitle {
@@ -578,79 +578,6 @@
 
 .footEnd {
   flex: none;
-}
-
-@media (max-width: 900px) {
-  .body {
-    grid-template-columns: minmax(0, 1fr);
-    padding: 34px 20px 90px;
-    gap: 34px;
-  }
-
-  /* The three-column grid is gone here, so both children have to come back
-     to column one or they land in an implicit second column and the text
-     gets squeezed into whatever is left. */
-  .rail,
-  .content {
-    grid-column: 1;
-  }
-
-  .rail {
-    position: static;
-    width: auto;
-    padding-right: 0;
-    padding-bottom: 8px;
-    border-bottom: 1px solid var(--chip-line);
-  }
-
-  .foot {
-    grid-template-columns: minmax(0, 1fr);
-    padding-inline: 20px;
-  }
-
-  .footInner {
-    grid-column: 1;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 28px;
-  }
-
-  .content {
-    max-width: none;
-  }
-
-  .meta {
-    gap: 22px 32px;
-  }
-
-  .railNav {
-    flex-direction: row;
-    flex-wrap: wrap;
-    gap: 12px 20px;
-  }
-
-  .content {
-    gap: 92px;
-  }
-
-  .facts {
-    grid-template-columns: 1fr;
-    gap: 4px 0;
-  }
-
-  .factRow {
-    display: block;
-    padding-block: 8px;
-  }
-
-  .titleBlock,
-  .foot {
-    padding-inline: 20px;
-  }
-
-  .figureRow3 {
-    grid-template-columns: 1fr;
-  }
 }
 
 /* -------------------------------------------------------------- rules */
@@ -687,21 +614,87 @@
 }
 
 /* ---------------------------------------------------------- narrow */
-@media (max-width: 1200px) and (min-width: 901px) {
+/*
+  The rail stays a stacked vertical column, sticky and scroll-spying, all
+  the way down to tablet — it only stops being a rail when there is no
+  longer room beside the text. Below that it goes entirely rather than
+  folding into a wrapped row, which read as a second navigation.
+*/
+@media (max-width: 1200px) and (min-width: 768px) {
   .body {
-    grid-template-columns: minmax(150px, 240px) minmax(0, var(--col));
+    grid-template-columns: minmax(140px, 200px) minmax(0, var(--col));
     justify-content: center;
-    column-gap: clamp(24px, 3vw, 48px);
+    column-gap: clamp(28px, 4vw, 64px);
     padding-inline: clamp(20px, 4vw, 40px);
   }
 
   .rail {
     grid-column: 1;
     justify-self: start;
+    width: auto;
     padding-right: 0;
   }
 
   .content {
     grid-column: 2;
+  }
+
+  .foot {
+    grid-template-columns: minmax(140px, 200px) minmax(0, var(--col));
+    justify-content: center;
+    column-gap: clamp(28px, 4vw, 64px);
+    padding-inline: clamp(20px, 4vw, 40px);
+  }
+}
+
+/* -------------------------------------------------------- phone */
+@media (max-width: 767px) {
+  .body {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 28px 20px 88px;
+    gap: 0;
+  }
+
+  /* No room beside the text, and a wrapped row of section links reads as a
+     second nav competing with the bar above it. */
+  .rail {
+    display: none;
+  }
+
+  .content {
+    grid-column: 1;
+    max-width: none;
+    gap: 84px;
+  }
+
+  .meta {
+    gap: 20px 28px;
+    margin-bottom: -40px;
+  }
+
+  .foot {
+    grid-template-columns: minmax(0, 1fr);
+    padding-inline: 20px;
+  }
+
+  .footInner {
+    grid-column: 1;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 28px;
+  }
+
+  .facts {
+    grid-template-columns: 1fr;
+    gap: 4px 0;
+  }
+
+  .factRow {
+    display: block;
+    padding-block: 8px;
+  }
+
+  .figureRow3 {
+    grid-template-columns: 1fr;
   }
 }
