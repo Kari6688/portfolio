@@ -137,7 +137,10 @@ export default function PeelStage({
   }, []);
 
   /* --------------------------------------------------- size + listeners */
-  useEffect(() => {
+  /* Layout effect, not effect: the first paint has to already carry the
+     real fold geometry, or the frame renders whatever the CSS defaults
+     happen to be before any of this runs. */
+  useIsoLayoutEffect(() => {
     const el = stageRef.current;
     if (!el) return;
 
