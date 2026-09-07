@@ -123,9 +123,16 @@
     drop-shadow(-2px 2px 3px rgba(30, 28, 38, 0.12));
 }
 
+/*
+  Empty until the geometry is computed. Without this the flap is a
+  full-viewport opaque sheet of paper sitting above the page, and it paints
+  that way for every frame before the first clip lands — which is exactly
+  what the flash was.
+*/
 .flap {
   position: absolute;
   inset: 0;
+  clip-path: polygon(0 0, 0 0, 0 0);
 }
 
 /* Back of the sheet: paper colour, then fibre, then the light raking
