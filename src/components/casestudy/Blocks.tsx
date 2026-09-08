@@ -82,7 +82,14 @@ export default function Blocks({ blocks }: { blocks: Block[] }) {
           case "list":
             return (
               <Reveal key={key}>
-                <ul className={styles.list}>
+                <ul
+                  className={styles.list}
+                  style={
+                    {
+                      ["--list-n" as string]: String(Math.min(block.items.length, 4)),
+                    } as object
+                  }
+                >
                   {block.items.map((item, j) => (
                     <li className={styles.listItem} key={item.title}>
                       <span className={styles.listIndex} aria-hidden="true">
