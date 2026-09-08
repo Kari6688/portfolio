@@ -38,7 +38,15 @@
   display: flex;
   align-items: flex-end;
   gap: 16px;
-  padding: 40px var(--gutter) 8px;
+  /*
+    overflow-x: auto forces overflow-y to compute to auto as well — one axis
+    cannot scroll while the other stays visible — so this box clips
+    vertically. The bottom padding is the room the hover shadow and the
+    caption need to live inside it; the negative margin takes that room back
+    out of the layout so the run stays where it was.
+  */
+  padding: 40px var(--gutter) 64px;
+  margin-bottom: -56px;
   overflow-x: auto;
   overscroll-behavior-x: contain;
   scroll-snap-type: x proximity;
@@ -91,7 +99,7 @@
 
 .gallery:not(.galleryDragging) .piece:hover {
   transform: translateY(-10px);
-  box-shadow: 0 24px 48px -22px rgba(20, 18, 40, 0.4);
+  box-shadow: 0 24px 48px -22px rgba(20, 18, 40, 0.2);
 }
 
 .pieceMeta {
