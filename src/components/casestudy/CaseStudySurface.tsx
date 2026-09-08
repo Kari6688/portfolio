@@ -1,5 +1,4 @@
 import Link from "next/link";
-import Colophon from "@/components/shell/Colophon";
 import Reveal from "@/components/Reveal";
 import type { CaseStudy } from "@/data/case-studies/types";
 import Blocks from "./Blocks";
@@ -99,10 +98,6 @@ export default function CaseStudySurface({
               →
             </span>
           </Link>
-
-          <div className={styles.footEnd}>
-            <Colophon />
-          </div>
         </div>
       </div>
     </article>
