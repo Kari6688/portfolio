@@ -1,14 +1,13 @@
 "use client";
 
-import { useRef, useState, type MouseEvent } from "react";
-import CursorFollow from "@/components/ui/CursorFollow";
+import { useState, type MouseEvent } from "react";
 import Pill from "@/components/ui/Pill";
 import styles from "./shell.module.css";
 
 type Props = {
   label: string;
   href: string;
-  /** Copy for the badge that rides the pointer. */
+  /** Copy for the badge that names the action. */
   cta: string;
   /**
    * When set, the link copies this instead of navigating. The href stays a
@@ -26,9 +25,14 @@ const DONE_MS = 1500;
  * A contact link that names its own action on hover, using the same badge
  * the cards and the page-turn corner use. "Resume" does not say what will
  * happen when you click it; "Download" does.
+ *
+ * The badge is parked just past the label rather than riding the pointer.
+ * Those surfaces are large enough for a badge to roam across; a nav link
+ * is the width of its own word, so following would only jitter it — and a
+ * pointer-anchored badge cannot hold an even gap when both the word and
+ * the label it carries change length.
  */
 export default function ContactLink({ label, href, cta, copy, download }: Props) {
-  const ref = useRef<HTMLSpanElement>(null);
   const [done, setDone] = useState(false);
   const external = href.startsWith("http");
 
@@ -50,7 +54,7 @@ export default function ContactLink({ label, href, cta, copy, download }: Props)
   };
 
   return (
-    <span className={styles.contactItem} ref={ref}>
+    <span className={styles.contactItem}>
       <a
         href={href}
         className={styles.navItem}
@@ -63,15 +67,9 @@ export default function ContactLink({ label, href, cta, copy, download }: Props)
         {label}
       </a>
 
-      <CursorFollow
-        containerRef={ref}
-        className={styles.contactFollow}
-        /* Beside the link, not above it — the contact list is tight enough
-           that a badge overhead lands on whichever link sits above. */
-        offset={{ x: 96 }}
-      >
+      <span className={styles.contactCta} aria-hidden="true">
         <Pill arrow={!copy}>{done ? "Copied" : cta}</Pill>
-      </CursorFollow>
+      </span>
     </span>
   );
 }

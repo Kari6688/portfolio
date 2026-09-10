@@ -36,9 +36,14 @@ type Props = {
 
 const COMMIT_RATIO = 0.42;
 
-/* The --ease-in-out token. The turn leans in, carries through the middle
-   and sets down — a page being thrown over, rather than easing to a halt. */
-const EASE_IN_OUT: [number, number, number, number] = [0.65, 0, 0.35, 1];
+/*
+  Leans in, carries through the middle and sets down. Softer on the way out
+  than the --ease-in-out token it started from: at [0.65, 0, 0.35, 1] the
+  turn peaked at 2.9x its average speed and then spent 178ms of a 620ms
+  turn covering the last tenth of the travel, which read as a rush followed
+  by a crawl. This holds the same shape at 2.3x and 158ms.
+*/
+const EASE_IN_OUT: [number, number, number, number] = [0.58, 0, 0.45, 1];
 const TURN_MS = 620;
 
 /*
