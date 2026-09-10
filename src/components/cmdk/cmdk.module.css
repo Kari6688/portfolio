@@ -152,12 +152,15 @@
   color: var(--blue);
 }
 
+/* These cannot be run yet, so they sit a step back from the live rows —
+   light enough to read as unavailable before you try one. */
 .itemSoon {
-  color: var(--muted);
+  color: var(--muted-3);
   cursor: default;
 }
 
-.itemSoon .itemElbow {
+.itemSoon .itemElbow,
+.itemSoon .itemKey {
   color: var(--muted-3);
 }
 

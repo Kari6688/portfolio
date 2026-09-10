@@ -136,6 +136,20 @@
   margin-top: 9px;
 }
 
+/* Anchors the badge that rides the pointer across the link. */
+.contactItem {
+  position: relative;
+  display: inline-block;
+}
+
+/* With no pointer there is nothing to ride, and a badge pinned to the
+   corner of a nav link just covers it. */
+@media (hover: none) {
+  .contactFollow {
+    display: none;
+  }
+}
+
 /* ----------------------------------------------------------- back button */
 .back {
   display: inline-flex;

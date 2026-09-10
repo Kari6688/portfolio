@@ -16,10 +16,17 @@ export default function CursorFollow({
   containerRef,
   children,
   className = "",
+  offset,
 }: {
   containerRef: RefObject<HTMLElement | null>;
   children: ReactNode;
   className?: string;
+  /**
+   * Nudge off the pointer, in px. On a large target the badge can sit
+   * under the cursor; on a small one — a nav link the width of its word —
+   * it would cover the thing it is naming, so it steps aside instead.
+   */
+  offset?: { x?: number; y?: number };
 }) {
   const x = useMotionValue(0);
   const y = useMotionValue(0);
@@ -70,7 +77,20 @@ export default function CursorFollow({
       style={{ x: sx, y: sy }}
       aria-hidden="true"
     >
-      <span className={styles.inner}>{children}</span>
+      <span
+        className={styles.inner}
+        style={
+          offset
+            ? {
+                transform: `translate(calc(-50% + ${offset.x ?? 0}px), calc(-50% + ${
+                  offset.y ?? 0
+                }px))`,
+              }
+            : undefined
+        }
+      >
+        {children}
+      </span>
     </motion.span>
   );
 }

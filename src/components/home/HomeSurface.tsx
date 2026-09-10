@@ -9,8 +9,8 @@ import styles from "./home.module.css";
 
 /**
  * The homepage composition from Figma node 410:608 — one large featured
- * card in the centre, two wide case study cards down the right, three
- * small cards underneath, and the display headline anchored bottom-left.
+ * card in the centre, two wide case study cards down the right, and three
+ * small cards underneath.
  */
 export default function HomeSurface() {
   return (
@@ -25,71 +25,66 @@ export default function HomeSurface() {
           </div>
         </div>
 
-        <div className={`${styles.column} ${styles.centre}`}>
-          <Card
-            variant={styles.featured}
-            title={featured.title}
-            delay={150}
-            href={featured.href}
-            locked={featured.locked}
-            caption={featured.caption}
-            metric={featured.metric}
-          >
-            <span className={styles.featuredArt}>
-              <span className={styles.featuredGlow} />
-              <span className={styles.featuredDither} />
-              <span className={`${styles.featuredBar} ${styles.featuredBarTop}`} />
-              <span className={`${styles.featuredBar} ${styles.featuredBarBottom}`} />
-              <span className={`${styles.featuredLabel} bit`}>
-                {featured.title}
+        <div className={styles.cards}>
+          <div className={`${styles.column} ${styles.centre}`}>
+            <Card
+              variant={styles.featured}
+              title={featured.title}
+              delay={150}
+              href={featured.href}
+              locked={featured.locked}
+              caption={featured.caption}
+              metric={featured.metric}
+            >
+              <span className={styles.featuredArt}>
+                <span className={styles.featuredGlow} />
+                <span className={styles.featuredDither} />
+                <span className={`${styles.featuredBar} ${styles.featuredBarTop}`} />
+                <span className={`${styles.featuredBar} ${styles.featuredBarBottom}`} />
+                <span className={`${styles.featuredLabel} bit`}>
+                  {featured.title}
+                </span>
               </span>
-            </span>
-          </Card>
+            </Card>
 
-          <div className={styles.smallRow}>
-            {personal.map((item, i) => (
+            <div className={styles.smallRow}>
+              {personal.map((item, i) => (
+                <Card
+                  key={item.slug}
+                  variant={styles.small}
+                  title={item.title}
+                  href={item.href}
+                  kind="personal"
+                  delay={330 + i * 55}
+                >
+                  <span className={`${styles.cardLabel} bit`}>{item.caption}</span>
+                </Card>
+              ))}
+            </div>
+          </div>
+
+          <div className={`${styles.column} ${styles.right}`}>
+            {work.map((item, i) => (
               <Card
                 key={item.slug}
-                variant={styles.small}
+                variant={styles.wide}
                 title={item.title}
                 href={item.href}
-                kind="personal"
-                delay={330 + i * 55}
-              >
-                <span className={`${styles.cardLabel} bit`}>{item.caption}</span>
-              </Card>
+                caption={item.caption}
+                metric={item.metric}
+                locked={item.locked}
+                delay={210 + i * 60}
+              />
             ))}
           </div>
-        </div>
-
-        <div className={`${styles.column} ${styles.right}`}>
-          {work.map((item, i) => (
-            <Card
-              key={item.slug}
-              variant={styles.wide}
-              title={item.title}
-              href={item.href}
-              caption={item.caption}
-              metric={item.metric}
-              locked={item.locked}
-              delay={210 + i * 60}
-            />
-          ))}
         </div>
       </div>
 
       <div className={styles.footer}>
-        <h1 className={`${styles.headline} display`}>
-          {site.headline.map((line, i) => (
-            <span className={styles.headlineLine} key={line}>
-              <span
-                className={styles.headlineInner}
-                style={{ ["--d" as string]: `${470 + i * 70}ms` }}
-              >
-                {line}
-              </span>
-            </span>
-          ))}
+        {/* The display headline is out for now. The page still needs one
+            heading for its outline, so the name carries it unseen. */}
+        <h1 className="visually-hidden">
+          {site.name} — {site.role[0]}
         </h1>
 
         <div

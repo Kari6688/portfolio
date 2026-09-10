@@ -12,16 +12,35 @@
   overflow: hidden;
   max-width: 1512px;
   margin-inline: auto;
-  padding: clamp(18px, 3.7vh, 32px) clamp(20px, 6.4vw, 97px)
-    clamp(16px, 3.2vh, 28px) var(--gutter);
+  /*
+    Symmetric side padding. The wider right margin was there to balance the
+    headline anchored to the left gutter; with that gone it only pulled the
+    card group off the page's centre line.
+  */
+  padding: clamp(18px, 3.7vh, 32px) var(--gutter) clamp(16px, 3.2vh, 28px);
 }
 
+/*
+  Rail, then the work. With the display headline gone the rail's old 412fr
+  column left a quarter of the page empty on the left and pushed the cards
+  hard against the right edge. The rail now takes only what it needs and
+  the card group is centred, with equal columns either side holding it
+  there — so the whitespace reads as a margin rather than as a gap.
+*/
 .top {
   display: grid;
-  grid-template-columns: minmax(170px, 412fr) minmax(0, 495fr) minmax(0, 462fr);
+  grid-template-columns: minmax(170px, 1fr) minmax(0, 964px) minmax(0, 1fr);
   column-gap: clamp(16px, 1.4vw, 21px);
   align-items: start;
   flex: 1 1 auto;
+  min-height: 0;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: minmax(0, 495fr) minmax(0, 462fr);
+  column-gap: clamp(16px, 1.4vw, 21px);
+  height: 100%;
   min-height: 0;
 }
 
@@ -79,25 +98,20 @@
   padding-top: clamp(20px, 6vh, 52px);
 }
 
-.headline {
-  font-size: clamp(30px, min(4.6vw, 7.2vh), 59.294px);
-  min-width: 0;
-}
 
-.headlineLine {
-  display: block;
-}
-
-.headlineInner {
-  display: block;
-}
-
+/*
+  Column 1 used to be the display headline. With that gone the remaining
+  two name their own columns — otherwise they slide left into 1 and 2 and
+  the chip stops being centred on the page.
+*/
 .footerMid {
+  grid-column: 2;
   justify-self: center;
   padding-bottom: 4px;
 }
 
 .footerEnd {
+  grid-column: 3;
   justify-self: end;
   padding-bottom: 2px;
 }
@@ -416,28 +430,9 @@
   further and holds its blur longer — the largest type on the page is the
   last thing to settle, and it takes its time getting there.
 */
-.headlineInner {
-  display: block;
-  animation: focusInDisplay 1480ms var(--ease-out) both;
-  animation-delay: var(--d, 0ms);
-}
-
-@keyframes focusInDisplay {
-  from {
-    opacity: 0;
-    transform: translateY(28px);
-    filter: blur(18px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-    filter: blur(0);
-  }
-}
 
 @media (prefers-reduced-motion: reduce) {
-  .enter,
-  .headlineInner {
+  .enter {
     animation: none;
   }
 }
@@ -451,8 +446,13 @@
   }
 
   .top {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: minmax(0, 1fr);
     row-gap: 40px;
+  }
+
+  .cards {
+    grid-column: 1 / -1;
+    height: auto;
   }
 
   .rail {
@@ -493,6 +493,11 @@
 
   .top {
     grid-template-columns: 1fr;
+  }
+
+  .cards {
+    grid-template-columns: 1fr;
+    row-gap: 40px;
   }
 
   .rail {
