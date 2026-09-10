@@ -136,16 +136,41 @@
   margin-top: 9px;
 }
 
-/* Anchors the badge that rides the pointer across the link. */
 .contactItem {
   position: relative;
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
 }
 
-/* With no pointer there is nothing to ride, and a badge pinned to the
-   corner of a nav link just covers it. */
+/*
+  Sits a fixed 12px past the label — 100% is the link's own width, since
+  the badge is out of flow and adds nothing to it. Anchoring to the word
+  rather than to the pointer is what keeps that gap even between a short
+  label and a long one.
+*/
+.contactCta {
+  position: absolute;
+  left: calc(100% + 12px);
+  top: 50%;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(-50%) translateX(-5px);
+  transition:
+    opacity 200ms var(--ease-out),
+    transform 280ms var(--ease-out);
+}
+
+.contactItem:hover .contactCta,
+.contactItem:focus-within .contactCta {
+  opacity: 1;
+  transform: translateY(-50%) translateX(0);
+}
+
+/* No hover to reveal it, and a badge parked beside a nav link would sit
+   there permanently. */
 @media (hover: none) {
-  .contactFollow {
+  .contactCta {
     display: none;
   }
 }
