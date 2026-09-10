@@ -36,9 +36,26 @@ type Props = {
 
 const COMMIT_RATIO = 0.42;
 
-/* Same curve as the --ease-out token, so the turn settles like everything
-   else on the site rather than on its own timing. */
-const EASE_OUT: [number, number, number, number] = [0.22, 1, 0.36, 1];
+/* The --ease-in-out token. The turn leans in, carries through the middle
+   and sets down — a page being thrown over, rather than easing to a halt. */
+const EASE_IN_OUT: [number, number, number, number] = [0.65, 0, 0.35, 1];
+const TURN_MS = 620;
+
+/*
+  Focus is the other half of the turn. The sheet you are leaving softens as
+  it lifts and the page underneath sharpens as it is uncovered, so depth
+  reads as depth of field and not only as geometry. Both are driven off the
+  same fold progress, so a slow drag dissolves as slowly as you pull it.
+*/
+const SHEET_BLUR_MAX = 5;
+const UNDER_BLUR_MAX = 9;
+/* Below this the corner is only being hovered or nudged — the page has no
+   business going soft for that. */
+const FOCUS_START = 0.08;
+const FOCUS_SPAN = 0.55;
+
+const focusT = (progress: number) =>
+  Math.max(0, Math.min(1, (progress - FOCUS_START) / FOCUS_SPAN));
 
 /* Server-rendered too, so fall back to useEffect where there is no layout. */
 const useIsoLayoutEffect =
@@ -72,6 +89,9 @@ export default function PeelStage({
 
   const [reduced, setReduced] = useState(false);
   const [committing, setCommitting] = useState(false);
+  /* paint() runs per frame and cannot read state, so the preference is
+     mirrored into a ref and read from there. */
+  const reducedRef = useRef(false);
 
   /* ------------------------------------------------------------- paint */
   const paint = useCallback((t: number) => {
@@ -124,6 +144,24 @@ export default function PeelStage({
         rgba(151,147,142,0.6) ${bEdge}px)`;
     }
 
+    /*
+      Depth of field, tied to the same progress as the geometry: the sheet
+      that is lifting away loses focus, the page being uncovered gains it.
+      Written straight to style rather than through a transition, so the
+      blur tracks the fold frame for frame instead of chasing it.
+    */
+    if (!reducedRef.current) {
+      const focus = focusT(f.progress);
+      if (sheetRef.current) {
+        sheetRef.current.style.filter =
+          focus > 0 ? `blur(${(focus * SHEET_BLUR_MAX).toFixed(2)}px)` : "";
+      }
+      if (underRef.current) {
+        underRef.current.style.filter =
+          `blur(${((1 - focus) * UNDER_BLUR_MAX).toFixed(2)}px)`;
+      }
+    }
+
     if (sheenRef.current) {
       const w1 = Math.min(7, span * 0.07);
       const w2 = Math.min(26, span * 0.2);
@@ -134,6 +172,13 @@ export default function PeelStage({
         rgba(255,255,255,0.1) ${a + w2}px,
         rgba(255,255,255,0) ${a + w3}px)`;
     }
+  }, []);
+
+  /* Set before anything paints: paint() consults this on the first frame. */
+  useIsoLayoutEffect(() => {
+    reducedRef.current = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
   }, []);
 
   /* --------------------------------------------------- size + listeners */
@@ -195,13 +240,16 @@ export default function PeelStage({
     const t = window.setTimeout(() => {
       sheet?.classList.remove(styles.sheetArriving);
       under?.classList.remove(styles.underHidden);
-    }, 880);
+    }, TURN_MS - 40);
     return () => window.clearTimeout(t);
   }, []);
 
   useEffect(() => {
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const sync = () => setReduced(mq.matches);
+    const sync = () => {
+      reducedRef.current = mq.matches;
+      setReduced(mq.matches);
+    };
     sync();
     mq.addEventListener("change", sync);
     return () => mq.removeEventListener("change", sync);
@@ -244,8 +292,8 @@ export default function PeelStage({
       actually changes, so the swap has nothing left to show.
     */
     const run = animate(fold, w + h, {
-      duration: 1,
-      ease: EASE_OUT,
+      duration: TURN_MS / 1000,
+      ease: EASE_IN_OUT,
     });
     runRef.current = run;
     void run.then(() => {

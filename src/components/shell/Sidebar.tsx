@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { site } from "@/data/site";
+import ContactLink from "./ContactLink";
 import Corner from "./Corner";
 import styles from "./shell.module.css";
 
@@ -18,6 +19,16 @@ const PAGES = [
   { label: "About", href: "/about", key: "about" },
   { label: "Kitchen", href: "/kitchen", key: "kitchen" },
 ] as const;
+
+/*
+  Contact links whose label names a thing rather than an action. The badge
+  supplies the verb on hover — the profile links already read as "go here",
+  so they stay plain.
+*/
+const CONTACT_CTA: Record<string, { cta: string; download?: boolean; copy?: boolean }> = {
+  Resume: { cta: "Download", download: true },
+  Email: { cta: "Copy email", copy: true },
+};
 
 export default function Sidebar({ active, branch }: Props) {
   return (
@@ -83,17 +94,29 @@ export default function Sidebar({ active, branch }: Props) {
       <div>
         <p className={styles.contactLabel}>Contact</p>
         <div className={styles.contactList}>
-          {site.links.map((link) => (
-            <a
-              key={link.label}
-              href={link.href}
-              className={styles.navItem}
-              target={link.href.startsWith("http") ? "_blank" : undefined}
-              rel={link.href.startsWith("http") ? "noreferrer" : undefined}
-            >
-              {link.label}
-            </a>
-          ))}
+          {site.links.map((link) => {
+            const cta = CONTACT_CTA[link.label];
+            return cta ? (
+              <ContactLink
+                key={link.label}
+                label={link.label}
+                href={link.href}
+                cta={cta.cta}
+                download={cta.download}
+                copy={cta.copy ? site.email : undefined}
+              />
+            ) : (
+              <a
+                key={link.label}
+                href={link.href}
+                className={styles.navItem}
+                target={link.href.startsWith("http") ? "_blank" : undefined}
+                rel={link.href.startsWith("http") ? "noreferrer" : undefined}
+              >
+                {link.label}
+              </a>
+            );
+          })}
         </div>
       </div>
     </nav>

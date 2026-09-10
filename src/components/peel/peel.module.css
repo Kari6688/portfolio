@@ -4,6 +4,15 @@
   min-height: 100svh;
   isolation: isolate;
   background: var(--paper);
+  /*
+    The flap is a reflection of the folded corner, so its transformed box
+    reaches well past the right edge of the page. Left unclipped that box
+    is real layout overflow and the whole document scrolls sideways into
+    blank paper. `clip` rather than `hidden` because only this axis should
+    be contained — `hidden` would force overflow-y to compute to auto and
+    take the page's own vertical scrolling with it.
+  */
+  overflow-x: clip;
 }
 
 /* ---------------------------------------------- the page being revealed */
@@ -12,8 +21,11 @@
   inset: 0;
   z-index: 0;
   overflow: hidden;
-  /* Held soft while it is only a preview, so the turn reveals something
-     that then resolves rather than snapping in fully formed. */
+  /*
+    The starting value only. Once the stage has measured itself the blur is
+    driven from JS off the fold's own progress, so the page sharpens as it
+    is uncovered rather than sitting at one softness until the turn ends.
+  */
   filter: blur(9px);
 }
 
@@ -36,9 +48,11 @@
   transition: none !important;
 }
 
-/* Picks up where the preview left off and comes into focus. */
+/* Picks up where the preview left off and comes into focus. Paced to the
+   turn that brought us here — a long resolve after a short flip reads as
+   the page hesitating. */
 .sheetArriving {
-  animation: comeIntoFocus 820ms var(--ease-out) both;
+  animation: comeIntoFocus 540ms var(--ease-out) both;
 }
 
 /*
