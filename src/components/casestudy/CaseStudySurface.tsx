@@ -1,4 +1,5 @@
 import Link from "next/link";
+import AutoVideo from "@/components/ui/AutoVideo";
 import Reveal from "@/components/Reveal";
 import type { CaseStudy } from "@/data/case-studies/types";
 import Blocks from "./Blocks";
@@ -30,9 +31,27 @@ export default function CaseStudySurface({
       <TopBar />
 
       <div className={styles.hero}>
-        <div className={`${styles.heroInner} ph`} role="img" aria-label={study.hero.label}>
-          <span className="ph-label bit">{study.hero.label}</span>
-        </div>
+        {study.hero.video ? (
+          /*
+            The footage is a 4:3 composition and the hero band is far wider
+            than that, so it is contained rather than cropped — filling the
+            band would take the tops and bottoms off the screens it shows.
+            The ground is the footage's own colour, which makes the space
+            either side read as the same field rather than as letterboxing.
+          */
+          <div className={`${styles.heroInner} ${styles.heroVideo}`}>
+            <AutoVideo
+              src={study.hero.video.src}
+              poster={study.hero.video.poster}
+              label={study.hero.label}
+              fit="contain"
+            />
+          </div>
+        ) : (
+          <div className={`${styles.heroInner} ph`} role="img" aria-label={study.hero.label}>
+            <span className="ph-label bit">{study.hero.label}</span>
+          </div>
+        )}
       </div>
 
       <div className={styles.body}>

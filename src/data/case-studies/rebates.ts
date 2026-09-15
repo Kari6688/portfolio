@@ -19,7 +19,10 @@ export const rebates: CaseStudy = {
     { label: "Tools", lines: ["Figma", "Claude"] },
   ],
 
-  hero: { label: "Hero — final membership journey" },
+  hero: {
+    label: "Hero — final membership journey",
+    video: { src: "/video/rebates.mp4", poster: "/video/rebates-poster.jpg" },
+  },
 
   sections: [
     {

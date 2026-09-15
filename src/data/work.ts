@@ -12,6 +12,14 @@ export type WorkCard = {
    * instead of offering to open — for client work still under wraps.
    */
   locked?: boolean;
+  /** A short silent loop to run in place of the card's artwork. */
+  video?: { src: string; poster: string };
+  /**
+   * Held back until hover: what the work was, and what it did. The card at
+   * rest is the artwork and its title — this is the second look.
+   */
+  tags?: string[];
+  blurb?: string;
 };
 
 /** The large rectangle in the centre: the lead case study. */
@@ -22,6 +30,9 @@ export const featured: WorkCard = {
   metric: "+27%",
   year: "2025",
   href: "/work/rebates",
+  video: { src: "/video/rebates.mp4", poster: "/video/rebates-poster.jpg" },
+  tags: ["0→1", "Acquisition", "Activation"],
+  blurb: "Payment disputes under 1%, without hiding the membership",
 };
 
 /** The two rectangles down the right: the other case studies. */

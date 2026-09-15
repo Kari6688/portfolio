@@ -34,6 +34,6 @@ export type CaseStudy = {
   title: string;
   standfirst: string;
   meta: { label: string; lines: string[] }[];
-  hero: { label: string };
+  hero: { label: string; video?: { src: string; poster: string } };
   sections: Section[];
 };

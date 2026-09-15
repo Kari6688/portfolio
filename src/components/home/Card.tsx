@@ -20,6 +20,9 @@ type Props = {
   kind?: "case-study" | "personal";
   /** Gated work: the art is frosted and the callout asks for a password. */
   locked?: boolean;
+  /** Revealed on hover, over a scrim: what the work was, and what it did. */
+  tags?: string[];
+  blurb?: string;
 };
 
 export default function Card({
@@ -32,6 +35,8 @@ export default function Card({
   delay = 0,
   kind = "case-study",
   locked = false,
+  tags,
+  blurb,
 }: Props) {
   const ref = useRef<HTMLElement | null>(null);
   const interactive = Boolean(href) || locked;
@@ -42,6 +47,27 @@ export default function Card({
     <span className={styles.cardInner}>
       <span className={styles.cardBody}>
         <span className={styles.cardMedia}>{children}</span>
+
+        {/*
+          The second look. Decorative here — the link already carries the
+          title, and everything this says is said again on the page it
+          opens, so a screen reader gains nothing from reading it twice.
+        */}
+        {tags?.length || blurb ? (
+          <span className={styles.reveal} aria-hidden="true">
+            <span className={styles.revealScrim} />
+            {tags?.length ? (
+              <span className={styles.tagRow}>
+                {tags.map((tag) => (
+                  <span className={`${styles.tag} bit`} key={tag}>
+                    {tag}
+                  </span>
+                ))}
+              </span>
+            ) : null}
+            {blurb ? <span className={styles.blurb}>{blurb}</span> : null}
+          </span>
+        ) : null}
 
         {locked ? (
           <span className={styles.lockVeil}>
