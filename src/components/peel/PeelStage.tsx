@@ -148,9 +148,16 @@ export default function PeelStage({
     hoverScale: [1, 1, 1.08, 0.002],
     /* Base blur of the flap's cast shadow; it still grows with the lift. */
     shadowBlur: [18, 0, 80],
+    /*
+      The step is spelled out because DialKit infers one from the range —
+      10 over a span this wide — and re-registering a panel snaps its value
+      to that grid. Left implicit, 92 and 138 became 90 and 140 the first
+      time the turn re-registered the panel. A pixel is the granularity you
+      want here regardless.
+    */
     corner: {
-      resting: [RESTING_FOLD, 40, 200],
-      hover: [HOVER_FOLD, 60, 280],
+      resting: [RESTING_FOLD, 40, 200, 1],
+      hover: [HOVER_FOLD, 60, 280, 1],
     },
     focus: {
       sheetBlur: [SHEET_BLUR_MAX, 0, 16],
@@ -158,6 +165,18 @@ export default function PeelStage({
       start: [FOCUS_START, 0, 0.4],
       span: [FOCUS_SPAN, 0.1, 1],
     },
+  }, {
+    /*
+      Both routes mount a PeelStage and a committed turn unmounts the one
+      you started from, so the panel has to outlive the component. Left to
+      itself DialKit names the panel after React's useId, marks it
+      throwaway (retainOnUnmount follows whether an id was given) and drops
+      its values on unregister — which meant testing a dial was the one
+      thing guaranteed to reset it. A fixed id keeps a single panel across
+      home and brand; persist carries the numbers across a reload.
+    */
+    id: "page-turn",
+    persist: true,
   });
 
   /* Same trick as the motion preference: paint() and commit() both run
