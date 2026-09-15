@@ -10,6 +10,7 @@ import {
 } from "react";
 import { useRouter } from "next/navigation";
 import { animate, useMotionValue, type AnimationPlaybackControls } from "motion/react";
+import { useDialKit } from "dialkit";
 import Pill from "@/components/ui/Pill";
 import CursorFollow from "@/components/ui/CursorFollow";
 import {
@@ -59,8 +60,8 @@ const UNDER_BLUR_MAX = 9;
 const FOCUS_START = 0.08;
 const FOCUS_SPAN = 0.55;
 
-const focusT = (progress: number) =>
-  Math.max(0, Math.min(1, (progress - FOCUS_START) / FOCUS_SPAN));
+const focusT = (progress: number, start: number, span: number) =>
+  Math.max(0, Math.min(1, (progress - start) / span));
 
 /* Server-rendered too, so fall back to useEffect where there is no layout. */
 const useIsoLayoutEffect =
@@ -97,6 +98,31 @@ export default function PeelStage({
   /* paint() runs per frame and cannot read state, so the preference is
      mirrored into a ref and read from there. */
   const reducedRef = useRef(false);
+
+  /*
+    The numbers behind the turn, exposed as live controls. Every default
+    here is the constant it replaces, so the turn is unchanged until a dial
+    is actually moved.
+  */
+  const dials = useDialKit("Page turn", {
+    duration: [TURN_MS, 200, 1400],
+    corner: {
+      resting: [RESTING_FOLD, 40, 200],
+      hover: [HOVER_FOLD, 60, 280],
+    },
+    focus: {
+      sheetBlur: [SHEET_BLUR_MAX, 0, 16],
+      underBlur: [UNDER_BLUR_MAX, 0, 24],
+      start: [FOCUS_START, 0, 0.4],
+      span: [FOCUS_SPAN, 0.1, 1],
+    },
+  });
+
+  /* Same trick as the motion preference: paint() and commit() both run
+     outside React's render, so the current values are mirrored into a ref
+     they can read without being rebuilt on every dial change. */
+  const tuning = useRef(dials);
+  tuning.current = dials;
 
   /* ------------------------------------------------------------- paint */
   const paint = useCallback((t: number) => {
@@ -156,14 +182,15 @@ export default function PeelStage({
       blur tracks the fold frame for frame instead of chasing it.
     */
     if (!reducedRef.current) {
-      const focus = focusT(f.progress);
+      const { focus: fx } = tuning.current;
+      const focus = focusT(f.progress, fx.start, fx.span);
       if (sheetRef.current) {
         sheetRef.current.style.filter =
-          focus > 0 ? `blur(${(focus * SHEET_BLUR_MAX).toFixed(2)}px)` : "";
+          focus > 0 ? `blur(${(focus * fx.sheetBlur).toFixed(2)}px)` : "";
       }
       if (underRef.current) {
         underRef.current.style.filter =
-          `blur(${((1 - focus) * UNDER_BLUR_MAX).toFixed(2)}px)`;
+          `blur(${((1 - focus) * fx.underBlur).toFixed(2)}px)`;
       }
     }
 
@@ -245,7 +272,7 @@ export default function PeelStage({
     const t = window.setTimeout(() => {
       sheet?.classList.remove(styles.sheetArriving);
       under?.classList.remove(styles.underHidden);
-    }, TURN_MS - 40);
+    }, tuning.current.duration - 40);
     return () => window.clearTimeout(t);
   }, []);
 
@@ -259,6 +286,14 @@ export default function PeelStage({
     mq.addEventListener("change", sync);
     return () => mq.removeEventListener("change", sync);
   }, []);
+
+  /* The resting fold is what the corner looks like when nobody is touching
+     it, so that dial has to show its work straight away rather than waiting
+     for the next hover to read it. */
+  useEffect(() => {
+    if (draggingRef.current || committedRef.current || reduced) return;
+    fold.set(dials.corner.resting);
+  }, [dials.corner.resting, fold, reduced]);
 
   const stop = () => {
     runRef.current?.stop();
@@ -297,7 +332,7 @@ export default function PeelStage({
       actually changes, so the swap has nothing left to show.
     */
     const run = animate(fold, w + h, {
-      duration: TURN_MS / 1000,
+      duration: tuning.current.duration / 1000,
       ease: EASE_IN_OUT,
     });
     runRef.current = run;
@@ -345,7 +380,7 @@ export default function PeelStage({
     }
     const { w, h } = sizeRef.current;
     if (fold.get() > (w + h) * COMMIT_RATIO) commit();
-    else springTo(RESTING_FOLD, { stiffness: 190, damping: 22 });
+    else springTo(dials.corner.resting, { stiffness: 190, damping: 22 });
   };
 
   const onEnter = () => {
@@ -353,12 +388,12 @@ export default function PeelStage({
     // warm the destination while the corner is being considered
     router.prefetch(href);
     if (draggingRef.current || reduced) return;
-    springTo(HOVER_FOLD, { stiffness: 260, damping: 30 });
+    springTo(dials.corner.hover, { stiffness: 260, damping: 30 });
   };
 
   const onLeave = () => {
     if (draggingRef.current || committedRef.current || reduced) return;
-    springTo(RESTING_FOLD, { stiffness: 200, damping: 26 });
+    springTo(dials.corner.resting, { stiffness: 200, damping: 26 });
   };
 
   return (
