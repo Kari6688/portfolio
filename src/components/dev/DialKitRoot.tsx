@@ -14,5 +14,13 @@ import "dialkit/styles.css";
  * needing the layout to know that. Pass productionEnabled to override.
  */
 export default function DialKitRoot() {
-  return <DialRoot position="bottom-right" theme="light" />;
+  /*
+    Bottom-LEFT, deliberately. The panel is position:fixed at z-index 9999
+    and grows to ~280x900 once its folders are open, so anchored on the
+    right it covered x 1216-1496 / y 30-934 — straight over the page-turn
+    corner at 1192-1512 / 0-96. The one interaction these controls exist to
+    tune was the one thing you could no longer reach. The left edge only
+    holds the nav, which closing the panel gets you back.
+  */
+  return <DialRoot position="bottom-left" theme="light" />;
 }
