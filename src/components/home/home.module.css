@@ -462,6 +462,17 @@
   animation-delay: var(--d, 0ms);
 }
 
+/*
+  Arrived from a page turn: the sheet resolves as one piece, so the per
+  element reveal is off rather than rushed. `animation: none` leaves each
+  element on its own base style, which is already the reveal's end state,
+  and because the stage carries [data-arrived] for the life of the mount
+  there is no later moment when the timing comes back and replays.
+*/
+[data-arrived] .enter {
+  animation: none;
+}
+
 @keyframes focusIn {
   from {
     opacity: 0;

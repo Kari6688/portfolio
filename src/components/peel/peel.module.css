@@ -56,17 +56,21 @@
 }
 
 /*
-  Arriving from a turn, the sheet resolves as one piece — so the page's own
-  load reveal must not also run underneath it, or every element blurs in a
-  second time inside a surface that is already blurring. Snapping durations
-  to zero lands them all on their final state at once.
+  Arriving from a turn, the sheet resolves as one piece, so the page's own
+  load reveal must not also run underneath it — every element would blur in
+  a second time inside a surface that is already blurring.
+
+  That used to be done here, by snapping every descendant's duration and
+  delay to zero for the length of the arrival. It could not work: zeroing
+  the timing does not end an animation, it only rushes it, so lifting the
+  override handed each element its real duration back with the clock still
+  running from mount. An element 519ms into a 780ms reveal snapped from
+  opacity 1 back to 0.87 and played the rest again — the flash on arrival.
+
+  The suppression now lives with the reveals themselves, keyed off
+  [data-arrived] on the stage, and is never lifted for that mount. See
+  .enter in home.module.css and .piece in brand.module.css.
 */
-.sheetArriving *,
-.sheetArriving *::before,
-.sheetArriving *::after {
-  animation-duration: 0s !important;
-  animation-delay: 0s !important;
-}
 
 /* Blur only — any translucency here shows the page we just left. */
 @keyframes comeIntoFocus {

@@ -71,6 +71,12 @@
   animation-delay: var(--d, 0ms);
 }
 
+/* Arrived from a page turn — see the note on .enter in home.module.css.
+   Scoped to the pieces so the lightbox's own scrimIn/panelIn still run. */
+[data-arrived] .piece {
+  animation: none;
+}
+
 .pieceHeld {
   cursor: grabbing;
   z-index: 5;
