@@ -4,7 +4,6 @@ import CmdChip from "@/components/shell/CmdChip";
 import Colophon from "@/components/shell/Colophon";
 import { site } from "@/data/site";
 import { featured, personal, work } from "@/data/work";
-import AutoVideo from "@/components/ui/AutoVideo";
 import Card from "./Card";
 import styles from "./home.module.css";
 
@@ -39,18 +38,19 @@ export default function HomeSurface() {
               tags={featured.tags}
               blurb={featured.blurb}
             >
-              {featured.video ? (
+              {featured.image ? (
                 /*
-                  Contained, not cropped. The footage is three screens set
-                  side by side in a 4:3 frame and the card is taller than
-                  it is wide — filling it would cut the outer two in half.
-                  The card's ground is the footage's own colour, so the
-                  band above and below reads as the same field.
+                  Contained, not cropped. The art is three screens set side
+                  by side in a 4:3 frame and the card is taller than it is
+                  wide — filling it would cut the outer two in half. The
+                  card's ground is the art's own colour, so the band above
+                  and below reads as the same field.
                 */
-                <AutoVideo
-                  src={featured.video.src}
-                  poster={featured.video.poster}
-                  fit="contain"
+                /* eslint-disable-next-line @next/next/no-img-element */
+                <img
+                  className={styles.featuredArt}
+                  src={featured.image.src}
+                  alt={featured.image.alt}
                 />
               ) : (
                 <span className={`${styles.featuredLabel} bit`}>

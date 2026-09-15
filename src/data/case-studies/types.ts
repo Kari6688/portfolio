@@ -8,6 +8,24 @@ export type Block =
   | { type: "quote"; body: string }
   | { type: "callout"; icon?: string; title?: string; body: string }
   | { type: "list"; items: { title: string; body?: string }[] }
+  /**
+   * A run of screens with the problem each one carries. Hovering a step
+   * spotlights the region of its screen the problem is about, so the claim
+   * and the evidence for it are never more than a glance apart.
+   */
+  | {
+      type: "journey";
+      caption?: string;
+      steps: {
+        /** Alt text, and the placeholder label until the artwork lands. */
+        label: string;
+        src?: string;
+        /** The region to spotlight, as percentages of the screen. */
+        focus?: { x: number; y: number; w: number; h: number };
+        title: string;
+        body?: string;
+      }[];
+    }
   /** Numbered journey steps, drawn as a connected run. */
   | { type: "steps"; items: string[] }
   | { type: "stats"; items: { value: string; label: string }[] }
@@ -34,6 +52,12 @@ export type CaseStudy = {
   title: string;
   standfirst: string;
   meta: { label: string; lines: string[] }[];
-  hero: { label: string; video?: { src: string; poster: string } };
+  /**
+   * Longer rows that sit under the chip run — the things that do not fit
+   * on one line. These used to open the overview as a separate block; they
+   * belong with the rest of the framing.
+   */
+  metaNotes?: { term: string; detail: string }[];
+  hero: { label: string; image?: string };
   sections: Section[];
 };

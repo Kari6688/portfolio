@@ -1,5 +1,4 @@
 import Link from "next/link";
-import AutoVideo from "@/components/ui/AutoVideo";
 import Reveal from "@/components/Reveal";
 import type { CaseStudy } from "@/data/case-studies/types";
 import Blocks from "./Blocks";
@@ -31,20 +30,20 @@ export default function CaseStudySurface({
       <TopBar />
 
       <div className={styles.hero}>
-        {study.hero.video ? (
+        {study.hero.image ? (
           /*
-            The footage is a 4:3 composition and the hero band is far wider
-            than that, so it is contained rather than cropped — filling the
-            band would take the tops and bottoms off the screens it shows.
-            The ground is the footage's own colour, which makes the space
-            either side read as the same field rather than as letterboxing.
+            The art is a 4:3 composition and the hero band is far wider than
+            that, so it is contained rather than cropped — filling the band
+            would take the tops and bottoms off the screens it shows. The
+            ground is the art's own colour, which makes the space either
+            side read as the same field rather than as letterboxing.
           */
-          <div className={`${styles.heroInner} ${styles.heroVideo}`}>
-            <AutoVideo
-              src={study.hero.video.src}
-              poster={study.hero.video.poster}
-              label={study.hero.label}
-              fit="contain"
+          <div className={`${styles.heroInner} ${styles.heroArt}`}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              className={styles.heroImg}
+              src={study.hero.image}
+              alt={study.hero.label}
             />
           </div>
         ) : (
@@ -60,25 +59,43 @@ export default function CaseStudySurface({
         </div>
 
         <div className={styles.content}>
-          <Reveal className={styles.meta}>
-            {study.meta.map((item) => (
-              <div className={styles.metaItem} key={item.label}>
-                <p className={styles.metaLabel}>{item.label}</p>
-                <p className={`${styles.metaChip} bit bit-16`}>
-                  {item.lines.map((line, i) => (
-                    <span key={line}>
-                      {i > 0 ? (
-                        <span className={styles.metaSep} aria-hidden="true">
-                          ·
-                        </span>
-                      ) : null}
-                      {line}
-                    </span>
-                  ))}
-                </p>
-              </div>
-            ))}
-          </Reveal>
+          {/*
+            Not a Reveal. This sits directly under the hero, so on a short
+            viewport a scroll-triggered reveal leaves the framing of the
+            piece blank until you move — it opens with the page instead.
+          */}
+          <div className={styles.metaBlock}>
+            <div className={styles.meta}>
+              {study.meta.map((item) => (
+                <div className={styles.metaItem} key={item.label}>
+                  <p className={styles.metaLabel}>{item.label}</p>
+                  <p className={`${styles.metaChip} bit bit-16`}>
+                    {item.lines.map((line, i) => (
+                      <span key={line}>
+                        {i > 0 ? (
+                          <span className={styles.metaSep} aria-hidden="true">
+                            ·
+                          </span>
+                        ) : null}
+                        {line}
+                      </span>
+                    ))}
+                  </p>
+                </div>
+              ))}
+            </div>
+
+            {study.metaNotes?.length ? (
+              <dl className={styles.metaNotes}>
+                {study.metaNotes.map((note) => (
+                  <div className={styles.factRow} key={note.term}>
+                    <dt className={styles.factTerm}>{note.term}</dt>
+                    <dd className={styles.factDetail}>{note.detail}</dd>
+                  </div>
+                ))}
+              </dl>
+            ) : null}
+          </div>
 
           {/* The title block opens the overview. */}
           <section className={styles.section} id={overview.id}>

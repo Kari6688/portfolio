@@ -105,6 +105,66 @@ export default function Blocks({ blocks }: { blocks: Block[] }) {
               </Reveal>
             );
 
+          case "journey":
+            return (
+              <Reveal key={key}>
+                <figure className={styles.journey}>
+                  <div className={styles.journeyRow}>
+                    {block.steps.map((step, j) => (
+                      <div className={styles.journeyStep} key={step.title}>
+                        <div className={styles.journeyScreen}>
+                          {step.src ? (
+                            /* eslint-disable-next-line @next/next/no-img-element */
+                            <img
+                              className={styles.journeyArt}
+                              src={step.src}
+                              alt={step.label}
+                              loading="lazy"
+                            />
+                          ) : (
+                            <span className={`${styles.journeyArt} ph`} role="img"
+                                  aria-label={step.label}>
+                              <span className="ph-label bit">{step.label}</span>
+                            </span>
+                          )}
+                          {step.focus ? (
+                            /*
+                              The spotlight is one box: a ring on the region,
+                              and a shadow spread wide enough to wash
+                              everything outside it, clipped by the screen.
+                            */
+                            <span
+                              className={styles.journeyFocus}
+                              aria-hidden="true"
+                              style={{
+                                left: `${step.focus.x}%`,
+                                top: `${step.focus.y}%`,
+                                width: `${step.focus.w}%`,
+                                height: `${step.focus.h}%`,
+                              }}
+                            />
+                          ) : null}
+                        </div>
+
+                        <p className={`${styles.journeyIndex} bit`} aria-hidden="true">
+                          {String(j + 1).padStart(2, "0")}
+                        </p>
+                        <p className={styles.journeyTitle}>{step.title}</p>
+                        {step.body ? (
+                          <p className={styles.journeyBody}>{step.body}</p>
+                        ) : null}
+                      </div>
+                    ))}
+                  </div>
+                  {block.caption ? (
+                    <figcaption className={styles.figureCaption}>
+                      {block.caption}
+                    </figcaption>
+                  ) : null}
+                </figure>
+              </Reveal>
+            );
+
           case "steps":
             return (
               <Reveal key={key}>
