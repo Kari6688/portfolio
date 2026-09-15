@@ -10,7 +10,7 @@ import {
 } from "react";
 import { useRouter } from "next/navigation";
 import { animate, useMotionValue, type AnimationPlaybackControls } from "motion/react";
-import { useDialKit } from "dialkit";
+import { useDialKit, type TransitionConfig } from "dialkit";
 import Pill from "@/components/ui/Pill";
 import CursorFollow from "@/components/ui/CursorFollow";
 import {
@@ -63,6 +63,32 @@ const FOCUS_SPAN = 0.55;
 const focusT = (progress: number, start: number, span: number) =>
   Math.max(0, Math.min(1, (progress - start) / span));
 
+/*
+  DialKit and motion describe a transition slightly differently: DialKit
+  names the tween type "easing" where motion calls it "tween", and a spring
+  given a visualDuration must not also be handed the stiffness it was
+  configured with — motion takes whichever it sees, and passing both makes
+  the dial look broken. This maps one shape onto the other rather than
+  casting between them.
+*/
+function toTransition(t: TransitionConfig) {
+  if (t.type === "spring") {
+    return t.visualDuration !== undefined
+      ? {
+          type: "spring" as const,
+          visualDuration: t.visualDuration,
+          bounce: t.bounce ?? 0,
+        }
+      : {
+          type: "spring" as const,
+          stiffness: t.stiffness ?? 220,
+          damping: t.damping ?? 26,
+          mass: t.mass ?? 0.9,
+        };
+  }
+  return { type: "tween" as const, duration: t.duration, ease: t.ease };
+}
+
 /* Server-rendered too, so fall back to useEffect where there is no layout. */
 const useIsoLayoutEffect =
   typeof window !== "undefined" ? useLayoutEffect : useEffect;
@@ -87,6 +113,10 @@ export default function PeelStage({
   const sheenRef = useRef<HTMLDivElement>(null);
 
   const fold = useMotionValue(RESTING_FOLD);
+  /* Springs on the same config as the fold, so reaching for the corner is
+     one gesture rather than two things happening at once. */
+  const scaleMV = useMotionValue(1);
+  const scaleRunRef = useRef<AnimationPlaybackControls | null>(null);
   const runRef = useRef<AnimationPlaybackControls | null>(null);
   const sizeRef = useRef({ w: 0, h: 0 });
   const draggingRef = useRef(false);
@@ -106,6 +136,18 @@ export default function PeelStage({
   */
   const dials = useDialKit("Page turn", {
     duration: [TURN_MS, 200, 1400],
+    /*
+      One spring for the corner, expressed the way the turn is actually
+      thought about. It replaces four stiffness/damping pairs that only
+      differed by a little; these numbers are the closest equivalent of the
+      old default — stiffness 220, damping 26, mass 0.9 works out to a
+      damping ratio of 0.92, so a bounce of 1 - 0.92, settling in ~0.3s.
+    */
+    spring: { type: "spring", visualDuration: 0.3, bounce: 0.08 },
+    /* The page swells a little as you reach for the corner. 1 is off. */
+    hoverScale: [1, 1, 1.08, 0.002],
+    /* Base blur of the flap's cast shadow; it still grows with the lift. */
+    shadowBlur: [18, 0, 80],
     corner: {
       resting: [RESTING_FOLD, 40, 200],
       hover: [HOVER_FOLD, 60, 280],
@@ -135,12 +177,26 @@ export default function PeelStage({
 
     if (sheetRef.current) sheetRef.current.style.clipPath = f.staticClip;
     if (flapRef.current) flapRef.current.style.clipPath = f.flapClip;
+    /*
+      The scale has to be applied BEFORE the reflection, and about the same
+      origin as the sheet's. Scaling about a point commutes with reflecting
+      in a line — S(R(p)) is the reflection of the scaled sheet in the
+      scaled crease — so composing it this way keeps the flap welded to the
+      crease. Applying it after the reflection would shear the fold open.
+    */
+    const scale = scaleMV.get();
+    if (sheetRef.current) {
+      sheetRef.current.style.transform = scale === 1 ? "" : `scale(${scale})`;
+    }
     if (flapWrapRef.current) {
-      flapWrapRef.current.style.transform = f.flapTransform;
+      flapWrapRef.current.style.transform =
+        scale === 1 ? f.flapTransform : `scale(${scale}) ${f.flapTransform}`;
       // The lifted sheet throws a longer, softer shadow the further it goes.
       const lift = Math.min(1, f.progress * 3);
+      // Growth stays proportional, so the default blur is the old 18 -> 52.
+      const blur = tuning.current.shadowBlur * (1 + lift * 1.889);
       flapWrapRef.current.style.filter =
-        `drop-shadow(${-10 - lift * 26}px ${10 + lift * 20}px ${18 + lift * 34}px rgba(30,28,38,${0.16 + lift * 0.12}))` +
+        `drop-shadow(${-10 - lift * 26}px ${10 + lift * 20}px ${blur.toFixed(1)}px rgba(30,28,38,${0.16 + lift * 0.12}))` +
         ` drop-shadow(-2px 2px 3px rgba(30,28,38,0.12))`;
     }
     /*
@@ -204,7 +260,8 @@ export default function PeelStage({
         rgba(255,255,255,0.1) ${a + w2}px,
         rgba(255,255,255,0) ${a + w3}px)`;
     }
-  }, []);
+    // scaleMV is a stable motion value; named so the dependency rule holds.
+  }, [scaleMV]);
 
   /* Set before anything paints: paint() consults this on the first frame. */
   useIsoLayoutEffect(() => {
@@ -237,6 +294,16 @@ export default function PeelStage({
     const unsub = fold.on("change", paint);
     return () => unsub();
   }, [fold, paint]);
+
+  /* paint() dedupes on the fold value, so a frame where only the scale
+     moved would be dropped — clear the guard before asking for it. */
+  useEffect(() => {
+    const unsub = scaleMV.on("change", () => {
+      lastPaintedRef.current = -1;
+      paint(fold.get());
+    });
+    return () => unsub();
+  }, [scaleMV, fold, paint]);
 
   /*
     Arriving from a turn: the sheet starts as soft as the preview that was
@@ -287,6 +354,12 @@ export default function PeelStage({
     return () => mq.removeEventListener("change", sync);
   }, []);
 
+  /* Both layers scale about the page's top-left so the flap's reflection
+     and the sheet stay in the same coordinate space. */
+  useIsoLayoutEffect(() => {
+    if (sheetRef.current) sheetRef.current.style.transformOrigin = "0 0";
+  }, []);
+
   /* The resting fold is what the corner looks like when nobody is touching
      it, so that dial has to show its work straight away rather than waiting
      for the next hover to read it. */
@@ -300,14 +373,15 @@ export default function PeelStage({
     runRef.current = null;
   };
 
-  const springTo = (target: number, opts?: { stiffness?: number; damping?: number }) => {
+  /* One spring for the corner, straight off the dial. */
+  const springTo = (target: number) => {
     stop();
-    runRef.current = animate(fold, target, {
-      type: "spring",
-      stiffness: opts?.stiffness ?? 220,
-      damping: opts?.damping ?? 26,
-      mass: 0.9,
-    });
+    runRef.current = animate(fold, target, toTransition(tuning.current.spring));
+  };
+
+  const scaleTo = (target: number) => {
+    scaleRunRef.current?.stop();
+    scaleRunRef.current = animate(scaleMV, target, toTransition(tuning.current.spring));
   };
 
   /* ------------------------------------------------------------ commit */
@@ -380,7 +454,7 @@ export default function PeelStage({
     }
     const { w, h } = sizeRef.current;
     if (fold.get() > (w + h) * COMMIT_RATIO) commit();
-    else springTo(dials.corner.resting, { stiffness: 190, damping: 22 });
+    else springTo(dials.corner.resting);
   };
 
   const onEnter = () => {
@@ -388,12 +462,14 @@ export default function PeelStage({
     // warm the destination while the corner is being considered
     router.prefetch(href);
     if (draggingRef.current || reduced) return;
-    springTo(dials.corner.hover, { stiffness: 260, damping: 30 });
+    springTo(dials.corner.hover);
+    scaleTo(dials.hoverScale);
   };
 
   const onLeave = () => {
     if (draggingRef.current || committedRef.current || reduced) return;
-    springTo(dials.corner.resting, { stiffness: 200, damping: 26 });
+    springTo(dials.corner.resting);
+    scaleTo(1);
   };
 
   return (
