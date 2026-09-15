@@ -100,6 +100,18 @@
   border-radius: var(--radius-img);
 }
 
+/*
+  Sampled from what the browser actually paints for the poster frame, not
+  from the source file: the video is tagged limited-range bt709, and a
+  decoder's conversion to RGB lands a couple of levels away from ffmpeg's.
+  Matching the measured value is what keeps the contained frame and the
+  band around it reading as one flat field instead of showing a seam.
+*/
+.heroVideo {
+  background: #f7d6f5;
+  overflow: hidden;
+}
+
 .client {
   color: var(--muted-5);
   margin-bottom: 14px;

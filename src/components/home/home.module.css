@@ -169,6 +169,107 @@
   transform: scale(1.035);
 }
 
+/* --- the second look: tags and a line, on hover ----------------------- */
+/*
+  Everything in here starts a few pixels low and transparent, and comes up
+  together on hover. The scrim leads by a beat so the type never has to
+  read against bare artwork on its way in.
+*/
+.reveal {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.revealScrim {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 420ms var(--ease-out);
+  background:
+    linear-gradient(to top, rgba(255, 255, 255, 0.94) 0%,
+      rgba(255, 255, 255, 0.72) 22%, rgba(255, 255, 255, 0) 46%),
+    /* The tags carry their own ground, so the top only needs enough to
+       separate them from the artwork — not to bleach it. */
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.5) 0%,
+      rgba(255, 255, 255, 0) 17%);
+}
+
+.tagRow {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  right: 10px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.tag {
+  display: inline-block;
+  padding: 4px 9px 3px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid rgba(20, 18, 40, 0.07);
+  color: var(--muted);
+  opacity: 0;
+  transform: translateY(-6px);
+  transition:
+    opacity 320ms var(--ease-out),
+    transform 420ms var(--ease-out);
+}
+
+/* The line sits above the caption, which keeps its place at the bottom. */
+.blurb {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 30px;
+  font-size: 13.5px;
+  line-height: 1.32;
+  letter-spacing: -0.006em;
+  color: var(--ink);
+  text-wrap: pretty;
+  opacity: 0;
+  transform: translateY(7px);
+  transition:
+    opacity 320ms var(--ease-out),
+    transform 460ms var(--ease-out);
+}
+
+.cardLink:hover .revealScrim,
+.cardLink:focus-visible .revealScrim {
+  opacity: 1;
+}
+
+.cardLink:hover .tag,
+.cardLink:focus-visible .tag,
+.cardLink:hover .blurb,
+.cardLink:focus-visible .blurb {
+  opacity: 1;
+  transform: none;
+}
+
+/* Left to right, so the row assembles rather than arriving as a block. */
+.tag:nth-child(2) {
+  transition-delay: 45ms;
+}
+.tag:nth-child(3) {
+  transition-delay: 90ms;
+}
+.blurb {
+  transition-delay: 60ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .revealScrim,
+  .tag,
+  .blurb {
+    transition-duration: 1ms;
+  }
+}
+
 /* --- corner handles: hover only -------------------------------------- */
 .handle {
   position: absolute;
@@ -291,98 +392,35 @@
 }
 
 /* ---------------------------------------------------- featured card */
+/*
+  The card now carries footage rather than a drawn composition. The body
+  takes the footage's own ground colour so the band above and below a
+  contained frame reads as the same field, and the caption goes back to
+  ink — it was white for a card that used to be solid blue.
+*/
+/*
+  Sampled from what the browser actually paints for the poster frame, not
+  from the source file: the video is tagged limited-range bt709, and a
+  decoder's conversion to RGB lands a couple of levels away from ffmpeg's.
+  Matching the measured value is what keeps the contained frame and the
+  band around it reading as one flat field instead of showing a seam.
+*/
 .featured .cardBody {
-  background: var(--blue);
+  background: #f7d6f5;
 }
 
-.featuredArt {
+/* Fallback for a card with no footage: names what belongs in the slot,
+   the way the grey boxes do. */
+.featuredLabel {
   position: absolute;
   inset: 0;
   display: grid;
   place-items: center;
-  overflow: hidden;
-}
-
-.featuredGlow {
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(
-    46% 42% at 50% 50%,
-    rgba(255, 255, 255, 0.18),
-    rgba(255, 255, 255, 0) 70%
-  );
-  animation: breathe 14s var(--ease-in-out) infinite alternate;
-}
-
-@keyframes breathe {
-  from {
-    transform: scale(1);
-    opacity: 0.85;
-  }
-  to {
-    transform: scale(1.12);
-    opacity: 1;
-  }
-}
-
-.featuredDither {
-  position: absolute;
-  inset: 0;
-  opacity: 0.55;
-  background-image: radial-gradient(
-    rgba(255, 255, 255, 0.85) 0.5px,
-    transparent 0.6px
-  );
-  background-size: 4px 4px;
-  -webkit-mask-image: linear-gradient(
-      66deg,
-      transparent 34%,
-      #000 50%,
-      transparent 66%
-    ),
-    linear-gradient(-66deg, transparent 34%, #000 50%, transparent 66%);
-  mask-image: linear-gradient(66deg, transparent 34%, #000 50%, transparent 66%),
-    linear-gradient(-66deg, transparent 34%, #000 50%, transparent 66%);
-  -webkit-mask-composite: source-over;
-  mask-composite: add;
-}
-
-/* Names the artwork that belongs in this slot, as the grey boxes do. */
-.featuredLabel {
-  position: relative;
-  z-index: 1;
-  display: block;
   max-width: 24ch;
+  margin-inline: auto;
   text-align: center;
-  color: rgba(255, 255, 255, 0.72);
+  color: var(--muted);
   padding: 0 32px;
-}
-
-.featured .cardCaption {
-  color: #fff;
-}
-
-.featured .cardLink:hover .cardMetric,
-.cardLink:hover .featured .cardMetric {
-  color: #fff;
-}
-
-.featuredBar {
-  position: absolute;
-  left: 0;
-  right: 0;
-  height: 16%;
-  background: rgba(255, 255, 255, 0.07);
-}
-
-.featuredBarTop {
-  top: 0;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
-}
-
-.featuredBarBottom {
-  bottom: 0;
-  border-top: 1px solid rgba(255, 255, 255, 0.14);
 }
 
 /* --------------------------------------------------------- small cards */
@@ -491,12 +529,18 @@
     padding: 24px 20px;
   }
 
+  /*
+    minmax(0, 1fr), not 1fr: a bare fr track takes its minimum from the
+    content, and the card now holds a video whose intrinsic width is 960px.
+    That min-content floor blew the track out to 768px inside a 350px box —
+    the card ran off the side of the phone and the stage clipped it.
+  */
   .top {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .cards {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     row-gap: 40px;
   }
 

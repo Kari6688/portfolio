@@ -4,6 +4,7 @@ import CmdChip from "@/components/shell/CmdChip";
 import Colophon from "@/components/shell/Colophon";
 import { site } from "@/data/site";
 import { featured, personal, work } from "@/data/work";
+import AutoVideo from "@/components/ui/AutoVideo";
 import Card from "./Card";
 import styles from "./home.module.css";
 
@@ -35,16 +36,27 @@ export default function HomeSurface() {
               locked={featured.locked}
               caption={featured.caption}
               metric={featured.metric}
+              tags={featured.tags}
+              blurb={featured.blurb}
             >
-              <span className={styles.featuredArt}>
-                <span className={styles.featuredGlow} />
-                <span className={styles.featuredDither} />
-                <span className={`${styles.featuredBar} ${styles.featuredBarTop}`} />
-                <span className={`${styles.featuredBar} ${styles.featuredBarBottom}`} />
+              {featured.video ? (
+                /*
+                  Contained, not cropped. The footage is three screens set
+                  side by side in a 4:3 frame and the card is taller than
+                  it is wide — filling it would cut the outer two in half.
+                  The card's ground is the footage's own colour, so the
+                  band above and below reads as the same field.
+                */
+                <AutoVideo
+                  src={featured.video.src}
+                  poster={featured.video.poster}
+                  fit="contain"
+                />
+              ) : (
                 <span className={`${styles.featuredLabel} bit`}>
                   {featured.title}
                 </span>
-              </span>
+              )}
             </Card>
 
             <div className={styles.smallRow}>
