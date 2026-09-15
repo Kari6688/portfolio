@@ -60,25 +60,43 @@ export default function CaseStudySurface({
         </div>
 
         <div className={styles.content}>
-          <Reveal className={styles.meta}>
-            {study.meta.map((item) => (
-              <div className={styles.metaItem} key={item.label}>
-                <p className={styles.metaLabel}>{item.label}</p>
-                <p className={`${styles.metaChip} bit bit-16`}>
-                  {item.lines.map((line, i) => (
-                    <span key={line}>
-                      {i > 0 ? (
-                        <span className={styles.metaSep} aria-hidden="true">
-                          ·
-                        </span>
-                      ) : null}
-                      {line}
-                    </span>
-                  ))}
-                </p>
-              </div>
-            ))}
-          </Reveal>
+          {/*
+            Not a Reveal. This sits directly under the hero, so on a short
+            viewport a scroll-triggered reveal leaves the framing of the
+            piece blank until you move — it opens with the page instead.
+          */}
+          <div className={styles.metaBlock}>
+            <div className={styles.meta}>
+              {study.meta.map((item) => (
+                <div className={styles.metaItem} key={item.label}>
+                  <p className={styles.metaLabel}>{item.label}</p>
+                  <p className={`${styles.metaChip} bit bit-16`}>
+                    {item.lines.map((line, i) => (
+                      <span key={line}>
+                        {i > 0 ? (
+                          <span className={styles.metaSep} aria-hidden="true">
+                            ·
+                          </span>
+                        ) : null}
+                        {line}
+                      </span>
+                    ))}
+                  </p>
+                </div>
+              ))}
+            </div>
+
+            {study.metaNotes?.length ? (
+              <dl className={styles.metaNotes}>
+                {study.metaNotes.map((note) => (
+                  <div className={styles.factRow} key={note.term}>
+                    <dt className={styles.factTerm}>{note.term}</dt>
+                    <dd className={styles.factDetail}>{note.detail}</dd>
+                  </div>
+                ))}
+              </dl>
+            ) : null}
+          </div>
 
           {/* The title block opens the overview. */}
           <section className={styles.section} id={overview.id}>

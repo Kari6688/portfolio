@@ -19,6 +19,23 @@ export const rebates: CaseStudy = {
     { label: "Tools", lines: ["Figma", "Claude"] },
   ],
 
+  metaNotes: [
+    {
+      term: "Scope",
+      detail: "Acquisition, onboarding, payment, and post-signup experience",
+    },
+    {
+      term: "What I owned",
+      detail:
+        "End-to-end product design, experimentation, interaction and visual design, two rapid validation sprints, usability testing, and implementation support",
+    },
+    {
+      term: "Working mode",
+      detail:
+        "0→1 product • rapid validation • acquisition → activation • shipped to production",
+    },
+  ],
+
   hero: {
     label: "Hero — final membership journey",
     video: { src: "/video/rebates.mp4", poster: "/video/rebates-poster.jpg" },
@@ -38,40 +55,14 @@ export const rebates: CaseStudy = {
           body: "A high-converting acquisition funnel was creating the wrong customer expectations. Making it more transparent fixed disputes but nearly halved conversion. The work then became figuring out how to preserve informed intent while removing unnecessary friction.",
         },
         {
-          type: "facts",
-          items: [
-            { term: "Role", detail: "Product Designer" },
-            {
-              term: "Scope",
-              detail: "Acquisition, onboarding, payment, and post-signup experience",
-            },
-            {
-              term: "Team",
-              detail: "Product, Engineering, UXR, Content Design, Design Leadership",
-            },
-            {
-              term: "What I owned",
-              detail:
-                "End-to-end product design, experimentation, interaction and visual design, two rapid validation sprints, usability testing, and implementation support",
-            },
-            {
-              term: "Working mode",
-              detail:
-                "0→1 product • rapid validation • acquisition → activation • shipped to production",
-            },
-          ],
-        },
-        {
           type: "lede",
           body: "The redesign improved trust — and exposed the next problem.",
         },
         {
           type: "stats",
           items: [
-            { value: "~4–5% → under 1%", label: "Payment disputes" },
-            { value: "~70% → ~35%", label: "Trial-to-paid after transparency" },
-            { value: "33% → 52%", label: "Post-signup app opens" },
-            { value: "~$42 → ~$91", label: "Cost per subscriber after transparency" },
+            { value: "4% → under 1%", label: "Membership cancelations" },
+            { value: "33% → 52%", label: "Post-signup app downloads" },
           ],
         },
         {

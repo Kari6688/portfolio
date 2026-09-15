@@ -34,6 +34,12 @@ export type CaseStudy = {
   title: string;
   standfirst: string;
   meta: { label: string; lines: string[] }[];
+  /**
+   * Longer rows that sit under the chip run — the things that do not fit
+   * on one line. These used to open the overview as a separate block; they
+   * belong with the rest of the framing.
+   */
+  metaNotes?: { term: string; detail: string }[];
   hero: { label: string; video?: { src: string; poster: string } };
   sections: Section[];
 };
