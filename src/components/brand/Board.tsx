@@ -182,6 +182,7 @@ export default function Board() {
             <button
               type="button"
               key={piece.label}
+              data-cursor="grab"
               className={`${styles.piece} ${held === i ? styles.pieceHeld : ""}`}
               style={{
                 left: piece.x,

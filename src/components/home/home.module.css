@@ -5,6 +5,16 @@
   the fold.
 */
 .page {
+  /*
+    One gap for every space between two cards — across, down, and between
+    the two columns. They used to be four different clamps (21px across,
+    22px down the centre column, 38px down the right one), which read as
+    the right-hand pair sitting looser than everything else. Width-based
+    rather than height-based so a short window cannot pull the columns out
+    of step with each other again.
+  */
+  --card-gap: clamp(14px, 1.4vw, 21px);
+
   position: relative;
   display: flex;
   flex-direction: column;
@@ -39,7 +49,7 @@
 .cards {
   display: grid;
   grid-template-columns: minmax(0, 495fr) minmax(0, 462fr);
-  column-gap: clamp(16px, 1.4vw, 21px);
+  column-gap: var(--card-gap);
   height: 100%;
   min-height: 0;
 }
@@ -61,11 +71,11 @@
 }
 
 .centre {
-  gap: clamp(10px, 2.5vh, 22px);
+  gap: var(--card-gap);
 }
 
 .right {
-  gap: clamp(14px, 4.4vh, 38px);
+  gap: var(--card-gap);
 }
 
 /* Flex weights are the designed heights, so the proportions hold as the
@@ -80,7 +90,7 @@
   min-height: 0;
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: clamp(10px, 1.4vw, 21px);
+  gap: var(--card-gap);
 }
 
 .wide {
@@ -276,7 +286,13 @@
   width: 9px;
   height: 9px;
   border-radius: 2px;
-  background: var(--blue);
+  /*
+    Ink, not blue. On one hover the card used to show four blue handles, a
+    blue callout and a blue metric all at once, which stopped reading as an
+    accent. The callout is the accent now; the handles are just a selection
+    frame, so they take the page's own ink.
+  */
+  background: var(--ink);
   opacity: 0;
   transform: scale(0.4);
   transition:
@@ -354,7 +370,7 @@
 }
 
 .lockMark {
-  color: var(--blue);
+  color: var(--ink);
 }
 
 .lockCopy {
@@ -381,13 +397,11 @@
 }
 
 .cardMetric {
-  transition:
-    transform 380ms var(--ease-out),
-    color 380ms var(--ease-out);
+  transition: transform 380ms var(--ease-out);
 }
 
+/* The nudge alone. It used to go blue here too — see the note on .handle. */
 .cardLink:hover .cardMetric {
-  color: var(--blue);
   transform: translateX(-2px);
 }
 

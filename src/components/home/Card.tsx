@@ -113,6 +113,7 @@ export default function Card({
       <div
         className={className}
         style={style}
+        data-cursor={callout ? "callout" : undefined}
         ref={ref as React.Ref<HTMLDivElement>}
       >
         {inner}
@@ -130,6 +131,7 @@ export default function Card({
       href={href}
       className={className}
       style={style}
+      data-cursor={callout ? "callout" : undefined}
       aria-label={title}
       ref={ref as React.Ref<HTMLAnchorElement>}
     >

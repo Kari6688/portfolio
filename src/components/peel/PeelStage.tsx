@@ -555,6 +555,7 @@ export default function PeelStage({
       >
         <button
           type="button"
+          data-cursor="grab"
           className={styles.grab}
           onPointerDown={onPointerDown}
           onPointerMove={onPointerMove}

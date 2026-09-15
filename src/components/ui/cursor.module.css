@@ -1,0 +1,108 @@
+/*
+  The custom pointer. Two parts: a dot that sits exactly under the physical
+  cursor, and a ring that trails it. The dot never lags — a primary pointer
+  that arrives late reads as the page being slow rather than as a flourish
+  — so only the ring is sprung.
+*/
+.layer {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 9999;
+  pointer-events: none;
+  /* Composited and out of the way until the pointer actually appears. */
+  opacity: 0;
+  transition: opacity 180ms var(--ease-out);
+}
+
+.layer[data-visible="true"] {
+  opacity: 1;
+}
+
+.dot,
+.ring {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border-radius: 999px;
+  /* Drawn from its own centre, so the transform carries the position only. */
+  margin-top: -50%;
+  margin-left: -50%;
+}
+
+.dot {
+  width: 6px;
+  height: 6px;
+  margin: -3px 0 0 -3px;
+  background: var(--ink);
+}
+
+.ring {
+  width: 30px;
+  height: 30px;
+  margin: -15px 0 0 -15px;
+  border: 1px solid var(--ink);
+  opacity: 0.32;
+  transition:
+    width 260ms var(--ease-out),
+    height 260ms var(--ease-out),
+    margin 260ms var(--ease-out),
+    opacity 260ms var(--ease-out),
+    background-color 260ms var(--ease-out);
+}
+
+/* Over something clickable the ring opens up and the dot holds the point. */
+.layer[data-state="link"] .ring {
+  width: 46px;
+  height: 46px;
+  margin: -23px 0 0 -23px;
+  opacity: 0.5;
+}
+
+/* Over something draggable it closes onto the dot and fills, so the
+   pointer reads as having taken hold of the thing under it. */
+.layer[data-state="grab"] .ring {
+  width: 20px;
+  height: 20px;
+  margin: -10px 0 0 -10px;
+  background: var(--blue-soft);
+  border-color: var(--blue);
+  opacity: 0.8;
+}
+
+.layer[data-state="grabbing"] .ring {
+  width: 14px;
+  height: 14px;
+  margin: -7px 0 0 -7px;
+  background: var(--blue-soft);
+  border-color: var(--blue);
+  opacity: 1;
+}
+
+/*
+  Cards carry their own cursor callout — the "View case study" pill rides
+  the pointer already. Showing a ring inside that would be two badges on
+  one cursor, so the ring stands down and leaves the dot.
+*/
+.layer[data-state="callout"] .ring {
+  width: 0;
+  height: 0;
+  margin: 0;
+  opacity: 0;
+}
+
+/* Over text the native I-beam is doing the work — stand down entirely. */
+.layer[data-state="text"] {
+  opacity: 0;
+}
+
+/*
+  Only the ring's trail is motion; the dot is the pointer itself. With
+  reduced motion the trail is dropped rather than the cursor, so the page
+  still has a pointer to point with.
+*/
+@media (prefers-reduced-motion: reduce) {
+  .ring {
+    transition: opacity 260ms linear;
+  }
+}

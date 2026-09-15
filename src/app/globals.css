@@ -70,6 +70,25 @@ a {
   text-decoration: none;
 }
 
+/*
+  The custom pointer has taken over — see components/ui/Cursor.tsx, which
+  adds this class only once it is actually mounted and the device has a
+  fine pointer. Everything is covered rather than enumerated because the
+  native arrow shows through anywhere a `cursor` was declared, and several
+  components declare their own. Text fields keep theirs: a dot cannot show
+  where a caret will land.
+*/
+.has-custom-cursor,
+.has-custom-cursor * {
+  cursor: none !important;
+}
+
+.has-custom-cursor input,
+.has-custom-cursor textarea,
+.has-custom-cursor [contenteditable="true"] {
+  cursor: auto !important;
+}
+
 :focus-visible {
   outline: 2px solid var(--blue);
   outline-offset: 3px;
