@@ -2,9 +2,10 @@
   position: relative;
   display: flex;
   flex-direction: column;
-  min-height: 100svh;
-  /* the gallery scrolls itself; clip sideways without trapping the page */
-  overflow-x: clip;
+  /* The board fills what is left between the header and the footer, and
+     the page itself does not scroll — it is a canvas, not a document. */
+  height: 100svh;
+  overflow: hidden;
 }
 
 .head {
@@ -26,80 +27,85 @@
   flex-direction: column;
 }
 
-/* --------------------------------------------------------- the gallery */
-.galleryWrap {
+/* ----------------------------------------------------------- the board */
+/*
+  One canvas larger than the window. The space between the pieces pans it;
+  each piece can be picked up and put down somewhere else. Nothing here
+  scrolls — a board that also scrolled the page would fight the drag.
+*/
+.board {
   position: relative;
-  margin-top: auto;
-  /* lands the run's baseline where it sits on the artboard */
-  padding-bottom: clamp(26px, 13vh, 116px);
-}
-
-.gallery {
-  display: flex;
-  align-items: flex-end;
-  gap: 16px;
-  /*
-    overflow-x: auto forces overflow-y to compute to auto as well — one axis
-    cannot scroll while the other stays visible — so this box clips
-    vertically. The bottom padding is the room the hover shadow and the
-    caption need to live inside it; the negative margin takes that room back
-    out of the layout so the run stays where it was.
-  */
-  padding: 40px var(--gutter) 64px;
-  margin-bottom: -56px;
-  overflow-x: auto;
-  overscroll-behavior-x: contain;
-  scroll-snap-type: x proximity;
-  scrollbar-width: none;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+  touch-action: none;
   cursor: grab;
 }
 
-.gallery::-webkit-scrollbar {
-  display: none;
+.boardPanning {
+  cursor: grabbing;
 }
 
-.galleryDragging {
-  cursor: grabbing;
-  scroll-snap-type: none;
+.canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  /* Scaled from its own origin, so pan and scale compose predictably. */
+  transform-origin: 0 0;
+  will-change: transform;
 }
 
 /*
-  The pieces scale with the viewport rather than sitting at a fixed 205px.
-  At the artboard width they land on the designed size; on a large display
-  they grow, so the run keeps overflowing instead of fitting on screen and
-  quietly becoming un-scrollable.
+  The piece's own transform is its drag offset and nothing else, so it can
+  never fight the pointer. The lift on hover lives on the art inside it.
 */
 .piece {
-  position: relative;
-  flex: none;
-  --pw: clamp(170px, 13.5vw, 300px);
-  width: var(--pw);
-  /* designed height, kept in proportion as the width scales */
-  height: calc(var(--h) * var(--pw) / 205);
-  border-radius: var(--radius-img);
-  scroll-snap-align: center;
-  transition:
-    transform 620ms var(--ease-out),
-    box-shadow 620ms var(--ease-out);
-  animation: pieceIn 900ms var(--ease-out) both;
+  position: absolute;
+  display: block;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: left;
+  cursor: grab;
+  animation: pieceIn 760ms var(--ease-out) both;
   animation-delay: var(--d, 0ms);
-  will-change: transform;
+}
+
+.pieceHeld {
+  cursor: grabbing;
+  z-index: 5;
 }
 
 @keyframes pieceIn {
   from {
     opacity: 0;
-    transform: translateY(26px);
+    transform: translate3d(0, 22px, 0);
   }
   to {
     opacity: 1;
-    transform: none;
   }
 }
 
-.gallery:not(.galleryDragging) .piece:hover {
-  transform: translateY(-10px);
-  box-shadow: 0 24px 48px -22px rgba(20, 18, 40, 0.2);
+.pieceArt {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: var(--radius-img);
+  transition:
+    transform 480ms var(--ease-out),
+    box-shadow 480ms var(--ease-out);
+}
+
+.piece:hover .pieceArt,
+.piece:focus-visible .pieceArt {
+  transform: translateY(-6px);
+  box-shadow: 0 24px 48px -22px rgba(20, 18, 40, 0.28);
+}
+
+.pieceHeld .pieceArt {
+  transform: translateY(-8px);
+  box-shadow: 0 30px 60px -24px rgba(20, 18, 40, 0.34);
+  transition: none;
 }
 
 .pieceMeta {
@@ -119,47 +125,197 @@
   pointer-events: none;
 }
 
-.piece:hover .pieceMeta {
+.piece:hover .pieceMeta,
+.piece:focus-visible .pieceMeta {
   opacity: 1;
   transform: none;
-}
-
-/* Soft fade at both ends of the run, as drawn in the Figma. */
-.fade {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  width: clamp(80px, 12.5vw, 190px);
-  pointer-events: none;
-  z-index: 2;
-}
-
-.fadeLeft {
-  left: 0;
-  background: linear-gradient(
-    to right,
-    #fff 12%,
-    rgba(255, 255, 255, 0.86) 42%,
-    rgba(255, 255, 255, 0) 100%
-  );
-}
-
-.fadeRight {
-  right: 0;
-  background: linear-gradient(
-    to left,
-    #fff 12%,
-    rgba(255, 255, 255, 0.86) 42%,
-    rgba(255, 255, 255, 0) 100%
-  );
 }
 
 .hint {
   position: absolute;
   left: var(--gutter);
-  bottom: 4px;
+  bottom: 14px;
   z-index: 3;
   color: var(--muted-2);
+  pointer-events: none;
+}
+
+/* ------------------------------------------------------- opened piece */
+.scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  padding: clamp(16px, 4vw, 48px);
+  background: rgba(244, 243, 241, 0.72);
+  backdrop-filter: blur(10px);
+  animation: scrimIn 260ms var(--ease-out) both;
+}
+
+@keyframes scrimIn {
+  from {
+    opacity: 0;
+  }
+}
+
+.panel {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(280px, 0.85fr);
+  gap: clamp(24px, 3vw, 48px);
+  align-items: stretch;
+  width: min(1040px, 100%);
+  max-height: min(84svh, 720px);
+  padding: clamp(20px, 2.4vw, 34px);
+  border-radius: 14px;
+  background: var(--paper);
+  box-shadow: 0 40px 90px -40px rgba(20, 18, 40, 0.4);
+  animation: panelIn 380ms var(--ease-out) both;
+}
+
+@keyframes panelIn {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.985);
+  }
+}
+
+.panel:focus-visible {
+  outline: none;
+}
+
+.panelArt {
+  align-self: center;
+  width: 100%;
+  aspect-ratio: var(--ratio, 4 / 3);
+  max-height: min(70svh, 620px);
+  border-radius: 10px;
+}
+
+/* Starts level with the top of the artwork rather than floating in the
+   middle of it — the copy is a caption, not a second centred object. */
+.panelCopy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  min-height: 0;
+  padding-top: 4px;
+  padding-right: 44px;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+.panelCopy::-webkit-scrollbar {
+  display: none;
+}
+
+.panelCount {
+  color: var(--muted-3);
+  margin-bottom: 18px;
+}
+
+.panelTitle {
+  font-family: var(--font-display);
+  font-size: clamp(26px, 2.5vw, 34px);
+  line-height: 1.06;
+  letter-spacing: -0.015em;
+}
+
+.panelNote {
+  margin-top: 10px;
+  color: var(--muted);
+}
+
+.panelBlurb {
+  margin-top: 18px;
+  font-size: 15.5px;
+  line-height: 1.58;
+  color: var(--muted-5);
+  text-wrap: pretty;
+}
+
+.panelNav {
+  display: flex;
+  gap: 8px;
+  margin-top: 28px;
+}
+
+.navBtn,
+.closeBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border: 1px solid var(--chip-line);
+  border-radius: 50%;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 15px;
+  cursor: pointer;
+  transition:
+    background 260ms var(--ease-out),
+    border-color 260ms var(--ease-out),
+    transform 260ms var(--ease-out);
+}
+
+.navBtn:hover,
+.closeBtn:hover {
+  background: var(--blue);
+  border-color: var(--blue);
+  color: #fff;
+}
+
+.navBtn:active,
+.closeBtn:active {
+  transform: scale(0.94);
+}
+
+.closeBtn {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 1;
+}
+
+/* No room for two columns — the artwork goes on top and the copy under it. */
+@media (max-width: 720px) {
+  .panel {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+    max-height: 88svh;
+    overflow-y: auto;
+  }
+
+  .panelArt {
+    max-height: 42svh;
+  }
+
+  .panelCopy {
+    padding-right: 0;
+    overflow: visible;
+  }
+
+  .panelTitle {
+    font-size: 24px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .piece,
+  .scrim,
+  .panel {
+    animation: none;
+  }
+
+  .pieceArt,
+  .pieceMeta,
+  .navBtn,
+  .closeBtn {
+    transition: none;
+  }
 }
 
 /* ------------------------------------------------------------- footer */
