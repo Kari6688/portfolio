@@ -107,9 +107,17 @@
   Matching the measured value is what keeps the contained frame and the
   band around it reading as one flat field instead of showing a seam.
 */
-.heroVideo {
+.heroArt {
   background: #f7d6f5;
   overflow: hidden;
+}
+
+.heroImg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  object-fit: contain;
 }
 
 .client {
@@ -464,6 +472,109 @@
   line-height: 1.56;
   color: var(--muted-5);
   text-wrap: pretty;
+}
+
+/* ----------------------------------------------------------- journey */
+/*
+  The screens a customer actually met, each sitting above the problem it
+  caused. Hovering a step spotlights the region of its screen the problem
+  is about and steps the other two back, so the claim and the evidence for
+  it never sit more than a glance apart.
+*/
+.journey {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.journeyRow {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 28px;
+}
+
+.journeyStep {
+  display: flex;
+  flex-direction: column;
+  transition: opacity 320ms var(--ease-out);
+}
+
+/* Only the step under the pointer keeps its full weight. */
+.journeyRow:hover .journeyStep:not(:hover) {
+  opacity: 0.45;
+}
+
+.journeyScreen {
+  position: relative;
+  aspect-ratio: 750 / 1624;
+  margin-bottom: 20px;
+  border: 1px solid var(--chip-line);
+  border-radius: 10px;
+  overflow: hidden;
+  background: #fff;
+}
+
+.journeyArt {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+}
+
+/*
+  One box does the whole spotlight: a ring on the region, and a shadow
+  spread far enough to wash everything outside it. The screen clips it.
+*/
+.journeyFocus {
+  position: absolute;
+  border-radius: 5px;
+  outline: 1.5px solid var(--blue);
+  box-shadow: 0 0 0 2000px rgba(255, 255, 255, 0.76);
+  opacity: 0;
+  transform: scale(1.04);
+  transition:
+    opacity 300ms var(--ease-out),
+    transform 380ms var(--ease-out);
+  pointer-events: none;
+}
+
+.journeyStep:hover .journeyFocus {
+  opacity: 1;
+  transform: none;
+}
+
+.journeyIndex {
+  font-size: 26px;
+  /* NeueBit carries its own tight metrics. */
+  line-height: normal;
+  letter-spacing: var(--bit-tracking);
+  color: var(--blue);
+  margin-bottom: 12px;
+  padding-top: 16px;
+  border-top: 1px solid var(--chip-line);
+}
+
+.journeyTitle {
+  font-size: 16px;
+  line-height: 1.38;
+  font-weight: 500;
+  text-wrap: pretty;
+}
+
+.journeyBody {
+  margin-top: 9px;
+  font-size: 15px;
+  line-height: 1.56;
+  color: var(--muted-5);
+  text-wrap: pretty;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .journeyStep,
+  .journeyFocus {
+    transition-duration: 1ms;
+  }
 }
 
 /* ------------------------------------------------------------- steps */

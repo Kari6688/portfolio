@@ -37,8 +37,8 @@ export const rebates: CaseStudy = {
   ],
 
   hero: {
-    label: "Hero — final membership journey",
-    video: { src: "/video/rebates.mp4", poster: "/video/rebates-poster.jpg" },
+    label: "The final membership journey — offer, reward progress, Hub",
+    image: "/img/rebates/final-journey.jpg",
   },
 
   sections: [
@@ -96,31 +96,37 @@ export const rebates: CaseStudy = {
           ],
         },
         {
-          type: "list",
-          items: [
+          /*
+            The original screens in the order a customer met them, each
+            carrying the problem it caused. focus is the region the point
+            is about, measured as a percentage of the screen, so hovering
+            a point spotlights the evidence for it.
+          */
+          type: "journey",
+          caption: "The original journey — offer, payment, post-signup",
+          // Artwork goes in /public/img/rebates/ as journey-offer.png,
+          // journey-payment.png and journey-postsignup.png; add `src` to each
+          // step and the placeholders give way to the real screens.
+          steps: [
             {
+              label: "Offer — $20 cashback after a partner purchase",
+              focus: { x: 24, y: 4, w: 52, h: 7 },
               title: "Some users thought the cashback came from the partner they had just purchased from.",
               body: "They did not immediately realize they were entering a separate Super.com experience.",
             },
             {
+              label: "Payment — card details, with the membership terms below",
+              focus: { x: 3, y: 80, w: 94, h: 10 },
               title: "Some customers did not realize they had signed up for a recurring membership at all.",
-              body: "This showed up directly in customer complaints.",
+              body: "This showed up directly in customer complaints. The trial, the price and the renewal sat in a legal block under the fold.",
             },
             {
+              label: "Post-signup — upload your receipt to claim the $20",
+              focus: { x: 4, y: 52, w: 92, h: 30 },
               title: "The ad, landing experience, and post-signup journey did not tell one coherent story.",
-              body: "Users could enter through one promise, encounter a different company and membership relationship, then land in a post-signup experience that did not always make the next action obvious.",
+              body: "Users could enter through one promise, encounter a different company and membership relationship, then land somewhere that did not always make the next action obvious.",
             },
           ],
-        },
-        {
-          type: "quote",
-          body: "The issue was not one confusing screen. The journey as a whole was creating the wrong expectation.",
-        },
-        {
-          type: "image",
-          label: "Original journey / acquisition flow",
-          caption: "Original journey — ad through to post-signup",
-          ratio: 864 / 483,
         },
       ],
     },

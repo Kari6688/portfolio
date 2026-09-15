@@ -409,7 +409,19 @@
   background: #f7d6f5;
 }
 
-/* Fallback for a card with no footage: names what belongs in the slot,
+/* The art fills the media box; contain keeps the whole frame. */
+.featuredArt {
+  display: block;
+  width: 100%;
+  height: 100%;
+  /* A replaced element carries its own intrinsic size, which a grid or
+     flex track will otherwise adopt as a floor and refuse to shrink past. */
+  min-width: 0;
+  min-height: 0;
+  object-fit: contain;
+}
+
+/* Fallback for a card with no art: names what belongs in the slot,
    the way the grey boxes do. */
 .featuredLabel {
   position: absolute;
