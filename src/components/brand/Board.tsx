@@ -162,6 +162,7 @@ export default function Board() {
   return (
     <div
       ref={viewRef}
+      data-cursor="grab"
       className={`${styles.board} ${panning ? styles.boardPanning : ""}`}
       onPointerDown={(e) => onPointerDown(e, "pan", -1)}
       onPointerMove={onPointerMove}

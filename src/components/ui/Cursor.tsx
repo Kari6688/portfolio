@@ -42,6 +42,7 @@ export default function Cursor() {
   const [visible, setVisible] = useState(false);
   const [state, setState] = useState<State>("default");
   const downRef = useRef(false);
+  const stateRef = useRef<State>("default");
 
   const x = useMotionValue(-100);
   const y = useMotionValue(-100);
@@ -74,6 +75,14 @@ export default function Cursor() {
     if (!fine) return;
 
     const move = (e: PointerEvent) => {
+      /*
+        The dot is written here rather than through a motion subscription.
+        Subscribing to x and y meant two paints per move for one position,
+        and the dot is not sprung, so there is nothing to subscribe to.
+      */
+      if (dotRef.current) {
+        dotRef.current.style.transform = `translate3d(${e.clientX}px, ${e.clientY}px, 0)`;
+      }
       x.set(e.clientX);
       y.set(e.clientY);
       if (!visible) setVisible(true);
@@ -84,15 +93,31 @@ export default function Cursor() {
         the one place on the site that cannot afford one.
       */
       const next = stateFor(e.target as Element | null);
-      setState(downRef.current && next === "grab" ? "grabbing" : next);
+      const resolved = downRef.current && next === "grab" ? "grabbing" : next;
+      /*
+        Compared against a ref before touching state. React would bail out
+        of an identical value anyway, but only after scheduling the update
+        — and on a pointer that moves sixty times a second, nearly every
+        one of those is identical.
+      */
+      if (resolved !== stateRef.current) {
+        stateRef.current = resolved;
+        setState(resolved);
+      }
     };
     const down = () => {
       downRef.current = true;
-      setState((s) => (s === "grab" ? "grabbing" : s));
+      if (stateRef.current === "grab") {
+        stateRef.current = "grabbing";
+        setState("grabbing");
+      }
     };
     const up = () => {
       downRef.current = false;
-      setState((s) => (s === "grabbing" ? "grab" : s));
+      if (stateRef.current === "grabbing") {
+        stateRef.current = "grab";
+        setState("grab");
+      }
     };
     const leave = () => setVisible(false);
     const enter = () => setVisible(true);
@@ -112,32 +137,23 @@ export default function Cursor() {
   }, [fine, visible, x, y]);
 
   /*
-    Written straight to transform rather than through React. The pointer
-    moves on every frame it is moved, and re-rendering the tree for that
-    would cost more than everything it is drawn on top of.
+    The ring follows the spring, so it is painted from the spring's own
+    tick — once per frame while it is settling, nothing at all once it has.
+    Written straight to transform rather than through React: re-rendering
+    the tree for a pointer position would cost more than everything it is
+    drawn on top of.
   */
   useEffect(() => {
     if (!fine) return;
-    const paintDot = () => {
-      if (dotRef.current) {
-        dotRef.current.style.transform = `translate3d(${x.get()}px, ${y.get()}px, 0)`;
-      }
-    };
     const paintRing = () => {
       if (ringRef.current) {
         ringRef.current.style.transform = `translate3d(${rx.get()}px, ${ry.get()}px, 0)`;
       }
     };
-    paintDot();
     paintRing();
-    const unsubs = [
-      x.on("change", paintDot),
-      y.on("change", paintDot),
-      rx.on("change", paintRing),
-      ry.on("change", paintRing),
-    ];
+    const unsubs = [rx.on("change", paintRing), ry.on("change", paintRing)];
     return () => unsubs.forEach((u) => u());
-  }, [fine, x, y, rx, ry]);
+  }, [fine, rx, ry]);
 
   /* A reduced-motion pointer keeps up with itself: no trail to chase. */
   useEffect(() => {
@@ -163,7 +179,9 @@ export default function Cursor() {
       data-state={state}
       aria-hidden="true"
     >
-      <span className={styles.ring} ref={ringRef} />
+      <span className={styles.ringPos} ref={ringRef}>
+        <span className={styles.ringShape} />
+      </span>
       <span className={styles.dot} ref={dotRef} />
     </div>
   );
