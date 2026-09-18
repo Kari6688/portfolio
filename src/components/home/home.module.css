@@ -162,8 +162,15 @@
   transition: box-shadow 520ms var(--ease-out);
 }
 
+/*
+  A wide, faint shadow rather than a dark one held close. The old one was
+  40px of blur at 0.34 alpha, which put a defined dark edge under the card
+  — it read as a hard object dropped on the page rather than as the card
+  lifting off it. Half the opacity over half again as much blur, so the
+  falloff is long enough that you cannot find where it ends.
+*/
 .cardLink:hover .cardBody {
-  box-shadow: 0 18px 40px -18px rgba(20, 18, 40, 0.34);
+  box-shadow: 0 16px 56px -16px rgba(20, 18, 40, 0.16);
 }
 
 .cardMedia {
@@ -175,8 +182,10 @@
     filter 420ms var(--ease-out);
 }
 
+/* Barely there on purpose: enough that the art is alive under the pointer,
+   not so much that the crop visibly changes. */
 .cardLink:hover .cardMedia {
-  transform: scale(1.035);
+  transform: scale(1.02);
 }
 
 /* --- the second look: tags and a line, on hover ----------------------- */
