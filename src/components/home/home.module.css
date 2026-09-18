@@ -46,12 +46,28 @@
   min-height: 0;
 }
 
+/*
+  Two rows of equal height on a six-column grid, rather than the two
+  columns this used to be. Six divides cleanly into both halves of the
+  composition: the top row is two cards of three columns each, and the
+  bottom row is the three small cards at one column apiece followed by a
+  wide one at three, so the wide cards on the right stack in line with each
+  other and every card sits on the same rhythm.
+
+  One gap and one row template do the spacing, so the space between the
+  rows is the space between the cards across — there is no separate number
+  that can drift out of step with the other.
+*/
 .cards {
   display: grid;
-  grid-template-columns: minmax(0, 495fr) minmax(0, 462fr);
-  column-gap: var(--card-gap);
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  gap: var(--card-gap);
   height: 100%;
   min-height: 0;
+  /* Equal above and below, so the group sits on the page's middle rather
+     than hanging off the identity block. */
+  padding-block: clamp(24px, 6vh, 56px);
 }
 
 .rail {
@@ -60,41 +76,18 @@
   gap: clamp(28px, 7.2vh, 63px);
 }
 
-/* Cards begin below the identity block, as on the artboard. */
-.column {
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-  min-height: 0;
-  padding-top: clamp(28px, 8.5vh, 74px);
-  padding-bottom: clamp(8px, 2vh, 18px);
-}
-
-.centre {
-  gap: var(--card-gap);
-}
-
-.right {
-  gap: var(--card-gap);
-}
-
-/* Flex weights are the designed heights, so the proportions hold as the
-   column shrinks: featured 388, small row 131, the two wide cards 254 each. */
 .featured {
-  flex: 388 1 0;
+  grid-column: span 3;
   min-height: 0;
-}
-
-.smallRow {
-  flex: 131 1 0;
-  min-height: 0;
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: var(--card-gap);
 }
 
 .wide {
-  flex: 1 1 0;
+  grid-column: span 3;
+  min-height: 0;
+}
+
+.small {
+  grid-column: span 1;
   min-height: 0;
 }
 
@@ -534,9 +527,13 @@
     row-gap: 40px;
   }
 
+  /* The page scrolls from here down, so the rows take their height from
+     the cards' own aspect ratios rather than splitting the window. */
   .cards {
     grid-column: 1 / -1;
+    grid-template-rows: auto auto;
     height: auto;
+    padding-block: 0;
   }
 
   .rail {
@@ -544,17 +541,6 @@
     flex-direction: row;
     justify-content: space-between;
     gap: 32px;
-  }
-
-  .column {
-    height: auto;
-    padding-top: 0;
-  }
-
-  .featured,
-  .wide,
-  .smallRow {
-    flex: none;
   }
 
   .featured .cardBody {
@@ -585,9 +571,18 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
+  /* One card per row at phone width — six columns of a 350px screen is
+     58px a piece, which is not a card. */
   .cards {
     grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto;
     row-gap: 40px;
+  }
+
+  .featured,
+  .wide,
+  .small {
+    grid-column: 1 / -1;
   }
 
   .rail {
