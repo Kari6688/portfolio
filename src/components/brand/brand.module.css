@@ -8,7 +8,20 @@
   overflow: hidden;
 }
 
+/*
+  The head floats over the canvas rather than sitting above it. In flow it
+  was a full-width block in a column layout, so a nav column about 170px
+  wide pushed the board down across the whole width of the page — the board
+  was left with 449-729px of height depending on the window, the canvas was
+  scaled down to fit that, and everything above it was empty paper. The
+  board now gets the page.
+*/
 .head {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 2;
   display: flex;
   align-items: flex-start;
   gap: clamp(28px, 6vw, 89px);
@@ -16,6 +29,13 @@
   width: 100%;
   margin-inline: auto;
   padding: 32px clamp(20px, 6.4vw, 97px) 0 var(--gutter);
+  /* Only the column that actually holds the nav should catch a drag; the
+     empty width beside it belongs to the board. */
+  pointer-events: none;
+}
+
+.headLeft {
+  pointer-events: auto;
 }
 
 .rail {
@@ -26,6 +46,7 @@
   display: flex;
   flex-direction: column;
 }
+
 
 /* ----------------------------------------------------------- the board */
 /*

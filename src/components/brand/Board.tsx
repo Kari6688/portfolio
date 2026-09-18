@@ -26,6 +26,19 @@ type Offsets = Record<number, { dx: number; dy: number }>;
  * as absolute coordinates, so the layout in the data stays the source of
  * truth and a piece can always be traced back to where it was designed.
  */
+/*
+  A margin, not a bleed. The arrangement was deliberately scaled 8% past
+  the window to signal that it pans, but that was measured against the
+  board's height alone, so any wide window cut the sides off instead — and
+  the hint under the board already says it drags. It opens fully in view
+  now and pans from there.
+*/
+const FIT = 0.94;
+/* Below this the pieces stop being legible; pan instead of shrinking. */
+const MIN_SCALE = 0.42;
+/* Roughly the width the floating nav occupies at the left. */
+const RAIL_INSET = 210;
+
 export default function Board() {
   const viewRef = useRef<HTMLDivElement>(null);
   const [pan, setPan] = useState({ x: 0, y: 0 });
@@ -76,10 +89,26 @@ export default function Board() {
     const fit = () => {
       const vw = el.clientWidth;
       const vh = el.clientHeight;
-      const k = Math.min(1, Math.max(0.42, (vh * 1.08) / bounds.h));
+      /*
+        Contain-fit on both axes, with a margin. Fitting on the board's
+        height alone ignored the window's width entirely: at 1512x982 the
+        canvas ran 142px past each side, and only 7 of 14 pieces opened
+        fully in view.
+      */
+      const k = Math.max(
+        MIN_SCALE,
+        Math.min(1, Math.min(vw / bounds.w, vh / bounds.h) * FIT)
+      );
+      /*
+        Centred in the board. Nudged clear of the floating nav only as far
+        as there is slack to spare — at full width there is none, and
+        taking it anyway pushed the far edge flush against the other side.
+      */
+      const slack = Math.max(0, vw - bounds.w * k);
+      const inset = Math.min(RAIL_INSET, slack * 0.5);
       setScale(k);
       setPan({
-        x: (vw - bounds.w * k) / 2 - bounds.x * k,
+        x: inset + (vw - inset - bounds.w * k) / 2 - bounds.x * k,
         y: (vh - bounds.h * k) / 2 - bounds.y * k,
       });
     };

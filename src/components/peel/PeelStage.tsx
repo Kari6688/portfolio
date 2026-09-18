@@ -140,7 +140,14 @@ export default function PeelStage({
     is actually moved.
   */
   const dials = useDialKit("Page turn", {
-    duration: [TURN_MS, 200, 1400],
+    /*
+      The committed turn — the part that runs once you let go. A transition
+      control rather than a duration slider, so the curve is tunable
+      alongside the length: the flip's feel is mostly in the curve, and the
+      length only says how long you watch it. Switching this control to
+      spring works too; toTransition maps either shape onto motion.
+    */
+    turn: { type: "easing", duration: TURN_MS / 1000, ease: EASE_IN_OUT },
     /*
       One spring for the corner, expressed the way the turn is actually
       thought about. It replaces four stiffness/damping pairs that only
@@ -447,10 +454,7 @@ export default function PeelStage({
       underneath this whole time — is what you are looking at when the route
       actually changes, so the swap has nothing left to show.
     */
-    const run = animate(fold, w + h, {
-      duration: tuning.current.duration / 1000,
-      ease: EASE_IN_OUT,
-    });
+    const run = animate(fold, w + h, toTransition(tuning.current.turn));
     runRef.current = run;
     void run.then(() => {
       // The page under the fold has been soft this whole time; tell the
