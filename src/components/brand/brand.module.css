@@ -25,9 +25,12 @@
   display: flex;
   align-items: flex-start;
   gap: clamp(28px, 6vw, 89px);
-  max-width: 1512px;
-  width: 100%;
-  margin-inline: auto;
+  /*
+    Pinned to the gutter, not centred in a 1512px column. The board is
+    full-bleed, so a capped and centred head disagreed with it on anything
+    wider: at 2560 the nav floated 549px in from the left edge while the
+    canvas ran the whole width behind it.
+  */
   padding: 32px clamp(20px, 6.4vw, 97px) 0 var(--gutter);
   /* Only the column that actually holds the nav should catch a drag; the
      empty width beside it belongs to the board. */

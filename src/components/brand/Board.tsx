@@ -36,8 +36,15 @@ type Offsets = Record<number, { dx: number; dy: number }>;
 const FIT = 0.94;
 /* Below this the pieces stop being legible; pan instead of shrinking. */
 const MIN_SCALE = 0.42;
-/* Roughly the width the floating nav occupies at the left. */
-const RAIL_INSET = 210;
+/*
+  The column the floating nav occupies at the left — its own 172px plus the
+  gutter, plus air. The canvas is fitted into what is left beside it rather
+  than into the whole window, so a piece can never open underneath the
+  menu.
+*/
+const RAIL_INSET = 240;
+/* Breathing room at the other three edges. */
+const EDGE = 28;
 
 export default function Board() {
   const viewRef = useRef<HTMLDivElement>(null);
@@ -90,25 +97,25 @@ export default function Board() {
       const vw = el.clientWidth;
       const vh = el.clientHeight;
       /*
-        Contain-fit on both axes, with a margin. Fitting on the board's
-        height alone ignored the window's width entirely: at 1512x982 the
-        canvas ran 142px past each side, and only 7 of 14 pieces opened
-        fully in view.
+        Contain-fit into the area beside the nav, not into the whole
+        window. Fitting to the window and then nudging the result sideways
+        could only ever trade one overlap for another — there is no slack
+        to nudge into once the canvas already fills the width. Reserving
+        the column first means the fit accounts for it.
+
+        Fitting on the board's height alone, as this did originally,
+        ignored the window's width entirely: at 1512x982 the canvas ran
+        142px past each side and only 7 of 14 pieces opened fully in view.
       */
+      const availW = Math.max(240, vw - RAIL_INSET - EDGE);
+      const availH = Math.max(240, vh - EDGE * 2);
       const k = Math.max(
         MIN_SCALE,
-        Math.min(1, Math.min(vw / bounds.w, vh / bounds.h) * FIT)
+        Math.min(1, Math.min(availW / bounds.w, availH / bounds.h) * FIT)
       );
-      /*
-        Centred in the board. Nudged clear of the floating nav only as far
-        as there is slack to spare — at full width there is none, and
-        taking it anyway pushed the far edge flush against the other side.
-      */
-      const slack = Math.max(0, vw - bounds.w * k);
-      const inset = Math.min(RAIL_INSET, slack * 0.5);
       setScale(k);
       setPan({
-        x: inset + (vw - inset - bounds.w * k) / 2 - bounds.x * k,
+        x: RAIL_INSET + (availW - bounds.w * k) / 2 - bounds.x * k,
         y: (vh - bounds.h * k) / 2 - bounds.y * k,
       });
     };
