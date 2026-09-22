@@ -167,6 +167,26 @@
   transform: translateY(-50%) translateX(0);
 }
 
+/*
+  Below 1080 the rail turns horizontal and spreads across the page, so the
+  last contact link sits against the right edge and a badge hung off its
+  right side opened 45px off-screen. Above the link instead, where there is
+  always room whichever end of the row it is on.
+*/
+@media (max-width: 1080px) {
+  .contactCta {
+    left: 0;
+    top: auto;
+    bottom: calc(100% + 6px);
+    transform: translateY(4px);
+  }
+
+  .contactItem:hover .contactCta,
+  .contactItem:focus-within .contactCta {
+    transform: translateY(0);
+  }
+}
+
 /* No hover to reveal it, and a badge parked beside a nav link would sit
    there permanently. */
 @media (hover: none) {
@@ -251,6 +271,20 @@
 .colophon:focus-within .colophonCard {
   opacity: 1;
   transform: translateY(0) scale(1);
+}
+
+/*
+  The card hangs to the left of its anchor, which is fine while the
+  colophon sits at the right of the footer. On a phone the footer stacks
+  and the colophon moves to the left edge, so the card opened 62px off the
+  side of the screen. Anchored the other way around down here.
+*/
+@media (max-width: 720px) {
+  .colophonCard {
+    right: auto;
+    left: 0;
+    transform-origin: bottom left;
+  }
 }
 
 .colophonRow {

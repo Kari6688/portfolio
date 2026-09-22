@@ -45,6 +45,8 @@ const MIN_SCALE = 0.42;
 const RAIL_INSET = 240;
 /* Breathing room at the other three edges. */
 const EDGE = 28;
+/* What the identity and nav occupy across the top once they stack. */
+const HEAD_RESERVE = 300;
 
 export default function Board() {
   const viewRef = useRef<HTMLDivElement>(null);
@@ -107,16 +109,31 @@ export default function Board() {
         ignored the window's width entirely: at 1512x982 the canvas ran
         142px past each side and only 7 of 14 pieces opened fully in view.
       */
-      const availW = Math.max(240, vw - RAIL_INSET - EDGE);
-      const availH = Math.max(240, vh - EDGE * 2);
+      /*
+        Which way the nav is in the way depends on the window. On a phone
+        it stacks across the top, so the canvas wants the full width and a
+        reserve above it; everywhere else it is a column down the left, so
+        the reserve is horizontal. Reserving the side on a phone was the
+        worst of both — it cost a fifth of a 390px screen to clear a nav
+        that was not beside the canvas at all.
+      */
+      const narrow = vw < 720;
+      const rail = narrow ? 0 : Math.min(RAIL_INSET, vw * 0.22);
+      const head = narrow ? HEAD_RESERVE : 0;
+      const availW = Math.max(240, vw - rail - EDGE);
+      const availH = Math.max(240, vh - head - EDGE * 2);
+      /* A phone is allowed to zoom further out: the arrangement matters
+         more than the size of any one piece when the whole thing is the
+         width of a hand. */
+      const floor = narrow ? 0.3 : MIN_SCALE;
       const k = Math.max(
-        MIN_SCALE,
+        floor,
         Math.min(1, Math.min(availW / bounds.w, availH / bounds.h) * FIT)
       );
       setScale(k);
       setPan({
-        x: RAIL_INSET + (availW - bounds.w * k) / 2 - bounds.x * k,
-        y: (vh - bounds.h * k) / 2 - bounds.y * k,
+        x: rail + (availW - bounds.w * k) / 2 - bounds.x * k,
+        y: head + (availH - bounds.h * k) / 2 - bounds.y * k,
       });
     };
     fit();

@@ -354,7 +354,7 @@
   grid-template-columns: 1fr auto 1fr;
   align-items: end;
   gap: 24px;
-  max-width: 1512px;
+  max-width: var(--shell-max);
   width: 100%;
   margin-inline: auto;
   padding: 0 clamp(20px, 6.4vw, 97px) 28px var(--gutter);

@@ -1,5 +1,12 @@
 .page {
-  --col: 864px;
+  /*
+    The reading column grows on a large display, but far less than the
+    shell does: 864px is already a generous measure, and a case study read
+    across 2000px of monitor is not a case study anyone finishes. 46vw is
+    695px at 1512, below the floor, so laptops keep exactly the 864 the
+    type was set against and only genuinely wide screens widen at all.
+  */
+  --col: clamp(864px, 46vw, 1120px);
   position: relative;
 }
 
@@ -47,7 +54,7 @@
   display: flex;
   align-items: center;
   gap: clamp(20px, 4vw, 56px);
-  max-width: 1512px;
+  max-width: var(--shell-max);
   margin-inline: auto;
   padding: 14px clamp(20px, 6vw, 45px) 13px var(--gutter);
 }
@@ -691,7 +698,7 @@
   display: flex;
   flex-direction: column;
   gap: 14px;
-  max-width: 864px;
+  max-width: var(--col);
 }
 
 .figureBox {
@@ -710,7 +717,7 @@
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
   gap: 16px;
-  max-width: 864px;
+  max-width: var(--col);
 }
 
 .figureRow3 {

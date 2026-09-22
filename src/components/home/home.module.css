@@ -20,7 +20,7 @@
   flex-direction: column;
   height: 100svh;
   overflow: hidden;
-  max-width: 1512px;
+  max-width: var(--shell-max);
   margin-inline: auto;
   /*
     Symmetric side padding. The wider right margin was there to balance the
@@ -39,7 +39,7 @@
 */
 .top {
   display: grid;
-  grid-template-columns: minmax(170px, 1fr) minmax(0, 964px) minmax(0, 1fr);
+  grid-template-columns: minmax(170px, 1fr) minmax(0, var(--cards-max)) minmax(0, 1fr);
   column-gap: clamp(16px, 1.4vw, 21px);
   align-items: start;
   flex: 1 1 auto;
