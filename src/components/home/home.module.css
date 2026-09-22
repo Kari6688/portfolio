@@ -62,7 +62,13 @@
 */
 .cards {
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
+  /*
+    Four columns. The top row is two cards of two columns each, and the
+    bottom row is the two small cards at one column apiece beside a wide
+    one at two — so each small is half the featured card's width and every
+    edge in the composition lines up with the one above it.
+  */
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   grid-template-rows: repeat(2, minmax(0, 1fr));
   gap: var(--card-gap);
   height: 100%;
@@ -79,12 +85,12 @@
 }
 
 .featured {
-  grid-column: span 3;
+  grid-column: span 2;
   min-height: 0;
 }
 
 .wide {
-  grid-column: span 3;
+  grid-column: span 2;
   min-height: 0;
 }
 
@@ -287,8 +293,8 @@
 /* --- corner handles: hover only -------------------------------------- */
 .handle {
   position: absolute;
-  width: 0.5625rem;
-  height: 0.5625rem;
+  width: 0.375rem;
+  height: 0.375rem;
   border-radius: 2px;
   /*
     Ink, not blue. On one hover the card used to show four blue handles, a
@@ -308,20 +314,20 @@
 
 /* Handles straddle the corner, as a frame selection does. */
 .handleTL {
-  top: -0.25rem;
-  left: -0.25rem;
+  top: -0.1875rem;
+  left: -0.1875rem;
 }
 .handleTR {
-  top: -0.25rem;
-  right: -0.25rem;
+  top: -0.1875rem;
+  right: -0.1875rem;
 }
 .handleBL {
-  bottom: -0.25rem;
-  left: -0.25rem;
+  bottom: -0.1875rem;
+  left: -0.1875rem;
 }
 .handleBR {
-  bottom: -0.25rem;
-  right: -0.25rem;
+  bottom: -0.1875rem;
+  right: -0.1875rem;
 }
 
 .cardLink:hover .handle,
