@@ -63,6 +63,9 @@ export default function Board() {
   const [held, setHeld] = useState<number | null>(null);
   const [panning, setPanning] = useState(false);
   const [open, setOpen] = useState<number | null>(null);
+  /* Which piece the pointer is over. The label it names is rendered
+     outside the canvas, so the piece cannot carry it itself. */
+  const [hover, setHover] = useState<number | null>(null);
 
   /* The gesture in flight. A ref, not state: it is written on every
      pointermove and nothing renders off it. */
@@ -263,6 +266,10 @@ export default function Board() {
               onPointerMove={onPointerMove}
               onPointerUp={endGesture}
               onPointerCancel={endGesture}
+              onPointerEnter={() => setHover(i)}
+              onPointerLeave={() => setHover((h) => (h === i ? null : h))}
+              onFocus={() => setHover(i)}
+              onBlur={() => setHover((h) => (h === i ? null : h))}
               onClick={(e) => e.preventDefault()}
               onKeyDown={(e) => {
                 if (e.key === "Enter" || e.key === " ") {
@@ -273,14 +280,40 @@ export default function Board() {
               aria-label={`${piece.label}${piece.note ? `, ${piece.note}` : ""}`}
             >
               <span className={`${styles.pieceArt} ph`} aria-hidden="true" />
-              <span className={`${styles.pieceMeta} bit`} aria-hidden="true">
-                <span>{piece.label}</span>
-                {piece.note ? <span>{piece.note}</span> : null}
-              </span>
             </button>
           );
         })}
       </div>
+
+      {/*
+        The hovered piece's label, drawn outside the canvas so the board's
+        zoom cannot shrink the type with it. Its screen box comes from the
+        same pan, scale and drag offset the canvas is drawn with, so it
+        tracks the piece through a drag without measuring anything.
+
+        The button carries the same text in its aria-label, so this is
+        decorative and can stay out of the accessibility tree.
+      */}
+      {hover !== null && brandPieces[hover]
+        ? (() => {
+            const piece = brandPieces[hover];
+            const off = offsets[hover] ?? { dx: 0, dy: 0 };
+            return (
+              <p
+                className={`${styles.pieceMeta} bit`}
+                aria-hidden="true"
+                style={{
+                  left: pan.x + scale * (piece.x + off.dx),
+                  top: pan.y + scale * (piece.y + off.dy + piece.h),
+                  width: scale * piece.w,
+                }}
+              >
+                <span>{piece.label}</span>
+                {piece.note ? <span>{piece.note}</span> : null}
+              </p>
+            );
+          })()
+        : null}
 
       <p className={`${styles.hint} bit`} aria-hidden="true">
         Drag the board · click a piece

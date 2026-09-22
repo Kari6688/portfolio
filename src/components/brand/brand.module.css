@@ -138,27 +138,36 @@
   transition: none;
 }
 
+/*
+  Outside the canvas, positioned from the hovered piece's screen box.
+
+  Inside it, the zoom that fits the board to the window scaled the label
+  with everything else, and the label is type: a 12px label rendered at
+  6.5px on a 1512 window and 5.3px at 1280, which is why it never read as
+  anything. The board already knows the pan and scale, so the screen box is
+  arithmetic rather than a measurement.
+
+  It mounts and unmounts with the hover rather than fading a permanent
+  element, so the entry is an animation rather than a transition.
+*/
 .pieceMeta {
   position: absolute;
-  left: 2px;
-  right: 2px;
-  top: calc(100% + 9px);
+  z-index: 4;
   display: flex;
   justify-content: space-between;
   gap: 0.625rem;
+  margin: 0;
+  padding-top: 0.5625rem;
   color: var(--muted);
-  opacity: 0;
-  transform: translateY(-4px);
-  transition:
-    opacity 300ms var(--ease-out),
-    transform 300ms var(--ease-out);
   pointer-events: none;
+  animation: pieceMetaIn 220ms var(--ease-out) both;
 }
 
-.piece:hover .pieceMeta,
-.piece:focus-visible .pieceMeta {
-  opacity: 1;
-  transform: none;
+@keyframes pieceMetaIn {
+  from {
+    opacity: 0;
+    transform: translateY(-0.25rem);
+  }
 }
 
 .hint {
@@ -341,10 +350,13 @@
   }
 
   .pieceArt,
-  .pieceMeta,
   .navBtn,
   .closeBtn {
     transition: none;
+  }
+
+  .pieceMeta {
+    animation: none;
   }
 }
 
