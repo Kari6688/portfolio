@@ -38,7 +38,11 @@ export const rebates: CaseStudy = {
 
   hero: {
     label: "The final membership journey — offer, reward progress, Hub",
-    image: "/img/rebates/final-journey.jpg",
+    video: {
+      src: "/video/rebates-cover.mp4",
+      webm: "/video/rebates-cover.webm",
+      still: "/img/rebates/cover-still.jpg",
+    },
   },
 
   sections: [

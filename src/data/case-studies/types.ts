@@ -58,6 +58,12 @@ export type CaseStudy = {
    * belong with the rest of the framing.
    */
   metaNotes?: { term: string; detail: string }[];
-  hero: { label: string; image?: string };
+  hero: {
+    label: string;
+    image?: string;
+    /** A moving cover. `still` carries it before hydration and under
+     *  reduced motion, so it must read on its own. */
+    video?: { src: string; webm?: string; still: string };
+  };
   sections: Section[];
 };

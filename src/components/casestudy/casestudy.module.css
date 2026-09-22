@@ -114,8 +114,11 @@
   Matching the measured value is what keeps the contained frame and the
   band around it reading as one flat field instead of showing a seam.
 */
+/* The cover's own ground, sampled from what the browser paints rather than
+   from the file — see the note on .featured .cardBody in home.module.css.
+   ffmpeg reports #f0f9ff for the same pixels. */
 .heroArt {
-  background: #f7d6f5;
+  background: #f1f9ff;
   overflow: hidden;
 }
 

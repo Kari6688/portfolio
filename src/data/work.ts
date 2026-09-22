@@ -15,6 +15,12 @@ export type WorkCard = {
   /** Artwork for the card, in place of the drawn composition. */
   image?: { src: string; alt: string };
   /**
+   * A cover that moves. `still` is what renders before hydration and what
+   * stays for anyone who has asked for less motion, so it has to read on
+   * its own — a frame from the middle of the clip, not its first.
+   */
+  video?: { src: string; webm?: string; still: string; alt: string };
+  /**
    * Held back until hover: what the work was, and what it did. The card at
    * rest is the artwork and its title — this is the second look.
    */
@@ -30,8 +36,10 @@ export const featured: WorkCard = {
   metric: "+27%",
   year: "2025",
   href: "/work/rebates",
-  image: {
-    src: "/img/rebates/final-journey.jpg",
+  video: {
+    src: "/video/rebates-cover.mp4",
+    webm: "/video/rebates-cover.webm",
+    still: "/img/rebates/cover-still.jpg",
     alt: "Three Rebates screens — the offer, the reward progress, and the Hub",
   },
   tags: ["0→1", "Acquisition", "Activation"],

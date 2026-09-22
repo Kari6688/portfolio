@@ -3,6 +3,7 @@ import Reveal from "@/components/Reveal";
 import type { CaseStudy } from "@/data/case-studies/types";
 import Blocks from "./Blocks";
 import SectionNav from "./SectionNav";
+import CoverVideo from "@/components/ui/CoverVideo";
 import TopBar from "./TopBar";
 import ReadingProgress from "./ReadingProgress";
 import styles from "./casestudy.module.css";
@@ -30,14 +31,24 @@ export default function CaseStudySurface({
       <TopBar />
 
       <div className={styles.hero}>
-        {study.hero.image ? (
+        {study.hero.video ? (
           /*
             The art is a 4:3 composition and the hero band is far wider than
             that, so it is contained rather than cropped — filling the band
             would take the tops and bottoms off the screens it shows. The
-            ground is the art's own colour, which makes the space either
+            ground is the cover's own colour, which makes the space either
             side read as the same field rather than as letterboxing.
           */
+          <div className={`${styles.heroInner} ${styles.heroArt}`}>
+            <CoverVideo
+              className={styles.heroImg}
+              src={study.hero.video.src}
+              webm={study.hero.video.webm}
+              still={study.hero.video.still}
+              alt={study.hero.label}
+            />
+          </div>
+        ) : study.hero.image ? (
           <div className={`${styles.heroInner} ${styles.heroArt}`}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
