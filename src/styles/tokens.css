@@ -42,7 +42,9 @@
   --bit-tracking: 0;
 
   /* --- Layout ------------------------------------------------------ */
-  --gutter: 25px;
+  /* Grows with the display too, or the page margin would stay a laptop's
+     while everything inside it got bigger. 1.65vw is 25px at 1512. */
+  --gutter: clamp(25px, 1.65vw, 46px);
   --sidebar-w: 190px;
 
   /*

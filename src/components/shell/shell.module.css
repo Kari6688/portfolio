@@ -9,7 +9,7 @@
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  font-size: 16px;
+  font-size: 1rem;
 }
 
 .wordmarkStar {
@@ -22,8 +22,10 @@
 }
 
 .role {
-  max-width: 172px;
-  font-size: 14px;
+  /* In rem: this is a measure for the strapline, so it has to widen with
+     the type or the line count climbs on a large display. */
+  max-width: 10.75rem;
+  font-size: 0.875rem;
   color: var(--ink);
 }
 
@@ -217,7 +219,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 76px;
+  min-width: 4.75rem;
   padding: 6px 13px 5px 14px;
   border: 1px solid var(--chip-line);
   border-radius: var(--radius-chip);
@@ -252,7 +254,7 @@
   position: absolute;
   right: 0;
   bottom: calc(100% + 8px);
-  width: 130px;
+  width: 8.125rem;
   padding: 9px 10px;
   border-radius: 10px;
   background: rgba(249, 249, 249, 0.72);
@@ -290,13 +292,13 @@
 .colophonRow {
   display: flex;
   gap: 8px;
-  font-size: 9px;
+  font-size: 0.5625rem;
   line-height: 1.5;
 }
 
 .colophonRow dt {
   color: var(--muted);
-  min-width: 42px;
+  min-width: 2.625rem;
 }
 
 .colophonRow dd {

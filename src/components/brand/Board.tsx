@@ -118,7 +118,15 @@ export default function Board() {
         that was not beside the canvas at all.
       */
       const narrow = vw < 720;
-      const rail = narrow ? 0 : Math.min(RAIL_INSET, vw * 0.22);
+      /*
+        Scaled by the root font size: the nav is type, so its column is
+        wider on a display where the type is bigger, and a reserve fixed in
+        pixels would stop clearing it exactly when the type outgrows it.
+      */
+      const rootPx =
+        parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+      const reserve = RAIL_INSET * (rootPx / 16);
+      const rail = narrow ? 0 : Math.min(reserve, vw * 0.22);
       const head = narrow ? HEAD_RESERVE : 0;
       const availW = Math.max(240, vw - rail - EDGE);
       const availH = Math.max(240, vh - head - EDGE * 2);

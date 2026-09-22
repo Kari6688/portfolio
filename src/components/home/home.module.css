@@ -39,7 +39,9 @@
 */
 .top {
   display: grid;
-  grid-template-columns: minmax(170px, 1fr) minmax(0, var(--cards-max)) minmax(0, 1fr);
+  /* The rail's floor is in rem so it widens with the type it holds;
+     at 170px flat the identity block gained a line on a large display. */
+  grid-template-columns: minmax(10.625rem, 1fr) minmax(0, var(--cards-max)) minmax(0, 1fr);
   column-gap: clamp(16px, 1.4vw, 21px);
   align-items: start;
   flex: 1 1 auto;
@@ -238,7 +240,7 @@
   left: 10px;
   right: 10px;
   bottom: 30px;
-  font-size: 13.5px;
+  font-size: 0.84375rem;
   line-height: 1.32;
   letter-spacing: -0.006em;
   color: var(--ink);

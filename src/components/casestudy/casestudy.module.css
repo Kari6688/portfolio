@@ -137,7 +137,7 @@
 
 .title {
   font-family: var(--font-display);
-  font-size: clamp(30px, 3.4vw, 46px);
+  font-size: clamp(1.875rem, 3.4vw, 2.875rem);
   line-height: 1.04;
   letter-spacing: -0.015em;
 }
@@ -145,7 +145,7 @@
 .standfirst {
   margin-top: 20px;
   margin-bottom: 34px;
-  font-size: 17px;
+  font-size: 1.0625rem;
   line-height: 1.5;
   color: var(--muted-5);
 }
@@ -187,7 +187,7 @@
   gap: 9px;
   text-align: left;
   font-family: var(--font-text);
-  font-size: 15px;
+  font-size: 0.9375rem;
   line-height: 1.2;
   color: var(--muted-5);
   transition: color 300ms var(--ease-out);
@@ -290,7 +290,7 @@
 }
 
 .metaLabel {
-  font-size: 16.839px;
+  font-size: 1.052437rem;
   line-height: 1.2;
   color: var(--ink);
 }
@@ -326,7 +326,7 @@
   not.
 */
 .eyebrow {
-  font-size: 16.839px;
+  font-size: 1.052437rem;
   line-height: 1.2;
   font-weight: 500;
   color: var(--muted-5);
@@ -334,7 +334,7 @@
 }
 
 .heading {
-  font-size: clamp(21px, 1.8vw, 24px);
+  font-size: clamp(1.3125rem, 1.8vw, 1.5rem);
   line-height: 1.24;
   font-weight: 500;
   letter-spacing: -0.008em;
@@ -342,7 +342,7 @@
 
 /* ------------------------------------------------------------- blocks */
 .text p {
-  font-size: 16px;
+  font-size: 1rem;
   line-height: 1.62;
   color: var(--muted-5);
 }
@@ -352,7 +352,7 @@
 }
 
 .lede {
-  font-size: clamp(19px, 1.5vw, 22px);
+  font-size: clamp(1.1875rem, 1.5vw, 1.375rem);
   line-height: 1.34;
   font-weight: 500;
   color: var(--ink);
@@ -362,7 +362,7 @@
   position: relative;
   padding-left: 22px;
   border-left: 2px solid var(--blue);
-  font-size: clamp(18px, 1.4vw, 21px);
+  font-size: clamp(1.125rem, 1.4vw, 1.3125rem);
   line-height: 1.4;
   font-weight: 500;
   color: var(--ink);
@@ -379,18 +379,18 @@
 .calloutIcon {
   flex: none;
   color: var(--blue);
-  font-size: 15px;
+  font-size: 0.9375rem;
   line-height: 1.4;
 }
 
 .calloutTitle {
   font-weight: 500;
-  font-size: 15px;
+  font-size: 0.9375rem;
   margin-bottom: 4px;
 }
 
 .calloutBody {
-  font-size: 15px;
+  font-size: 0.9375rem;
   line-height: 1.55;
   color: var(--muted-5);
 }
@@ -404,13 +404,13 @@
 }
 
 .factTerm {
-  font-size: 15px;
+  font-size: 0.9375rem;
   font-weight: 500;
   color: var(--ink);
 }
 
 .factDetail {
-  font-size: 15px;
+  font-size: 0.9375rem;
   line-height: 1.55;
   color: var(--muted-5);
 }
@@ -461,7 +461,7 @@
 .listIndex {
   font-family: var(--font-bit);
   font-weight: 700;
-  font-size: 26px;
+  font-size: 1.625rem;
   /* NeueBit carries its own tight metrics; anything explicit loosens it. */
   line-height: normal;
   letter-spacing: var(--bit-tracking);
@@ -470,7 +470,7 @@
 }
 
 .listTitle {
-  font-size: 16px;
+  font-size: 1rem;
   line-height: 1.38;
   font-weight: 500;
   text-wrap: pretty;
@@ -478,7 +478,7 @@
 
 .listBody {
   margin-top: 9px;
-  font-size: 15px;
+  font-size: 0.9375rem;
   line-height: 1.56;
   color: var(--muted-5);
   text-wrap: pretty;
@@ -555,7 +555,7 @@
 }
 
 .journeyIndex {
-  font-size: 26px;
+  font-size: 1.625rem;
   /* NeueBit carries its own tight metrics. */
   line-height: normal;
   letter-spacing: var(--bit-tracking);
@@ -566,7 +566,7 @@
 }
 
 .journeyTitle {
-  font-size: 16px;
+  font-size: 1rem;
   line-height: 1.38;
   font-weight: 500;
   text-wrap: pretty;
@@ -574,7 +574,7 @@
 
 .journeyBody {
   margin-top: 9px;
-  font-size: 15px;
+  font-size: 0.9375rem;
   line-height: 1.56;
   color: var(--muted-5);
   text-wrap: pretty;
@@ -616,7 +616,7 @@
 
 .stepArrow {
   color: var(--muted-3);
-  font-size: 13px;
+  font-size: 0.8125rem;
 }
 
 /* ------------------------------------------------------------- stats */
@@ -637,14 +637,14 @@
 
 .statValue {
   font-family: var(--font-display);
-  font-size: clamp(24px, 2.2vw, 32px);
+  font-size: clamp(1.5rem, 2.2vw, 2rem);
   line-height: 1.06;
   letter-spacing: -0.01em;
   color: var(--blue);
 }
 
 .statLabel {
-  font-size: 14px;
+  font-size: 0.875rem;
   line-height: 1.4;
   color: var(--muted-5);
 }
@@ -668,14 +668,14 @@
 }
 
 .findingTitle {
-  font-size: 16px;
+  font-size: 1rem;
   font-weight: 500;
   line-height: 1.4;
 }
 
 .findingBody {
   margin-top: 8px;
-  font-size: 15px;
+  font-size: 0.9375rem;
   line-height: 1.58;
   color: var(--muted-5);
 }
@@ -686,7 +686,7 @@
   margin-top: 14px;
   padding-top: 14px;
   border-top: 1px dashed var(--chip-line);
-  font-size: 15px;
+  font-size: 0.9375rem;
   line-height: 1.5;
   font-weight: 500;
 }
@@ -711,7 +711,7 @@
 }
 
 .figureCaption {
-  font-size: 16px;
+  font-size: 1rem;
   line-height: 1.5;
   color: var(--muted-5);
 }
@@ -764,7 +764,7 @@
 
 .nextTitle {
   flex-basis: 100%;
-  font-size: clamp(19px, 1.7vw, 24px);
+  font-size: clamp(1.1875rem, 1.7vw, 1.5rem);
   line-height: 1.22;
   font-weight: 500;
   letter-spacing: -0.008em;
@@ -789,7 +789,7 @@
   width: 100%;
   border-collapse: collapse;
   text-align: left;
-  font-size: 15px;
+  font-size: 0.9375rem;
   line-height: 1.5;
 }
 

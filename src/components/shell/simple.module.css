@@ -9,7 +9,9 @@
 
 .top {
   display: grid;
-  grid-template-columns: minmax(170px, 412fr) minmax(0, 957fr);
+  /* The rail's floor is in rem so it widens with the type it holds;
+     at 170px flat the identity block gained a line on a large display. */
+  grid-template-columns: minmax(10.625rem, 412fr) minmax(0, 957fr);
   column-gap: clamp(16px, 1.4vw, 21px);
   align-items: start;
 }
@@ -26,12 +28,12 @@
 }
 
 .title {
-  font-size: clamp(34px, 4vw, 52px);
+  font-size: clamp(2.125rem, 4vw, 3.25rem);
 }
 
 .body {
   margin-top: 22px;
-  font-size: 17px;
+  font-size: 1.0625rem;
   line-height: 1.55;
   color: var(--muted-5);
 }

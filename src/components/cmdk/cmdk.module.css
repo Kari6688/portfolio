@@ -79,7 +79,7 @@
   background: none;
   font-family: var(--font-bit);
   font-weight: 700;
-  font-size: 14px;
+  font-size: 0.875rem;
   letter-spacing: var(--bit-tracking);
   text-transform: uppercase;
   color: var(--ink);

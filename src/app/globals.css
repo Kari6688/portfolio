@@ -16,13 +16,24 @@ body {
 
 html {
   -webkit-text-size-adjust: 100%;
+  /*
+    Type scales with the display. Every font-size on the site is in rem, so
+    this one number carries all of them, and 0.55vw + 0.48rem resolves to
+    exactly 1rem at 1512px — the width the design was set at — which is why
+    nothing below a large desktop moves at all.
+
+    Built on rem rather than px so a reader who has raised their browser's
+    base size still gets it: the whole curve shifts up with them instead of
+    being overridden.
+  */
+  font-size: clamp(1rem, 0.55vw + 0.48rem, 1.5rem);
 }
 
 body {
   background: var(--paper);
   color: var(--ink);
   font-family: var(--font-text);
-  font-size: 16px;
+  font-size: 1rem;
   line-height: 1.45;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -114,7 +125,7 @@ a {
 .bit {
   font-family: var(--font-bit);
   font-weight: 700;
-  font-size: 12px;
+  font-size: 0.75rem;
   /* NeueBit carries very tight vertical metrics — three lines of the role
      set solid come to 24px at 12px, which is the rhythm the artboard uses.
      Anything explicit here loosens it. */
@@ -124,15 +135,15 @@ a {
 }
 
 .bit-14 {
-  font-size: 14px;
+  font-size: 0.875rem;
 }
 
 .bit-16 {
-  font-size: 16px;
+  font-size: 1rem;
 }
 
 .bit-18 {
-  font-size: 18px;
+  font-size: 1.125rem;
 }
 
 .display {
