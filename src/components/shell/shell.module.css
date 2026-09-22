@@ -2,13 +2,13 @@
 .identity {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 0.75rem;
 }
 
 .wordmark {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
+  gap: 0.4375rem;
   font-size: 1rem;
 }
 
@@ -37,21 +37,21 @@
 .sidebar {
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 1.125rem;
   align-items: flex-start;
 }
 
 .navGroup {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 0.5rem;
   align-items: flex-start;
 }
 
 .navItem {
   position: relative;
   display: inline-block;
-  padding-bottom: 1px;
+  padding-bottom: 0.0625rem;
   color: var(--ink);
 }
 
@@ -106,23 +106,23 @@
 .subNavInner {
   display: flex;
   flex-direction: column;
-  gap: 7px;
+  gap: 0.4375rem;
   align-items: flex-start;
   overflow: hidden;
   /* the row collapses to nothing, so the padding has to live inside it */
-  padding-top: 5px;
+  padding-top: 0.3125rem;
 }
 
 .subItem {
   display: inline-flex;
   align-items: flex-start;
-  gap: 4px;
+  gap: 0.25rem;
   color: var(--ink);
 }
 
 .subItemElbow {
   flex: none;
-  margin-top: 1px;
+  margin-top: 0.0625rem;
   color: var(--blue);
 }
 
@@ -133,9 +133,9 @@
 .contactList {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 0.5rem;
   align-items: flex-start;
-  margin-top: 9px;
+  margin-top: 0.5625rem;
 }
 
 .contactItem {
@@ -201,7 +201,7 @@
 .back {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 0.3125rem;
   color: var(--ink);
 }
 
@@ -220,7 +220,7 @@
   align-items: center;
   justify-content: center;
   min-width: 4.75rem;
-  padding: 6px 13px 5px 14px;
+  padding: 0.375rem 0.8125rem 0.3125rem 0.875rem;
   border: 1px solid var(--chip-line);
   border-radius: var(--radius-chip);
   background: var(--chip);
@@ -247,7 +247,7 @@
   display: inline-flex;
   flex-direction: column;
   align-items: flex-end;
-  gap: 6px;
+  gap: 0.375rem;
 }
 
 .colophonCard {
@@ -255,7 +255,7 @@
   right: 0;
   bottom: calc(100% + 8px);
   width: 8.125rem;
-  padding: 9px 10px;
+  padding: 0.5625rem 0.625rem;
   border-radius: 10px;
   background: rgba(249, 249, 249, 0.72);
   backdrop-filter: blur(6px);
@@ -291,7 +291,7 @@
 
 .colophonRow {
   display: flex;
-  gap: 8px;
+  gap: 0.5rem;
   font-size: 0.5625rem;
   line-height: 1.5;
 }
