@@ -5,19 +5,29 @@
   the fold.
 */
 .page {
+  /*
+    One gap for every space between two cards — across, down, and between
+    the two columns. They used to be four different clamps (21px across,
+    22px down the centre column, 38px down the right one), which read as
+    the right-hand pair sitting looser than everything else. Width-based
+    rather than height-based so a short window cannot pull the columns out
+    of step with each other again.
+  */
+  --card-gap: clamp(0.875rem, 1.4vw, 1.3125rem);
+
   position: relative;
   display: flex;
   flex-direction: column;
   height: 100svh;
   overflow: hidden;
-  max-width: 1512px;
+  max-width: var(--shell-max);
   margin-inline: auto;
   /*
     Symmetric side padding. The wider right margin was there to balance the
     headline anchored to the left gutter; with that gone it only pulled the
     card group off the page's centre line.
   */
-  padding: clamp(18px, 3.7vh, 32px) var(--gutter) clamp(16px, 3.2vh, 28px);
+  padding: clamp(1.125rem, 3.7vh, 2rem) var(--gutter) clamp(1rem, 3.2vh, 1.75rem);
 }
 
 /*
@@ -29,62 +39,57 @@
 */
 .top {
   display: grid;
-  grid-template-columns: minmax(170px, 1fr) minmax(0, 964px) minmax(0, 1fr);
-  column-gap: clamp(16px, 1.4vw, 21px);
+  /* The rail's floor is in rem so it widens with the type it holds;
+     at 170px flat the identity block gained a line on a large display. */
+  grid-template-columns: minmax(10.625rem, 1fr) minmax(0, var(--cards-max)) minmax(0, 1fr);
+  column-gap: clamp(1rem, 1.4vw, 1.3125rem);
   align-items: start;
   flex: 1 1 auto;
   min-height: 0;
 }
 
+/*
+  Two rows of equal height on a six-column grid, rather than the two
+  columns this used to be. Six divides cleanly into both halves of the
+  composition: the top row is two cards of three columns each, and the
+  bottom row is the three small cards at one column apiece followed by a
+  wide one at three, so the wide cards on the right stack in line with each
+  other and every card sits on the same rhythm.
+
+  One gap and one row template do the spacing, so the space between the
+  rows is the space between the cards across — there is no separate number
+  that can drift out of step with the other.
+*/
 .cards {
   display: grid;
-  grid-template-columns: minmax(0, 495fr) minmax(0, 462fr);
-  column-gap: clamp(16px, 1.4vw, 21px);
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  gap: var(--card-gap);
   height: 100%;
   min-height: 0;
+  /* Equal above and below, so the group sits on the page's middle rather
+     than hanging off the identity block. */
+  padding-block: clamp(1.5rem, 6vh, 3.5rem);
 }
 
 .rail {
   display: flex;
   flex-direction: column;
-  gap: clamp(28px, 7.2vh, 63px);
+  gap: clamp(1.75rem, 7.2vh, 3.9375rem);
 }
 
-/* Cards begin below the identity block, as on the artboard. */
-.column {
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-  min-height: 0;
-  padding-top: clamp(28px, 8.5vh, 74px);
-  padding-bottom: clamp(8px, 2vh, 18px);
-}
-
-.centre {
-  gap: clamp(10px, 2.5vh, 22px);
-}
-
-.right {
-  gap: clamp(14px, 4.4vh, 38px);
-}
-
-/* Flex weights are the designed heights, so the proportions hold as the
-   column shrinks: featured 388, small row 131, the two wide cards 254 each. */
 .featured {
-  flex: 388 1 0;
+  grid-column: span 3;
   min-height: 0;
-}
-
-.smallRow {
-  flex: 131 1 0;
-  min-height: 0;
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: clamp(10px, 1.4vw, 21px);
 }
 
 .wide {
-  flex: 1 1 0;
+  grid-column: span 3;
+  min-height: 0;
+}
+
+.small {
+  grid-column: span 1;
   min-height: 0;
 }
 
@@ -93,9 +98,9 @@
   display: grid;
   grid-template-columns: 1fr auto 1fr;
   align-items: end;
-  gap: 24px;
+  gap: 1.5rem;
   flex: none;
-  padding-top: clamp(20px, 6vh, 52px);
+  padding-top: clamp(1.25rem, 6vh, 3.25rem);
 }
 
 
@@ -107,13 +112,13 @@
 .footerMid {
   grid-column: 2;
   justify-self: center;
-  padding-bottom: 4px;
+  padding-bottom: 0.25rem;
 }
 
 .footerEnd {
   grid-column: 3;
   justify-self: end;
-  padding-bottom: 2px;
+  padding-bottom: 0.125rem;
 }
 
 /* ------------------------------------------------------------- cards */
@@ -152,8 +157,15 @@
   transition: box-shadow 520ms var(--ease-out);
 }
 
+/*
+  A wide, faint shadow rather than a dark one held close. The old one was
+  40px of blur at 0.34 alpha, which put a defined dark edge under the card
+  — it read as a hard object dropped on the page rather than as the card
+  lifting off it. Half the opacity over half again as much blur, so the
+  falloff is long enough that you cannot find where it ends.
+*/
 .cardLink:hover .cardBody {
-  box-shadow: 0 18px 40px -18px rgba(20, 18, 40, 0.34);
+  box-shadow: 0 16px 56px -16px rgba(20, 18, 40, 0.16);
 }
 
 .cardMedia {
@@ -165,8 +177,10 @@
     filter 420ms var(--ease-out);
 }
 
+/* Barely there on purpose: enough that the art is alive under the pointer,
+   not so much that the crop visibly changes. */
 .cardLink:hover .cardMedia {
-  transform: scale(1.035);
+  transform: scale(1.02);
 }
 
 /* --- the second look: tags and a line, on hover ----------------------- */
@@ -198,17 +212,17 @@
 
 .tagRow {
   position: absolute;
-  top: 10px;
-  left: 10px;
-  right: 10px;
+  top: 0.625rem;
+  left: 0.625rem;
+  right: 0.625rem;
   display: flex;
   flex-wrap: wrap;
-  gap: 5px;
+  gap: 0.3125rem;
 }
 
 .tag {
   display: inline-block;
-  padding: 4px 9px 3px;
+  padding: 0.25rem 0.5625rem 0.1875rem;
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.9);
   border: 1px solid rgba(20, 18, 40, 0.07);
@@ -223,10 +237,10 @@
 /* The line sits above the caption, which keeps its place at the bottom. */
 .blurb {
   position: absolute;
-  left: 10px;
-  right: 10px;
-  bottom: 30px;
-  font-size: 13.5px;
+  left: 0.625rem;
+  right: 0.625rem;
+  bottom: 1.875rem;
+  font-size: 0.84375rem;
   line-height: 1.32;
   letter-spacing: -0.006em;
   color: var(--ink);
@@ -273,10 +287,16 @@
 /* --- corner handles: hover only -------------------------------------- */
 .handle {
   position: absolute;
-  width: 9px;
-  height: 9px;
+  width: 0.5625rem;
+  height: 0.5625rem;
   border-radius: 2px;
-  background: var(--blue);
+  /*
+    Ink, not blue. On one hover the card used to show four blue handles, a
+    blue callout and a blue metric all at once, which stopped reading as an
+    accent. The callout is the accent now; the handles are just a selection
+    frame, so they take the page's own ink.
+  */
+  background: var(--ink);
   opacity: 0;
   transform: scale(0.4);
   transition:
@@ -288,20 +308,20 @@
 
 /* Handles straddle the corner, as a frame selection does. */
 .handleTL {
-  top: -4px;
-  left: -4px;
+  top: -0.25rem;
+  left: -0.25rem;
 }
 .handleTR {
-  top: -4px;
-  right: -4px;
+  top: -0.25rem;
+  right: -0.25rem;
 }
 .handleBL {
-  bottom: -4px;
-  left: -4px;
+  bottom: -0.25rem;
+  left: -0.25rem;
 }
 .handleBR {
-  bottom: -4px;
-  right: -4px;
+  bottom: -0.25rem;
+  right: -0.25rem;
 }
 
 .cardLink:hover .handle,
@@ -336,8 +356,8 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 10px;
-  padding: 16px;
+  gap: 0.625rem;
+  padding: 1rem;
   text-align: center;
   color: var(--ink);
   background: rgba(255, 255, 255, 0.62);
@@ -354,7 +374,7 @@
 }
 
 .lockMark {
-  color: var(--blue);
+  color: var(--ink);
 }
 
 .lockCopy {
@@ -364,12 +384,12 @@
 /* Caption printed on the card, bottom edge. */
 .cardCaption {
   position: absolute;
-  left: 10px;
-  right: 10px;
-  bottom: 9px;
+  left: 0.625rem;
+  right: 0.625rem;
+  bottom: 0.5625rem;
   display: flex;
   justify-content: space-between;
-  gap: 12px;
+  gap: 0.75rem;
   z-index: 2;
   color: var(--ink);
   pointer-events: none;
@@ -381,13 +401,11 @@
 }
 
 .cardMetric {
-  transition:
-    transform 380ms var(--ease-out),
-    color 380ms var(--ease-out);
+  transition: transform 380ms var(--ease-out);
 }
 
+/* The nudge alone. It used to go blue here too — see the note on .handle. */
 .cardLink:hover .cardMetric {
-  color: var(--blue);
   transform: translateX(-2px);
 }
 
@@ -399,14 +417,14 @@
   ink — it was white for a card that used to be solid blue.
 */
 /*
-  Sampled from what the browser actually paints for the poster frame, not
-  from the source file: the video is tagged limited-range bt709, and a
+  Sampled from what the browser actually paints for the cover, not from
+  the source file (ffmpeg reports #f0f9ff for the same pixels): the video is tagged limited-range bt709, and a
   decoder's conversion to RGB lands a couple of levels away from ffmpeg's.
   Matching the measured value is what keeps the contained frame and the
   band around it reading as one flat field instead of showing a seam.
 */
 .featured .cardBody {
-  background: #f7d6f5;
+  background: #f1f9ff;
 }
 
 /* The art fills the media box; contain keeps the whole frame. */
@@ -432,7 +450,7 @@
   margin-inline: auto;
   text-align: center;
   color: var(--muted);
-  padding: 0 32px;
+  padding: 0 2rem;
 }
 
 /* --------------------------------------------------------- small cards */
@@ -444,9 +462,9 @@
 .small .cardLabel {
   position: absolute;
   display: block;
-  left: 10px;
-  right: 10px;
-  bottom: 8px;
+  left: 0.625rem;
+  right: 0.625rem;
+  bottom: 0.5rem;
   color: var(--muted);
   z-index: 2;
 }
@@ -460,6 +478,17 @@
 .enter {
   animation: focusIn 780ms var(--ease-out) both;
   animation-delay: var(--d, 0ms);
+}
+
+/*
+  Arrived from a page turn: the sheet resolves as one piece, so the per
+  element reveal is off rather than rushed. `animation: none` leaves each
+  element on its own base style, which is already the reveal's end state,
+  and because the stage carries [data-arrived] for the life of the mount
+  there is no later moment when the timing comes back and replays.
+*/
+[data-arrived] .enter {
+  animation: none;
 }
 
 @keyframes focusIn {
@@ -497,30 +526,23 @@
 
   .top {
     grid-template-columns: minmax(0, 1fr);
-    row-gap: 40px;
+    row-gap: 2.5rem;
   }
 
+  /* The page scrolls from here down, so the rows take their height from
+     the cards' own aspect ratios rather than splitting the window. */
   .cards {
     grid-column: 1 / -1;
+    grid-template-rows: auto auto;
     height: auto;
+    padding-block: 0;
   }
 
   .rail {
     grid-column: 1 / -1;
     flex-direction: row;
     justify-content: space-between;
-    gap: 32px;
-  }
-
-  .column {
-    height: auto;
-    padding-top: 0;
-  }
-
-  .featured,
-  .wide,
-  .smallRow {
-    flex: none;
+    gap: 2rem;
   }
 
   .featured .cardBody {
@@ -538,7 +560,7 @@
 
 @media (max-width: 720px) {
   .page {
-    padding: 24px 20px;
+    padding: 1.5rem 1.25rem;
   }
 
   /*
@@ -551,21 +573,30 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
+  /* One card per row at phone width — six columns of a 350px screen is
+     58px a piece, which is not a card. */
   .cards {
     grid-template-columns: minmax(0, 1fr);
-    row-gap: 40px;
+    grid-template-rows: auto;
+    row-gap: 2.5rem;
+  }
+
+  .featured,
+  .wide,
+  .small {
+    grid-column: 1 / -1;
   }
 
   .rail {
     flex-direction: column;
-    gap: 28px;
+    gap: 1.75rem;
   }
 
   .footer {
     grid-template-columns: 1fr;
     justify-items: start;
-    gap: 28px;
-    padding-top: 48px;
+    gap: 1.75rem;
+    padding-top: 3rem;
   }
 
   .footerMid,

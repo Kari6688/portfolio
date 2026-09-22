@@ -4,6 +4,7 @@ import CmdChip from "@/components/shell/CmdChip";
 import Colophon from "@/components/shell/Colophon";
 import { site } from "@/data/site";
 import { featured, personal, work } from "@/data/work";
+import CoverVideo from "@/components/ui/CoverVideo";
 import Card from "./Card";
 import styles from "./home.module.css";
 
@@ -25,9 +26,15 @@ export default function HomeSurface() {
           </div>
         </div>
 
+        {/*
+          Placed straight onto the grid, in reading order: the featured card
+          and the first case study fill the top row, then the three small
+          cards and the second case study fill the bottom one. No column
+          wrappers — the grid owns the arrangement, so there is nowhere for a
+          second set of spacing rules to live.
+        */}
         <div className={styles.cards}>
-          <div className={`${styles.column} ${styles.centre}`}>
-            <Card
+          <Card
               variant={styles.featured}
               title={featured.title}
               delay={150}
@@ -38,14 +45,22 @@ export default function HomeSurface() {
               tags={featured.tags}
               blurb={featured.blurb}
             >
-              {featured.image ? (
+              {featured.video ? (
                 /*
                   Contained, not cropped. The art is three screens set side
                   by side in a 4:3 frame and the card is taller than it is
                   wide — filling it would cut the outer two in half. The
-                  card's ground is the art's own colour, so the band above
+                  card's ground is the cover's own colour, so the band above
                   and below reads as the same field.
                 */
+                <CoverVideo
+                  className={styles.featuredArt}
+                  src={featured.video.src}
+                  webm={featured.video.webm}
+                  still={featured.video.still}
+                  alt={featured.video.alt}
+                />
+              ) : featured.image ? (
                 /* eslint-disable-next-line @next/next/no-img-element */
                 <img
                   className={styles.featuredArt}
@@ -59,36 +74,44 @@ export default function HomeSurface() {
               )}
             </Card>
 
-            <div className={styles.smallRow}>
-              {personal.map((item, i) => (
-                <Card
-                  key={item.slug}
-                  variant={styles.small}
-                  title={item.title}
-                  href={item.href}
-                  kind="personal"
-                  delay={330 + i * 55}
-                >
-                  <span className={`${styles.cardLabel} bit`}>{item.caption}</span>
-                </Card>
-              ))}
-            </div>
-          </div>
+          {work[0] ? (
+            <Card
+              key={work[0].slug}
+              variant={styles.wide}
+              title={work[0].title}
+              href={work[0].href}
+              caption={work[0].caption}
+              metric={work[0].metric}
+              locked={work[0].locked}
+              delay={210}
+            />
+          ) : null}
 
-          <div className={`${styles.column} ${styles.right}`}>
-            {work.map((item, i) => (
-              <Card
-                key={item.slug}
-                variant={styles.wide}
-                title={item.title}
-                href={item.href}
-                caption={item.caption}
-                metric={item.metric}
-                locked={item.locked}
-                delay={210 + i * 60}
-              />
-            ))}
-          </div>
+          {personal.map((item, i) => (
+            <Card
+              key={item.slug}
+              variant={styles.small}
+              title={item.title}
+              href={item.href}
+              kind="personal"
+              delay={300 + i * 55}
+            >
+              <span className={`${styles.cardLabel} bit`}>{item.caption}</span>
+            </Card>
+          ))}
+
+          {work.slice(1).map((item) => (
+            <Card
+              key={item.slug}
+              variant={styles.wide}
+              title={item.title}
+              href={item.href}
+              caption={item.caption}
+              metric={item.metric}
+              locked={item.locked}
+              delay={470}
+            />
+          ))}
         </div>
       </div>
 

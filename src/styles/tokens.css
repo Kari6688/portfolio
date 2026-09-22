@@ -42,8 +42,26 @@
   --bit-tracking: 0;
 
   /* --- Layout ------------------------------------------------------ */
-  --gutter: 25px;
+  /* Grows with the display too, or the page margin would stay a laptop's
+     while everything inside it got bigger. 1.65vw is 25px at 1512. */
+  --gutter: clamp(1.5625rem, 1.65vw, 2.875rem);
   --sidebar-w: 190px;
+
+  /*
+    The shell grows with the display instead of stopping at the laptop
+    width the design was drawn on — a 1512px cap left a 4K monitor showing
+    the page across 39% of its width, with the rest as margin.
+
+    Both are written as max(<the old fixed value>, …) so that at 1512 and
+    below they resolve to exactly what they were before, and only wider
+    displays see a difference. The vw term is what grows; the outer cap
+    stops a very wide monitor from stretching the composition past the
+    point where it still reads as one thing.
+  */
+  --shell-max: max(1512px, min(92vw, 2560px));
+  /* The homepage's card group. 64vw is 964px at 1512, so the width the
+     layout was tuned at is preserved exactly. */
+  --cards-max: max(964px, min(64vw, 2000px));
   /* work cards carry a tighter corner than in-page imagery */
   --radius-card: 4px;
   --radius-img: 8px;

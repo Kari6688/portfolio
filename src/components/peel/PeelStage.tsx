@@ -47,6 +47,11 @@ const COMMIT_RATIO = 0.42;
 const EASE_IN_OUT: [number, number, number, number] = [0.58, 0, 0.45, 1];
 const TURN_MS = 620;
 
+/* The length of comeIntoFocus in peel.module.css. The arrival is the
+   sheet's own blur resolving, not part of the turn, so it is pinned to the
+   stylesheet rather than to the duration dial. */
+const ARRIVE_MS = 540;
+
 /*
   Focus is the other half of the turn. The sheet you are leaving softens as
   it lifts and the page underneath sharpens as it is uncovered, so depth
@@ -135,7 +140,14 @@ export default function PeelStage({
     is actually moved.
   */
   const dials = useDialKit("Page turn", {
-    duration: [TURN_MS, 200, 1400],
+    /*
+      The committed turn — the part that runs once you let go. A transition
+      control rather than a duration slider, so the curve is tunable
+      alongside the length: the flip's feel is mostly in the curve, and the
+      length only says how long you watch it. Switching this control to
+      spring works too; toTransition maps either shape onto motion.
+    */
+    turn: { type: "easing", duration: TURN_MS / 1000, ease: EASE_IN_OUT },
     /*
       One spring for the corner, expressed the way the turn is actually
       thought about. It replaces four stiffness/damping pairs that only
@@ -146,8 +158,10 @@ export default function PeelStage({
     spring: { type: "spring", visualDuration: 0.3, bounce: 0.08 },
     /* The page swells a little as you reach for the corner. 1 is off. */
     hoverScale: [1, 1, 1.08, 0.002],
-    /* Base blur of the flap's cast shadow; it still grows with the lift. */
-    shadowBlur: [18, 0, 80],
+    /* The flap's cast shadow, in pixels. Held constant through a turn —
+       see the note in paint() — so this is the radius itself, not a base
+       that the lift multiplies. */
+    shadowBlur: [34, 0, 80],
     /*
       The step is spelled out because DialKit infers one from the range —
       10 over a span this wide — and re-registering a panel snaps its value
@@ -210,12 +224,20 @@ export default function PeelStage({
     if (flapWrapRef.current) {
       flapWrapRef.current.style.transform =
         scale === 1 ? f.flapTransform : `scale(${scale}) ${f.flapTransform}`;
-      // The lifted sheet throws a longer, softer shadow the further it goes.
+      /*
+        The lifted sheet throws a longer, darker shadow the further it goes
+        — through offset and alpha only. The blur radius is deliberately
+        constant: Chromium caches a filter's blurred output and throws that
+        cache away whenever the radius changes, so a radius that moved every
+        frame meant re-blurring a full-viewport layer every frame. Measured
+        over five turns each, holding it still took the median frame from
+        83ms to 50ms. Rounding the radius instead of pinning it does not
+        work — any change is a full invalidation, so fewer changes is not
+        fewer misses (q8 and q12 both came back at the baseline 83ms).
+      */
       const lift = Math.min(1, f.progress * 3);
-      // Growth stays proportional, so the default blur is the old 18 -> 52.
-      const blur = tuning.current.shadowBlur * (1 + lift * 1.889);
       flapWrapRef.current.style.filter =
-        `drop-shadow(${-10 - lift * 26}px ${10 + lift * 20}px ${blur.toFixed(1)}px rgba(30,28,38,${0.16 + lift * 0.12}))` +
+        `drop-shadow(${-10 - lift * 26}px ${10 + lift * 20}px ${tuning.current.shadowBlur}px rgba(30,28,38,${0.16 + lift * 0.12}))` +
         ` drop-shadow(-2px 2px 3px rgba(30,28,38,0.12))`;
     }
     /*
@@ -352,13 +374,21 @@ export default function PeelStage({
 
     const sheet = sheetRef.current;
     const under = underRef.current;
+    /*
+      Set for the life of this mount. It switches the page's own staggered
+      reveal off rather than rushing it — rushing was the flash: the timing
+      came back mid-flight and every element replayed its tail. Nothing
+      removes this, and a page reached any other way mounts a fresh stage
+      without it, so an ordinary load still reveals normally.
+    */
+    stageRef.current?.setAttribute("data-arrived", "");
     sheet?.classList.add(styles.sheetArriving);
     under?.classList.add(styles.underHidden);
 
     const t = window.setTimeout(() => {
       sheet?.classList.remove(styles.sheetArriving);
       under?.classList.remove(styles.underHidden);
-    }, tuning.current.duration - 40);
+    }, ARRIVE_MS + 30);
     return () => window.clearTimeout(t);
   }, []);
 
@@ -424,10 +454,7 @@ export default function PeelStage({
       underneath this whole time — is what you are looking at when the route
       actually changes, so the swap has nothing left to show.
     */
-    const run = animate(fold, w + h, {
-      duration: tuning.current.duration / 1000,
-      ease: EASE_IN_OUT,
-    });
+    const run = animate(fold, w + h, toTransition(tuning.current.turn));
     runRef.current = run;
     void run.then(() => {
       // The page under the fold has been soft this whole time; tell the
@@ -532,6 +559,7 @@ export default function PeelStage({
       >
         <button
           type="button"
+          data-cursor="grab"
           className={styles.grab}
           onPointerDown={onPointerDown}
           onPointerMove={onPointerMove}
