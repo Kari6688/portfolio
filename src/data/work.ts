@@ -66,9 +66,8 @@ export const work: WorkCard[] = [
   },
 ];
 
-/** The three squares underneath are personal projects. */
+/** The two squares underneath are personal projects. */
 export const personal: WorkCard[] = [
   { slug: "hub", title: "Rewards surface studies", caption: "Rewards surface", year: "2026", href: "/kitchen" },
   { slug: "system", title: "Tokens & primitives", caption: "Tokens & primitives", year: "2025", href: "/kitchen" },
-  { slug: "kitchen", title: "Experiments", caption: "Experiments", year: "2026", href: "/kitchen" },
 ];

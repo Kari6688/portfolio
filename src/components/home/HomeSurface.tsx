@@ -40,8 +40,6 @@ export default function HomeSurface() {
               delay={150}
               href={featured.href}
               locked={featured.locked}
-              caption={featured.caption}
-              metric={featured.metric}
               tags={featured.tags}
               blurb={featured.blurb}
             >
@@ -80,8 +78,6 @@ export default function HomeSurface() {
               variant={styles.wide}
               title={work[0].title}
               href={work[0].href}
-              caption={work[0].caption}
-              metric={work[0].metric}
               locked={work[0].locked}
               delay={210}
             />
@@ -95,9 +91,7 @@ export default function HomeSurface() {
               href={item.href}
               kind="personal"
               delay={300 + i * 55}
-            >
-              <span className={`${styles.cardLabel} bit`}>{item.caption}</span>
-            </Card>
+            />
           ))}
 
           {work.slice(1).map((item) => (
@@ -106,8 +100,6 @@ export default function HomeSurface() {
               variant={styles.wide}
               title={item.title}
               href={item.href}
-              caption={item.caption}
-              metric={item.metric}
               locked={item.locked}
               delay={470}
             />

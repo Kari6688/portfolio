@@ -59,9 +59,10 @@
     point where it still reads as one thing.
   */
   --shell-max: max(1512px, min(92vw, 2560px));
-  /* The homepage's card group. 64vw is 964px at 1512, so the width the
-     layout was tuned at is preserved exactly. */
-  --cards-max: max(964px, min(64vw, 2000px));
+  /* The homepage's card group, 5% wider than the width it was laid out
+     at. 67.2vw is 1012px at 1512 — the old 964 plus that 5% — so the floor
+     and the fluid term still meet at the laptop size. */
+  --cards-max: max(1012px, min(67.2vw, 2100px));
   /* work cards carry a tighter corner than in-page imagery */
   --radius-card: 4px;
   --radius-img: 8px;
