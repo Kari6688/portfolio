@@ -1,0 +1,57 @@
+/*
+  A cover that moves, with the still held behind it.
+
+  The two layers stack rather than swap so nothing in the box resizes when
+  one gives way to the other — only opacity changes, and only on the still.
+*/
+.frame {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  /* A replaced child carries its own intrinsic size, which a grid or flex
+     track will otherwise adopt as a floor and refuse to shrink past. */
+  min-width: 0;
+  min-height: 0;
+}
+
+.art {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/*
+  iOS paints a grey play button over any video it has decided needs a tap
+  — in Low Power Mode that is every video, muted or not. We have our own
+  answer for that case (the still, below), and the two together would read
+  as a broken player rather than as a cover, so the button stands down.
+*/
+.art::-webkit-media-controls-start-playback-button {
+  display: none;
+  -webkit-appearance: none;
+}
+
+/*
+  Only ever on when the video could not start. It is the clip's settled
+  composition on the same ground, so a browser that refuses to autoplay
+  gets the card it was meant to have rather than an empty field.
+*/
+.still {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 260ms var(--ease-out);
+}
+
+.still[data-shown="true"] {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .still {
+    transition-duration: 1ms;
+  }
+}
