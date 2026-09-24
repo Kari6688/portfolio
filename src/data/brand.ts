@@ -1,120 +1,236 @@
-export type BrandPiece = {
-  label: string;
-  /** Size of the slot, in canvas units. */
+/** One artwork in the run. */
+export type BrandAsset = {
+  slug: string;
+  /**
+   * The file under /public. Null while the export is still outstanding —
+   * the slot then draws as a labelled placeholder at the right proportions,
+   * so the run's shape is the real one before the art lands.
+   */
+  src: string | null;
+  /** Intrinsic pixels. The run sets one height and takes width from these. */
   w: number;
   h: number;
-  /** Where it rests on the canvas, in canvas units from the top left. */
-  x: number;
-  y: number;
-  note?: string;
-  /** Shown when the piece is opened. */
+  alt: string;
+  /** Names the piece under it in the run, and beside it when opened. */
+  caption: string;
+};
+
+/** A body of work. Opening any of its assets opens this. */
+export type BrandProject = {
+  slug: string;
+  name: string;
+  /** Under the name, in both the run and the opened panel. */
+  note: string;
   blurb: string;
+  /** Printed as label/value pairs in the order given. */
+  facts: { label: string; value: string }[];
+  /** The lead line under "Overview", set large. */
+  overview: string;
+  /** Everything after the lead. */
+  body: string[];
+  assets: BrandAsset[];
 };
 
 /**
- * Brand work, laid out as a board rather than a run: every piece has a
- * resting place on one large canvas that you pan around, and each can be
- * picked up and put somewhere else. Coordinates are canvas units — the
- * board scales them to the viewport, so the arrangement holds its shape at
- * any size instead of being reflowed.
+ * Brand work, as a run you scroll sideways rather than a board you pan.
+ *
+ * The run is every asset across every project; opening one opens the
+ * project it belongs to, with the rest of its set beside it. Each asset
+ * carries its artwork's intrinsic size, because the run sets a single
+ * height and lets every width follow from the aspect ratio — a story, a
+ * square and a slide then sit on one baseline at their own proportions
+ * instead of being cropped to a common box.
  */
-export const brandPieces: BrandPiece[] = [
+export const brandProjects: BrandProject[] = [
   {
-    label: "Identity — mark studies",
-    note: "2026",
-    x: 120, y: 180, w: 240, h: 300,
-    blurb:
-      "Forty-odd marks drawn down to three, then three down to one. The survivors all held at 16px and still read at a hundred feet.",
+    slug: "super",
+    name: "Super.com",
+    note: "Travel & fintech · 2026",
+    blurb: "Paid and organic social, and the deck the company presents from.",
+    facts: [
+      { label: "Timeline", value: "2025 – 2026" },
+      { label: "Role", value: "Visual designer" },
+      { label: "Team", value: "Brand & growth" },
+      { label: "Scope", value: "Social, templates" },
+    ],
+    overview:
+      "A travel and savings brand whose work lives almost entirely in a feed, so every piece has to survive being seen small, fast, and next to something louder.",
+    body: [
+      "The paid units are built around one coloured phrase. Everything else is black on the brand's off-white, so at thumbnail size the eye lands on the offer rather than on the layout — and the layout can then be rebuilt every week against a different rate by whoever is shipping that week.",
+      "Organic gets to sound like a person instead of a price. The editorial serif and the illustrated character carry that half of the voice, and the pink pulls back to an edge or an offset rather than a field.",
+      "The presentation template is the same system pointed inward: the brand at full strength on the title slide, then out of the way for everything after it, so a deck built by someone who is not a designer still comes out looking like the company.",
+    ],
+    assets: [
+      {
+        slug: "hotel-deals",
+        src: "/img/brand/hotel-deals.webp",
+        w: 2000,
+        h: 1999,
+        alt:
+          "A square Super.com ad: the wordmark and the headline 'Hotel deals for less' above a photograph of a hotel room.",
+        caption: "Paid social — 1:1",
+      },
+      {
+        slug: "traveler-quiz",
+        src: "/img/brand/traveler-quiz.webp",
+        w: 1565,
+        h: 2000,
+        alt:
+          "A portrait social post: 'What kind of traveler will you be this summer?' on a white card over a strip collage of five European destinations.",
+        caption: "Quiz carousel — 4:5",
+      },
+      {
+        slug: "credit-myth",
+        src: "/img/brand/credit-myth.webp",
+        w: 1125,
+        h: 2000,
+        alt:
+          "A story frame: 'Let's Play Credit Score: Myth or Fact!' in pink over pale blue, with the Super.com character checking its score beside a mailbox.",
+        caption: "Story series — 9:16",
+      },
+      {
+        slug: "deck-template",
+        src: "/img/brand/deck-template.webp",
+        w: 960,
+        h: 540,
+        alt:
+          "A Super.com title slide: white wordmark and a two-line title on a full-bleed pink field.",
+        caption: "Presentation template — 16:9",
+      },
+    ],
   },
   {
-    label: "Editorial system",
-    note: "2025",
-    x: 420, y: 60, w: 300, h: 380,
-    blurb:
-      "A grid, three text sizes and one rule about where images may bleed. Enough structure that a non-designer can set a page and it still looks like us.",
+    slug: "dynamite",
+    name: "Dynamite",
+    note: "Fashion retail · 2022",
+    blurb: "Site banners, campaign stories and the weekly e-letter.",
+    facts: [
+      { label: "Timeline", value: "2022" },
+      { label: "Role", value: "Graphic designer" },
+      { label: "Team", value: "In-house creative" },
+      { label: "Scope", value: "Web, social, email" },
+    ],
+    overview:
+      "A weekly retail cadence — new arrivals, a campaign, a sale — where the same photography has to work as a site banner, a story and an email in the same week.",
+    body: [
+      "The banners are set in the brand's own light sans, reversed out of the photography and left to the imagery for colour. Typography is the only element that repeats across a season; everything under it changes every drop.",
+      "The stories carry the campaign language at full size and lead with the garment. A story is seen once, at arm's length, for about a second, so the product is the frame rather than a detail inside it.",
+      "The e-letter is the same campaign compressed into a single column that has to hold up in a preview pane. Header, headline, one image, then the shop.",
+    ],
+    assets: [
+      {
+        slug: "web-banners",
+        src: null,
+        w: 1512,
+        h: 1000,
+        alt: "Three Dynamite site banners — 'Check out now', 'All about layers' and 'The new knits'.",
+        caption: "Site banners",
+      },
+      {
+        slug: "campaign-stories",
+        src: null,
+        w: 1920,
+        h: 1080,
+        alt: "Three Dynamite story frames, including a 'Print Play' campaign frame and a nautical copy card.",
+        caption: "Campaign stories",
+      },
+      {
+        slug: "eletter",
+        src: null,
+        w: 1512,
+        h: 1000,
+        alt: "A Dynamite e-letter: 'How to wear: summer's hottest top', with the campaign photography under it.",
+        caption: "E-letter",
+      },
+      {
+        slug: "site",
+        src: null,
+        w: 1512,
+        h: 982,
+        alt: "The Dynamite homepage on a laptop, showing the October Collection across a product grid.",
+        caption: "Homepage — The October Collection",
+      },
+    ],
   },
   {
-    label: "Type specimen",
-    note: "2025",
-    x: 780, y: 250, w: 260, h: 180,
-    blurb:
-      "Every weight and size the brand is allowed to use, printed at actual size so the decision is made with paper rather than a screen.",
+    slug: "lom",
+    name: "LŌM",
+    note: "Packaging · 2023",
+    blurb: "Incense packaging, from the dieline to the acrylic case.",
+    facts: [
+      { label: "Timeline", value: "2023" },
+      { label: "Role", value: "Brand & packaging" },
+      { label: "Scope", value: "Identity, structure, print" },
+      { label: "Made in", value: "Montreal" },
+    ],
+    overview:
+      "Three scents in one structure, told apart by a single colour that runs down the spine of the box and reappears in the case inside it.",
+    body: [
+      "The face of every box is identical — the mark, the scent name, its three notes under a rule. What changes is the edge: a flood of colour on the spine, so a shelf of them reads as a set from the front and as three distinct things from the side.",
+      "The gradient on the inner panel is the only image in the system. It is printed where the buyer sees it after the purchase rather than before, which is the panel that usually carries nothing at all.",
+      "The case is cut acrylic in the same three colours, in frosted and solid, with the mark scored into the lid. It is the part that stays on a shelf after the sticks are gone, so it is the part that had to be an object rather than a container.",
+    ],
+    assets: [
+      {
+        slug: "boxes",
+        src: null,
+        w: 2000,
+        h: 1333,
+        alt: "Three LŌM incense boxes — Toma, Essentia and Omis — laid out on white, each with a coloured acrylic case sliding out of the top.",
+        caption: "The three scents",
+      },
+      {
+        slug: "dieline",
+        src: null,
+        w: 886,
+        h: 1040,
+        alt: "The flat dieline for the Toma box, showing the gradient panel, the green spine and the front face.",
+        caption: "Toma — dieline",
+      },
+      {
+        slug: "cases",
+        src: null,
+        w: 2000,
+        h: 1333,
+        alt: "Green, frosted and blue cut-acrylic cases with the LŌM mark scored into each lid.",
+        caption: "Cut acrylic cases",
+      },
+    ],
   },
   {
-    label: "Packaging",
-    note: "2024",
-    x: 1100, y: 90, w: 230, h: 310,
-    blurb:
-      "Structural and surface design for a six-product line, built so the smallest box carries the same hierarchy as the largest.",
-  },
-  {
-    label: "Motion frames",
-    note: "2026",
-    x: 1390, y: 320, w: 280, h: 200,
-    blurb:
-      "Key frames for the identity in motion — how the mark assembles, how it rests, and how long it is allowed to take.",
-  },
-  {
-    label: "Poster series",
-    note: "2024",
-    x: 1730, y: 120, w: 240, h: 340,
-    blurb:
-      "Six posters on one grid, each testing how far the system bends before it stops being recognisable.",
-  },
-  {
-    label: "Wordmark",
-    note: "2025",
-    x: 2030, y: 380, w: 250, h: 210,
-    blurb:
-      "Drawn rather than set. The spacing is optical, so it holds together at sizes where metric kerning falls apart.",
-  },
-  {
-    label: "Colour studies",
-    note: "2026",
-    x: 160, y: 560, w: 280, h: 260,
-    blurb:
-      "Pairings tested against contrast thresholds before anything else, so the palette that shipped was already accessible.",
-  },
-  {
-    label: "Signage",
-    note: "2024",
-    x: 500, y: 530, w: 240, h: 190,
-    blurb:
-      "Wayfinding for a building with no straight corridors. The type scale is set by walking distance, not by the size of the panel.",
-  },
-  {
-    label: "Iconography",
-    note: "2025",
-    x: 800, y: 490, w: 220, h: 280,
-    blurb:
-      "A set built on one stroke weight and one corner radius, so a new icon drawn next year still belongs to it.",
-  },
-  {
-    label: "Merch",
-    note: "2024",
-    x: 1080, y: 470, w: 270, h: 300,
-    blurb:
-      "The identity applied where it gets worn, washed and faded — which is the real test of a one-colour mark.",
-  },
-  {
-    label: "Exhibition graphics",
-    note: "2026",
-    x: 1410, y: 590, w: 250, h: 200,
-    blurb:
-      "Large-format work for a room people move through, where the reading distance changes every few steps.",
-  },
-  {
-    label: "Brand guidelines",
-    note: "2025",
-    x: 1720, y: 530, w: 230, h: 320,
-    blurb:
-      "Short enough to be read. Every rule earns its place by naming the thing that goes wrong without it.",
-  },
-  {
-    label: "Illustration",
-    note: "2024",
-    x: 2010, y: 660, w: 260, h: 220,
-    blurb:
-      "A drawing style that sits beside the photography instead of competing with it — same palette, looser hand.",
+    slug: "catalogue",
+    name: "Exhibition catalogue",
+    note: "Print · 2023",
+    blurb: "A bilingual catalogue for a group show.",
+    facts: [
+      { label: "Timeline", value: "2023" },
+      { label: "Role", value: "Design, layout" },
+      { label: "Format", value: "88pp, bilingual" },
+      { label: "Scope", value: "Editorial, print" },
+    ],
+    overview:
+      "Eighty-eight pages holding fifteen designers, two languages and three exhibition spaces, without any of them looking like an appendix to the others.",
+    body: [
+      "The index does the navigating twice: once as a list, set on a strict two-column rule with the sections named in the margin, and once as a picture — every entry's work reproduced at stamp size with its page number beside it, so a reader who is looking for something they saw rather than something they read can find it.",
+      "French and English sit on the same line rather than in separate editions, which is what sets the column width for the whole book.",
+      "The shape that runs under the thumbnails is the only drawn element in the catalogue. It belongs to the identity for the show, and it is there to give a page of loose crops an edge to sit against.",
+    ],
+    assets: [
+      {
+        slug: "index",
+        src: null,
+        w: 1512,
+        h: 1000,
+        alt: "The catalogue's index spread: a picture index of thumbnails over a purple organic shape on the left, and the bilingual contents list on the right.",
+        caption: "Index spread",
+      },
+    ],
   },
 ];
+
+/** Every asset in run order, each carrying the project it belongs to. */
+export const brandRun = brandProjects.flatMap((project, p) =>
+  project.assets.map((asset, a) => ({ ...asset, project, p, a })),
+);
+
+export type BrandRunItem = (typeof brandRun)[number];

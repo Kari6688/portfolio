@@ -2,42 +2,39 @@
   position: relative;
   display: flex;
   flex-direction: column;
-  /* The board fills what is left between the header and the footer, and
-     the page itself does not scroll — it is a canvas, not a document. */
+  /* The run scrolls itself; the page does not. */
   height: 100svh;
   overflow: hidden;
 }
 
 /*
-  The head floats over the canvas rather than sitting above it. In flow it
-  was a full-width block in a column layout, so a nav column about 170px
-  wide pushed the board down across the whole width of the page — the board
-  was left with 449-729px of height depending on the window, the canvas was
-  scaled down to fit that, and everything above it was empty paper. The
-  board now gets the page.
+  The head floats over the run rather than sitting above it. In flow it was
+  a full-width block in a column layout, so a nav column about 170px wide
+  pushed the work down across the whole width of the page.
 */
 .head {
   position: absolute;
   top: 0;
   left: 0;
   right: 0;
-  z-index: 2;
+  z-index: 3;
   display: flex;
   align-items: flex-start;
   gap: clamp(1.75rem, 6vw, 5.5625rem);
   /*
-    Pinned to the gutter, not centred in a 1512px column. The board is
-    full-bleed, so a capped and centred head disagreed with it on anything
-    wider: at 2560 the nav floated 549px in from the left edge while the
-    canvas ran the whole width behind it.
+    Pinned to the gutter, not centred in a capped column. The run is
+    full-bleed, so a centred head disagreed with it on anything wider: at
+    2560 the nav floated 549px in from the left edge.
   */
   padding: 2rem clamp(1.25rem, 6.4vw, 6.0625rem) 0 var(--gutter);
-  /* Only the column that actually holds the nav should catch a drag; the
-     empty width beside it belongs to the board. */
+  /* Only the column that holds the nav should catch a drag; the empty
+     width beside it belongs to the run. */
   pointer-events: none;
 }
 
 .headLeft {
+  display: flex;
+  flex-direction: column;
   pointer-events: auto;
 }
 
@@ -45,129 +42,198 @@
   padding: 3.9375rem 0 0 0;
 }
 
-.headLeft {
-  display: flex;
-  flex-direction: column;
-}
-
-
-/* ----------------------------------------------------------- the board */
-/*
-  One canvas larger than the window. The space between the pieces pans it;
-  each piece can be picked up and put down somewhere else. Nothing here
-  scrolls — a board that also scrolled the page would fight the drag.
-*/
-.board {
+/* ------------------------------------------------------------- the run */
+.runWrap {
   position: relative;
   flex: 1 1 auto;
   min-height: 0;
-  overflow: hidden;
-  touch-action: none;
-  cursor: grab;
-}
-
-.boardPanning {
-  cursor: grabbing;
-}
-
-.canvas {
-  position: absolute;
-  top: 0;
-  left: 0;
-  /* Scaled from its own origin, so pan and scale compose predictably. */
-  transform-origin: 0 0;
-  will-change: transform;
+  display: flex;
+  /* Clears the floating head, so the tallest piece starts under the nav
+     rather than behind it. */
+  padding-top: clamp(9rem, 30vh, 21rem);
 }
 
 /*
-  The piece's own transform is its drag offset and nothing else, so it can
-  never fight the pointer. The lift on hover lives on the art inside it.
+  One height for the whole run, with every width coming from the artwork's
+  own ratio — a 9:16 story and a 16:9 slide then sit on the same baseline
+  at their true proportions instead of being cropped to a common box.
+
+  The cap is high on purpose. The run has to overflow for there to be
+  anything to scroll, and on a tall display a height capped at laptop size
+  would let eleven pieces fit across the window with travel of zero.
 */
-.piece {
-  position: absolute;
-  display: block;
-  padding: 0;
-  border: 0;
-  background: none;
-  text-align: left;
+.run {
+  --run-h: clamp(11rem, 52vh, 46rem);
+
+  display: flex;
+  align-items: flex-end;
+  /* safe: when the run does fit, it centres; when it overflows, this falls
+     back to start rather than clipping the first piece out of reach. */
+  justify-content: safe center;
+  gap: clamp(1rem, 2.2vw, 2.25rem);
+  width: 100%;
+  padding: 0 var(--gutter) clamp(3.25rem, 9vh, 6rem);
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
   cursor: grab;
-  animation: pieceIn 760ms var(--ease-out) both;
+}
+
+.run::-webkit-scrollbar {
+  display: none;
+}
+
+.runDragging {
+  cursor: grabbing;
+}
+
+.piece {
+  position: relative;
+  flex: none;
+  height: var(--run-h);
+  /* The width is the height through the artwork's ratio. */
+  width: calc(var(--run-h) * var(--ratio));
+  margin: 0;
+  animation: pieceIn 820ms var(--ease-out) both;
   animation-delay: var(--d, 0ms);
 }
 
-/* Arrived from a page turn — see the note on .enter in home.module.css.
-   Scoped to the pieces so the lightbox's own scrimIn/panelIn still run. */
+/* Arrived from a page turn — the sheet resolves as one piece, so the per
+   element reveal is off rather than rushed. Scoped to the run so the
+   panel's own entrance still runs. */
 [data-arrived] .piece {
   animation: none;
-}
-
-.pieceHeld {
-  cursor: grabbing;
-  z-index: 5;
 }
 
 @keyframes pieceIn {
   from {
     opacity: 0;
-    transform: translate3d(0, 22px, 0);
+    transform: translate3d(0, 1.75rem, 0);
   }
   to {
     opacity: 1;
   }
 }
 
+.pieceBtn {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
 .pieceArt {
   display: block;
   width: 100%;
   height: 100%;
+  object-fit: cover;
   border-radius: var(--radius-img);
   transition:
-    transform 480ms var(--ease-out),
-    box-shadow 480ms var(--ease-out);
+    transform 520ms var(--ease-out),
+    box-shadow 520ms var(--ease-out);
 }
 
-.piece:hover .pieceArt,
-.piece:focus-visible .pieceArt {
-  transform: translateY(-6px);
-  box-shadow: 0 24px 48px -22px rgba(20, 18, 40, 0.28);
+.pieceBtn:hover .pieceArt,
+.pieceBtn:focus-visible .pieceArt {
+  transform: translateY(-0.5rem);
+  box-shadow: 0 1.5rem 3rem -1.375rem rgba(20, 18, 40, 0.28);
 }
 
-.pieceHeld .pieceArt {
-  transform: translateY(-8px);
-  box-shadow: 0 30px 60px -24px rgba(20, 18, 40, 0.34);
-  transition: none;
+.run:focus-visible,
+.pieceBtn:focus-visible {
+  outline: none;
+}
+
+/* The export has not landed. The slot keeps the proportions so the run's
+   shape is the real one, and says what belongs in it. */
+.pieceSlot {
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  text-align: center;
+}
+
+.pieceSlotLabel {
+  color: var(--muted);
+}
+
+.pieceMeta {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% + 0.625rem);
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin: 0;
+  color: var(--muted);
+  opacity: 0;
+  transform: translateY(-0.25rem);
+  transition:
+    opacity 300ms var(--ease-out),
+    transform 300ms var(--ease-out);
+  pointer-events: none;
+}
+
+.piece:hover .pieceMeta,
+.pieceBtn:focus-visible ~ .pieceMeta {
+  opacity: 1;
+  transform: none;
 }
 
 /*
-  Outside the canvas, positioned from the hovered piece's screen box.
+  Blur at both ends, so the run reads as continuing past the window rather
+  than stopping at it. The layer blurs whatever passes under it and is
+  masked to nothing toward the middle — one layer a side, because this sits
+  over the one interaction on the page that has to stay smooth and a stack
+  of them re-blurs the backdrop on every frame of a scroll.
 
-  Inside it, the zoom that fits the board to the window scaled the label
-  with everything else, and the label is type: a 12px label rendered at
-  6.5px on a 1512 window and 5.3px at 1280, which is why it never read as
-  anything. The board already knows the pan and scale, so the screen box is
-  arithmetic rather than a measurement.
-
-  It mounts and unmounts with the hover rather than fading a permanent
-  element, so the entry is an animation rather than a transition.
+  Each end only appears when there is something beyond it: a blur over an
+  edge you have already reached is fog over nothing.
 */
-.pieceMeta {
+.fade {
   position: absolute;
-  z-index: 4;
-  display: flex;
-  justify-content: space-between;
-  gap: 0.625rem;
-  margin: 0;
-  padding-top: 0.5625rem;
-  color: var(--muted);
+  top: 0;
+  bottom: 0;
+  width: clamp(2.5rem, 7vw, 8rem);
+  z-index: 2;
   pointer-events: none;
-  animation: pieceMetaIn 220ms var(--ease-out) both;
+  backdrop-filter: blur(11px);
+  -webkit-backdrop-filter: blur(11px);
+  opacity: 0;
+  transition: opacity 340ms var(--ease-out);
 }
 
-@keyframes pieceMetaIn {
-  from {
-    opacity: 0;
-    transform: translateY(-0.25rem);
-  }
+.fade[data-on="true"] {
+  opacity: 1;
+}
+
+.fadeLeft {
+  left: 0;
+  background: linear-gradient(
+    to right,
+    var(--paper) 8%,
+    rgba(255, 255, 255, 0.55) 52%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  mask-image: linear-gradient(to right, #000 44%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to right, #000 44%, transparent 100%);
+}
+
+.fadeRight {
+  right: 0;
+  background: linear-gradient(
+    to left,
+    var(--paper) 8%,
+    rgba(255, 255, 255, 0.55) 52%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  mask-image: linear-gradient(to left, #000 44%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to left, #000 44%, transparent 100%);
 }
 
 .hint {
@@ -186,10 +252,11 @@
   z-index: 60;
   display: grid;
   place-items: center;
-  padding: clamp(1rem, 4vw, 3rem);
-  background: rgba(244, 243, 241, 0.72);
-  backdrop-filter: blur(10px);
-  animation: scrimIn 260ms var(--ease-out) both;
+  padding: clamp(0.75rem, 2.6vw, 2.25rem);
+  background: rgba(244, 243, 241, 0.62);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  animation: scrimIn 240ms var(--ease-out) both;
 }
 
 @keyframes scrimIn {
@@ -198,166 +265,284 @@
   }
 }
 
+/*
+  A page rather than a lightbox: it holds the project's writing and the
+  rest of its set, so it scrolls inside itself and keeps the run behind it
+  exactly where it was.
+*/
 .panel {
   position: relative;
-  display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(280px, 0.85fr);
-  gap: clamp(1.5rem, 3vw, 3rem);
-  align-items: stretch;
-  width: min(65rem, 100%);
-  max-height: min(84svh, 720px);
-  padding: clamp(1.25rem, 2.4vw, 2.125rem);
-  border-radius: 14px;
+  display: flex;
+  flex-direction: column;
+  width: min(75rem, 100%);
+  height: min(46rem, 100%);
+  border-radius: 1rem;
   background: var(--paper);
-  box-shadow: 0 40px 90px -40px rgba(20, 18, 40, 0.4);
-  animation: panelIn 380ms var(--ease-out) both;
+  box-shadow: 0 2.5rem 5.625rem -2.5rem rgba(20, 18, 40, 0.42);
+  overflow: hidden;
+  animation: panelIn 420ms var(--ease-out) both;
+  transition:
+    width 420ms var(--ease-out),
+    height 420ms var(--ease-out);
 }
 
-@keyframes panelIn {
-  from {
-    opacity: 0;
-    transform: translateY(14px) scale(0.985);
-  }
+.panel[data-wide="true"] {
+  width: 100%;
+  height: 100%;
 }
 
 .panel:focus-visible {
   outline: none;
 }
 
-.panelArt {
-  align-self: center;
-  width: 100%;
-  aspect-ratio: var(--ratio, 4 / 3);
-  max-height: min(70svh, 620px);
-  border-radius: 10px;
+@keyframes panelIn {
+  from {
+    opacity: 0;
+    transform: translateY(1.25rem) scale(0.985);
+  }
 }
 
-/* Starts level with the top of the artwork rather than floating in the
-   middle of it — the copy is a caption, not a second centred object. */
-.panelCopy {
+.panelBar {
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: flex-start;
-  min-height: 0;
-  padding-top: 0.25rem;
-  padding-right: 2.75rem;
-  overflow-y: auto;
-  scrollbar-width: none;
-}
-
-.panelCopy::-webkit-scrollbar {
-  display: none;
+  align-items: center;
+  justify-content: space-between;
+  flex: none;
+  gap: 1rem;
+  padding: 0.875rem 1rem;
+  border-bottom: 1px solid var(--chip-line);
 }
 
 .panelCount {
   color: var(--muted-3);
-  margin-bottom: 1.125rem;
+}
+
+.iconBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.125rem;
+  height: 2.125rem;
+  border: 1px solid var(--chip-line);
+  border-radius: 0.5rem;
+  background: var(--paper);
+  color: var(--ink);
+  cursor: pointer;
+  transition:
+    background 240ms var(--ease-out),
+    border-color 240ms var(--ease-out),
+    transform 240ms var(--ease-out);
+}
+
+.iconBtn:hover {
+  background: var(--chip-menu);
+  border-color: var(--ph-line);
+}
+
+.iconBtn:active {
+  transform: scale(0.94);
+}
+
+.panelScroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: clamp(1.5rem, 2.6vw, 2.75rem);
+  scrollbar-width: thin;
+}
+
+/* Copy on the left, the piece you clicked on the right — the proportions
+   of the reference: the writing is a column, the artwork is the page. */
+.panelTop {
+  display: grid;
+  grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr);
+  gap: clamp(1.5rem, 3.4vw, 3.5rem);
+  /* stretch, so the facts can drop to the foot of the column */
+  align-items: stretch;
+}
+
+.panelIntro {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
 }
 
 .panelTitle {
   font-family: var(--font-display);
-  font-size: clamp(1.625rem, 2.5vw, 2.125rem);
-  line-height: 1.06;
+  font-size: clamp(1.75rem, 2.6vw, 2.5rem);
+  line-height: 1.04;
   letter-spacing: -0.015em;
 }
 
-.panelNote {
-  margin-top: 0.625rem;
-  color: var(--muted);
-}
-
 .panelBlurb {
-  margin-top: 1.125rem;
-  font-size: 0.96875rem;
-  line-height: 1.58;
+  margin-top: 1rem;
+  max-width: 34ch;
+  font-size: 0.9375rem;
+  line-height: 1.62;
   color: var(--muted-5);
   text-wrap: pretty;
 }
 
-.panelNav {
-  display: flex;
-  gap: 0.5rem;
-  margin-top: 1.75rem;
+/* The facts sit at the foot of the column — the paragraph and the grid are
+   separated by whatever space is left rather than by a fixed gap, so they
+   land level with the bottom of the artwork beside them. */
+.facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem clamp(1rem, 2.4vw, 2.5rem);
+  margin-top: auto;
+  padding-top: clamp(1.75rem, 4vw, 3.25rem);
+  width: 100%;
+  max-width: 26rem;
 }
 
-.navBtn,
-.closeBtn {
+.fact {
+  min-width: 0;
+}
+
+.factLabel {
+  font-size: 0.8125rem;
+  line-height: 1.3;
+  color: var(--muted-3);
+}
+
+.factValue {
+  margin-top: 0.25rem;
+  font-size: 0.9375rem;
+  line-height: 1.34;
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.panelArtWrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 0;
+  min-width: 0;
+}
+
+/*
+  Sized by the artwork rather than by the column. Filling the width and
+  containing inside it left grey bars either side of anything that was not
+  the column's own proportions — most visible expanded, where the column
+  is widest. Letting the image take its natural width up to the space
+  available means the panel never draws a letterbox.
+*/
+.panelArt {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: 60svh;
+  object-fit: contain;
+  border-radius: 0.625rem;
+}
+
+/* A slot has no intrinsic size to give it one. */
+.panelArt.pieceSlot {
+  width: 100%;
+  aspect-ratio: var(--ratio, 4 / 3);
+  height: auto;
+  max-height: none;
+}
+
+.panelArtMeta {
+  align-self: flex-start;
+  margin-top: 0.625rem;
+  color: var(--muted);
+}
+
+.panelBody {
+  margin-top: clamp(2rem, 4vw, 3.25rem);
+  padding-top: clamp(1.5rem, 3vw, 2.25rem);
+  border-top: 1px solid var(--chip-line);
+  max-width: 62rem;
+}
+
+.panelKicker {
+  color: var(--muted-3);
+}
+
+.panelLead {
+  margin-top: 1.125rem;
+  font-size: clamp(1.125rem, 1.5vw, 1.4375rem);
+  line-height: 1.38;
+  letter-spacing: -0.012em;
+  color: var(--ink);
+  text-wrap: pretty;
+}
+
+.panelPara {
+  margin-top: 1.125rem;
+  max-width: 68ch;
+  font-size: 0.9375rem;
+  line-height: 1.68;
+  color: var(--muted-5);
+  text-wrap: pretty;
+}
+
+.panelMore {
+  margin-top: clamp(2rem, 4vw, 3.25rem);
+  padding-top: clamp(1.5rem, 3vw, 2.25rem);
+  border-top: 1px solid var(--chip-line);
+}
+
+.moreGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  gap: clamp(1rem, 2vw, 1.75rem);
+  margin-top: 1.25rem;
+}
+
+.more {
+  margin: 0;
+  min-width: 0;
+}
+
+.moreArt {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: var(--ratio, 4 / 3);
+  object-fit: cover;
+  border-radius: 0.5rem;
+  background: var(--chip-menu);
+}
+
+.moreMeta {
+  margin-top: 0.5rem;
+  color: var(--muted);
+}
+
+.panelStep {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: clamp(2rem, 4vw, 3.25rem);
+  padding-top: clamp(1.25rem, 2.4vw, 1.75rem);
+  border-top: 1px solid var(--chip-line);
+}
+
+.stepBtn {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  width: 2.375rem;
-  height: 2.375rem;
+  gap: 0.5rem;
+  padding: 0.5rem 0.875rem;
   border: 1px solid var(--chip-line);
-  border-radius: 50%;
+  border-radius: 999px;
   background: var(--paper);
   color: var(--ink);
-  font-size: 0.9375rem;
+  font-size: 0.875rem;
   cursor: pointer;
   transition:
-    background 260ms var(--ease-out),
-    border-color 260ms var(--ease-out),
-    transform 260ms var(--ease-out);
+    background 240ms var(--ease-out),
+    border-color 240ms var(--ease-out);
 }
 
-.navBtn:hover,
-.closeBtn:hover {
-  background: var(--blue);
-  border-color: var(--blue);
-  color: #fff;
-}
-
-.navBtn:active,
-.closeBtn:active {
-  transform: scale(0.94);
-}
-
-.closeBtn {
-  position: absolute;
-  top: 0.875rem;
-  right: 0.875rem;
-  z-index: 1;
-}
-
-/* No room for two columns — the artwork goes on top and the copy under it. */
-@media (max-width: 720px) {
-  .panel {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 1.25rem;
-    max-height: 88svh;
-    overflow-y: auto;
-  }
-
-  .panelArt {
-    max-height: 42svh;
-  }
-
-  .panelCopy {
-    padding-right: 0;
-    overflow: visible;
-  }
-
-  .panelTitle {
-    font-size: 1.5rem;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .piece,
-  .scrim,
-  .panel {
-    animation: none;
-  }
-
-  .pieceArt,
-  .navBtn,
-  .closeBtn {
-    transition: none;
-  }
-
-  .pieceMeta {
-    animation: none;
-  }
+.stepBtn:hover {
+  background: var(--chip-menu);
+  border-color: var(--ph-line);
 }
 
 /* ------------------------------------------------------------- footer */
@@ -380,6 +565,23 @@
   justify-self: end;
 }
 
+/* --------------------------------------------------------- responsive */
+@media (max-width: 900px) {
+  .panelTop {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem;
+  }
+
+  /* The artwork leads on a narrow panel — the copy is what you scroll to. */
+  .panelArtWrap {
+    order: -1;
+  }
+
+  .panelArt {
+    max-height: 48svh;
+  }
+}
+
 @media (max-width: 720px) {
   .head {
     flex-direction: column;
@@ -389,6 +591,22 @@
 
   .rail {
     padding-top: 1.5rem;
+  }
+
+  .runWrap {
+    padding-top: clamp(13rem, 34vh, 18rem);
+  }
+
+  .run {
+    --run-h: clamp(9rem, 32vh, 20rem);
+  }
+
+  .panel {
+    height: 100%;
+  }
+
+  .facts {
+    max-width: none;
   }
 
   .footer {
@@ -401,5 +619,22 @@
   .footerMid,
   .footerEnd {
     justify-self: start;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .piece,
+  .scrim,
+  .panel {
+    animation: none;
+  }
+
+  .panel,
+  .pieceArt,
+  .iconBtn,
+  .stepBtn,
+  .fade,
+  .pieceMeta {
+    transition: none;
   }
 }
