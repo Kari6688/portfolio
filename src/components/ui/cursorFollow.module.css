@@ -24,10 +24,3 @@
   display: block;
   transform: translate(-50%, -50%);
 }
-
-/* No pointer to follow — pin it and let the consumer place it. */
-@media (hover: none) {
-  .follow {
-    transform: none !important;
-  }
-}
