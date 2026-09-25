@@ -187,10 +187,16 @@
 
 /*
   Blur at both ends, so the run reads as continuing past the window rather
-  than stopping at it. The layer blurs whatever passes under it and is
-  masked to nothing toward the middle — one layer a side, because this sits
-  over the one interaction on the page that has to stay smooth and a stack
-  of them re-blurs the backdrop on every frame of a scroll.
+  than stopping at it.
+
+  Three layers a side rather than one. A single masked backdrop-filter
+  blurs everything under it by the same amount and then fades that result
+  out, which has an edge to it — you can see where the blurred band stops.
+  Stacking a heavy layer nearest the edge over a lighter one that reaches
+  much further in makes the two sum where they overlap, so the strength
+  falls off across the width instead of switching off at the end of it.
+  The wash goes on top of both, unfiltered, so the colour is not itself
+  being blurred by the layer above it.
 
   Each end only appears when there is something beyond it: a blur over an
   edge you have already reached is fog over nothing.
@@ -199,41 +205,136 @@
   position: absolute;
   top: 0;
   bottom: 0;
-  width: clamp(2.5rem, 7vw, 8rem);
+  width: clamp(4.5rem, 14vw, 17rem);
   z-index: 2;
   pointer-events: none;
-  backdrop-filter: blur(11px);
-  -webkit-backdrop-filter: blur(11px);
   opacity: 0;
   transition: opacity 340ms var(--ease-out);
+  /* The far-reaching, light layer. */
+  backdrop-filter: blur(7px);
+  -webkit-backdrop-filter: blur(7px);
 }
 
 .fade[data-on="true"] {
   opacity: 1;
 }
 
+/* The heavy layer, held near the edge. It compounds with the one above. */
+.fade::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  backdrop-filter: blur(26px);
+  -webkit-backdrop-filter: blur(26px);
+}
+
+/* The wash, on top and unfiltered. */
+.fade::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+/*
+  Every falloff below runs edge-to-centre in several stops rather than two.
+  A two-stop ramp is linear in alpha, which the eye reads as a band with a
+  soft edge; the extra stops put most of the change in the first third and
+  leave a long, almost invisible tail.
+*/
 .fadeLeft {
   left: 0;
+  mask-image: linear-gradient(
+    to right,
+    #000 0%,
+    rgba(0, 0, 0, 0.86) 26%,
+    rgba(0, 0, 0, 0.55) 48%,
+    rgba(0, 0, 0, 0.24) 72%,
+    transparent 100%
+  );
+  -webkit-mask-image: linear-gradient(
+    to right,
+    #000 0%,
+    rgba(0, 0, 0, 0.86) 26%,
+    rgba(0, 0, 0, 0.55) 48%,
+    rgba(0, 0, 0, 0.24) 72%,
+    transparent 100%
+  );
+}
+
+.fadeLeft::before {
+  mask-image: linear-gradient(
+    to right,
+    #000 0%,
+    rgba(0, 0, 0, 0.6) 22%,
+    rgba(0, 0, 0, 0.2) 42%,
+    transparent 62%
+  );
+  -webkit-mask-image: linear-gradient(
+    to right,
+    #000 0%,
+    rgba(0, 0, 0, 0.6) 22%,
+    rgba(0, 0, 0, 0.2) 42%,
+    transparent 62%
+  );
+}
+
+.fadeLeft::after {
   background: linear-gradient(
     to right,
-    var(--paper) 8%,
-    rgba(255, 255, 255, 0.55) 52%,
+    var(--paper) 0%,
+    rgba(255, 255, 255, 0.82) 22%,
+    rgba(255, 255, 255, 0.42) 46%,
+    rgba(255, 255, 255, 0.14) 70%,
     rgba(255, 255, 255, 0) 100%
   );
-  mask-image: linear-gradient(to right, #000 44%, transparent 100%);
-  -webkit-mask-image: linear-gradient(to right, #000 44%, transparent 100%);
 }
 
 .fadeRight {
   right: 0;
+  mask-image: linear-gradient(
+    to left,
+    #000 0%,
+    rgba(0, 0, 0, 0.86) 26%,
+    rgba(0, 0, 0, 0.55) 48%,
+    rgba(0, 0, 0, 0.24) 72%,
+    transparent 100%
+  );
+  -webkit-mask-image: linear-gradient(
+    to left,
+    #000 0%,
+    rgba(0, 0, 0, 0.86) 26%,
+    rgba(0, 0, 0, 0.55) 48%,
+    rgba(0, 0, 0, 0.24) 72%,
+    transparent 100%
+  );
+}
+
+.fadeRight::before {
+  mask-image: linear-gradient(
+    to left,
+    #000 0%,
+    rgba(0, 0, 0, 0.6) 22%,
+    rgba(0, 0, 0, 0.2) 42%,
+    transparent 62%
+  );
+  -webkit-mask-image: linear-gradient(
+    to left,
+    #000 0%,
+    rgba(0, 0, 0, 0.6) 22%,
+    rgba(0, 0, 0, 0.2) 42%,
+    transparent 62%
+  );
+}
+
+.fadeRight::after {
   background: linear-gradient(
     to left,
-    var(--paper) 8%,
-    rgba(255, 255, 255, 0.55) 52%,
+    var(--paper) 0%,
+    rgba(255, 255, 255, 0.82) 22%,
+    rgba(255, 255, 255, 0.42) 46%,
+    rgba(255, 255, 255, 0.14) 70%,
     rgba(255, 255, 255, 0) 100%
   );
-  mask-image: linear-gradient(to left, #000 44%, transparent 100%);
-  -webkit-mask-image: linear-gradient(to left, #000 44%, transparent 100%);
 }
 
 .hint {
