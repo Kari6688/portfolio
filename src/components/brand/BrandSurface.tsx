@@ -2,7 +2,7 @@ import Identity from "@/components/shell/Identity";
 import Sidebar from "@/components/shell/Sidebar";
 import CmdChip from "@/components/shell/CmdChip";
 import Colophon from "@/components/shell/Colophon";
-import Board from "./Board";
+import Gallery from "./Gallery";
 import styles from "./brand.module.css";
 
 /** Brand project layout — Figma node 410:468. */
@@ -18,7 +18,7 @@ export default function BrandSurface() {
         </div>
       </header>
 
-      <Board />
+      <Gallery />
 
       <div className={styles.footer}>
         <span />
