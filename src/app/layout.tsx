@@ -1,6 +1,5 @@
 import type { Metadata, Viewport } from "next";
 import { CommandMenuProvider } from "@/components/cmdk/CommandMenu";
-import Cursor from "@/components/ui/Cursor";
 import DialKitRoot from "@/components/dev/DialKitRoot";
 import { site } from "@/data/site";
 import "./globals.css";
@@ -42,7 +41,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body>
         <CommandMenuProvider>{children}</CommandMenuProvider>
-        <Cursor />
         <DialKitRoot />
       </body>
     </html>

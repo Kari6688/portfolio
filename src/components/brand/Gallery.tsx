@@ -222,7 +222,6 @@ export default function Gallery() {
             <button
               type="button"
               className={styles.pieceBtn}
-              data-cursor="callout"
               onClick={() => {
                 /* The press that ended a drag is not a press on the piece
                    it happened to finish over. */

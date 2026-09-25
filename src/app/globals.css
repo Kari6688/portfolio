@@ -81,33 +81,6 @@ a {
   text-decoration: none;
 }
 
-/*
-  The custom pointer has taken over — see components/ui/Cursor.tsx, which
-  adds this class only once it is actually mounted and the device has a
-  fine pointer. Everything is covered rather than enumerated because the
-  native arrow shows through anywhere a `cursor` was declared.
-
-  `cursor` inherits, so the root covers the document and the rest of the
-  list is only the elements that declare one of their own. This was `*`
-  with !important, which puts a declaration on every element in the
-  document and taxes every style recalculation — for the sake of the five
-  selectors below.
-*/
-.has-custom-cursor,
-.has-custom-cursor a,
-.has-custom-cursor button,
-.has-custom-cursor [role="button"],
-.has-custom-cursor [data-cursor] {
-  cursor: none;
-}
-
-/* Text fields keep theirs: a dot cannot show where a caret will land. */
-.has-custom-cursor input,
-.has-custom-cursor textarea,
-.has-custom-cursor [contenteditable="true"] {
-  cursor: auto;
-}
-
 :focus-visible {
   outline: 2px solid var(--blue);
   outline-offset: 3px;
