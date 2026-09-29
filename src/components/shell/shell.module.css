@@ -32,8 +32,11 @@
 */
 .wordmarkStar svg {
   display: block;
-  width: 1.5em;
-  height: 1.5em;
+  /* About the cap height of the name beside it. 1.5em towered over the
+     wordmark and made the line about the mark; at 1em the two read as one
+     lockup, which is still more than twice what 6px was. */
+  width: 1em;
+  height: 1em;
 }
 
 .wordmark:hover .wordmarkStar {
