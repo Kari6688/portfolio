@@ -8,13 +8,32 @@
 .wordmark {
   display: inline-flex;
   align-items: center;
-  gap: 0.4375rem;
+  gap: 0.5rem;
   font-size: 1rem;
 }
 
 .wordmarkStar {
+  display: inline-flex;
   color: var(--ink);
   transition: transform 620ms var(--ease-out);
+}
+
+/*
+  The mark reads as a mark now rather than as punctuation — it was drawn at
+  6px, which is under half the wordmark's cap height, so next to the name
+  it registered as a speck of dirt more than as a logo.
+
+  Sized here rather than through the component's `size` prop, and in em
+  rather than px: the prop writes width and height attributes, which CSS
+  overrides, and em ties the mark to the wordmark's own type so it grows
+  with the display like everything else. The other two Stars on the site
+  (the command menu, the case study top bar) are set small on purpose and
+  keep their own sizes.
+*/
+.wordmarkStar svg {
+  display: block;
+  width: 1.5em;
+  height: 1.5em;
 }
 
 .wordmark:hover .wordmarkStar {
