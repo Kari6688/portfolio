@@ -198,8 +198,8 @@
   The wash goes on top of both, unfiltered, so the colour is not itself
   being blurred by the layer above it.
 
-  Each end only appears when there is something beyond it: a blur over an
-  edge you have already reached is fog over nothing.
+  Both ends are always on. The run loops, so there is no end to reach and
+  no moment when one of them would be fog over nothing.
 */
 .fade {
   position: absolute;
@@ -208,15 +208,9 @@
   width: clamp(4.5rem, 14vw, 17rem);
   z-index: 2;
   pointer-events: none;
-  opacity: 0;
-  transition: opacity 340ms var(--ease-out);
   /* The far-reaching, light layer. */
   backdrop-filter: blur(7px);
   -webkit-backdrop-filter: blur(7px);
-}
-
-.fade[data-on="true"] {
-  opacity: 1;
 }
 
 /* The heavy layer, held near the edge. It compounds with the one above. */
