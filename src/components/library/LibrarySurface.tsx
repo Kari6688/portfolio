@@ -20,7 +20,7 @@ export default function LibrarySurface() {
         <div className={styles.headLeft}>
           <Identity />
           <div className={styles.navRail}>
-            <Sidebar />
+            <Sidebar active="library" />
           </div>
         </div>
 

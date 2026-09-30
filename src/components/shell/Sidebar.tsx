@@ -6,7 +6,7 @@ import styles from "./shell.module.css";
 
 type Props = {
   /** Which top-level page is current. */
-  active?: "work" | "about" | "kitchen";
+  active?: "work" | "about" | "kitchen" | "library";
   /**
    * Marks which side of the Work branch is current. The branch still opens
    * on hover rather than being pinned, so the menu reads the same on every
@@ -18,6 +18,7 @@ type Props = {
 const PAGES = [
   { label: "About", href: "/about", key: "about" },
   { label: "Kitchen", href: "/kitchen", key: "kitchen" },
+  { label: "Library", href: "/library", key: "library" },
 ] as const;
 
 /*
