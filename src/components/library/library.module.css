@@ -1,0 +1,471 @@
+/*
+  The shelf.
+
+  Two numbers govern everything below: a closed book's width and an open
+  one's. Both are fluid, because the shelf is sized off the viewport rather
+  than off a fixed canvas, and every other measurement in here is derived
+  from them so the row cannot fall out of proportion with itself.
+*/
+.shelfWrap {
+  --book-h: clamp(13rem, 46vh, 30rem);
+  --spine-w: clamp(1.375rem, 2.6vw, 2.5rem);
+  --cover-w: calc(var(--book-h) * 0.72);
+  --detail-w: clamp(13rem, 18vw, 19rem);
+  --shelf-gap: clamp(0.1875rem, 0.4vw, 0.375rem);
+
+  position: relative;
+  width: 100%;
+}
+
+/*
+  Bottom-aligned, because books stand on a shelf. The rail scrolls itself
+  and the page does not move under it.
+*/
+.rail {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--shelf-gap);
+  padding: clamp(1.5rem, 4vh, 3rem) var(--gutter) 0;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  /* The shelf itself: one rule the books stand on. */
+  border-bottom: 1px solid var(--ink);
+}
+
+.rail::-webkit-scrollbar {
+  display: none;
+}
+
+/*
+  The slot is the only thing that changes size. Closed it is a spine;
+  open it is a cover with the details beside it, and the books to its
+  right are pushed along by the difference.
+*/
+.slot {
+  flex: none;
+  display: flex;
+  align-items: flex-end;
+  width: var(--spine-w);
+  transition: width 620ms var(--ease-out);
+}
+
+.slot[data-open="true"] {
+  width: calc(var(--cover-w) + var(--detail-w) + clamp(1rem, 2vw, 2rem));
+}
+
+/* ------------------------------------------------------------ the book */
+.book {
+  position: relative;
+  flex: none;
+  display: block;
+  width: var(--spine-w);
+  height: var(--book-h);
+  padding: 0;
+  border: 0;
+  border-radius: 1px 3px 3px 1px;
+  background: var(--book-ground);
+  color: var(--book-ink);
+  cursor: pointer;
+  overflow: hidden;
+  /* A book pulled off a shelf catches the light along its leading edge. */
+  box-shadow:
+    inset -1px 0 0 rgba(0, 0, 0, 0.18),
+    inset 1px 0 0 rgba(255, 255, 255, 0.14),
+    0 0.125rem 0.5rem -0.25rem rgba(20, 18, 40, 0.3);
+  transition:
+    width 620ms var(--ease-out),
+    transform 620ms var(--ease-out),
+    box-shadow 620ms var(--ease-out);
+}
+
+/* Not yet open, but under the pointer: the book rises off the shelf the
+   way one does when a finger hooks the top of the spine. */
+.slot[data-open="false"] .book:hover,
+.slot[data-open="false"] .book:focus-visible {
+  transform: translateY(-0.625rem);
+  box-shadow:
+    inset -1px 0 0 rgba(0, 0, 0, 0.18),
+    inset 1px 0 0 rgba(255, 255, 255, 0.14),
+    0 0.75rem 1.5rem -0.5rem rgba(20, 18, 40, 0.35);
+}
+
+.slot[data-open="true"] .book {
+  width: var(--cover-w);
+  transform: translateY(-1.125rem);
+  box-shadow: 0 1.25rem 2.5rem -0.875rem rgba(20, 18, 40, 0.38);
+}
+
+.book:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 3px;
+}
+
+/* --- the two faces ---------------------------------------------------- */
+/*
+  Both are laid on the same box and cross over as it grows. The spine is
+  pinned to the left edge and the cover to the whole box, so through the
+  movement the spine stays where a spine is while the cover arrives over
+  it — rather than the two sliding past each other.
+*/
+.spine,
+.face {
+  position: absolute;
+  inset: 0;
+  transition: opacity 420ms var(--ease-out);
+}
+
+.spine {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  width: var(--spine-w);
+  padding-bottom: 0.75rem;
+  opacity: 1;
+}
+
+.spineType {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  /* Read bottom-to-top, as most English spines are set. */
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  white-space: nowrap;
+  max-height: calc(var(--book-h) - 1.5rem);
+  overflow: hidden;
+}
+
+.spineTitle {
+  font-size: clamp(0.5625rem, 0.72vw, 0.8125rem);
+  letter-spacing: 0.01em;
+  font-weight: 500;
+}
+
+.spineAuthor {
+  font-size: clamp(0.5rem, 0.6vw, 0.6875rem);
+  opacity: 0.66;
+}
+
+.face {
+  display: block;
+  opacity: 0;
+}
+
+.slot[data-open="true"] .spine {
+  opacity: 0;
+}
+
+.slot[data-open="true"] .face {
+  opacity: 1;
+  transition-delay: 140ms;
+}
+
+.faceArt {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/*
+  No photograph: the cover is set rather than shown. It is the same two
+  colours the spine uses, so a drawn book and a photographed one sit on
+  the shelf as the same kind of object.
+*/
+.faceDrawn {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: clamp(0.875rem, 1.6vw, 1.5rem);
+  text-align: left;
+}
+
+.faceYear {
+  opacity: 0.6;
+}
+
+.faceTitle {
+  margin-top: auto;
+  font-family: var(--font-display);
+  font-size: clamp(1.0625rem, 1.9vw, 1.75rem);
+  line-height: 1.04;
+  letter-spacing: -0.012em;
+  text-wrap: balance;
+}
+
+.faceAuthor {
+  margin-top: 0.5rem;
+  font-size: clamp(0.6875rem, 0.85vw, 0.8125rem);
+  opacity: 0.78;
+}
+
+.facePublisher {
+  margin-top: clamp(0.75rem, 1.4vw, 1.25rem);
+  opacity: 0.55;
+}
+
+/* ------------------------------------------------------------ details */
+/*
+  The column beside the cover. It is clipped by a width of zero when the
+  book is shut, so it takes no room in the row and nothing inside it can
+  be tabbed to; it is not display:none, because that cannot be eased.
+*/
+.detail {
+  flex: none;
+  width: 0;
+  overflow: hidden;
+  transition: width 620ms var(--ease-out);
+}
+
+.slot[data-open="true"] .detail {
+  width: calc(var(--detail-w) + clamp(1rem, 2vw, 2rem));
+}
+
+.detailInner {
+  width: var(--detail-w);
+  padding: 0 0 clamp(0.5rem, 1.4vh, 1.25rem) clamp(1rem, 2vw, 2rem);
+  opacity: 0;
+  transform: translateX(-0.75rem);
+  transition:
+    opacity 380ms var(--ease-out),
+    transform 520ms var(--ease-out);
+}
+
+.slot[data-open="true"] .detailInner {
+  opacity: 1;
+  transform: none;
+  transition-delay: 180ms;
+}
+
+.detailTitle {
+  font-family: var(--font-display);
+  font-size: clamp(1.0625rem, 1.5vw, 1.375rem);
+  line-height: 1.1;
+  letter-spacing: -0.012em;
+  color: var(--ink);
+}
+
+.detailAuthor {
+  margin-top: 0.25rem;
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+
+.detailNote {
+  margin-top: 0.875rem;
+  font-size: 0.875rem;
+  line-height: 1.6;
+  color: var(--muted-5);
+  text-wrap: pretty;
+}
+
+.specs {
+  margin-top: clamp(0.875rem, 2vh, 1.375rem);
+  border-top: 1px solid var(--chip-line);
+}
+
+.spec {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.4375rem 0;
+  border-bottom: 1px solid var(--chip-line);
+}
+
+.specKey {
+  color: var(--muted-3);
+}
+
+.specValue {
+  font-size: 0.8125rem;
+  color: var(--ink);
+  text-align: right;
+}
+
+/* -------------------------------------------------- details, under the shelf */
+/*
+  The wide layout has its details beside the cover, so this is off there.
+  It is display:none rather than hidden, because the same text in two
+  places at once is two places for a screen reader to find it.
+*/
+.sheet {
+  display: none;
+}
+
+.sheetHint {
+  color: var(--muted-3);
+}
+
+/* ------------------------------------------------------- narrow screens */
+/*
+  A phone has no width for a column beside the cover, so the details come
+  out from under the shelf instead of from beside the book. The shelf keeps
+  its shape — spines, one open cover — because that is the thing worth
+  keeping; only where the reading goes changes.
+*/
+@media (max-width: 820px) {
+  .shelfWrap {
+    --book-h: clamp(11rem, 34vh, 20rem);
+    --spine-w: clamp(1.25rem, 5.2vw, 2rem);
+    --cover-w: calc(var(--book-h) * 0.7);
+  }
+
+  .slot[data-open="true"] {
+    width: var(--cover-w);
+  }
+
+  .detail,
+  .slot[data-open="true"] .detail {
+    /* Out of the row entirely: it is drawn under the shelf by the page. */
+    width: 0;
+  }
+
+  .detailInner {
+    display: none;
+  }
+
+  .sheet {
+    display: block;
+    padding: 1.25rem var(--gutter) 0;
+    min-height: 11rem;
+  }
+
+  .sheetInner {
+    animation: sheetIn 320ms var(--ease-out) both;
+  }
+
+  @keyframes sheetIn {
+    from {
+      opacity: 0;
+      transform: translateY(0.5rem);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slot,
+  .book,
+  .spine,
+  .face,
+  .detail,
+  .detailInner {
+    transition-duration: 1ms;
+  }
+}
+
+/* ---------------------------------------------------------------- page */
+.page {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
+  overflow-x: clip;
+}
+
+.head {
+  display: flex;
+  align-items: flex-start;
+  gap: clamp(1.75rem, 6vw, 5.5625rem);
+  max-width: var(--shell-max);
+  width: 100%;
+  margin-inline: auto;
+  padding: 2rem clamp(1.25rem, 6.4vw, 6.0625rem) 0 var(--gutter);
+}
+
+.headLeft {
+  display: flex;
+  flex-direction: column;
+  flex: none;
+}
+
+.navRail {
+  padding: 3.9375rem 0 0 0;
+}
+
+.headMain {
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 42rem;
+  padding-top: clamp(1rem, 4vh, 3rem);
+}
+
+.title {
+  font-size: clamp(2.5rem, 5.2vw, 4.75rem);
+}
+
+.blurb {
+  margin-top: clamp(1rem, 2.4vh, 1.75rem);
+  max-width: 44ch;
+  font-size: clamp(0.9375rem, 1.05vw, 1.0625rem);
+  line-height: 1.58;
+  color: var(--muted-5);
+  text-wrap: pretty;
+}
+
+.count {
+  margin-top: clamp(0.875rem, 2vh, 1.5rem);
+  color: var(--muted-3);
+}
+
+/* ------------------------------------------------------------- footer */
+.footer {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: end;
+  gap: 1.5rem;
+  max-width: var(--shell-max);
+  width: 100%;
+  margin-inline: auto;
+  margin-top: auto;
+  padding: clamp(2rem, 6vh, 3.5rem) clamp(1.25rem, 6.4vw, 6.0625rem) 1.75rem
+    var(--gutter);
+}
+
+.footerMid {
+  justify-self: center;
+}
+
+.footerEnd {
+  justify-self: end;
+}
+
+@media (max-width: 820px) {
+  .head {
+    flex-direction: column;
+    gap: 1.75rem;
+    padding: 1.5rem 1.25rem 0;
+  }
+
+  /*
+    The nav goes beside the identity rather than under it. Stacked, the
+    two of them are most of a phone screen, and the shelf — which is the
+    page — started below the fold.
+  */
+  .headLeft {
+    flex-direction: row;
+    justify-content: space-between;
+    gap: 1.5rem;
+    width: 100%;
+  }
+
+  .navRail {
+    padding-top: 0;
+  }
+
+  .headMain {
+    padding-top: 0;
+  }
+
+  .footer {
+    grid-template-columns: 1fr;
+    justify-items: start;
+    gap: 1.25rem;
+    padding: 2.5rem 1.25rem 1.5rem;
+  }
+
+  .footerMid,
+  .footerEnd {
+    justify-self: start;
+  }
+}
