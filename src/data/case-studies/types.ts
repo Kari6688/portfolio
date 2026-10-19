@@ -42,7 +42,13 @@ export type Section = {
   nav: string;
   /** Small grey line above the heading. */
   eyebrow: string;
-  heading: string;
+  /**
+   * Optional, because a section does not always have one to give. The
+   * overview's heading in the source is the case study's own title, which
+   * the page already prints as its h1 — so it carries the eyebrow alone
+   * rather than the same line twice in a row.
+   */
+  heading?: string;
   blocks: Block[];
 };
 
