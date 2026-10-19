@@ -127,6 +127,18 @@ export default function PeelStage({
   const draggingRef = useRef(false);
   const committedRef = useRef(false);
   const lastPaintedRef = useRef(-1);
+  /*
+    The crease anchors the three gradients are measured from, as last
+    written. Every one of them is a soft falloff over hundreds of pixels,
+    so a sub-pixel move in the anchor is invisible — but writing the
+    background re-parses the gradient and repaints the flap, which is not.
+    Rounding to 2px and skipping the write when nothing changed takes those
+    three repaints out of roughly half the frames of a turn, and out of
+    almost every frame of a slow drag, which is where a finger is actually
+    waiting on them.
+  */
+  const lastGradRef = useRef({ a: NaN, span: NaN });
+  const lastShadowOpacityRef = useRef(-1);
 
   const [reduced, setReduced] = useState(false);
   const [committing, setCommitting] = useState(false);
@@ -247,22 +259,35 @@ export default function PeelStage({
       sheet's free corner, so `span` is the width of the flap itself.
     */
     const k = creaseK(w, t);
-    const a = creaseGradientOffset(h, k);
+    const aRaw = creaseGradientOffset(h, k);
     const bEdge = creaseGradientOffset(h, w);
-    const span = Math.max(1, bEdge - a);
+    /* Snapped, so the comparison below has something stable to compare. */
+    const a = Math.round(aRaw / 2) * 2;
+    const span = Math.max(1, Math.round((bEdge - aRaw) / 2) * 2);
+    const gradMoved =
+      a !== lastGradRef.current.a || span !== lastGradRef.current.span;
+    if (gradMoved) lastGradRef.current = { a, span };
 
     if (shadowRef.current) {
       shadowRef.current.style.clipPath = f.flapClip;
+      /* Saturates a fifth of the way in and then never changes again. */
+      const shadowOpacity = Math.min(1, f.progress * 5);
+      if (shadowOpacity !== lastShadowOpacityRef.current) {
+        lastShadowOpacityRef.current = shadowOpacity;
+        shadowRef.current.style.opacity = String(shadowOpacity);
+      }
+    }
+
+    if (gradMoved && shadowRef.current) {
       shadowRef.current.style.background = `linear-gradient(45deg,
         rgba(22,20,30,0) ${a - 3}px,
         rgba(22,20,30,0.34) ${a + 1}px,
         rgba(22,20,30,0.17) ${a + 10}px,
         rgba(22,20,30,0.07) ${a + 26}px,
         rgba(22,20,30,0) ${a + 62}px)`;
-      shadowRef.current.style.opacity = String(Math.min(1, f.progress * 5));
     }
 
-    if (shadeRef.current) {
+    if (gradMoved && shadeRef.current) {
       // Light rakes off the crease and falls away towards the free tip.
       shadeRef.current.style.background = `linear-gradient(45deg,
         rgba(255,255,255,0.92) ${a}px,
@@ -291,7 +316,7 @@ export default function PeelStage({
       }
     }
 
-    if (sheenRef.current) {
+    if (gradMoved && sheenRef.current) {
       const w1 = Math.min(7, span * 0.07);
       const w2 = Math.min(26, span * 0.2);
       const w3 = Math.min(64, span * 0.38);
@@ -391,6 +416,23 @@ export default function PeelStage({
     }, ARRIVE_MS + 30);
     return () => window.clearTimeout(t);
   }, []);
+
+  /*
+    Warm the destination as soon as the stage exists, rather than waiting
+    for the corner to be hovered.
+
+    The page under the fold is already painted — it is rendered on every
+    mount — but the route is not: the turn ends in router.push, and until
+    this session has the destination's payload and chunk, that push has to
+    fetch them before React can hand over. A hover gave it the length of
+    one turn at best, and a touch gave it nothing at all, because there is
+    no pointerenter before a tap. Either way the stall landed at the very
+    end of the turn, with the sheet already off-screen — the point at which
+    a page turn most obviously reads as having snagged.
+  */
+  useEffect(() => {
+    router.prefetch(href);
+  }, [router, href]);
 
   useEffect(() => {
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
