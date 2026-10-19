@@ -36,6 +36,16 @@ type Props = {
 };
 
 const COMMIT_RATIO = 0.42;
+/*
+  Past this, the gesture was a drag and the click it ends with is not a
+  click. A press on the corner commits the turn outright — that is the
+  affordance for a pointer that does not want to drag, and for the keyboard
+  — but pointer capture means the browser fires that same click at the
+  handle after any press-drag-release, wherever the pointer actually went.
+  Without this, pulling the corner a little and letting go turned the page
+  anyway, against the decision endDrag had just made.
+*/
+const CLICK_SLOP = 8;
 
 /*
   Leans in, carries through the middle and sets down. Softer on the way out
@@ -47,9 +57,9 @@ const COMMIT_RATIO = 0.42;
 const EASE_IN_OUT: [number, number, number, number] = [0.58, 0, 0.45, 1];
 const TURN_MS = 620;
 
-/* The length of comeIntoFocus in peel.module.css. The arrival is the
-   sheet's own blur resolving, not part of the turn, so it is pinned to the
-   stylesheet rather than to the duration dial. */
+/* How long the preview stays hidden on arrival before it is brought back,
+   if the browser has not offered an idle moment by then. Nothing is
+   waiting on it — the sheet covers it — so this is only a ceiling. */
 const ARRIVE_MS = 540;
 
 /*
@@ -125,6 +135,12 @@ export default function PeelStage({
   const runRef = useRef<AnimationPlaybackControls | null>(null);
   const sizeRef = useRef({ w: 0, h: 0 });
   const draggingRef = useRef(false);
+  /* The pointer position waiting to be read, and the frame that will read
+     it. See onPointerMove. */
+  const pendingMoveRef = useRef<{ x: number; y: number } | null>(null);
+  const moveRafRef = useRef(0);
+  /* Where the press started, and how far it has been from there since. */
+  const pressRef = useRef({ x: 0, y: 0, moved: 0 });
   const committedRef = useRef(false);
   const lastPaintedRef = useRef(-1);
   /*
@@ -139,6 +155,8 @@ export default function PeelStage({
   */
   const lastGradRef = useRef({ a: NaN, span: NaN });
   const lastShadowOpacityRef = useRef(-1);
+  const lastSheetBlurRef = useRef(-1);
+  const lastUnderBlurRef = useRef(-1);
 
   const [reduced, setReduced] = useState(false);
   const [committing, setCommitting] = useState(false);
@@ -306,13 +324,25 @@ export default function PeelStage({
     if (!reducedRef.current) {
       const { focus: fx } = tuning.current;
       const focus = focusT(f.progress, fx.start, fx.span);
-      if (sheetRef.current) {
+      /*
+        Snapped to a third of a pixel, and skipped when that has not moved.
+        A blur is the most expensive thing on this page to change: the
+        radius is what a browser caches its blurred output against, so any
+        new value throws the cache away and re-blurs a layer the size of
+        the window — and during a slow drag the radius was creeping by
+        hundredths of a pixel a frame, every one of them paying that in
+        full for a difference nobody can see.
+      */
+      const sheetBlur = Math.round(focus * fx.sheetBlur * 3) / 3;
+      const underBlur = Math.round((1 - focus) * fx.underBlur * 3) / 3;
+      if (sheetRef.current && sheetBlur !== lastSheetBlurRef.current) {
+        lastSheetBlurRef.current = sheetBlur;
         sheetRef.current.style.filter =
-          focus > 0 ? `blur(${(focus * fx.sheetBlur).toFixed(2)}px)` : "";
+          sheetBlur > 0 ? `blur(${sheetBlur.toFixed(2)}px)` : "";
       }
-      if (underRef.current) {
-        underRef.current.style.filter =
-          `blur(${((1 - focus) * fx.underBlur).toFixed(2)}px)`;
+      if (underRef.current && underBlur !== lastUnderBlurRef.current) {
+        lastUnderBlurRef.current = underBlur;
+        underRef.current.style.filter = `blur(${underBlur.toFixed(2)}px)`;
       }
     }
 
@@ -397,7 +427,6 @@ export default function PeelStage({
     if (!flagged) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-    const sheet = sheetRef.current;
     const under = underRef.current;
     /*
       Set for the life of this mount. It switches the page's own staggered
@@ -407,13 +436,22 @@ export default function PeelStage({
       without it, so an ordinary load still reveals normally.
     */
     stageRef.current?.setAttribute("data-arrived", "");
-    sheet?.classList.add(styles.sheetArriving);
     under?.classList.add(styles.underHidden);
 
-    const t = window.setTimeout(() => {
-      sheet?.classList.remove(styles.sheetArriving);
-      under?.classList.remove(styles.underHidden);
-    }, ARRIVE_MS + 30);
+    /*
+      Bringing the preview back is a full-page blur being rastered for the
+      first time, so it waits for a moment when nothing else is happening
+      rather than landing on the frame the turn finished on — which is
+      exactly where a hitch gets read as part of the animation. Nothing is
+      visible either way: the sheet is opaque and covers it completely.
+    */
+    const show = () => under?.classList.remove(styles.underHidden);
+    const idle = window.requestIdleCallback;
+    if (idle) {
+      const h = idle(show, { timeout: ARRIVE_MS });
+      return () => window.cancelIdleCallback(h);
+    }
+    const t = window.setTimeout(show, ARRIVE_MS);
     return () => window.clearTimeout(t);
   }, []);
 
@@ -525,17 +563,55 @@ export default function PeelStage({
     if (reduced || committedRef.current) return;
     e.currentTarget.setPointerCapture(e.pointerId);
     draggingRef.current = true;
+    pressRef.current = { x: e.clientX, y: e.clientY, moved: 0 };
     stop();
     fold.set(foldFromEvent(e.clientX, e.clientY));
   };
 
+  /*
+    One fold write per frame, not one per event.
+
+    A pointermove fires at the pointer's rate, which on a high-polling
+    mouse or a trackpad delivering coalesced moves is several times the
+    display's. Every one of them used to run the whole paint — two clip
+    paths, three gradients and two blurs — synchronously inside the event
+    handler, so most of that work was for frames that were never shown,
+    and it was the handler that the next move had to queue behind. The
+    latest position is kept and read back once, on the frame that is
+    actually about to paint.
+  */
   const onPointerMove = (e: React.PointerEvent<HTMLButtonElement>) => {
     if (!draggingRef.current) return;
-    fold.set(foldFromEvent(e.clientX, e.clientY));
+    /* Measured here rather than on the frame, so the distance is the one
+       the pointer actually travelled and not the one it was sampled at. */
+    const press = pressRef.current;
+    press.moved = Math.max(
+      press.moved,
+      Math.hypot(e.clientX - press.x, e.clientY - press.y),
+    );
+    pendingMoveRef.current = { x: e.clientX, y: e.clientY };
+    if (moveRafRef.current) return;
+    moveRafRef.current = requestAnimationFrame(() => {
+      moveRafRef.current = 0;
+      const p = pendingMoveRef.current;
+      if (p && draggingRef.current) fold.set(foldFromEvent(p.x, p.y));
+    });
   };
 
   const endDrag = (e: React.PointerEvent<HTMLButtonElement>) => {
     if (!draggingRef.current) return;
+    /*
+      Flush whatever the last frame had not picked up yet. Letting go is
+      judged on where the fold actually is, and a position still sitting in
+      the queue would have the decision made a frame behind the finger.
+    */
+    if (moveRafRef.current) {
+      cancelAnimationFrame(moveRafRef.current);
+      moveRafRef.current = 0;
+      const p = pendingMoveRef.current;
+      if (p) fold.set(foldFromEvent(p.x, p.y));
+    }
+    pendingMoveRef.current = null;
     draggingRef.current = false;
     if (e.currentTarget.hasPointerCapture(e.pointerId)) {
       e.currentTarget.releasePointerCapture(e.pointerId);
@@ -608,7 +684,12 @@ export default function PeelStage({
           onPointerCancel={endDrag}
           onFocus={onEnter}
           onBlur={onLeave}
-          onClick={commit}
+          onClick={() => {
+            /* A press that went nowhere: commit. A drag has already been
+               judged on where it ended, by endDrag. */
+            if (pressRef.current.moved > CLICK_SLOP) return;
+            commit();
+          }}
           aria-label={handleLabel}
         />
 

@@ -48,13 +48,6 @@
   transition: none !important;
 }
 
-/* Picks up where the preview left off and comes into focus. Paced to the
-   turn that brought us here — a long resolve after a short flip reads as
-   the page hesitating. */
-.sheetArriving {
-  animation: comeIntoFocus 540ms var(--ease-out) both;
-}
-
 /*
   Arriving from a turn, the sheet resolves as one piece, so the page's own
   load reveal must not also run underneath it — every element would blur in
@@ -72,18 +65,21 @@
   .enter in home.module.css and .piece in brand.module.css.
 */
 
-/* Blur only — any translucency here shows the page we just left. */
-@keyframes comeIntoFocus {
-  from {
-    filter: blur(9px);
-  }
-  to {
-    filter: blur(0);
-  }
-}
+/*
+  There is no arrival blur any more, and the reason is worth keeping.
 
-/* The preview is the previous page on arrival; keep it out of sight while
-   the sheet resolves, or the blurred edges let it bleed back in. */
+  The sheet used to come in at blur(9px) and resolve to 0 over 540ms, on
+  the premise that it should pick up the softness the preview had a moment
+  earlier. The premise was wrong. The preview's blur is driven off the
+  fold's progress, and by the end of a turn that progress has saturated —
+  so the destination was being handed over perfectly sharp, and then
+  snapped to nine pixels of blur and focused again. That snap is the
+  flicker at the end of the flip. The page under the fold is already the
+  page you are going to; it arrives as what you were looking at.
+*/
+
+/* The preview is the previous page on arrival; keep it out of sight until
+   the stage has settled, or a soft edge lets it bleed back in. */
 .underHidden {
   opacity: 0;
 }
@@ -91,10 +87,6 @@
 @media (prefers-reduced-motion: reduce) {
   .under {
     filter: none;
-  }
-
-  .sheetArriving {
-    animation: none;
   }
 }
 
