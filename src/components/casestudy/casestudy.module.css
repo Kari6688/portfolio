@@ -31,23 +31,105 @@
 }
 
 /* ------------------------------------------------------------- top bar */
+/*
+  The bar reads as a softening of the page rather than a panel laid on it.
+
+  It used to be a flat wash with a flat blur, both ending at the bar's own
+  bottom edge — so a headline passing under it was cut clean across, blurred
+  above the line and sharp below. The line was the blur's edge, not a
+  border; the border here was transparent and had been doing nothing for
+  some time.
+
+  The veil is now two layers that overhang the bar and fade out across the
+  overhang: a light blur reaching the full depth and a heavier one held near
+  the top, which compounds with it because a backdrop-filter samples
+  whatever has been painted behind it. The wash rides the second one, so the
+  colour fades out on the same curve as the blur instead of stopping with
+  the bar. Every falloff runs in several stops rather than two — a two-stop
+  ramp is linear in alpha, which the eye still reads as an edge.
+
+  Both are pseudo-elements rather than extra markup: they are decoration,
+  and keeping them out of the DOM keeps the header a header.
+*/
 .topBar {
+  --veil-fade: clamp(1.75rem, 4vh, 3.25rem);
+
   position: fixed;
   top: 0;
   left: 0;
   right: 0;
   z-index: 60;
-  background: rgba(255, 255, 255, 0.62);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  border-bottom: 1px solid transparent;
-  transition:
-    transform 420ms var(--ease-out),
-    border-color 420ms var(--ease-out);
+  transition: transform 420ms var(--ease-out);
 }
 
+.topBar::before,
+.topBar::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  /* Past the bar's own edge, which is the room the falloff needs. */
+  bottom: calc(-1 * var(--veil-fade));
+  z-index: -1;
+  pointer-events: none;
+}
+
+/* The far-reaching, light layer. */
+.topBar::before {
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+  mask-image: linear-gradient(
+    to bottom,
+    #000 0%,
+    rgba(0, 0, 0, 0.9) 48%,
+    rgba(0, 0, 0, 0.56) 70%,
+    rgba(0, 0, 0, 0.22) 86%,
+    transparent 100%
+  );
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    #000 0%,
+    rgba(0, 0, 0, 0.9) 48%,
+    rgba(0, 0, 0, 0.56) 70%,
+    rgba(0, 0, 0, 0.22) 86%,
+    transparent 100%
+  );
+}
+
+/* The heavy layer and the wash, held nearer the top. */
+.topBar::after {
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  background: linear-gradient(
+    to bottom,
+    rgba(255, 255, 255, 0.8) 0%,
+    rgba(255, 255, 255, 0.64) 44%,
+    rgba(255, 255, 255, 0.34) 68%,
+    rgba(255, 255, 255, 0.12) 85%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    #000 0%,
+    rgba(0, 0, 0, 0.72) 42%,
+    rgba(0, 0, 0, 0.32) 66%,
+    rgba(0, 0, 0, 0.1) 84%,
+    transparent 100%
+  );
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    #000 0%,
+    rgba(0, 0, 0, 0.72) 42%,
+    rgba(0, 0, 0, 0.32) 66%,
+    rgba(0, 0, 0, 0.1) 84%,
+    transparent 100%
+  );
+}
+
+/* Hidden means hidden: the veil travels with the bar it belongs to. */
 .topBarHidden {
-  transform: translateY(-100%);
+  transform: translateY(calc(-100% - var(--veil-fade)));
 }
 
 .topBarInner {
