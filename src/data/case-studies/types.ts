@@ -29,6 +29,13 @@ export type Block =
   /** Numbered journey steps, drawn as a connected run. */
   | { type: "steps"; items: string[] }
   | { type: "stats"; items: { value: string; label: string }[] }
+  /**
+   * Two or more headed lists side by side. A table was wrong for this: a
+   * table claims its rows line up, and "who the offer was from" has no
+   * counterpart in "what did I unlock?" — they are two separate lists that
+   * happen to be about two moments.
+   */
+  | { type: "split"; items: { title: string; points: string[] }[] }
   /** Definition pairs — Role / Scope / Team / What I owned. */
   | { type: "facts"; items: { term: string; detail: string }[] }
   /** A finding and the decision it produced. */
