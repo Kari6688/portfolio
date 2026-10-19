@@ -8,32 +8,16 @@ import type { CaseStudy } from "./types";
 export const rebates: CaseStudy = {
   slug: "rebates",
   client: "Super.com",
-  title: "Designing trust into a high-converting membership flow",
+  title: "Designing for trust in ambiguity",
   standfirst:
     "A ~70% trial-to-paid conversion rate looked like success — until 4–5% of customers started disputing the recurring charge. I redesigned the journey to bring disputes below 1%, then rebuilt post-signup activation without hiding the membership again.",
 
   meta: [
     { label: "Role", lines: ["Product Designer"] },
+    { label: "Scope", lines: ["Acquisition, onboarding,", "payment, post-signup"] },
     { label: "Timeline", lines: ["October 2025"] },
     { label: "Team", lines: ["1 PM", "2 Engineers", "UXR, Content"] },
     { label: "Tools", lines: ["Figma", "Claude"] },
-  ],
-
-  metaNotes: [
-    {
-      term: "Scope",
-      detail: "Acquisition, onboarding, payment, and post-signup experience",
-    },
-    {
-      term: "What I owned",
-      detail:
-        "End-to-end product design, experimentation, interaction and visual design, two rapid validation sprints, usability testing, and implementation support",
-    },
-    {
-      term: "Working mode",
-      detail:
-        "0→1 product • rapid validation • acquisition → activation • shipped to production",
-    },
   ],
 
   hero: {
@@ -52,6 +36,15 @@ export const rebates: CaseStudy = {
       eyebrow: "Overview",
       heading: "0→1 growth product, built quickly in ambiguity",
       blocks: [
+        {
+          type: "text",
+          body: [
+            "I worked on the acquisition team at Super.com, where we partnered with post-checkout networks to introduce people to Super+ through offers like cashback.",
+            "These users had just finished a purchase somewhere else, so the challenge was getting them into Super.com in a way that felt clear and trustworthy.",
+            "The original flow converted well, but many users were confused about what they had signed up for. Some cancelled quickly or disputed the charge.",
+            "Our goal was to bring in **higher-quality users** by making the membership clearer without adding unnecessary friction.",
+          ],
+        },
         {
           type: "callout",
           icon: "✦",

@@ -226,7 +226,14 @@
 
 .standfirst {
   margin-top: 1.25rem;
-  margin-bottom: 2.125rem;
+  /*
+    No bottom margin: the section is a flex column with its own gap, and
+    that gap is the rhythm every other block boundary on the page keeps to.
+    This used to carry 2.125rem because the eyebrow followed it and a label
+    wants more air than a paragraph — with the overview's heading above the
+    title instead, the standfirst runs straight into body prose and the two
+    margins stacked into a hole about three times the section's own gap.
+  */
   font-size: 1.0625rem;
   line-height: 1.5;
   color: var(--muted-5);

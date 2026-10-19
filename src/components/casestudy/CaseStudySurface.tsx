@@ -108,17 +108,22 @@ export default function CaseStudySurface({
             ) : null}
           </div>
 
-          {/* The title block opens the overview. */}
+          {/*
+            The overview names itself first, then the title block. The
+            section's own label reads as the heading for everything from
+            the meta row down, and the title lands as the answer to it
+            rather than as a second opening above it.
+          */}
           <section className={styles.section} id={overview.id}>
             <Reveal>
-              <p className={`${styles.client} bit`}>{study.client}</p>
-              <h1 className={styles.title}>{study.title}</h1>
-              <p className={styles.standfirst}>{study.standfirst}</p>
+              <p className={styles.eyebrow}>{overview.eyebrow}</p>
+              <h2 className={styles.heading}>{overview.heading}</h2>
             </Reveal>
 
             <Reveal delay={60}>
-              <p className={styles.eyebrow}>{overview.eyebrow}</p>
-              <h2 className={styles.heading}>{overview.heading}</h2>
+              <p className={`${styles.client} bit`}>{study.client}</p>
+              <h1 className={styles.title}>{study.title}</h1>
+              <p className={styles.standfirst}>{study.standfirst}</p>
             </Reveal>
 
             <Blocks blocks={overview.blocks} />

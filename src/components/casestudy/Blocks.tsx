@@ -2,6 +2,22 @@ import type { Block } from "@/data/case-studies/types";
 import Reveal from "@/components/Reveal";
 import styles from "./casestudy.module.css";
 
+/*
+  The one piece of mark-up the copy is allowed. Case study prose lives in a
+  data file as plain strings, which is right for almost all of it — but a
+  sentence occasionally has one phrase carrying its weight, and writing
+  that as **…** in the source is how anyone would expect to say so. Split
+  on the pairs and let the odd-numbered pieces come out bold; an unmatched
+  pair simply never produces one, so the worst case is the text unchanged.
+*/
+function emphasise(text: string) {
+  const parts = text.split(/\*\*(.+?)\*\*/g);
+  if (parts.length === 1) return text;
+  return parts.map((part, i) =>
+    i % 2 ? <strong key={i}>{part}</strong> : part,
+  );
+}
+
 /** Every grey box in the Figma is an image slot waiting for artwork. */
 function Placeholder({ label, ratio }: { label: string; ratio?: number }) {
   return (
@@ -27,7 +43,7 @@ export default function Blocks({ blocks }: { blocks: Block[] }) {
             return (
               <Reveal key={key} className={styles.text}>
                 {block.body.map((p, j) => (
-                  <p key={j}>{p}</p>
+                  <p key={j}>{emphasise(p)}</p>
                 ))}
               </Reveal>
             );
@@ -35,7 +51,7 @@ export default function Blocks({ blocks }: { blocks: Block[] }) {
           case "lede":
             return (
               <Reveal key={key}>
-                <p className={styles.lede}>{block.body}</p>
+                <p className={styles.lede}>{emphasise(block.body)}</p>
               </Reveal>
             );
 
