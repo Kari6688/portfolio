@@ -2,22 +2,6 @@ import type { Block } from "@/data/case-studies/types";
 import Reveal from "@/components/Reveal";
 import styles from "./casestudy.module.css";
 
-/*
-  The one piece of mark-up the copy is allowed. Case study prose lives in a
-  data file as plain strings, which is right for almost all of it — but a
-  sentence occasionally has one phrase carrying its weight, and writing
-  that as **…** in the source is how anyone would expect to say so. Split
-  on the pairs and let the odd-numbered pieces come out bold; an unmatched
-  pair simply never produces one, so the worst case is the text unchanged.
-*/
-function emphasise(text: string) {
-  const parts = text.split(/\*\*(.+?)\*\*/g);
-  if (parts.length === 1) return text;
-  return parts.map((part, i) =>
-    i % 2 ? <strong key={i}>{part}</strong> : part,
-  );
-}
-
 /** Every grey box in the Figma is an image slot waiting for artwork. */
 function Placeholder({ label, ratio }: { label: string; ratio?: number }) {
   return (
@@ -32,6 +16,23 @@ function Placeholder({ label, ratio }: { label: string; ratio?: number }) {
   );
 }
 
+/**
+ * The slot, filled or not. The label does double duty — it is what the
+ * placeholder prints and what the artwork is described as — so a slot that
+ * gains a file keeps everything it already said about itself.
+ *
+ * No aspect-ratio is forced on real art: an SVG carries its own from its
+ * viewBox, and a `ratio` in the data is a guess at what is coming, which
+ * would letterbox or crop whatever actually arrives.
+ */
+function Art({ label, src, ratio }: { label: string; src?: string; ratio?: number }) {
+  if (!src) return <Placeholder label={label} ratio={ratio} />;
+  return (
+    /* eslint-disable-next-line @next/next/no-img-element */
+    <img className={styles.figureArt} src={src} alt={label} loading="lazy" />
+  );
+}
+
 export default function Blocks({ blocks }: { blocks: Block[] }) {
   return (
     <>
@@ -43,7 +44,7 @@ export default function Blocks({ blocks }: { blocks: Block[] }) {
             return (
               <Reveal key={key} className={styles.text}>
                 {block.body.map((p, j) => (
-                  <p key={j}>{emphasise(p)}</p>
+                  <p key={j}>{p}</p>
                 ))}
               </Reveal>
             );
@@ -51,7 +52,7 @@ export default function Blocks({ blocks }: { blocks: Block[] }) {
           case "lede":
             return (
               <Reveal key={key}>
-                <p className={styles.lede}>{emphasise(block.body)}</p>
+                <p className={styles.lede}>{block.body}</p>
               </Reveal>
             );
 
@@ -133,6 +134,7 @@ export default function Blocks({ blocks }: { blocks: Block[] }) {
                             /* eslint-disable-next-line @next/next/no-img-element */
                             <img
                               className={styles.journeyArt}
+                              data-fit={step.fit ?? "cover"}
                               src={step.src}
                               alt={step.label}
                               loading="lazy"
@@ -292,7 +294,7 @@ export default function Blocks({ blocks }: { blocks: Block[] }) {
           case "image":
             return (
               <Reveal key={key} as="figure" className={styles.figure}>
-                <Placeholder label={block.label} ratio={block.ratio} />
+                <Art label={block.label} src={block.src} ratio={block.ratio} />
                 {block.caption ? (
                   <figcaption className={styles.figureCaption}>{block.caption}</figcaption>
                 ) : null}
@@ -308,7 +310,12 @@ export default function Blocks({ blocks }: { blocks: Block[] }) {
                   }`}
                 >
                   {block.items.map((item) => (
-                    <Placeholder key={item.label} label={item.label} ratio={item.ratio} />
+                    <Art
+                      key={item.label}
+                      label={item.label}
+                      src={item.src}
+                      ratio={item.ratio}
+                    />
                   ))}
                 </div>
                 {block.caption ? (
