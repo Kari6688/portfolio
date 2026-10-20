@@ -58,6 +58,13 @@ export type Block =
    * happen to be about two moments.
    */
   | { type: "split"; items: { title: string; points: string[] }[] }
+  /**
+   * A column of blocks with one piece of art standing beside it. The art
+   * is portrait — a phone screen — and a phone run the full width of the
+   * measure would be taller than the viewport, so it keeps its own column
+   * and the prose keeps the rest.
+   */
+  | { type: "pair"; media: { label: string; src?: string; ratio?: number }; blocks: Block[] }
   /** Definition pairs — Role / Scope / Team / What I owned. */
   | { type: "facts"; items: { term: string; detail: string }[] }
   /** A finding and the decision it produced. */
@@ -69,8 +76,12 @@ export type Section = {
   id: string;
   /** Label in the sticky left rail. */
   nav: string;
-  /** Small grey line above the heading. */
-  eyebrow: string;
+  /**
+   * Small grey line above the heading. Optional: a section that carries
+   * straight on from the one before it — a finding and then what was
+   * built from it — opens on its heading alone.
+   */
+  eyebrow?: string;
   /**
    * Optional, because a section does not always have one to give. The
    * overview's heading in the source is the case study's own title, which
@@ -85,7 +96,12 @@ export type CaseStudy = {
   slug: string;
   client: string;
   title: string;
-  standfirst: string;
+  /**
+   * Optional: a study whose design opens on the title alone leaves it out,
+   * and the route falls back to the overview's heading for the page
+   * description.
+   */
+  standfirst?: string;
   meta: { label: string; lines: string[] }[];
   /**
    * Longer rows that sit under the chip run — the things that do not fit

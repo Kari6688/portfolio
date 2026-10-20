@@ -265,6 +265,22 @@ export default function Blocks({ blocks }: { blocks: Block[] }) {
               </Reveal>
             );
 
+          case "pair":
+            return (
+              <div className={styles.pair} key={key}>
+                <div className={styles.pairBody}>
+                  <Blocks blocks={block.blocks} />
+                </div>
+                <Reveal className={styles.pairMedia} delay={60}>
+                  <Art
+                    label={block.media.label}
+                    src={block.media.src}
+                    ratio={block.media.ratio}
+                  />
+                </Reveal>
+              </div>
+            );
+
           case "rules":
             return (
               <Reveal key={key}>
