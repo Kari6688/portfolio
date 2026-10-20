@@ -126,13 +126,26 @@ export const rebates: CaseStudy = {
           ],
         },
         {
-          type: "rules",
-          head: ["Before signup", "After signup"],
-          rows: [
-            ["Who the offer was from", "What did I unlock?"],
-            ["That it was a membership", "What do I do next?"],
-            ["What it cost", "How much progress have I made?"],
-            ["That it renewed", "How do I complete the reward?"],
+          type: "split",
+          items: [
+            {
+              title: "Before signup",
+              points: [
+                "Who the offer was from",
+                "That it was a membership",
+                "What it cost",
+                "That it renewed",
+              ],
+            },
+            {
+              title: "After signup",
+              points: [
+                "What did I unlock?",
+                "What do I do next?",
+                "How much progress have I made?",
+                "How do I complete the reward?",
+              ],
+            },
           ],
         },
         {

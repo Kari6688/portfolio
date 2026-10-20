@@ -236,6 +236,33 @@ export default function Blocks({ blocks }: { blocks: Block[] }) {
               </Reveal>
             );
 
+          case "split":
+            return (
+              <Reveal key={key}>
+                <ul
+                  className={styles.list}
+                  style={
+                    {
+                      ["--list-n" as string]: String(Math.min(block.items.length, 4)),
+                    } as object
+                  }
+                >
+                  {block.items.map((item) => (
+                    <li className={styles.listItem} key={item.title}>
+                      <p className={styles.splitTitle}>{item.title}</p>
+                      <ul className={styles.points}>
+                        {item.points.map((point) => (
+                          <li className={styles.point} key={point}>
+                            {point}
+                          </li>
+                        ))}
+                      </ul>
+                    </li>
+                  ))}
+                </ul>
+              </Reveal>
+            );
+
           case "rules":
             return (
               <Reveal key={key}>
