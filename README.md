@@ -17,6 +17,7 @@ npm run build
 | `/`              | `410:608`  | Homepage — case studies front and centre     |
 | `/brand`         | `410:468`  | Brand project layout, horizontal gallery     |
 | `/work/rebates`  | `412:1534` | Case study layout                            |
+| `/work/rebates/prototype` | `426:2656` | Interactive prototype of the Rebates 2.0 post-onboarding flow |
 | ⌘K anywhere      | `406:213`  | Command menu                                 |
 | `/about`, `/kitchen` | —      | Chrome-only stubs so every nav target resolves |
 
