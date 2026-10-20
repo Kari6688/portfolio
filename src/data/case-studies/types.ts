@@ -2,9 +2,23 @@
 export type Block =
   | { type: "text"; body: string[] }
   | { type: "lede"; body: string }
-  /** A grey box. Every image in the Figma is one of these until art lands. */
-  | { type: "image"; label: string; caption?: string; ratio?: number; bleed?: boolean }
-  | { type: "images"; items: { label: string; ratio?: number }[]; caption?: string }
+  /**
+   * A grey box until `src` is given, and the artwork once it is. `label`
+   * stays either way: it is the placeholder's text and the image's alt.
+   */
+  | {
+      type: "image";
+      label: string;
+      src?: string;
+      caption?: string;
+      ratio?: number;
+      bleed?: boolean;
+    }
+  | {
+      type: "images";
+      items: { label: string; src?: string; ratio?: number }[];
+      caption?: string;
+    }
   | { type: "quote"; body: string }
   | { type: "callout"; icon?: string; title?: string; body: string }
   | { type: "list"; items: { title: string; body?: string }[] }
@@ -20,6 +34,14 @@ export type Block =
         /** Alt text, and the placeholder label until the artwork lands. */
         label: string;
         src?: string;
+        /**
+         * How the art sits in the frame. The frame is a phone, because
+         * almost everything in these runs is a phone screen and the three
+         * of them have to agree so their titles line up underneath. Art
+         * that is not phone-shaped — an ad unit, say — asks to be
+         * contained rather than cropped to fit.
+         */
+        fit?: "cover" | "contain";
         /** The region to spotlight, as percentages of the screen. */
         focus?: { x: number; y: number; w: number; h: number };
         title: string;

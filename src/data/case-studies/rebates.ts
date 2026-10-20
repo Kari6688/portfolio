@@ -9,6 +9,9 @@ import type { CaseStudy } from "./types";
  * each state themselves twice, and "The approach" and "The first decision"
  * both carry the same three figures. The figures are printed once, where
  * they read as the result of the decision that produced them.
+ *
+ * The source marks a phrase in several paragraphs with **…**. That is not
+ * carried through: the body copy here is set in one weight.
  */
 export const rebates: CaseStudy = {
   slug: "rebates",
@@ -48,7 +51,7 @@ export const rebates: CaseStudy = {
             "I worked on the acquisition team at Super.com, where we partnered with post-checkout networks to introduce people to Super+ through offers like cashback.",
             "These users had just finished a purchase somewhere else, so the challenge was getting them into Super.com in a way that felt clear and trustworthy.",
             "The original flow converted well, but many users were confused about what they had signed up for. Some cancelled quickly or disputed the charge.",
-            "Our goal was to bring in **higher-quality users** by making the membership clearer without adding unnecessary friction.",
+            "Our goal was to bring in higher-quality users by making the membership clearer without adding unnecessary friction.",
           ],
         },
         {
@@ -69,7 +72,7 @@ export const rebates: CaseStudy = {
         {
           type: "text",
           body: [
-            "About **70% of trial users became paid members**, but complaints, chargebacks, and the validation sprints I led showed that many users did not fully understand the experience.",
+            "About 70% of trial users became paid members, but complaints, chargebacks, and the validation sprints I led showed that many users did not fully understand the experience.",
             "Three problems kept coming up.",
           ],
         },
@@ -86,25 +89,33 @@ export const rebates: CaseStudy = {
           */
           type: "journey",
           caption: "The original journey — offer, payment, post-signup",
-          // Artwork goes in /public/img/rebates/ as journey-offer.png,
-          // journey-payment.png and journey-postsignup.png; add `src` to each
-          // step and the placeholders give way to the real screens.
           steps: [
             {
               label: "Offer — $20 cashback after a partner purchase",
-              focus: { x: 24, y: 4, w: 52, h: 7 },
+              src: "/img/rebates/journey-ad.svg",
+              /* The ad is 260x306 — not a phone screen. Cropped to the
+                 frame it lost both side margins and most of its copy. */
+              fit: "contain",
+              /* The one line that names Super+ as the source. It is there,
+                 under a logo the buyer has no reason to recognise. */
+              focus: { x: 10, y: 42, w: 70, h: 7 },
               title: "The cashback source was unclear.",
               body: "Some users thought the offer came from the partner they had just purchased from, and did not immediately realize they were entering a separate Super.com experience.",
             },
             {
               label: "Payment — card details, with the membership terms below",
-              focus: { x: 3, y: 80, w: 94, h: 10 },
+              src: "/img/rebates/journey-landing.svg",
+              /* The legal block: trial, price and renewal, under the fold. */
+              focus: { x: 6, y: 82, w: 88, h: 6 },
               title: "The membership was easy to miss.",
               body: "Some users did not realize they had signed up for a recurring paid membership. The trial, the price and the renewal sat in a legal block under the fold.",
             },
             {
               label: "Post-signup — upload your receipt to claim the $20",
-              focus: { x: 4, y: 52, w: 92, h: 30 },
+              src: "/img/rebates/journey-receipt.svg",
+              /* "Oh, and welcome to Super+!" — the membership arrives as an
+                 afterthought on a screen about uploading a receipt. */
+              focus: { x: 4, y: 47, w: 88, h: 8 },
               title: "The journey felt disconnected.",
               body: "The ad, landing page, onboarding, and post-signup experience did not always feel like one clear journey.",
             },
@@ -122,14 +133,17 @@ export const rebates: CaseStudy = {
         {
           type: "text",
           body: [
-            "The solution was not simply adding more information. I had to decide **what people needed to understand before signing up, and what could wait until after.**",
+            "The solution was not simply adding more information. I had to decide what people needed to understand before signing up, and what could wait until after.",
           ],
         },
         {
           type: "split",
           items: [
             {
-              title: "Before signup",
+              /* "payment", not "signup": the column is about the moment
+                 the decision is actually made, and the narrative around it
+                 keeps saying "signup" in its own voice. */
+              title: "Before payment",
               points: [
                 "Who the offer was from",
                 "That it was a membership",
@@ -148,15 +162,27 @@ export const rebates: CaseStudy = {
             },
           ],
         },
+        /*
+          Stacked rather than side by side. Both are flow diagrams drawn
+          very wide — 8.3:1 and 5.1:1 — and two of those in one row would
+          be a pair of hairlines; given the column's full width each, they
+          are still legible.
+        */
         {
           type: "image",
-          label: "Journey graph",
-          caption: "The journey, before and after the split",
-          ratio: 864 / 483,
+          label: "The journey before the split",
+          src: "/img/rebates/split-before.svg",
+          caption: "Before",
+        },
+        {
+          type: "image",
+          label: "The journey after the split",
+          src: "/img/rebates/split-after.svg",
+          caption: "After",
         },
         {
           type: "lede",
-          body: "The goal was not to add more information. It was to make the **right information harder to miss**.",
+          body: "The goal was not to add more information. It was to make the right information harder to miss.",
         },
       ],
     },
@@ -256,7 +282,7 @@ export const rebates: CaseStudy = {
         {
           type: "text",
           body: [
-            "The original reward felt like one large task. I redesigned it into a **four-step journey** so members could see their progress and always know what to do next.",
+            "The original reward felt like one large task. I redesigned it into a four-step journey so members could see their progress and always know what to do next.",
           ],
         },
         {
@@ -287,19 +313,21 @@ export const rebates: CaseStudy = {
           type: "stats",
           items: [{ value: "33% → 52%", label: "Post-signup app opens" }],
         },
-      ],
-    },
 
-    {
-      id: "visuals",
-      nav: "As It Grew",
-      eyebrow: "As the product grew",
-      heading: "The same model became a shared Hub",
-      blocks: [
+        /*
+          What the product became is part of the solution, not a chapter
+          after it. The old section's heading carries over as a lede, so
+          the turn in the story still reads as a turn without the rail
+          gaining an entry for what is really the same answer, told on.
+        */
+        {
+          type: "lede",
+          body: "As the product grew, the same model became a shared Hub.",
+        },
         {
           type: "text",
           body: [
-            "As Rebates added more ways to earn, the same **progress + next action** model became a shared Hub. Members could see what they had completed, what was available, and what to do next.",
+            "As Rebates added more ways to earn, the same progress + next action model became a shared Hub. Members could see what they had completed, what was available, and what to do next.",
             "What started as an onboarding pattern became a reusable part of the product.",
           ],
         },
