@@ -1,0 +1,219 @@
+/*
+  The nav, docked at the bottom centre of every surface.
+
+  At rest it is a row of icons and an expander — the shape of a control,
+  not of a menu. Open, a panel rises above it with everything named. It
+  keeps the ground, border and corner of the [CMD + K] chip that used to
+  sit in this spot, because it is that object grown up.
+*/
+.dock {
+  position: sticky;
+  bottom: clamp(0.75rem, 2.4vh, 1.25rem);
+  z-index: 20;
+  display: flex;
+  justify-content: center;
+  /* Only the bar and the panel catch the pointer; the width either side
+     of them belongs to whatever is underneath. */
+  pointer-events: none;
+}
+
+/* ---------------------------------------------------------- the row */
+.bar {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.125rem;
+  padding: 0.3125rem;
+  border: 1px solid var(--chip-line);
+  border-radius: var(--radius-chip);
+  background: var(--chip);
+  pointer-events: auto;
+  transition:
+    background var(--dur-fast) var(--ease-out),
+    border-color var(--dur-fast) var(--ease-out);
+}
+
+.dock:hover .bar,
+.dockOpen .bar {
+  background: var(--paper);
+  border-color: var(--ph-line);
+}
+
+.icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.125rem;
+  height: 2.125rem;
+  border-radius: 3px;
+  color: var(--muted-3);
+  transition:
+    color var(--dur-fast) var(--ease-out),
+    background var(--dur-fast) var(--ease-out);
+}
+
+.icon:hover,
+.icon:focus-visible {
+  color: var(--ink);
+  background: var(--chip-alt);
+}
+
+/* The page you are on, named in ink rather than in a tint. */
+.iconActive {
+  color: var(--ink);
+}
+
+.sep {
+  width: 1px;
+  height: 1.125rem;
+  margin-inline: 0.3125rem;
+  background: var(--chip-line);
+}
+
+/* The expander holds the open state, since the icon itself is symmetric
+   and has nothing to turn. */
+.dockOpen .expander {
+  color: var(--ink);
+  background: var(--chip-alt);
+}
+
+/* -------------------------------------------------------- the panel */
+/*
+  Out of flow, above the row. In flow it kept its height while hidden,
+  which made the dock as tall as the open menu — on the library page that
+  pushed the whole footer, bar included, off the bottom of the window.
+*/
+.panel {
+  position: absolute;
+  bottom: calc(100% + 0.5rem);
+  left: 50%;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-50%, 8px);
+  transition:
+    opacity 240ms var(--ease-out),
+    transform 380ms var(--ease-out),
+    visibility 0s linear 380ms;
+  visibility: hidden;
+}
+
+.dockOpen .panel {
+  opacity: 1;
+  transform: translate(-50%, 0);
+  visibility: visible;
+  pointer-events: auto;
+  transition-delay: 0s;
+}
+
+.panelNav {
+  display: flex;
+  flex-direction: column;
+  min-width: 11.5rem;
+  padding: 0.5rem;
+  border: 1px solid var(--chip-line);
+  border-radius: 8px;
+  background: var(--paper);
+  box-shadow: 0 16px 44px -18px rgba(20, 18, 40, 0.28);
+}
+
+/*
+  Each row arrives a beat after the one below it, so the panel assembles
+  upward from the control that opened it rather than appearing whole.
+*/
+.row {
+  display: flex;
+  align-items: center;
+  gap: 0.6875rem;
+  padding: 0.5rem 0.625rem;
+  border-radius: 4px;
+  color: var(--muted);
+  opacity: 0;
+  transform: translateY(5px);
+  transition:
+    color var(--dur-fast) var(--ease-out),
+    background var(--dur-fast) var(--ease-out),
+    opacity 220ms var(--ease-out),
+    transform 300ms var(--ease-out);
+}
+
+.dockOpen .row {
+  opacity: 1;
+  transform: none;
+  transition-delay: calc(var(--i) * 28ms);
+}
+
+.row:hover,
+.row:focus-visible {
+  color: var(--ink);
+  background: var(--chip-alt);
+}
+
+.rowActive {
+  color: var(--ink);
+}
+
+.rowIcon {
+  flex: none;
+  color: var(--muted-3);
+  transition: color var(--dur-fast) var(--ease-out);
+}
+
+.row:hover .rowIcon,
+.rowActive .rowIcon {
+  color: var(--ink);
+}
+
+.panelRule {
+  height: 1px;
+  margin: 0.4375rem 0.625rem;
+  background: var(--chip-line);
+}
+
+/* -------------------------------------------------------- the contact */
+.contact {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  padding: 0.125rem 0.625rem 0.3125rem;
+}
+
+/* Covers the contact links that bring their own class with them. */
+.contact a {
+  color: var(--muted-3);
+}
+
+.contact a:hover,
+.contact a:focus-visible {
+  color: var(--ink);
+}
+
+.contactItem {
+  color: var(--muted-3);
+  transition: color var(--dur-fast) var(--ease-out);
+}
+
+.contactItem:hover,
+.contactItem:focus-visible {
+  color: var(--ink);
+}
+
+.cmd {
+  flex-basis: 100%;
+  margin-top: 0.1875rem;
+  text-align: left;
+  color: var(--muted-3);
+  transition: color var(--dur-fast) var(--ease-out);
+}
+
+.cmd:hover,
+.cmd:focus-visible {
+  color: var(--ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panel,
+  .row {
+    transition-duration: 1ms;
+  }
+}

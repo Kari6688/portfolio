@@ -1,6 +1,5 @@
 import Identity from "@/components/shell/Identity";
-import Sidebar from "@/components/shell/Sidebar";
-import CmdChip from "@/components/shell/CmdChip";
+import NavBar from "@/components/shell/NavBar";
 import Colophon from "@/components/shell/Colophon";
 import { library } from "@/data/library";
 import Shelf from "./Shelf";
@@ -19,9 +18,6 @@ export default function LibrarySurface() {
       <header className={styles.head}>
         <div className={styles.headLeft}>
           <Identity />
-          <div className={styles.navRail}>
-            <Sidebar active="library" />
-          </div>
         </div>
 
         <div className={styles.headMain}>
@@ -43,7 +39,7 @@ export default function LibrarySurface() {
       <div className={styles.footer}>
         <span />
         <div className={styles.footerMid}>
-          <CmdChip />
+          <NavBar active="library" />
         </div>
         <div className={styles.footerEnd}>
           <Colophon />

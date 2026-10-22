@@ -839,6 +839,39 @@
   flex: none;
 }
 
+/* -------------------------------------------------------------- pair */
+/*
+  Prose with one screen standing beside it. The screen is portrait: given
+  the whole measure it would run past the fold on its own, so it keeps a
+  column the width of a phone and the prose keeps the rest.
+*/
+.pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 332px);
+  gap: clamp(1.5rem, 3vw, 2.75rem);
+  align-items: start;
+  max-width: var(--col);
+}
+
+/* The same rhythm the section itself keeps, so blocks inside the column
+   sit on the page's spacing rather than on one of their own. */
+.pairBody {
+  display: flex;
+  flex-direction: column;
+  gap: 1.625rem;
+  min-width: 0;
+}
+
+.pairMedia {
+  min-width: 0;
+}
+
+/* The figures keep their row inside the narrower column — three of them
+   reading across is the comparison; two and a stray one underneath is not. */
+.pairBody .stats {
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+}
+
 /* ------------------------------------------------------------ images */
 .figure {
   display: flex;
@@ -1063,6 +1096,23 @@
 
   .figureRow3 {
     grid-template-columns: 1fr;
+  }
+
+  /* The screen stacks under the prose, held to a phone's width rather than
+     stretched across the column. */
+  .pair {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2rem;
+  }
+
+  .pairMedia {
+    max-width: 300px;
+  }
+
+  /* One per row on a phone: two across leaves the third against an empty
+     half, with its rule running out mid-column. */
+  .pairBody .stats {
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .list {

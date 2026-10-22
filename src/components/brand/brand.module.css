@@ -20,15 +20,13 @@
   z-index: 3;
   display: flex;
   align-items: flex-start;
-  gap: clamp(1.75rem, 6vw, 5.5625rem);
   /*
-    Pinned to the gutter, not centred in a capped column. The run is
-    full-bleed, so a centred head disagreed with it on anything wider: at
-    2560 the nav floated 549px in from the left edge.
+    The homepage's own top padding and gutter, so the identity lands in
+    the same place on both pages rather than 10px lower and further in.
   */
-  padding: 2rem clamp(1.25rem, 6.4vw, 6.0625rem) 0 var(--gutter);
-  /* Only the column that holds the nav should catch a drag; the empty
-     width beside it belongs to the run. */
+  padding: clamp(1.125rem, 3.7vh, 2rem) var(--gutter) 0;
+  /* Only the column that holds the identity should catch a drag; the
+     empty width beside it belongs to the run. */
   pointer-events: none;
 }
 
@@ -38,9 +36,7 @@
   pointer-events: auto;
 }
 
-.rail {
-  padding: 3.9375rem 0 0 0;
-}
+
 
 /* ------------------------------------------------------------- the run */
 .runWrap {
@@ -48,9 +44,13 @@
   flex: 1 1 auto;
   min-height: 0;
   display: flex;
-  /* Clears the floating head, so the tallest piece starts under the nav
-     rather than behind it. */
-  padding-top: clamp(9rem, 30vh, 21rem);
+  /*
+    Clears the floating head. The head is the identity alone now, so this
+    is the depth of that block and not of a nav column under it — the run
+    used to start a third of the way down the page to miss a menu that is
+    no longer there.
+  */
+  padding-top: clamp(6.25rem, 16vh, 11rem);
 }
 
 /*
@@ -641,23 +641,12 @@
 }
 
 /* ------------------------------------------------------------- footer */
+/* The nav alone, centred, as on the homepage. */
 .footer {
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  align-items: end;
-  gap: 1.5rem;
-  max-width: var(--shell-max);
+  display: flex;
+  justify-content: center;
   width: 100%;
-  margin-inline: auto;
-  padding: 0 clamp(1.25rem, 6.4vw, 6.0625rem) 1.75rem var(--gutter);
-}
-
-.footerMid {
-  justify-self: center;
-}
-
-.footerEnd {
-  justify-self: end;
+  padding: 0 var(--gutter) 1.5rem;
 }
 
 /* --------------------------------------------------------- responsive */
@@ -684,16 +673,16 @@
     padding: 1.5rem 1.25rem 0;
   }
 
-  .rail {
-    padding-top: 1.5rem;
-  }
-
+  /* The head is the identity alone, so the run clears about its height
+     rather than a third of the screen. */
   .runWrap {
-    padding-top: clamp(13rem, 34vh, 18rem);
+    padding-top: clamp(7.5rem, 22vh, 11rem);
   }
 
+  /* The head is the identity alone now, so the run can take more of the
+     screen than it did when it had to start below a nav column. */
   .run {
-    --run-h: clamp(9rem, 32vh, 20rem);
+    --run-h: clamp(10rem, 42vh, 22rem);
   }
 
   .panel {
@@ -705,15 +694,7 @@
   }
 
   .footer {
-    grid-template-columns: 1fr;
-    justify-items: start;
-    gap: 1.25rem;
-    padding: 0 1.25rem 1.5rem;
-  }
-
-  .footerMid,
-  .footerEnd {
-    justify-self: start;
+    padding: 0 1.25rem 1.25rem;
   }
 }
 

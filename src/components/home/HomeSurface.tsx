@@ -1,11 +1,10 @@
 import Identity from "@/components/shell/Identity";
-import Sidebar from "@/components/shell/Sidebar";
-import CmdChip from "@/components/shell/CmdChip";
-import Colophon from "@/components/shell/Colophon";
+import NavBar from "@/components/shell/NavBar";
 import { site } from "@/data/site";
 import { featured, personal, work } from "@/data/work";
 import CoverVideo from "@/components/ui/CoverVideo";
 import Card from "./Card";
+import LibraryCard from "./LibraryCard";
 import styles from "./home.module.css";
 
 /**
@@ -17,12 +16,11 @@ export default function HomeSurface() {
   return (
     <div className={styles.page}>
       <div className={styles.top}>
+        {/* The nav left this column for the bar at the foot of the page,
+            so the identity is all that stands in the margin now. */}
         <div className={styles.rail}>
           <div className={styles.enter}>
             <Identity />
-          </div>
-          <div className={styles.enter} style={{ ["--d" as string]: "80ms" }}>
-            <Sidebar active="work" />
           </div>
         </div>
 
@@ -83,16 +81,21 @@ export default function HomeSurface() {
             />
           ) : null}
 
-          {personal.map((item, i) => (
+          {/* One personal square and the library beside it — the second
+              square was a second "view project" box, and the shelf says
+              more in the same space. */}
+          {personal[0] ? (
             <Card
-              key={item.slug}
+              key={personal[0].slug}
               variant={styles.small}
-              title={item.title}
-              href={item.href}
+              title={personal[0].title}
+              href={personal[0].href}
               kind="personal"
-              delay={300 + i * 55}
+              delay={300}
             />
-          ))}
+          ) : null}
+
+          <LibraryCard delay={355} />
 
           {work.slice(1).map((item) => (
             <Card
@@ -118,14 +121,7 @@ export default function HomeSurface() {
           className={`${styles.footerMid} ${styles.enter}`}
           style={{ ["--d" as string]: "640ms" }}
         >
-          <CmdChip />
-        </div>
-
-        <div
-          className={`${styles.footerEnd} ${styles.enter}`}
-          style={{ ["--d" as string]: "690ms" }}
-        >
-          <Colophon />
+          <NavBar active="product" />
         </div>
       </div>
     </div>

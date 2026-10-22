@@ -13,7 +13,12 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { slug } = await params;
   const study = getCaseStudy(slug);
   if (!study) return {};
-  return { title: study.title, description: study.standfirst };
+  /* A study that opens on its title alone has no standfirst to describe
+     itself with; its overview heading says the same thing in one line. */
+  return {
+    title: study.title,
+    description: study.standfirst ?? study.sections[0]?.heading ?? study.title,
+  };
 }
 
 export default async function CaseStudyPage({ params }: Params) {

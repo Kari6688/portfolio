@@ -109,23 +109,27 @@ export default function CaseStudySurface({
           </div>
 
           {/*
-            The overview names itself first, then the title block. The
-            section's own label reads as the heading for everything from
-            the meta row down, and the title lands as the answer to it
-            rather than as a second opening above it.
+            Title first, then the overview names itself. The meta row sets
+            up the piece, the title says what it is, and the section label
+            opens the first chapter under it — which is the order the
+            design carries.
           */}
           <section className={styles.section} id={overview.id}>
             <Reveal>
-              <p className={styles.eyebrow}>{overview.eyebrow}</p>
-              {overview.heading ? (
-                <h2 className={styles.heading}>{overview.heading}</h2>
+              <p className={`${styles.client} bit`}>{study.client}</p>
+              <h1 className={styles.title}>{study.title}</h1>
+              {study.standfirst ? (
+                <p className={styles.standfirst}>{study.standfirst}</p>
               ) : null}
             </Reveal>
 
             <Reveal delay={60}>
-              <p className={`${styles.client} bit`}>{study.client}</p>
-              <h1 className={styles.title}>{study.title}</h1>
-              <p className={styles.standfirst}>{study.standfirst}</p>
+              {overview.eyebrow ? (
+                <p className={styles.eyebrow}>{overview.eyebrow}</p>
+              ) : null}
+              {overview.heading ? (
+                <h2 className={styles.heading}>{overview.heading}</h2>
+              ) : null}
             </Reveal>
 
             <Blocks blocks={overview.blocks} />
@@ -134,7 +138,9 @@ export default function CaseStudySurface({
           {rest.map((section) => (
             <section className={styles.section} id={section.id} key={section.id}>
               <Reveal>
-                <p className={styles.eyebrow}>{section.eyebrow}</p>
+                {section.eyebrow ? (
+                  <p className={styles.eyebrow}>{section.eyebrow}</p>
+                ) : null}
                 {section.heading ? (
                   <h2 className={styles.heading}>{section.heading}</h2>
                 ) : null}
