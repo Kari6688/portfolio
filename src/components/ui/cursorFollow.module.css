@@ -19,8 +19,13 @@
   opacity: 1;
 }
 
-/* Centres the badge on the pointer; the wrapper carries the tracking. */
+/*
+  Sits below and to the right of the pointer rather than under it. Centred
+  on the cursor, the arrow was drawn straight through the label it was
+  pointing at — the badge is a caption for what you are hovering, so it
+  has to be readable while you hover it.
+*/
 .inner {
   display: block;
-  transform: translate(-50%, -50%);
+  transform: translate(0.875rem, 1rem);
 }

@@ -2,14 +2,17 @@
 .identity {
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
+  gap: 0.875rem;
 }
 
 .wordmark {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  font-size: 1rem;
+  /* The name and the line under it are the only type in this margin now
+     that the nav has moved to the foot of the page, so they take the room
+     the nav left rather than staying at the size they were squeezed to. */
+  font-size: clamp(1.1875rem, 1.25vw, 1.5rem);
 }
 
 .wordmarkStar {
@@ -46,8 +49,9 @@
 .role {
   /* In rem: this is a measure for the strapline, so it has to widen with
      the type or the line count climbs on a large display. */
-  max-width: 10.75rem;
-  font-size: 0.875rem;
+  max-width: 15.5rem;
+  font-size: clamp(0.9375rem, 0.95vw, 1.125rem);
+  line-height: 1.22;
   color: var(--ink);
 }
 

@@ -6,7 +6,7 @@ export default function Home() {
   return (
     <PeelStage
       href="/brand"
-      pillLabel="View past chapter"
+      pillLabel="View more work"
       handleLabel="Peel back the corner to view brand work"
 
       under={<BrandSurface />}

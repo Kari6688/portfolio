@@ -1,6 +1,5 @@
 import Identity from "./Identity";
-import Sidebar from "./Sidebar";
-import CmdChip from "./CmdChip";
+import NavBar from "./NavBar";
 import Colophon from "./Colophon";
 import styles from "./simple.module.css";
 
@@ -22,7 +21,6 @@ export default function SimplePage({
       <div className={styles.top}>
         <div className={styles.rail}>
           <Identity />
-          <Sidebar active={active} />
         </div>
 
         <div className={styles.main}>
@@ -34,7 +32,7 @@ export default function SimplePage({
       <div className={styles.footer}>
         <span />
         <div className={styles.footerMid}>
-          <CmdChip />
+          <NavBar active={active} />
         </div>
         <div className={styles.footerEnd}>
           <Colophon />

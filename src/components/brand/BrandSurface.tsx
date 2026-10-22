@@ -1,7 +1,5 @@
 import Identity from "@/components/shell/Identity";
-import Sidebar from "@/components/shell/Sidebar";
-import CmdChip from "@/components/shell/CmdChip";
-import Colophon from "@/components/shell/Colophon";
+import NavBar from "@/components/shell/NavBar";
 import Gallery from "./Gallery";
 import styles from "./brand.module.css";
 
@@ -9,25 +7,23 @@ import styles from "./brand.module.css";
 export default function BrandSurface() {
   return (
     <div className={styles.page}>
+      {/*
+        The identity sits exactly where it sits on the homepage: same
+        gutter, same top. It used to carry the nav underneath it, which
+        made this head twice as deep as the homepage's and pushed the run
+        down the page to clear it — the nav is at the foot of the page now,
+        the same object in the same place on both.
+      */}
       <header className={styles.head}>
         <div className={styles.headLeft}>
           <Identity />
-          <div className={styles.rail}>
-            <Sidebar active="work" branch="brand" />
-          </div>
         </div>
       </header>
 
       <Gallery />
 
       <div className={styles.footer}>
-        <span />
-        <div className={styles.footerMid}>
-          <CmdChip />
-        </div>
-        <div className={styles.footerEnd}>
-          <Colophon />
-        </div>
+        <NavBar active="brand" />
       </div>
     </div>
   );
