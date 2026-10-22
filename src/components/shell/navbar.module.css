@@ -1,10 +1,11 @@
 /*
   The nav, docked at the bottom centre of every surface.
 
-  At rest it is a row of icons and an expander — the shape of a control,
-  not of a menu. Open, a panel rises above it with everything named. It
-  keeps the ground, border and corner of the [CMD + K] chip that used to
-  sit in this spot, because it is that object grown up.
+  At rest it is a grip: one capsule the width of a thumb. It opens
+  sideways into a run of segments — the current page filled in ink, the
+  rest plain — with the resume and the command menu after a divider. The
+  run sits in a grid column eased from 0fr to 1fr, which is the one way
+  to animate a width from nothing without measuring it first.
 */
 .dock {
   position: sticky;
@@ -12,208 +13,279 @@
   z-index: 20;
   display: flex;
   justify-content: center;
-  /* Only the bar and the panel catch the pointer; the width either side
-     of them belongs to whatever is underneath. */
+  /* Only the bar catches the pointer; the width either side of it
+     belongs to whatever is underneath. */
   pointer-events: none;
 }
 
-/* ---------------------------------------------------------- the row */
+/*
+  At rest there is no capsule — only the line. The ground, the border and
+  the shadow belong to the open bar; shut, the nav is a mark on the page
+  rather than an object sitting on it.
+*/
 .bar {
-  position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 0.125rem;
+  max-width: calc(100vw - 2 * var(--gutter));
   padding: 0.3125rem;
-  border: 1px solid var(--chip-line);
-  border-radius: var(--radius-chip);
-  background: var(--chip);
+  border: 1px solid transparent;
+  /* A capsule, as the tags on the work cards are. */
+  border-radius: 999px;
+  background: none;
   pointer-events: auto;
   transition:
-    background var(--dur-fast) var(--ease-out),
-    border-color var(--dur-fast) var(--ease-out);
+    background 320ms var(--ease-out),
+    border-color 320ms var(--ease-out),
+    box-shadow 320ms var(--ease-out),
+    padding 420ms var(--ease-out);
 }
 
-.dock:hover .bar,
-.dockOpen .bar {
+.barOpen {
+  padding: 0.3125rem 0.4375rem;
+  border-color: var(--chip-line);
   background: var(--paper);
-  border-color: var(--ph-line);
+  box-shadow: 0 14px 38px -18px rgba(20, 18, 40, 0.3);
 }
 
-.icon {
+/* --------------------------------------------------------- the grip */
+/*
+  The way in, and the way back out. A hover can be left behind; a tap
+  cannot, so the grip stays on the bar once it is open rather than
+  collapsing into it.
+*/
+/*
+  The line is the handle for a closed menu, not a fixture on an open one:
+  it eases to nothing as the bar opens, on the same 0fr track the
+  segments arrive on, so the open bar starts at its first word.
+*/
+.grip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  /* An explicit width, not a 0fr track: a collapsed track still offers
+     its content's size to an auto-width parent, so the line kept its
+     room on the open bar even with nothing drawn in it. */
+  width: 4.5rem;
+  height: 2rem;
+  overflow: hidden;
+  border-radius: 999px;
+  transition:
+    width 420ms var(--ease-out),
+    height 420ms var(--ease-out),
+    opacity 220ms var(--ease-out);
+}
+
+/* Height too: stacked, the bar is a column, and a zero-width line still
+   held a row of its own under the menu. */
+.barOpen .grip {
+  width: 0;
+  height: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.gripBar {
+  display: block;
+  flex: none;
+  width: 2.75rem;
+  height: 0.25rem;
+  border-radius: 999px;
+  background: var(--muted-3);
+  transition: background var(--dur-fast) var(--ease-out);
+}
+
+.grip:hover .gripBar,
+.grip:focus-visible .gripBar {
+  background: var(--muted);
+}
+
+/* ------------------------------------------------------- the segments */
+.wrap {
+  display: grid;
+  grid-template-columns: 0fr;
+  /* Clips the run while the column is still closing; without it a wrapped
+     row keeps its full height outside the track. */
+  overflow: hidden;
+  transition: grid-template-columns 460ms var(--ease-out);
+}
+
+.barOpen .wrap {
+  grid-template-columns: 1fr;
+}
+
+.items {
+  display: flex;
+  align-items: center;
+  gap: 0.125rem;
+  overflow: hidden;
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity 260ms var(--ease-out);
+}
+
+.barOpen .items {
+  opacity: 1;
+}
+
+.seg {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4375rem;
+  height: 2rem;
+  padding-inline: 0.875rem;
+  border-radius: 999px;
+  color: var(--muted);
+  transition:
+    color var(--dur-fast) var(--ease-out),
+    background var(--dur-fast) var(--ease-out);
+}
+
+a.seg:hover,
+a.seg:focus-visible {
+  color: var(--ink);
+  background: var(--chip-alt);
+}
+
+/* Where you are, filled in. */
+.segActive {
+  color: var(--paper);
+  background: var(--ink);
+}
+
+a.segActive:hover {
+  color: var(--paper);
+  background: var(--ink);
+}
+
+/* Named, but not yet a place to go. */
+.segSoon {
+  color: var(--muted-3);
+  cursor: default;
+}
+
+.soon {
+  padding: 0.1875rem 0.4375rem 0.125rem;
+  border: 1px solid var(--chip-line);
+  border-radius: 999px;
+  font-size: 0.6875rem;
+  color: var(--muted-3);
+}
+
+.sep {
+  flex: none;
+  width: 1px;
+  height: 1.125rem;
+  margin-inline: 0.375rem;
+  background: var(--chip-line);
+}
+
+.cmd {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 2.125rem;
-  height: 2.125rem;
-  border-radius: 3px;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 999px;
   color: var(--muted-3);
   transition:
     color var(--dur-fast) var(--ease-out),
     background var(--dur-fast) var(--ease-out);
 }
 
-.icon:hover,
-.icon:focus-visible {
-  color: var(--ink);
-  background: var(--chip-alt);
-}
-
-/* The page you are on, named in ink rather than in a tint. */
-.iconActive {
-  color: var(--ink);
-}
-
-.sep {
-  width: 1px;
-  height: 1.125rem;
-  margin-inline: 0.3125rem;
-  background: var(--chip-line);
-}
-
-/* The expander holds the open state, since the icon itself is symmetric
-   and has nothing to turn. */
-.dockOpen .expander {
-  color: var(--ink);
-  background: var(--chip-alt);
-}
-
-/* -------------------------------------------------------- the panel */
-/*
-  Out of flow, above the row. In flow it kept its height while hidden,
-  which made the dock as tall as the open menu — on the library page that
-  pushed the whole footer, bar included, off the bottom of the window.
-*/
-.panel {
-  position: absolute;
-  bottom: calc(100% + 0.5rem);
-  left: 50%;
-  pointer-events: none;
-  opacity: 0;
-  transform: translate(-50%, 8px);
-  transition:
-    opacity 240ms var(--ease-out),
-    transform 380ms var(--ease-out),
-    visibility 0s linear 380ms;
-  visibility: hidden;
-}
-
-.dockOpen .panel {
-  opacity: 1;
-  transform: translate(-50%, 0);
-  visibility: visible;
-  pointer-events: auto;
-  transition-delay: 0s;
-}
-
-.panelNav {
-  display: flex;
-  flex-direction: column;
-  min-width: 11.5rem;
-  padding: 0.5rem;
-  border: 1px solid var(--chip-line);
-  border-radius: 8px;
-  background: var(--paper);
-  box-shadow: 0 16px 44px -18px rgba(20, 18, 40, 0.28);
-}
-
-/*
-  Each row arrives a beat after the one below it, so the panel assembles
-  upward from the control that opened it rather than appearing whole.
-*/
-.row {
-  display: flex;
-  align-items: center;
-  gap: 0.6875rem;
-  padding: 0.5rem 0.625rem;
-  border-radius: 4px;
-  color: var(--muted);
-  opacity: 0;
-  transform: translateY(5px);
-  transition:
-    color var(--dur-fast) var(--ease-out),
-    background var(--dur-fast) var(--ease-out),
-    opacity 220ms var(--ease-out),
-    transform 300ms var(--ease-out);
-}
-
-.dockOpen .row {
-  opacity: 1;
-  transform: none;
-  transition-delay: calc(var(--i) * 28ms);
-}
-
-.row:hover,
-.row:focus-visible {
-  color: var(--ink);
-  background: var(--chip-alt);
-}
-
-.rowActive {
-  color: var(--ink);
-}
-
-.rowIcon {
-  flex: none;
-  color: var(--muted-3);
-  transition: color var(--dur-fast) var(--ease-out);
-}
-
-.row:hover .rowIcon,
-.rowActive .rowIcon {
-  color: var(--ink);
-}
-
-.panelRule {
-  height: 1px;
-  margin: 0.4375rem 0.625rem;
-  background: var(--chip-line);
-}
-
-/* -------------------------------------------------------- the contact */
-.contact {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem 0.75rem;
-  padding: 0.125rem 0.625rem 0.3125rem;
-}
-
-/* Covers the contact links that bring their own class with them. */
-.contact a {
-  color: var(--muted-3);
-}
-
-.contact a:hover,
-.contact a:focus-visible {
-  color: var(--ink);
-}
-
-.contactItem {
-  color: var(--muted-3);
-  transition: color var(--dur-fast) var(--ease-out);
-}
-
-.contactItem:hover,
-.contactItem:focus-visible {
-  color: var(--ink);
-}
-
-.cmd {
-  flex-basis: 100%;
-  margin-top: 0.1875rem;
-  text-align: left;
-  color: var(--muted-3);
-  transition: color var(--dur-fast) var(--ease-out);
-}
-
 .cmd:hover,
 .cmd:focus-visible {
   color: var(--ink);
+  background: var(--chip-alt);
+}
+
+/* Named only where the menu is a stack and there is room for the word. */
+.cmdLabel {
+  display: none;
+}
+
+/* -------------------------------------------------------------- phone */
+@media (max-width: 720px) {
+  /*
+    No room for a row here. The menu opens as a stack above the line —
+    one item per row, each one a target a thumb can hit — and the track
+    it grows on is a row rather than a column.
+  */
+  .bar {
+    flex-direction: column-reverse;
+    align-items: stretch;
+    padding: 0.375rem;
+  }
+
+  /* Only the open menu is a panel. Shut, the bar is the width of the
+     line — a 16rem box with nothing in it would be an invisible strip
+     across the bottom of the page, eating taps meant for the work. */
+  .barOpen {
+    width: min(16rem, calc(100vw - 2 * var(--gutter)));
+  }
+
+  .barOpen {
+    border-radius: 18px;
+  }
+
+  .wrap {
+    /* Shut, it offers no width either: the bar is the line, and a panel
+       sized to its own content would widen it to a strip. */
+    width: 0;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 0fr;
+    transition: grid-template-rows 460ms var(--ease-out);
+  }
+
+  .barOpen .wrap {
+    width: 100%;
+    grid-template-rows: 1fr;
+  }
+
+  .items {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.0625rem;
+    white-space: normal;
+  }
+
+  .seg {
+    justify-content: flex-start;
+    height: 2.625rem;
+    padding-inline: 0.875rem;
+    border-radius: 12px;
+  }
+
+  /* The soon chip goes to the end of its row, where it reads as a note
+     on the item rather than as part of its name. */
+  .segSoon {
+    justify-content: space-between;
+  }
+
+  .sep {
+    width: auto;
+    height: 1px;
+    margin: 0.3125rem 0.5rem;
+  }
+
+  .cmd {
+    width: 100%;
+    height: 2.625rem;
+    justify-content: flex-start;
+    gap: 0.6875rem;
+    padding-inline: 0.875rem;
+    border-radius: 12px;
+  }
+
+  .cmdLabel {
+    display: inline;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .panel,
-  .row {
+  .bar,
+  .wrap,
+  .items,
+  .gripBar {
     transition-duration: 1ms;
   }
 }

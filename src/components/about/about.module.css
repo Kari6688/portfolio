@@ -1,0 +1,252 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
+  max-width: var(--shell-max);
+  margin-inline: auto;
+  padding: clamp(1.125rem, 3.7vh, 2rem) var(--gutter) clamp(1rem, 3.2vh, 1.75rem);
+}
+
+.head {
+  flex: none;
+}
+
+/* ------------------------------------------------------------- the pile */
+/*
+  A band the cards lie in rather than a grid they sit on. Everything in
+  it is placed in percentages of the band, so the arrangement survives a
+  change of width instead of being drawn once at one size.
+*/
+.band {
+  position: relative;
+  flex: none;
+  height: clamp(15rem, 26vw, 21rem);
+  margin-top: clamp(1.5rem, 4vh, 3rem);
+  /* Room for the outermost card's own width, since x is its left edge. */
+  margin-right: clamp(2rem, 12vw, 11rem);
+}
+
+.item {
+  position: absolute;
+  transform: translate(var(--dx, 0px), var(--dy, 0px)) rotate(var(--tilt, 0deg));
+  /* The gesture belongs to the card, not to the page under it — and not
+     to the browser's own link-and-image dragging, which otherwise takes
+     the pointer away a few pixels into the move. */
+  touch-action: none;
+  user-select: none;
+  -webkit-user-drag: none;
+  cursor: grab;
+  transition: filter 300ms var(--ease-out);
+}
+
+.item[data-dragging] {
+  cursor: grabbing;
+  filter: drop-shadow(0 18px 34px rgba(20, 18, 40, 0.22));
+}
+
+/* A card lifts and squares up a little under the pointer, the way a
+   photograph does when you put a finger on it. */
+.item:hover {
+  z-index: 3;
+}
+
+.item a,
+.item img,
+.item span {
+  -webkit-user-drag: none;
+}
+
+.photo {
+  display: block;
+  width: 100%;
+  aspect-ratio: var(--ratio, 4 / 5);
+  border-radius: 6px;
+  box-shadow: 0 10px 26px -14px rgba(20, 18, 40, 0.3);
+}
+
+/* ------------------------------------------------------- coming soon */
+.soonCard {
+  position: relative;
+  display: block;
+}
+
+.tip {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 0.5rem);
+  transform: translate(-50%, 4px);
+  padding: 0.3125rem 0.5625rem 0.25rem;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--paper);
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity 200ms var(--ease-out),
+    transform 280ms var(--ease-out);
+}
+
+.soonCard:hover .tip,
+.soonCard:focus-visible .tip {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+/* ------------------------------------------------------- the library */
+.stackCard {
+  display: block;
+  color: var(--ink);
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1875rem;
+  padding-bottom: 0.5rem;
+}
+
+.book {
+  display: flex;
+  align-items: center;
+  width: var(--w, 94%);
+  height: 1.125rem;
+  margin-left: calc(var(--i) * 0.1875rem);
+  padding: 0 0.4375rem;
+  border-radius: 2px;
+  overflow: hidden;
+  box-shadow: 0 1px 2px rgba(20, 18, 40, 0.16);
+}
+
+/*
+  The pile bounces from the top down — each book waits for the one above
+  it, so it reads as a run through the stack rather than a jump.
+*/
+.stackCard:hover .book,
+.stackCard:focus-visible .book {
+  animation: bookBounce 560ms var(--ease-out) both;
+  animation-delay: calc(var(--i) * 45ms);
+}
+
+@keyframes bookBounce {
+  0% { transform: translateY(0); }
+  35% { transform: translateY(-5px); }
+  60% { transform: translateY(1px); }
+  100% { transform: translateY(0); }
+}
+
+.bookTitle {
+  font-size: 0.5625rem;
+  line-height: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  opacity: 0.92;
+}
+
+.stackLabel {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  color: var(--muted);
+}
+
+/* --------------------------------------------------------------- note */
+.main {
+  flex: 1 1 auto;
+  max-width: 52ch;
+  padding-top: clamp(2rem, 6vh, 4rem);
+}
+
+.title {
+  font-size: clamp(2.125rem, 4vw, 3.25rem);
+}
+
+.body {
+  margin-top: 1.375rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.875rem;
+  font-size: 1.0625rem;
+  line-height: 1.55;
+  color: var(--muted-5);
+}
+
+.contact {
+  margin-top: clamp(2rem, 5vh, 3.25rem);
+}
+
+.contactLabel {
+  color: var(--muted-3);
+  margin-bottom: 0.875rem;
+}
+
+.contactList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.875rem 1.75rem;
+}
+
+.contactItem {
+  color: var(--ink);
+}
+
+/* ------------------------------------------------------------- footer */
+.footer {
+  flex: none;
+  display: flex;
+  justify-content: center;
+  padding-top: clamp(2rem, 5vh, 3.5rem);
+}
+
+/* --------------------------------------------------------- responsive */
+@media (max-width: 860px) {
+  /*
+    No room to scatter anything on a narrow window, and a drag there
+    fights the page for the same gesture — so the pile becomes a run you
+    scroll, with the tilt kept as a reminder of what it is.
+  */
+  .band {
+    display: flex;
+    align-items: flex-start;
+    gap: 1.25rem;
+    height: auto;
+    margin-right: 0;
+    padding-bottom: 1rem;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+
+  .band::-webkit-scrollbar {
+    display: none;
+  }
+
+  .item {
+    position: relative;
+    left: auto !important;
+    top: auto !important;
+    flex: none;
+    touch-action: auto;
+    cursor: default;
+  }
+
+  /* The page scrolls here, so the nav rides the bottom of the window
+     rather than waiting at the end of the document. Sticky on the footer
+     and not on the bar: a sticky box can only travel inside its own
+     parent, and the bar's parent is exactly bar-sized. */
+  .footer {
+    position: sticky;
+    bottom: 0;
+    z-index: 20;
+    padding-top: 2.5rem;
+    padding-bottom: 0.5rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stackCard:hover .book,
+  .stackCard:focus-visible .book {
+    animation: none;
+  }
+}

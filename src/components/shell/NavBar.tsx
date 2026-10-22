@@ -3,50 +3,38 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { useCommandMenu } from "@/components/cmdk/CommandMenu";
-import { site } from "@/data/site";
-import ContactLink from "./ContactLink";
-import {
-  IconAbout,
-  IconBrand,
-  IconExpand,
-  IconLibrary,
-  IconPlayground,
-  IconWork,
-} from "./NavIcons";
+import { IconCommand } from "./NavIcons";
 import styles from "./navbar.module.css";
 
 export type NavKey = "product" | "brand" | "about" | "kitchen" | "library";
 
 type Item = {
   label: string;
-  href: string;
   key: NavKey;
-  Icon: (p: { className?: string }) => React.JSX.Element;
-  /** In the resting row, not only in the open panel. */
-  quick?: boolean;
+  href?: string;
+  /** Named on the bar before it exists, so the shape of the site reads
+   *  whole — but not a link to a room with nothing in it yet. */
+  soon?: boolean;
+  /** Fetches the file rather than routing. */
+  download?: boolean;
 };
 
 const ITEMS: Item[] = [
-  { label: "Work", href: "/", key: "product", Icon: IconWork, quick: true },
-  { label: "Brand", href: "/brand", key: "brand", Icon: IconBrand },
-  { label: "Playground", href: "/kitchen", key: "kitchen", Icon: IconPlayground, quick: true },
-  { label: "Library", href: "/library", key: "library", Icon: IconLibrary },
-  { label: "About", href: "/about", key: "about", Icon: IconAbout, quick: true },
+  { label: "Work", key: "product", href: "/" },
+  { label: "Brand", key: "brand", href: "/brand" },
+  { label: "Playground", key: "kitchen", soon: true },
+  /* The library lives on About, so it is not a stop of its own. */
+  { label: "About", key: "about", href: "/about" },
 ];
-
-const CONTACT_CTA: Record<string, { cta: string; download?: boolean; copy?: boolean }> = {
-  Resume: { cta: "Download", download: true },
-  Email: { cta: "Copy email", copy: true },
-};
 
 /**
  * The site's nav, docked at the bottom centre.
  *
- * At rest it is a short row of icons — the three places worth one tap —
- * and an expander. Open, a panel rises above it with every destination
- * named, the contact links and the command menu. The whole thing keeps
- * the chip's ground, border and corner, because it is the same object the
- * [CMD + K] chip used to be.
+ * At rest it is a grip — a single capsule, the width of a thumb. It opens
+ * sideways into a run of segments, the current page filled in ink, with
+ * the resume and the command menu after a divider. The grip stays at the
+ * left end as the way back, which a touch screen needs: there is no
+ * pointer to leave with.
  *
  * It replaces a rail that lived in the left margin, which folded into a
  * row across the top on a narrow window and ran under the peel corner.
@@ -59,9 +47,9 @@ export default function NavBar({ active }: { active?: NavKey }) {
   const shutRef = useRef(0);
   /*
     Pinned, readable from a handler that may run before React has
-    re-rendered. On a touch screen the click and the pointerleave arrive
-    in the same task, and the leave handler was shutting the panel a
-    moment after the tap had opened it.
+    re-rendered: on a touch screen the click and the pointerleave arrive
+    in the same task, and the leave handler was closing the bar a moment
+    after the tap had opened it.
   */
   const pinnedRef = useRef(false);
   const pin = (next: boolean) => {
@@ -69,7 +57,7 @@ export default function NavBar({ active }: { active?: NavKey }) {
     setPinned(next);
   };
   /* Set by a touch so the compatibility click that may follow does not
-     toggle the panel straight back. */
+     toggle the bar straight back. */
   const touchedRef = useRef(false);
 
   useEffect(() => {
@@ -104,109 +92,34 @@ export default function NavBar({ active }: { active?: NavKey }) {
     window.clearTimeout(shutRef.current);
     setOpen(true);
   };
-  /* A short grace on the way out: crossing the gap between the panel and
-     the row should not slam it shut behind you. */
   const release = () => {
     if (pinnedRef.current) return;
     window.clearTimeout(shutRef.current);
     shutRef.current = window.setTimeout(() => setOpen(false), 200);
   };
 
-  const quick = ITEMS.filter((item) => item.quick);
-
   return (
-    <div
-      className={`${styles.dock} ${open ? styles.dockOpen : ""}`}
-      ref={ref}
-      onPointerLeave={release}
-      onFocus={hold}
-      onBlur={(e) => {
-        if (!e.currentTarget.contains(e.relatedTarget as Node)) release();
-      }}
-    >
-      {/* The panel. Above the row, so the row never moves. */}
-      <div className={styles.panel} id="site-nav-panel" aria-hidden={!open}>
-        <nav className={`${styles.panelNav} bit bit-14`} aria-label="Primary">
-          {ITEMS.map((item, i) => (
-            <Link
-              key={item.key}
-              href={item.href}
-              className={`${styles.row} ${active === item.key ? styles.rowActive : ""}`}
-              style={{ ["--i" as string]: String(i) }}
-              tabIndex={open ? undefined : -1}
-            >
-              <item.Icon className={styles.rowIcon} />
-              <span>{item.label}</span>
-            </Link>
-          ))}
-
-          <span className={styles.panelRule} aria-hidden="true" />
-
-          <div className={styles.contact}>
-            {site.links.map((link) => {
-              const cta = CONTACT_CTA[link.label];
-              return cta ? (
-                <ContactLink
-                  key={link.label}
-                  label={link.label}
-                  href={link.href}
-                  cta={cta.cta}
-                  download={cta.download}
-                  copy={cta.copy ? site.email : undefined}
-                />
-              ) : (
-                <a
-                  key={link.label}
-                  href={link.href}
-                  className={styles.contactItem}
-                  target={link.href.startsWith("http") ? "_blank" : undefined}
-                  rel={link.href.startsWith("http") ? "noreferrer" : undefined}
-                  tabIndex={open ? undefined : -1}
-                >
-                  {link.label}
-                </a>
-              );
-            })}
-
-            <button
-              type="button"
-              className={styles.cmd}
-              onClick={menu.open}
-              aria-haspopup="dialog"
-              tabIndex={open ? undefined : -1}
-            >
-              [CMD + K]
-            </button>
-          </div>
-        </nav>
-      </div>
-
-      {/* The resting row. */}
-      <div className={styles.bar}>
-        {quick.map((item) => (
-          <Link
-            key={item.key}
-            href={item.href}
-            className={`${styles.icon} ${active === item.key ? styles.iconActive : ""}`}
-            aria-label={item.label}
-            title={item.label}
-          >
-            <item.Icon />
-          </Link>
-        ))}
-
-        <span className={styles.sep} aria-hidden="true" />
-
+    <div className={styles.dock}>
+      <nav
+        ref={ref}
+        className={`${styles.bar} ${open ? styles.barOpen : ""} bit bit-14`}
+        aria-label="Primary"
+        onPointerEnter={hold}
+        onPointerLeave={release}
+        onFocus={hold}
+        onBlur={(e) => {
+          if (!e.currentTarget.contains(e.relatedTarget as Node)) release();
+        }}
+      >
+        {/* The line. It collapses as the bar opens — it is the handle for
+            a closed menu, not a fixture on an open one. */}
         <button
           type="button"
-          className={`${styles.icon} ${styles.expander}`}
+          className={styles.grip}
           aria-expanded={open}
-          aria-controls="site-nav-panel"
-          aria-label="Menu"
-          /* The panel opens from the expander, not from anywhere on the
-             row: passing over Work on the way to Playground should not
-             throw a menu up over the page. */
-          onPointerEnter={hold}
+          aria-controls="site-nav-items"
+          aria-label={open ? "Close menu" : "Open menu"}
+          tabIndex={open ? -1 : undefined}
           onPointerUp={(e) => {
             if (e.pointerType === "mouse") return;
             touchedRef.current = true;
@@ -218,9 +131,61 @@ export default function NavBar({ active }: { active?: NavKey }) {
             toggle();
           }}
         >
-          <IconExpand />
+          <span className={styles.gripBar} />
         </button>
-      </div>
+
+        <div className={styles.wrap} id="site-nav-items">
+          <div className={styles.items}>
+            {ITEMS.map((item) =>
+              item.soon ? (
+                <span
+                  key={item.key}
+                  className={`${styles.seg} ${styles.segSoon}`}
+                  aria-disabled="true"
+                >
+                  {item.label}
+                  <span className={styles.soon}>Soon</span>
+                </span>
+              ) : (
+                <Link
+                  key={item.key}
+                  href={item.href as string}
+                  className={`${styles.seg} ${
+                    active === item.key ? styles.segActive : ""
+                  }`}
+                  tabIndex={open ? undefined : -1}
+                >
+                  {item.label}
+                </Link>
+              ),
+            )}
+
+            <a
+              className={styles.seg}
+              href="/resume.pdf"
+              download
+              tabIndex={open ? undefined : -1}
+            >
+              Resume
+            </a>
+
+            <span className={styles.sep} aria-hidden="true" />
+
+            <button
+              type="button"
+              className={styles.cmd}
+              onClick={menu.open}
+              aria-haspopup="dialog"
+              aria-label="Command menu"
+              tabIndex={open ? undefined : -1}
+            >
+              <IconCommand />
+              {/* The stacked menu names it; the row has no room to. */}
+              <span className={styles.cmdLabel}>Commands</span>
+            </button>
+          </div>
+        </div>
+      </nav>
     </div>
   );
 }
