@@ -656,6 +656,15 @@
     grid-column: 1 / -1;
   }
 
+  /*
+    The case studies only. A phone is a column, and the shelf and the side
+    project at the end of it are a long scroll past the work for something
+    that has its own place in the nav.
+  */
+  .small {
+    display: none;
+  }
+
   .rail {
     flex-direction: column;
     gap: 1.75rem;
