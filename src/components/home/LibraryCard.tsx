@@ -67,7 +67,7 @@ export default function LibraryCard({ delay = 0 }: { delay?: number }) {
       </span>
 
       <CursorFollow containerRef={ref} className={styles.callout}>
-        <Pill>Browse the library</Pill>
+        <Pill>Browse my library</Pill>
       </CursorFollow>
     </Link>
   );

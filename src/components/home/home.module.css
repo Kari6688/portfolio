@@ -472,9 +472,18 @@
   sized in percentages of it rather than in pixels — it holds its
   proportions at every width the grid gives it.
 */
+/* No ground and no ring: the books are the card. Everything else in the
+   row is artwork in a box, and this is the one slot where the thing in
+   the box can stand on the page by itself. */
 .libraryCard .cardBody {
-  background: var(--ph-soft);
-  border: 1px solid var(--ph-line);
+  background: none;
+  border: 0;
+}
+
+/* The lift still applies; the shadow would be cast by a box that is not
+   there. */
+.libraryCard:hover .cardBody {
+  box-shadow: none;
 }
 
 .stack {
