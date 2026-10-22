@@ -3,49 +3,38 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { useCommandMenu } from "@/components/cmdk/CommandMenu";
-import { site } from "@/data/site";
-import ContactLink from "./ContactLink";
-import {
-  IconAbout,
-  IconBrand,
-  IconExpand,
-  IconLibrary,
-  IconPlayground,
-  IconWork,
-} from "./NavIcons";
+import { IconCommand } from "./NavIcons";
 import styles from "./navbar.module.css";
 
 export type NavKey = "product" | "brand" | "about" | "kitchen" | "library";
 
 type Item = {
   label: string;
-  href: string;
   key: NavKey;
-  Icon: (p: { className?: string }) => React.JSX.Element;
+  href?: string;
+  /** Named on the bar before it exists, so the shape of the site reads
+   *  whole — but not a link to a room with nothing in it yet. */
+  soon?: boolean;
+  /** Fetches the file rather than routing. */
+  download?: boolean;
 };
 
 const ITEMS: Item[] = [
-  { label: "Work", href: "/", key: "product", Icon: IconWork },
-  { label: "Brand", href: "/brand", key: "brand", Icon: IconBrand },
-  { label: "Playground", href: "/kitchen", key: "kitchen", Icon: IconPlayground },
-  { label: "Library", href: "/library", key: "library", Icon: IconLibrary },
-  { label: "About", href: "/about", key: "about", Icon: IconAbout },
+  { label: "Work", key: "product", href: "/" },
+  { label: "Brand", key: "brand", href: "/brand" },
+  { label: "Playground", key: "kitchen", soon: true },
+  /* The library lives on About, so it is not a stop of its own. */
+  { label: "About", key: "about", href: "/about" },
 ];
-
-const CONTACT_CTA: Record<string, { cta: string; download?: boolean; copy?: boolean }> = {
-  Resume: { cta: "Download", download: true },
-  Email: { cta: "Copy email", copy: true },
-};
 
 /**
  * The site's nav, docked at the bottom centre.
  *
- * At rest it is five icons and an arrow — every destination is already
- * there, so nothing is hidden behind the expander. Opening it does not
- * reveal more places, it names the ones you can see: each label eases out
- * to the right of its icon on a 0fr→1fr track and the bar grows sideways
- * from its centre. The contact links and the command menu follow at the
- * end of the row.
+ * At rest it is a grip — a single capsule, the width of a thumb. It opens
+ * sideways into a run of segments, the current page filled in ink, with
+ * the resume and the command menu after a divider. The grip stays at the
+ * left end as the way back, which a touch screen needs: there is no
+ * pointer to leave with.
  *
  * It replaces a rail that lived in the left margin, which folded into a
  * row across the top on a narrow window and ran under the peel corner.
@@ -115,81 +104,19 @@ export default function NavBar({ active }: { active?: NavKey }) {
         ref={ref}
         className={`${styles.bar} ${open ? styles.barOpen : ""} bit bit-14`}
         aria-label="Primary"
+        onPointerEnter={hold}
         onPointerLeave={release}
         onFocus={hold}
         onBlur={(e) => {
           if (!e.currentTarget.contains(e.relatedTarget as Node)) release();
         }}
       >
-        {ITEMS.map((item) => (
-          <Link
-            key={item.key}
-            href={item.href}
-            className={`${styles.item} ${active === item.key ? styles.itemActive : ""}`}
-            aria-label={item.label}
-            title={open ? undefined : item.label}
-          >
-            <item.Icon className={styles.itemIcon} />
-            {/* Eased from nothing to its own width; aria-hidden because the
-                link is already labelled and would otherwise say it twice. */}
-            <span className={styles.label} aria-hidden="true">
-              <span className={styles.labelInner}>{item.label}</span>
-            </span>
-          </Link>
-        ))}
-
-        {/* The tail: contact and the command menu, only once the bar is open. */}
-        <span className={styles.tail}>
-          <span className={styles.tailInner}>
-            <span className={styles.sep} aria-hidden="true" />
-
-            <span className={styles.contact}>
-              {site.links.map((link) => {
-                const cta = CONTACT_CTA[link.label];
-                return cta ? (
-                  <ContactLink
-                    key={link.label}
-                    label={link.label}
-                    href={link.href}
-                    cta={cta.cta}
-                    download={cta.download}
-                    copy={cta.copy ? site.email : undefined}
-                  />
-                ) : (
-                  <a
-                    key={link.label}
-                    href={link.href}
-                    className={styles.contactItem}
-                    target={link.href.startsWith("http") ? "_blank" : undefined}
-                    rel={link.href.startsWith("http") ? "noreferrer" : undefined}
-                    tabIndex={open ? undefined : -1}
-                  >
-                    {link.label}
-                  </a>
-                );
-              })}
-            </span>
-
-            <button
-              type="button"
-              className={styles.cmd}
-              onClick={menu.open}
-              aria-haspopup="dialog"
-              tabIndex={open ? undefined : -1}
-            >
-              [CMD + K]
-            </button>
-          </span>
-        </span>
-
-        <span className={styles.sep} aria-hidden="true" />
-
         <button
           type="button"
-          className={`${styles.item} ${styles.expander}`}
+          className={styles.grip}
           aria-expanded={open}
-          aria-label={open ? "Collapse menu" : "Expand menu"}
-          onPointerEnter={hold}
+          aria-controls="site-nav-items"
+          aria-label={open ? "Close menu" : "Open menu"}
           onPointerUp={(e) => {
             if (e.pointerType === "mouse") return;
             touchedRef.current = true;
@@ -201,8 +128,58 @@ export default function NavBar({ active }: { active?: NavKey }) {
             toggle();
           }}
         >
-          <IconExpand className={styles.itemIcon} />
+          <span className={styles.gripBar} />
         </button>
+
+        <div className={styles.wrap} id="site-nav-items">
+          <div className={styles.items}>
+            {ITEMS.map((item) =>
+              item.soon ? (
+                <span
+                  key={item.key}
+                  className={`${styles.seg} ${styles.segSoon}`}
+                  aria-disabled="true"
+                >
+                  {item.label}
+                  <span className={styles.soon}>Soon</span>
+                </span>
+              ) : (
+                <Link
+                  key={item.key}
+                  href={item.href as string}
+                  className={`${styles.seg} ${
+                    active === item.key ? styles.segActive : ""
+                  }`}
+                  tabIndex={open ? undefined : -1}
+                >
+                  {item.label}
+                </Link>
+              ),
+            )}
+
+            <a
+              className={styles.seg}
+              href="/resume.pdf"
+              download
+              tabIndex={open ? undefined : -1}
+            >
+              Resume
+            </a>
+
+            <span className={styles.sep} aria-hidden="true" />
+
+            <button
+              type="button"
+              className={styles.cmd}
+              onClick={menu.open}
+              aria-haspopup="dialog"
+              aria-label="Command menu"
+              tabIndex={open ? undefined : -1}
+            >
+              <IconCommand />
+            </button>
+          </div>
+        </div>
       </nav>
     </div>
   );

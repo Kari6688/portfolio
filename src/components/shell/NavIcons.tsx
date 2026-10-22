@@ -86,3 +86,16 @@ export function IconExpand({ className }: Props) {
     </svg>
   );
 }
+
+/** The command key's looped square, for the ⌘K button. */
+export function IconCommand({ className }: Props) {
+  return (
+    <svg {...base} className={className}>
+      <path d="M8.5 8.5h7v7h-7v-7Z" />
+      <path d="M8.5 8.5H6.2a2.2 2.2 0 1 1 2.2-2.2v2.2Z" />
+      <path d="M15.5 8.5h2.3a2.2 2.2 0 1 0-2.3-2.2v2.2Z" />
+      <path d="M8.5 15.5H6.2a2.2 2.2 0 1 0 2.2 2.3v-2.3Z" />
+      <path d="M15.5 15.5h2.3a2.2 2.2 0 1 1-2.3 2.3v-2.3Z" />
+    </svg>
+  );
+}

@@ -8,6 +8,7 @@ export default function AboutPage() {
     <SimplePage
       active="about"
       title="About."
+      contact
       body="A longer note on how I work — craft, judgment, and designing for the business — is being written. In the meantime the case studies carry most of it."
     />
   );
