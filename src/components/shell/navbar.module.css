@@ -53,36 +53,45 @@
   cannot, so the grip stays on the bar once it is open rather than
   collapsing into it.
 */
+/*
+  The line is the handle for a closed menu, not a fixture on an open one:
+  it eases to nothing as the bar opens, on the same 0fr track the
+  segments arrive on, so the open bar starts at its first word.
+*/
 .grip {
-  display: inline-flex;
+  display: flex;
   align-items: center;
   justify-content: center;
+  /* An explicit width, not a 0fr track: a collapsed track still offers
+     its content's size to an auto-width parent, so the line kept its
+     room on the open bar even with nothing drawn in it. */
+  width: 4.5rem;
   height: 2rem;
-  padding-inline: 0.875rem;
+  overflow: hidden;
   border-radius: 999px;
-  transition: background var(--dur-fast) var(--ease-out);
+  transition:
+    width 420ms var(--ease-out),
+    height 420ms var(--ease-out),
+    opacity 220ms var(--ease-out);
 }
 
-/* Nothing to light up at rest — the line itself answers instead. */
-.barOpen .grip:hover,
-.grip:focus-visible {
-  background: var(--chip-alt);
+/* Height too: stacked, the bar is a column, and a zero-width line still
+   held a row of its own under the menu. */
+.barOpen .grip {
+  width: 0;
+  height: 0;
+  opacity: 0;
+  pointer-events: none;
 }
 
 .gripBar {
   display: block;
+  flex: none;
   width: 2.75rem;
   height: 0.25rem;
   border-radius: 999px;
   background: var(--muted-3);
-  transition:
-    width 420ms var(--ease-out),
-    background var(--dur-fast) var(--ease-out);
-}
-
-.barOpen .gripBar {
-  /* Shortens to a handle once the bar it opened is standing beside it. */
-  width: 1rem;
+  transition: background var(--dur-fast) var(--ease-out);
 }
 
 .grip:hover .gripBar,
@@ -116,8 +125,6 @@
 
 .barOpen .items {
   opacity: 1;
-  /* Air between the grip and the first segment, only once there is a run. */
-  padding-left: 0.3125rem;
 }
 
 .seg {
@@ -191,27 +198,86 @@ a.segActive:hover {
   background: var(--chip-alt);
 }
 
+/* Named only where the menu is a stack and there is room for the word. */
+.cmdLabel {
+  display: none;
+}
+
 /* -------------------------------------------------------------- phone */
 @media (max-width: 720px) {
   /*
-    The open run is wider than the screen, so it wraps onto a second line
-    rather than running off the side. Shut it is still one capsule: a
-    track at 0fr has no width to wrap.
+    No room for a row here. The menu opens as a stack above the line —
+    one item per row, each one a target a thumb can hit — and the track
+    it grows on is a row rather than a column.
   */
-  /* Only once it is open: wrapping inside a zero-width track puts every
-     segment on its own line, which is a tall empty capsule. */
-  .barOpen .items {
-    flex-wrap: wrap;
-    justify-content: center;
-    row-gap: 0.25rem;
+  .bar {
+    flex-direction: column-reverse;
+    align-items: stretch;
+    padding: 0.375rem;
+  }
+
+  /* Only the open menu is a panel. Shut, the bar is the width of the
+     line — a 16rem box with nothing in it would be an invisible strip
+     across the bottom of the page, eating taps meant for the work. */
+  .barOpen {
+    width: min(16rem, calc(100vw - 2 * var(--gutter)));
+  }
+
+  .barOpen {
+    border-radius: 18px;
+  }
+
+  .wrap {
+    /* Shut, it offers no width either: the bar is the line, and a panel
+       sized to its own content would widen it to a strip. */
+    width: 0;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 0fr;
+    transition: grid-template-rows 460ms var(--ease-out);
   }
 
   .barOpen .wrap {
-    grid-template-columns: minmax(0, 1fr);
+    width: 100%;
+    grid-template-rows: 1fr;
+  }
+
+  .items {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.0625rem;
+    white-space: normal;
   }
 
   .seg {
-    padding-inline: 0.75rem;
+    justify-content: flex-start;
+    height: 2.625rem;
+    padding-inline: 0.875rem;
+    border-radius: 12px;
+  }
+
+  /* The soon chip goes to the end of its row, where it reads as a note
+     on the item rather than as part of its name. */
+  .segSoon {
+    justify-content: space-between;
+  }
+
+  .sep {
+    width: auto;
+    height: 1px;
+    margin: 0.3125rem 0.5rem;
+  }
+
+  .cmd {
+    width: 100%;
+    height: 2.625rem;
+    justify-content: flex-start;
+    gap: 0.6875rem;
+    padding-inline: 0.875rem;
+    border-radius: 12px;
+  }
+
+  .cmdLabel {
+    display: inline;
   }
 }
 

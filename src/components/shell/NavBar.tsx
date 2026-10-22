@@ -111,12 +111,15 @@ export default function NavBar({ active }: { active?: NavKey }) {
           if (!e.currentTarget.contains(e.relatedTarget as Node)) release();
         }}
       >
+        {/* The line. It collapses as the bar opens — it is the handle for
+            a closed menu, not a fixture on an open one. */}
         <button
           type="button"
           className={styles.grip}
           aria-expanded={open}
           aria-controls="site-nav-items"
           aria-label={open ? "Close menu" : "Open menu"}
+          tabIndex={open ? -1 : undefined}
           onPointerUp={(e) => {
             if (e.pointerType === "mouse") return;
             touchedRef.current = true;
@@ -177,6 +180,8 @@ export default function NavBar({ active }: { active?: NavKey }) {
               tabIndex={open ? undefined : -1}
             >
               <IconCommand />
+              {/* The stacked menu names it; the row has no room to. */}
+              <span className={styles.cmdLabel}>Commands</span>
             </button>
           </div>
         </div>
