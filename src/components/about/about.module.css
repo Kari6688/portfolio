@@ -230,6 +230,18 @@
     touch-action: auto;
     cursor: default;
   }
+
+  /* The page scrolls here, so the nav rides the bottom of the window
+     rather than waiting at the end of the document. Sticky on the footer
+     and not on the bar: a sticky box can only travel inside its own
+     parent, and the bar's parent is exactly bar-sized. */
+  .footer {
+    position: sticky;
+    bottom: 0;
+    z-index: 20;
+    padding-top: 2.5rem;
+    padding-bottom: 0.5rem;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

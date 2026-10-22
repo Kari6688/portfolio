@@ -18,6 +18,11 @@
   pointer-events: none;
 }
 
+/*
+  At rest there is no capsule — only the line. The ground, the border and
+  the shadow belong to the open bar; shut, the nav is a mark on the page
+  rather than an object sitting on it.
+*/
 .bar {
   display: inline-flex;
   align-items: center;
@@ -26,7 +31,7 @@
   border: 1px solid transparent;
   /* A capsule, as the tags on the work cards are. */
   border-radius: 999px;
-  background: var(--chip);
+  background: none;
   pointer-events: auto;
   transition:
     background 320ms var(--ease-out),
@@ -58,7 +63,8 @@
   transition: background var(--dur-fast) var(--ease-out);
 }
 
-.grip:hover,
+/* Nothing to light up at rest — the line itself answers instead. */
+.barOpen .grip:hover,
 .grip:focus-visible {
   background: var(--chip-alt);
 }
@@ -66,7 +72,7 @@
 .gripBar {
   display: block;
   width: 2.75rem;
-  height: 0.3125rem;
+  height: 0.25rem;
   border-radius: 999px;
   background: var(--muted-3);
   transition:
@@ -79,7 +85,8 @@
   width: 1rem;
 }
 
-.grip:hover .gripBar {
+.grip:hover .gripBar,
+.grip:focus-visible .gripBar {
   background: var(--muted);
 }
 
