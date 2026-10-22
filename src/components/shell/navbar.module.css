@@ -191,7 +191,9 @@ a.segActive:hover {
     rather than running off the side. Shut it is still one capsule: a
     track at 0fr has no width to wrap.
   */
-  .items {
+  /* Only once it is open: wrapping inside a zero-width track puts every
+     segment on its own line, which is a tall empty capsule. */
+  .barOpen .items {
     flex-wrap: wrap;
     justify-content: center;
     row-gap: 0.25rem;
