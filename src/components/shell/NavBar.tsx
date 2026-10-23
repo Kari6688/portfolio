@@ -27,28 +27,6 @@ const ITEMS: Item[] = [
   { label: "About", key: "about", href: "/about" },
 ];
 
-/*
-  The row, in order. The resume is a segment like the rest — it just
-  fetches a file instead of routing.
-*/
-type Seg = {
-  key: string;
-  label: string;
-  href?: string;
-  soon?: boolean;
-  download?: boolean;
-};
-
-const SEGS: Seg[] = [
-  ...ITEMS.map((item) => ({
-    key: item.key as string,
-    label: item.label,
-    href: item.href,
-    soon: item.soon,
-  })),
-  { key: "resume", label: "Resume", href: "/resume.pdf", download: true },
-];
-
 /**
  * The site's nav, docked at the bottom centre.
  *
@@ -81,58 +59,6 @@ export default function NavBar({ active }: { active?: NavKey }) {
   /* Set by a touch so the compatibility click that may follow does not
      toggle the bar straight back. */
   const touchedRef = useRef(false);
-  /* The pointer is on the bar. Focus moving — a click on a link, say —
-     fires blur, and the bar was closing underneath a pointer that had
-     never left it. */
-  const hoverRef = useRef(false);
-
-  /*
-    The filled pill is one box that slides between segments rather than a
-    background that blinks from one to the next. It sits on the current
-    page, and moves the moment a link is pressed — the new page renders
-    with it already arrived, so the journey is the only part you see.
-  */
-  const segRefs = useRef<(HTMLElement | null)[]>([]);
-  const rowRef = useRef<HTMLDivElement | null>(null);
-  const activeIndex = SEGS.findIndex((seg) => seg.key === active);
-  const [lit, setLit] = useState(activeIndex);
-  const [puck, setPuck] = useState<{ x: number; y: number; w: number; h: number } | null>(null);
-
-  useEffect(() => setLit(activeIndex), [activeIndex]);
-
-  useEffect(() => {
-    const row = rowRef.current;
-    if (!row) return;
-
-    const measure = () => {
-      const el = segRefs.current[lit];
-      if (!el || !open) return;
-      const a = el.getBoundingClientRect();
-      const b = row.getBoundingClientRect();
-      /* Mid-open the row has barely any size and every segment measures
-         as a sliver at the top of it. Taking that reading and keeping it
-         is what left the pill as a bar across the first row. */
-      if (a.width < 2 || a.height < 2) return;
-      setPuck({ x: a.left - b.left, y: a.top - b.top, w: a.width, h: a.height });
-    };
-
-    const frame = requestAnimationFrame(measure);
-    /*
-      The row changes size for the whole length of the opening — sideways
-      on a wide window, downwards on a phone, where the segments are a
-      column and none of them are where they will end up until it has
-      finished. Watching the row means the pill follows it in rather than
-      being placed once from a half-open reading.
-    */
-    const ro = new ResizeObserver(measure);
-    ro.observe(row);
-    window.addEventListener("resize", measure);
-    return () => {
-      cancelAnimationFrame(frame);
-      ro.disconnect();
-      window.removeEventListener("resize", measure);
-    };
-  }, [lit, open]);
 
   useEffect(() => {
     if (!pinned) return;
@@ -167,7 +93,7 @@ export default function NavBar({ active }: { active?: NavKey }) {
     setOpen(true);
   };
   const release = () => {
-    if (pinnedRef.current || hoverRef.current) return;
+    if (pinnedRef.current) return;
     window.clearTimeout(shutRef.current);
     shutRef.current = window.setTimeout(() => setOpen(false), 200);
   };
@@ -185,14 +111,8 @@ export default function NavBar({ active }: { active?: NavKey }) {
         ref={ref}
         className={`${styles.bar} ${open ? styles.barOpen : ""} bit bit-14`}
         aria-label="Primary"
-        onPointerEnter={() => {
-          hoverRef.current = true;
-          hold();
-        }}
-        onPointerLeave={() => {
-          hoverRef.current = false;
-          release();
-        }}
+        onPointerEnter={hold}
+        onPointerLeave={release}
         onFocus={hold}
         onBlur={(e) => {
           if (!e.currentTarget.contains(e.relatedTarget as Node)) release();
@@ -222,60 +142,39 @@ export default function NavBar({ active }: { active?: NavKey }) {
         </button>
 
         <div className={styles.wrap} id="site-nav-items">
-          <div className={styles.items} ref={rowRef}>
-            <span
-              className={styles.puck}
-              aria-hidden="true"
-              style={
-                puck
-                  ? {
-                      transform: `translate(${puck.x}px, ${puck.y}px)`,
-                      width: `${puck.w}px`,
-                      height: `${puck.h}px`,
-                      /* Shut, the last reading is stale: wait to be
-                         measured again rather than showing it. */
-                      opacity: open ? 1 : 0,
-                    }
-                  : undefined
-              }
-            />
-
-            {SEGS.map((seg, i) =>
-              seg.soon ? (
+          <div className={styles.items}>
+            {ITEMS.map((item) =>
+              item.soon ? (
                 <span
-                  key={seg.key}
-                  ref={(el) => { segRefs.current[i] = el; }}
+                  key={item.key}
                   className={`${styles.seg} ${styles.segSoon}`}
                   aria-disabled="true"
                 >
-                  {seg.label}
+                  {item.label}
                   <span className={styles.soon}>Soon</span>
                 </span>
-              ) : seg.download ? (
-                <a
-                  key={seg.key}
-                  ref={(el) => { segRefs.current[i] = el; }}
-                  className={`${styles.seg} ${i === lit ? styles.segLit : ""}`}
-                  href={seg.href as string}
-                  download
-                  tabIndex={open ? undefined : -1}
-                >
-                  {seg.label}
-                </a>
               ) : (
                 <Link
-                  key={seg.key}
-                  ref={(el) => { segRefs.current[i] = el; }}
-                  href={seg.href as string}
-                  className={`${styles.seg} ${i === lit ? styles.segLit : ""}`}
-                  aria-current={active === seg.key ? "page" : undefined}
+                  key={item.key}
+                  href={item.href as string}
+                  className={`${styles.seg} ${
+                    active === item.key ? styles.segActive : ""
+                  }`}
                   tabIndex={open ? undefined : -1}
-                  onClick={() => setLit(i)}
                 >
-                  {seg.label}
+                  {item.label}
                 </Link>
               ),
             )}
+
+            <a
+              className={styles.seg}
+              href="/resume.pdf"
+              download
+              tabIndex={open ? undefined : -1}
+            >
+              Resume
+            </a>
 
             <span className={styles.sep} aria-hidden="true" />
 

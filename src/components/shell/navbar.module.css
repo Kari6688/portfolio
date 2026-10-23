@@ -118,7 +118,6 @@
 }
 
 .items {
-  position: relative;
   display: flex;
   align-items: center;
   gap: 0.125rem;
@@ -132,31 +131,7 @@
   opacity: 1;
 }
 
-/*
-  The filled pill is one box that slides, not a background that blinks
-  from one segment to the next. It carries the current page, and sets off
-  the moment a link is pressed — the page it opens renders with it
-  already arrived, so the journey is the only part you see.
-*/
-.puck {
-  position: absolute;
-  left: 0;
-  top: 0;
-  z-index: 0;
-  border-radius: 999px;
-  background: var(--ink);
-  opacity: 0;
-  pointer-events: none;
-  transition:
-    transform 420ms var(--ease-out),
-    width 420ms var(--ease-out),
-    height 420ms var(--ease-out),
-    opacity 200ms var(--ease-out);
-}
-
 .seg {
-  position: relative;
-  z-index: 1;
   display: inline-flex;
   align-items: center;
   gap: 0.4375rem;
@@ -175,16 +150,15 @@ a.seg:focus-visible {
   background: var(--chip-alt);
 }
 
-/* Where you are: the pill is under it, so the word reads out of it. */
-.segLit {
+/* Where you are, filled in. */
+.segActive {
   color: var(--paper);
+  background: var(--ink);
 }
 
-/* The hover ground belongs to the segments the pill is not on. */
-a.segLit:hover,
-a.segLit:focus-visible {
+a.segActive:hover {
   color: var(--paper);
-  background: none;
+  background: var(--ink);
 }
 
 /* Named, but not yet a place to go. */
