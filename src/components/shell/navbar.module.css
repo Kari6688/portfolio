@@ -183,13 +183,16 @@ a.segActive:hover {
   background: var(--chip-line);
 }
 
+/* The shortcut names itself — it is the one item on the bar that is a
+   key to press rather than a place to go. */
 .cmd {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 2rem;
   height: 2rem;
+  padding-inline: 0.75rem;
   border-radius: 999px;
+  white-space: nowrap;
   color: var(--muted-3);
   transition:
     color var(--dur-fast) var(--ease-out),
@@ -203,10 +206,6 @@ a.segActive:hover {
 }
 
 /* Named only where the menu is a stack and there is room for the word. */
-.cmdLabel {
-  display: none;
-}
-
 /* --------------------------------------------------------- the veil */
 /*
   On a phone the page runs under the bar, so the foot of the screen gets
@@ -358,10 +357,18 @@ a.segActive:hover {
     align-items: stretch;
     gap: 0.0625rem;
     padding: 0.375rem 0.375rem 2.875rem;
-    border: 1px solid var(--chip-line);
+    /*
+      No border. A hairline in --chip-line is what read as a grey ring
+      around the corners, where a 1px stroke bends through 18px of
+      radius and has the page either side of it. The shadow alone holds
+      the panel off the page.
+    */
+    border: 0;
     border-radius: 18px;
     background: var(--paper);
-    box-shadow: 0 16px 44px -18px rgba(20, 18, 40, 0.3);
+    box-shadow:
+      0 2px 6px rgba(20, 18, 40, 0.06),
+      0 18px 48px -20px rgba(20, 18, 40, 0.34);
     white-space: normal;
   }
 
@@ -388,13 +395,8 @@ a.segActive:hover {
     width: 100%;
     height: 2.625rem;
     justify-content: flex-start;
-    gap: 0.6875rem;
     padding-inline: 0.875rem;
     border-radius: 12px;
-  }
-
-  .cmdLabel {
-    display: inline;
   }
 }
 

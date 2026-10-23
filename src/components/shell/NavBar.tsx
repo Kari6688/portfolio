@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { useCommandMenu } from "@/components/cmdk/CommandMenu";
-import { IconCommand } from "./NavIcons";
 import styles from "./navbar.module.css";
 
 export type NavKey = "product" | "brand" | "about" | "kitchen" | "library";
@@ -183,12 +182,9 @@ export default function NavBar({ active }: { active?: NavKey }) {
               className={styles.cmd}
               onClick={menu.open}
               aria-haspopup="dialog"
-              aria-label="Command menu"
               tabIndex={open ? undefined : -1}
             >
-              <IconCommand />
-              {/* The stacked menu names it; the row has no room to. */}
-              <span className={styles.cmdLabel}>Commands</span>
+              [CMD + K]
             </button>
           </div>
         </div>
