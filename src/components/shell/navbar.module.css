@@ -298,6 +298,22 @@ a.segActive:hover {
   }
 
   /*
+    Open, the softening reaches up past the top of the menu. The panel
+    is opaque, so what this blurs is the page either side of it and
+    above it — the white card lands on something soft rather than
+    sitting on sharp type. It grows and goes on the panel's own timing,
+    so the two move as one thing.
+  */
+  .veil {
+    transition: height 300ms cubic-bezier(0.36, 0, 0.7, 0.3);
+  }
+
+  .dockOpen .veil {
+    height: calc(var(--panel-h, 20rem) + 5.5rem);
+    transition: height 440ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  /*
     No room for a row here: the menu opens as a stack, one item per row,
     each a target a thumb can hit.
 
@@ -466,6 +482,7 @@ a.segActive:hover {
   .bar,
   .wrap,
   .items,
+  .veil,
   .gripBar {
     transition-duration: 1ms;
     animation: none;

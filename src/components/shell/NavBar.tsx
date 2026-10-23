@@ -147,11 +147,20 @@ export default function NavBar({ active }: { active?: NavKey }) {
   };
 
   return (
-    <div className={styles.dock}>
+    <div
+      className={`${styles.dock} ${open ? styles.dockOpen : ""}`}
+      /* The stacked menu's measured height. It sits on the dock rather
+         than on the panel because the veil, a sibling of the bar, reads
+         it too. The row ignores it. */
+      style={panelH ? ({ ["--panel-h" as string]: `${panelH}px` } as object) : undefined}
+    >
       {/*
         A veil under the bar on a phone, where the page scrolls behind it.
-        Decoration, and it never takes a pointer — see the note in the
-        stylesheet for why it is two layers rather than one wash.
+        It grows to the height of the stacked menu while that is open, so
+        the page goes soft behind and around the panel rather than running
+        sharp up to its edge. Decoration, and it never takes a pointer —
+        see the note in the stylesheet for why it is two layers rather
+        than one wash.
       */}
       <span className={styles.veil} aria-hidden="true" />
 
@@ -191,12 +200,7 @@ export default function NavBar({ active }: { active?: NavKey }) {
           <span className={styles.gripBar} />
         </button>
 
-        <div
-          className={styles.wrap}
-          id="site-nav-items"
-          /* Read by the stacked menu's height; the row ignores it. */
-          style={panelH ? ({ ["--panel-h" as string]: `${panelH}px` } as object) : undefined}
-        >
+        <div className={styles.wrap} id="site-nav-items">
           <div className={styles.items} ref={itemsRef}>
             {ITEMS.map((item) =>
               item.soon ? (
