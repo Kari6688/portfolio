@@ -304,24 +304,43 @@ a.segActive:hover {
     box-shadow: none;
   }
 
+  /*
+    The panel grows out of the line and goes back into it: it is
+    anchored to the bar's own bottom edge, so a row track eased from 0fr
+    to 1fr opens it upward and closes it back down onto the line. One
+    object in two states, rather than a card that appears above a
+    handle with a gap in between.
+  */
   .wrap {
     position: absolute;
-    bottom: calc(100% + 0.5rem);
+    bottom: 0;
     left: 50%;
+    z-index: 0;
+    display: block;
     width: min(16rem, calc(100vw - 2 * var(--gutter)));
     transform: translateX(-50%);
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: 0fr;
-    transition: grid-template-rows 460ms var(--ease-out);
+    /*
+      A height rather than the 0fr track the row uses. An fr track in a
+      container of indefinite height falls back to its content's size,
+      and the panel's own padding cannot shrink — so shut, it still
+      stood 54px tall behind the line. The cap is well clear of the
+      panel's real height; what it buys is a clean zero.
+    */
+    max-height: 0;
+    transition: max-height 460ms var(--ease-out);
   }
 
   .barOpen .wrap {
-    grid-template-rows: 1fr;
+    max-height: 26rem;
   }
 
-  /* The line stays: the panel is not in the bar any more, so there has
-     to be something to close it with — and on a touch screen there is no
-     pointer to leave with. */
+  /* The line rides on the panel's bottom edge, which is where it opened
+     from: the handle you pull it back down by. */
+  .grip {
+    position: relative;
+    z-index: 1;
+  }
+
   .barOpen .grip {
     width: 4.5rem;
     height: 2rem;
@@ -329,12 +348,16 @@ a.segActive:hover {
     pointer-events: auto;
   }
 
-  /* The panel carries its own ground now that the bar does not wrap it. */
+  /*
+    The panel carries its own ground: the bar behind it is nothing but
+    the line. The deep bottom padding is the line's own room, so the
+    handle sits inside the panel rather than under it.
+  */
   .items {
     flex-direction: column;
     align-items: stretch;
     gap: 0.0625rem;
-    padding: 0.375rem;
+    padding: 0.375rem 0.375rem 2.875rem;
     border: 1px solid var(--chip-line);
     border-radius: 18px;
     background: var(--paper);
