@@ -101,19 +101,35 @@ export default function NavBar({ active }: { active?: NavKey }) {
   useEffect(() => setLit(activeIndex), [activeIndex]);
 
   useEffect(() => {
+    const row = rowRef.current;
+    if (!row) return;
+
     const measure = () => {
       const el = segRefs.current[lit];
-      const row = rowRef.current;
-      if (!el || !row || !open) return;
+      if (!el || !open) return;
       const a = el.getBoundingClientRect();
       const b = row.getBoundingClientRect();
+      /* Mid-open the row has barely any size and every segment measures
+         as a sliver at the top of it. Taking that reading and keeping it
+         is what left the pill as a bar across the first row. */
+      if (a.width < 2 || a.height < 2) return;
       setPuck({ x: a.left - b.left, y: a.top - b.top, w: a.width, h: a.height });
     };
-    /* After the row has been laid out: shut, every segment measures zero. */
+
     const frame = requestAnimationFrame(measure);
+    /*
+      The row changes size for the whole length of the opening — sideways
+      on a wide window, downwards on a phone, where the segments are a
+      column and none of them are where they will end up until it has
+      finished. Watching the row means the pill follows it in rather than
+      being placed once from a half-open reading.
+    */
+    const ro = new ResizeObserver(measure);
+    ro.observe(row);
     window.addEventListener("resize", measure);
     return () => {
       cancelAnimationFrame(frame);
+      ro.disconnect();
       window.removeEventListener("resize", measure);
     };
   }, [lit, open]);
@@ -216,7 +232,9 @@ export default function NavBar({ active }: { active?: NavKey }) {
                       transform: `translate(${puck.x}px, ${puck.y}px)`,
                       width: `${puck.w}px`,
                       height: `${puck.h}px`,
-                      opacity: 1,
+                      /* Shut, the last reading is stale: wait to be
+                         measured again rather than showing it. */
+                      opacity: open ? 1 : 0,
                     }
                   : undefined
               }
