@@ -51,11 +51,14 @@
     padding 420ms var(--ease-out);
 }
 
+/*
+  No capsule behind the row. The segments carry their own ground on
+  hover and the page you are on is filled in ink, which is all the
+  definition the run needs — a white pill with a hairline around it was
+  one box too many on a page that is mostly white anyway.
+*/
 .barOpen {
   padding: 0.3125rem 0.4375rem;
-  border-color: var(--chip-line);
-  background: var(--paper);
-  box-shadow: 0 14px 38px -18px rgba(20, 18, 40, 0.3);
 }
 
 /* --------------------------------------------------------- the grip */
