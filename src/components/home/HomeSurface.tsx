@@ -81,22 +81,12 @@ export default function HomeSurface() {
             />
           ) : null}
 
-          {/* One personal square and the library beside it — the second
-              square was a second "view project" box, and the shelf says
-              more in the same space. */}
-          {personal[0] ? (
-            <Card
-              key={personal[0].slug}
-              variant={styles.small}
-              title={personal[0].title}
-              href={personal[0].href}
-              kind="personal"
-              delay={300}
-            />
-          ) : null}
-
-          <LibraryCard delay={355} />
-
+          {/*
+            The case studies run first, all three of them, and the smaller
+            work follows. On a phone, where the grid is one column, that
+            order is the page — so the work you came for is not below a
+            shelf and a side project.
+          */}
           {work.slice(1).map((item) => (
             <Card
               key={item.slug}
@@ -104,9 +94,22 @@ export default function HomeSurface() {
               title={item.title}
               href={item.href}
               locked={item.locked}
-              delay={470}
+              delay={300}
             />
           ))}
+
+          {personal[0] ? (
+            <Card
+              key={personal[0].slug}
+              variant={styles.small}
+              title={personal[0].title}
+              href={personal[0].href}
+              kind="personal"
+              delay={410}
+            />
+          ) : null}
+
+          <LibraryCard delay={465} />
         </div>
       </div>
 

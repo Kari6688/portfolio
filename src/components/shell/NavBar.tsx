@@ -100,6 +100,13 @@ export default function NavBar({ active }: { active?: NavKey }) {
 
   return (
     <div className={styles.dock}>
+      {/*
+        A veil under the bar on a phone, where the page scrolls behind it.
+        Decoration, and it never takes a pointer — see the note in the
+        stylesheet for why it is two layers rather than one wash.
+      */}
+      <span className={styles.veil} aria-hidden="true" />
+
       <nav
         ref={ref}
         className={`${styles.bar} ${open ? styles.barOpen : ""} bit bit-14`}
