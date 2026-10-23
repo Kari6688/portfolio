@@ -2,14 +2,16 @@
 
 import Link from "next/link";
 import { library } from "@/data/library";
+import { spine } from "@/components/library/spine";
 import styles from "./about.module.css";
 
 /**
- * The library, as a pile of books you can push around.
+ * The library, as a pile of books seen edge-on.
  *
- * Each book is drawn from the colours in the library data — no artwork
- * waits on a photograph — and the pile bounces under the pointer, one
- * book after another from the top down.
+ * Every spine is drawn from its own row — the page count sets the
+ * thickness, the title sits on the jacket in the book's own colours, and
+ * nothing lands squarely on the book below it. The pile bounces under
+ * the pointer, one book after another from the top down.
  */
 export default function BookStack() {
   const books = library.slice(-8).reverse();
@@ -22,20 +24,26 @@ export default function BookStack() {
       aria-label={`Library — ${library.length} books`}
     >
       <span className={styles.stack}>
-        {books.map((book, i) => (
-          <span
-            key={book.slug}
-            className={styles.book}
-            style={{
-              background: book.ground,
-              color: book.ink,
-              ["--i" as string]: String(i),
-              ["--w" as string]: `${94 - (i % 3) * 6}%`,
-            }}
-          >
-            <span className={`${styles.bookTitle} bit`}>{book.title}</span>
-          </span>
-        ))}
+        {books.map((book, i) => {
+          const s = spine(book, 1.15);
+          return (
+            <span
+              key={book.slug}
+              className={styles.book}
+              style={{
+                background: book.ground,
+                color: book.ink,
+                ["--i" as string]: String(i),
+                ["--h" as string]: `${s.h}px`,
+                ["--w" as string]: `${s.w}%`,
+                ["--off" as string]: `${s.off}px`,
+                fontFamily: s.serif ? "var(--font-display)" : "var(--font-text)",
+              }}
+            >
+              <span className={styles.bookTitle}>{book.title}</span>
+            </span>
+          );
+        })}
       </span>
       <span className={`${styles.stackLabel} bit`}>
         <span>Library</span>

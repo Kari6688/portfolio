@@ -1,10 +1,16 @@
 "use client";
 
-import { useEffect, useState, type ReactNode, type RefObject } from "react";
+import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { motion, useMotionValue, useSpring } from "motion/react";
 import styles from "./cursorFollow.module.css";
 
 const SPRING = { stiffness: 380, damping: 32, mass: 0.5 };
+
+/* Where the badge sits relative to the pointer, and how close to the
+   edge of the window it is allowed to get. */
+const OFFSET_X = 14;
+const OFFSET_Y = 16;
+const EDGE = 10;
 
 /**
  * Positions its child at the pointer inside `containerRef`, trailing it on
@@ -29,6 +35,7 @@ export default function CursorFollow({
 }) {
   const x = useMotionValue(0);
   const y = useMotionValue(0);
+  const innerRef = useRef<HTMLSpanElement | null>(null);
   const sx = useSpring(x, SPRING);
   const sy = useSpring(y, SPRING);
   const [shown, setShown] = useState(false);
@@ -52,10 +59,29 @@ export default function CursorFollow({
     const el = containerRef.current;
     if (!el || !hoverable) return;
 
+    /*
+      The badge trails the pointer, but it is a label and has to stay
+      readable: against the right or bottom edge of the window it flips
+      to the other side of the cursor rather than running off the page.
+      The peel corner is the case that showed it — the zone it rides in
+      is pinned to the top right, so half the label was always outside
+      the frame.
+    */
     const place = (e: PointerEvent, jump: boolean) => {
       const r = el.getBoundingClientRect();
-      const nx = e.clientX - r.left;
-      const ny = e.clientY - r.top;
+      const box = innerRef.current?.getBoundingClientRect();
+      const w = box?.width ?? 0;
+      const h = box?.height ?? 0;
+
+      let ax = e.clientX + OFFSET_X;
+      let ay = e.clientY + OFFSET_Y;
+      if (ax + w > window.innerWidth - EDGE) ax = e.clientX - OFFSET_X - w;
+      if (ay + h > window.innerHeight - EDGE) ay = e.clientY - OFFSET_Y - h;
+      ax = Math.max(EDGE, ax);
+      ay = Math.max(EDGE, ay);
+
+      const nx = ax - r.left;
+      const ny = ay - r.top;
       x.set(nx);
       y.set(ny);
       if (jump) {
@@ -89,7 +115,9 @@ export default function CursorFollow({
       style={{ x: sx, y: sy }}
       aria-hidden="true"
     >
-      <span className={styles.inner}>{children}</span>
+      <span className={styles.inner} ref={innerRef}>
+        {children}
+      </span>
     </motion.span>
   );
 }
