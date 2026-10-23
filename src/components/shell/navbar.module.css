@@ -287,45 +287,58 @@ a.segActive:hover {
   }
 
   /*
-    No room for a row here. The menu opens as a stack above the line —
-    one item per row, each one a target a thumb can hit — and the track
-    it grows on is a row rather than a column.
+    No room for a row here: the menu opens as a stack, one item per row,
+    each a target a thumb can hit.
+
+    It stands clear of the page rather than growing the bar. In the bar
+    it made the dock taller, and on a page whose height is the window —
+    the brand run — a taller foot squeezed everything above it: opening
+    the menu shunted the work up the screen. Out of flow, nothing on the
+    page moves at all.
   */
   .bar {
-    flex-direction: column-reverse;
-    align-items: stretch;
-    padding: 0.375rem;
-  }
-
-  /* Only the open menu is a panel. Shut, the bar is the width of the
-     line — a 16rem box with nothing in it would be an invisible strip
-     across the bottom of the page, eating taps meant for the work. */
-  .barOpen {
-    width: min(16rem, calc(100vw - 2 * var(--gutter)));
-  }
-
-  .barOpen {
-    border-radius: 18px;
+    /* The bar is the line again; the stack is a panel above it. */
+    padding: 0.3125rem;
+    background: none;
+    border-color: transparent;
+    box-shadow: none;
   }
 
   .wrap {
-    /* Shut, it offers no width either: the bar is the line, and a panel
-       sized to its own content would widen it to a strip. */
-    width: 0;
+    position: absolute;
+    bottom: calc(100% + 0.5rem);
+    left: 50%;
+    width: min(16rem, calc(100vw - 2 * var(--gutter)));
+    transform: translateX(-50%);
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: 0fr;
     transition: grid-template-rows 460ms var(--ease-out);
   }
 
   .barOpen .wrap {
-    width: 100%;
     grid-template-rows: 1fr;
   }
 
+  /* The line stays: the panel is not in the bar any more, so there has
+     to be something to close it with — and on a touch screen there is no
+     pointer to leave with. */
+  .barOpen .grip {
+    width: 4.5rem;
+    height: 2rem;
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  /* The panel carries its own ground now that the bar does not wrap it. */
   .items {
     flex-direction: column;
     align-items: stretch;
     gap: 0.0625rem;
+    padding: 0.375rem;
+    border: 1px solid var(--chip-line);
+    border-radius: 18px;
+    background: var(--paper);
+    box-shadow: 0 16px 44px -18px rgba(20, 18, 40, 0.3);
     white-space: normal;
   }
 

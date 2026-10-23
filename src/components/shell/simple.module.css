@@ -100,3 +100,22 @@
     justify-self: start;
   }
 }
+
+/*
+  The nav sits in the middle of the window on a phone, not in the middle
+  of what is left over beside the colophon: its menu opens centred on
+  it, and a bar pushed off centre by a three-column foot hung the panel
+  over the edge of the screen.
+*/
+@media (max-width: 720px) {
+  .footer {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .footerEnd {
+    align-self: flex-end;
+  }
+}
