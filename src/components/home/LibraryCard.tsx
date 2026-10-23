@@ -52,7 +52,6 @@ export default function LibraryCard({ delay = 0 }: { delay?: number }) {
                     ["--i" as string]: String(i),
                     ["--h" as string]: `${s.h}px`,
                     ["--w" as string]: `${s.w}%`,
-                    ["--off" as string]: `${s.off}px`,
                     fontFamily: s.serif ? "var(--font-display)" : "var(--font-text)",
                   }}
                 >
