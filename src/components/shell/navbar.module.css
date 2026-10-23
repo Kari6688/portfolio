@@ -52,13 +52,15 @@
 }
 
 /*
-  No capsule behind the row. The segments carry their own ground on
-  hover and the page you are on is filled in ink, which is all the
-  definition the run needs — a white pill with a hairline around it was
-  one box too many on a page that is mostly white anyway.
+  An outline and nothing else. The white fill stays off — it was a box
+  over a page that is mostly white anyway — but the hairline gives the
+  run an edge, the same one the stacked menu has on a phone, so the
+  segments read as one object rather than as loose words at the foot of
+  the page.
 */
 .barOpen {
   padding: 0.3125rem 0.4375rem;
+  border-color: var(--chip-line);
 }
 
 /* --------------------------------------------------------- the grip */
