@@ -55,6 +55,44 @@ export default function NavBar({ active }: { active?: NavKey }) {
     pinnedRef.current = next;
     setPinned(next);
   };
+
+  /*
+    The panel's own height, measured, so the collapse is honest: a cap of
+    26rem against 20rem of menu spent the first fifth of the close doing
+    nothing at all, which read as a pause and then a drop.
+  */
+  const itemsRef = useRef<HTMLDivElement | null>(null);
+  const [panelH, setPanelH] = useState(0);
+
+  useEffect(() => {
+    const el = itemsRef.current;
+    if (!el) return;
+    const read = () => setPanelH(el.scrollHeight);
+    read();
+    const ro = new ResizeObserver(read);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
+  /* The line takes the panel back: it gives once as the panel lands in
+     it, the way a drawer does when you push it home. */
+  const [landing, setLanding] = useState(false);
+  const landRef = useRef(0);
+  const openRef = useRef(false);
+
+  const shut = () => {
+    if (openRef.current) {
+      setLanding(true);
+      window.clearTimeout(landRef.current);
+      landRef.current = window.setTimeout(() => setLanding(false), 460);
+    }
+    openRef.current = false;
+    setOpen(false);
+  };
+  const raise = () => {
+    openRef.current = true;
+    setOpen(true);
+  };
   /* Set by a touch so the compatibility click that may follow does not
      toggle the bar straight back. */
   const touchedRef = useRef(false);
@@ -62,12 +100,12 @@ export default function NavBar({ active }: { active?: NavKey }) {
   useEffect(() => {
     if (!pinned) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") { pin(false); setOpen(false); }
+      if (e.key === "Escape") { pin(false); shut(); }
     };
     const onDown = (e: PointerEvent) => {
       if (ref.current && !ref.current.contains(e.target as Node)) {
         pin(false);
-        setOpen(false);
+        shut();
       }
     };
     window.addEventListener("keydown", onKey);
@@ -78,23 +116,30 @@ export default function NavBar({ active }: { active?: NavKey }) {
     };
   }, [pinned]);
 
-  useEffect(() => () => window.clearTimeout(shutRef.current), []);
+  useEffect(
+    () => () => {
+      window.clearTimeout(shutRef.current);
+      window.clearTimeout(landRef.current);
+    },
+    [],
+  );
 
   const toggle = () => {
     window.clearTimeout(shutRef.current);
     const next = !pinnedRef.current;
     pin(next);
-    setOpen(next);
+    if (next) raise();
+    else shut();
   };
 
   const hold = () => {
     window.clearTimeout(shutRef.current);
-    setOpen(true);
+    raise();
   };
   const release = () => {
     if (pinnedRef.current) return;
     window.clearTimeout(shutRef.current);
-    shutRef.current = window.setTimeout(() => setOpen(false), 200);
+    shutRef.current = window.setTimeout(shut, 200);
   };
 
   return (
@@ -108,7 +153,9 @@ export default function NavBar({ active }: { active?: NavKey }) {
 
       <nav
         ref={ref}
-        className={`${styles.bar} ${open ? styles.barOpen : ""} bit bit-14`}
+        className={`${styles.bar} ${open ? styles.barOpen : ""} ${
+          landing ? styles.barLanding : ""
+        } bit bit-14`}
         aria-label="Primary"
         onPointerEnter={hold}
         onPointerLeave={release}
@@ -140,8 +187,13 @@ export default function NavBar({ active }: { active?: NavKey }) {
           <span className={styles.gripBar} />
         </button>
 
-        <div className={styles.wrap} id="site-nav-items">
-          <div className={styles.items}>
+        <div
+          className={styles.wrap}
+          id="site-nav-items"
+          /* Read by the stacked menu's height; the row ignores it. */
+          style={panelH ? ({ ["--panel-h" as string]: `${panelH}px` } as object) : undefined}
+        >
+          <div className={styles.items} ref={itemsRef}>
             {ITEMS.map((item) =>
               item.soon ? (
                 <span
