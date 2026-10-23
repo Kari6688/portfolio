@@ -418,17 +418,17 @@ a.segActive:hover {
     transition: opacity 200ms var(--ease-out);
     padding: 0.375rem 0.375rem 2.875rem;
     /*
-      No border. A hairline in --chip-line is what read as a grey ring
-      around the corners, where a 1px stroke bends through 18px of
-      radius and has the page either side of it. The shadow alone holds
-      the panel off the page.
+      White, with a hairline around it and nothing else. The grey that
+      smudged out past the bottom corners was the drop shadow — a soft
+      one offset downward, so it pooled under the two curves and read
+      as the panel failing to end cleanly. The border does the lifting
+      instead: an edge you can see all the way round, and the corners
+      are only corners.
     */
-    border: 0;
+    border: 1px solid var(--chip-line);
     border-radius: 18px;
     background: var(--paper);
-    box-shadow:
-      0 2px 6px rgba(20, 18, 40, 0.06),
-      0 18px 48px -20px rgba(20, 18, 40, 0.34);
+    box-shadow: none;
     white-space: normal;
   }
 
