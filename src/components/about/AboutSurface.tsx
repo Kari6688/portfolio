@@ -38,7 +38,9 @@ const ITEMS: ScatterItem[] = [
   { id: "p1", x: 1, y: 8, tilt: -4, w: 12, node: <Photo label="Photo" ratio={4 / 5} /> },
   { id: "matcha", x: 22, y: 0, tilt: 3, w: 9.5, node: <Soon label="Matcha app" ratio={3 / 4} /> },
   { id: "p2", x: 40, y: 14, tilt: 2, w: 13.5, node: <Photo label="Photo" ratio={5 / 4} /> },
-  { id: "books", x: 62, y: 2, tilt: -2, w: 12, node: <BookStack /> },
+  /* Square to the page: a pile of books is the one thing here that
+     should not look tipped over. */
+  { id: "books", x: 62, y: 2, tilt: 0, w: 12, node: <BookStack /> },
   { id: "p3", x: 83, y: 18, tilt: 5, w: 10.5, node: <Photo label="Photo" ratio={4 / 5} /> },
 ];
 

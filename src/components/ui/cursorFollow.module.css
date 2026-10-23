@@ -20,12 +20,10 @@
 }
 
 /*
-  Sits below and to the right of the pointer rather than under it. Centred
-  on the cursor, the arrow was drawn straight through the label it was
-  pointing at — the badge is a caption for what you are hovering, so it
-  has to be readable while you hover it.
+  The offset from the pointer lives in CursorFollow now: the badge has to
+  flip to the other side of the cursor near the edge of the window, which
+  a fixed transform here cannot do.
 */
 .inner {
   display: block;
-  transform: translate(0.875rem, 1rem);
 }
