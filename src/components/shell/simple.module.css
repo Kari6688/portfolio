@@ -115,7 +115,10 @@
     gap: 1rem;
   }
 
+  /* Left, not right: the colophon's card opens to the right of its
+     label on a phone, so an anchor at the right edge sends it off the
+     side of the screen. */
   .footerEnd {
-    align-self: flex-end;
+    align-self: flex-start;
   }
 }
