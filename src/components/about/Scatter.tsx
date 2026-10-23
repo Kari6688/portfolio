@@ -1,6 +1,12 @@
 "use client";
 
-import { useRef, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type PointerEvent as ReactPointerEvent,
+  type ReactNode,
+} from "react";
 import styles from "./about.module.css";
 
 export type ScatterItem = {
@@ -16,6 +22,10 @@ export type ScatterItem = {
 };
 
 const SLOP = 6;
+/* How long each picture stays on top of the deck. */
+const FLIP_MS = 3400;
+/* Below this the pile has nowhere to scatter and becomes a deck. */
+const DECK_AT = "(max-width: 860px)";
 
 /**
  * A pile you can push around.
@@ -25,12 +35,38 @@ const SLOP = 6;
  * element's transform rather than through state — a card being dragged
  * is the one thing on the page that cannot wait for a render.
  *
- * Below the band's breakpoint the pile becomes a row you scroll: there
- * is no room to scatter anything on a phone, and dragging there fights
- * the page for the same gesture.
+ * Below the band's breakpoint it becomes a deck instead: the same cards
+ * squared up on one another and flipping through on their own, a few
+ * seconds apiece. There is no room to scatter anything on a phone, a
+ * drag there fights the page for the same gesture, and a row you scroll
+ * sideways leaves most of the pictures off the edge of the screen.
  */
 export default function Scatter({ items }: { items: ScatterItem[] }) {
   const pos = useRef(new Map<string, { x: number; y: number }>());
+  const [deck, setDeck] = useState(false);
+  /* Which card is on top, then the one behind it, and so on. */
+  const [order, setOrder] = useState(() => items.map((i) => i.id));
+
+  useEffect(() => {
+    const mq = window.matchMedia(DECK_AT);
+    const sync = () => setDeck(mq.matches);
+    sync();
+    mq.addEventListener("change", sync);
+    return () => mq.removeEventListener("change", sync);
+  }, []);
+
+  useEffect(() => {
+    if (!deck) return;
+    /* Someone who has asked for less motion gets the deck standing
+       still; the cards are all still reachable, the top one is just the
+       top one. */
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const tick = window.setInterval(
+      () => setOrder((o) => [...o.slice(1), o[0]]),
+      FLIP_MS,
+    );
+    return () => window.clearInterval(tick);
+  }, [deck]);
   const top = useRef(1);
   const drag = useRef<{
     id: string;
@@ -100,25 +136,37 @@ export default function Scatter({ items }: { items: ScatterItem[] }) {
   };
 
   return (
-    <div className={styles.band}>
-      {items.map((item) => (
-        <div
-          key={item.id}
-          className={styles.item}
-          style={{
-            left: `${item.x}%`,
-            top: `${item.y}%`,
-            width: `${item.w}rem`,
-            ["--tilt" as string]: `${item.tilt}deg`,
-          }}
-          onPointerDown={(e) => onPointerDown(e, item.id)}
-          onPointerMove={onPointerMove}
-          onPointerUp={end}
-          onPointerCancel={end}
-        >
-          {item.node}
-        </div>
-      ))}
+    <div className={`${styles.band} ${deck ? styles.bandDeck : ""}`}>
+      {items.map((item) => {
+        /* In the deck, depth is everything: it sets the scale, the lift
+           and what is still visible. The cards keep their place in the
+           DOM and only their depth changes, so the browser eases them
+           between slots instead of re-mounting a new top card. */
+        const depth = deck ? Math.max(0, order.indexOf(item.id)) : 0;
+        return (
+          <div
+            key={item.id}
+            className={styles.item}
+            style={{
+              left: `${item.x}%`,
+              top: `${item.y}%`,
+              width: `${item.w}rem`,
+              ["--tilt" as string]: `${item.tilt}deg`,
+              ["--d" as string]: String(depth),
+              zIndex: deck ? items.length - depth : undefined,
+            }}
+            /* Past the third card there is nothing to see; the attribute
+               is what the stylesheet fades out. */
+            data-deep={deck && depth > 2 ? "" : undefined}
+            onPointerDown={deck ? undefined : (e) => onPointerDown(e, item.id)}
+            onPointerMove={deck ? undefined : onPointerMove}
+            onPointerUp={deck ? undefined : end}
+            onPointerCancel={deck ? undefined : end}
+          >
+            {item.node}
+          </div>
+        );
+      })}
     </div>
   );
 }

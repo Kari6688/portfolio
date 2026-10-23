@@ -212,33 +212,44 @@
 /* --------------------------------------------------------- responsive */
 @media (max-width: 860px) {
   /*
-    No room to scatter anything on a narrow window, and a drag there
-    fights the page for the same gesture — so the pile becomes a run you
-    scroll, with the tilt kept as a reminder of what it is.
+    A deck rather than a scatter. There is no room to spread anything
+    out on a phone, a drag there fights the page for the same gesture,
+    and a row you scroll sideways leaves most of the pictures off the
+    edge of the screen — so they square up on one another and flip
+    through on their own.
   */
-  .band {
-    display: flex;
-    align-items: flex-start;
-    gap: 1.25rem;
-    height: auto;
+  .bandDeck {
+    display: grid;
+    place-items: center;
+    height: clamp(17rem, 62vw, 22rem);
     margin-right: 0;
-    padding-bottom: 1rem;
-    overflow-x: auto;
-    overscroll-behavior-x: contain;
-    scrollbar-width: none;
   }
 
-  .band::-webkit-scrollbar {
-    display: none;
-  }
-
-  .item {
-    position: relative;
+  .bandDeck .item {
+    position: absolute;
     left: auto !important;
     top: auto !important;
-    flex: none;
+    width: min(62vw, 14rem) !important;
     touch-action: auto;
     cursor: default;
+    /*
+      Depth does the work: the card on top is square to the deck, and
+      each one behind it sits a little lower, a little smaller and a
+      little further round. Only their depth changes as the deck turns,
+      so the browser eases them between slots rather than cutting.
+    */
+    transform:
+      translateY(calc(var(--d) * 0.5rem))
+      rotate(calc(var(--tilt) + var(--d) * -1.6deg))
+      scale(calc(1 - var(--d) * 0.045));
+    transition:
+      transform 620ms var(--ease-out),
+      opacity 420ms var(--ease-out);
+  }
+
+  /* Three deep is all that reads; the rest wait their turn underneath. */
+  .bandDeck .item[data-deep] {
+    opacity: 0;
   }
 
   /* The page scrolls here, so the nav rides the bottom of the window
