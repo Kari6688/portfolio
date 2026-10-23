@@ -67,7 +67,11 @@ export default function NavBar({ active }: { active?: NavKey }) {
   useEffect(() => {
     const el = itemsRef.current;
     if (!el) return;
-    const read = () => setPanelH(el.scrollHeight);
+    /* The border box, not scrollHeight: that one stops at the padding
+       edge, so the cap came up two pixels short and the panel's bottom
+       hairline was clipped off by the wrap. Rounded up, since a
+       fractional height would shave it again. */
+    const read = () => setPanelH(Math.ceil(el.getBoundingClientRect().height));
     read();
     const ro = new ResizeObserver(read);
     ro.observe(el);
