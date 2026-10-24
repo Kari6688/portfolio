@@ -60,7 +60,10 @@
 */
 .barOpen {
   padding: 0.3125rem 0.4375rem;
-  border-color: var(--chip-line);
+  /* A step darker than the hairline the chips use. The run floats over
+     the page rather than sitting in it, and at --chip-line the edge
+     disappeared against white from a normal reading distance. */
+  border-color: var(--muted-3);
 }
 
 /* --------------------------------------------------------- the grip */
