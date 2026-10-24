@@ -24,6 +24,10 @@ export type ScatterItem = {
 const SLOP = 6;
 /* How long each picture stays on top of the deck. */
 const FLIP_MS = 3400;
+/* How far sideways a press has to travel before it is a flip and not a
+   tap. Short enough to feel willing, long enough that a scroll that
+   wanders a few pixels does not count. */
+const SWIPE = 28;
 /* Below this the pile has nowhere to scatter and becomes a deck. */
 const DECK_AT = "(max-width: 860px)";
 
@@ -40,6 +44,11 @@ const DECK_AT = "(max-width: 860px)";
  * seconds apiece. There is no room to scatter anything on a phone, a
  * drag there fights the page for the same gesture, and a row you scroll
  * sideways leaves most of the pictures off the edge of the screen.
+ *
+ * The deck flips on its own, but it is also yours to flip: tap it, swipe
+ * it either way, use the arrow keys, or go straight to one from the row
+ * of marks underneath. Taking hold of it restarts the clock, so the
+ * thing you just asked for stays up for its full turn.
  */
 export default function Scatter({ items }: { items: ScatterItem[] }) {
   const pos = useRef(new Map<string, { x: number; y: number }>());
@@ -55,18 +64,57 @@ export default function Scatter({ items }: { items: ScatterItem[] }) {
     return () => mq.removeEventListener("change", sync);
   }, []);
 
+  /* Bumped by every flip you ask for, which restarts the effect below
+     and so the clock with it. */
+  const [nudge, setNudge] = useState(0);
+
+  const flip = (dir: 1 | -1) => {
+    setOrder((o) =>
+      dir > 0 ? [...o.slice(1), o[0]] : [o[o.length - 1], ...o.slice(0, -1)],
+    );
+    setNudge((n) => n + 1);
+  };
+
+  const flipTo = (id: string) => {
+    setOrder((o) => {
+      const i = o.indexOf(id);
+      return i < 0 ? o : [...o.slice(i), ...o.slice(0, i)];
+    });
+    setNudge((n) => n + 1);
+  };
+
   useEffect(() => {
     if (!deck) return;
     /* Someone who has asked for less motion gets the deck standing
        still; the cards are all still reachable, the top one is just the
-       top one. */
+       top one — and the flipping is theirs to do by hand. */
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const tick = window.setInterval(
       () => setOrder((o) => [...o.slice(1), o[0]]),
       FLIP_MS,
     );
     return () => window.clearInterval(tick);
-  }, [deck]);
+  }, [deck, nudge]);
+
+  /*
+    The deck's own gesture. A press that goes nowhere is a flip forward;
+    one that travels sideways flips the way it was thrown. Vertical is
+    left alone — the page is still the page, and touch-action keeps the
+    scroll with it.
+  */
+  const swipe = useRef<{ x: number; y: number } | null>(null);
+  const onDeckDown = (e: ReactPointerEvent<HTMLDivElement>) => {
+    swipe.current = { x: e.clientX, y: e.clientY };
+  };
+  const onDeckUp = (e: ReactPointerEvent<HTMLDivElement>) => {
+    const s = swipe.current;
+    swipe.current = null;
+    if (!s) return;
+    const dx = e.clientX - s.x;
+    const dy = e.clientY - s.y;
+    if (Math.abs(dx) > SWIPE && Math.abs(dx) > Math.abs(dy)) flip(dx < 0 ? 1 : -1);
+    else if (Math.hypot(dx, dy) <= SLOP) flip(1);
+  };
   const top = useRef(1);
   const drag = useRef<{
     id: string;
@@ -135,8 +183,27 @@ export default function Scatter({ items }: { items: ScatterItem[] }) {
     drag.current = null;
   };
 
+  const onTop = order[0];
+
   return (
-    <div className={`${styles.band} ${deck ? styles.bandDeck : ""}`}>
+    <>
+    <div
+      className={`${styles.band} ${deck ? styles.bandDeck : ""}`}
+      role={deck ? "group" : undefined}
+      aria-label={deck ? "Photographs" : undefined}
+      tabIndex={deck ? 0 : undefined}
+      onPointerDown={deck ? onDeckDown : undefined}
+      onPointerUp={deck ? onDeckUp : undefined}
+      onPointerCancel={deck ? () => { swipe.current = null; } : undefined}
+      onKeyDown={
+        deck
+          ? (e) => {
+              if (e.key === "ArrowRight") { e.preventDefault(); flip(1); }
+              if (e.key === "ArrowLeft") { e.preventDefault(); flip(-1); }
+            }
+          : undefined
+      }
+    >
       {items.map((item) => {
         /* In the deck, depth is everything: it sets the scale, the lift
            and what is still visible. The cards keep their place in the
@@ -168,5 +235,23 @@ export default function Scatter({ items }: { items: ScatterItem[] }) {
         );
       })}
     </div>
+
+    {/* Which one you are on, and a way to any of them. Off the page
+        entirely where the cards are scattered and all on show. */}
+    {deck && (
+      <div className={styles.dots}>
+        {items.map((item) => (
+          <button
+            key={item.id}
+            type="button"
+            className={`${styles.dot} ${item.id === onTop ? styles.dotOn : ""}`}
+            aria-label={`Show card ${items.indexOf(item) + 1} of ${items.length}`}
+            aria-current={item.id === onTop ? "true" : undefined}
+            onClick={() => flipTo(item.id)}
+          />
+        ))}
+      </div>
+    )}
+    </>
   );
 }

@@ -52,13 +52,15 @@
 }
 
 /*
-  No capsule behind the row. The segments carry their own ground on
-  hover and the page you are on is filled in ink, which is all the
-  definition the run needs — a white pill with a hairline around it was
-  one box too many on a page that is mostly white anyway.
+  An outline and nothing else. The white fill stays off — it was a box
+  over a page that is mostly white anyway — but the hairline gives the
+  run an edge, the same one the stacked menu has on a phone, so the
+  segments read as one object rather than as loose words at the foot of
+  the page.
 */
 .barOpen {
   padding: 0.3125rem 0.4375rem;
+  border-color: var(--chip-line);
 }
 
 /* --------------------------------------------------------- the grip */
@@ -229,11 +231,12 @@ a.segActive:hover {
   falloff runs in several stops — a two-stop ramp is linear in alpha,
   which the eye still reads as an edge.
 
-  It is off by default and only switched on at the phone breakpoint: on a
-  desktop the pages do not scroll under it.
+  It runs at every size. The bar rides the bottom of the window now
+  rather than waiting at the end of the document, so there is something
+  passing underneath it on a desktop too.
 */
 .veil {
-  display: none;
+  display: block;
   position: absolute;
   bottom: calc(-1 * clamp(0.75rem, 2.4vh, 1.25rem));
   left: 50%;
@@ -291,8 +294,20 @@ a.segActive:hover {
 
 /* -------------------------------------------------------------- phone */
 @media (max-width: 720px) {
+  /*
+    Open, the softening reaches up past the top of the menu. The panel
+    is opaque, so what this blurs is the page either side of it and
+    above it — the white card lands on something soft rather than
+    sitting on sharp type. It grows and goes on the panel's own timing,
+    so the two move as one thing.
+  */
   .veil {
-    display: block;
+    transition: height 300ms cubic-bezier(0.36, 0, 0.7, 0.3);
+  }
+
+  .dockOpen .veil {
+    height: calc(var(--panel-h, 20rem) + 5.5rem);
+    transition: height 440ms cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   /*
@@ -464,6 +479,7 @@ a.segActive:hover {
   .bar,
   .wrap,
   .items,
+  .veil,
   .gripBar {
     transition-duration: 1ms;
     animation: none;
