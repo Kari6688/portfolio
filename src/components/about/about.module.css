@@ -209,6 +209,45 @@
   color: var(--ink);
 }
 
+/* ---------------------------------------------------------- the marks */
+/*
+  Where you are in the deck, and a way to any card in it. Only ever
+  drawn under the deck — scattered, every card is already on show.
+*/
+.dots {
+  display: none;
+}
+
+/*
+  The mark is four pixels tall; the target around it is not. The bar is
+  drawn by the pseudo-element so the button can carry a thumb's worth of
+  padding without the row growing teeth.
+*/
+.dot {
+  flex: none;
+  display: block;
+  padding-block: 0.5rem;
+  background: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.dot::before {
+  content: "";
+  display: block;
+  width: 1.125rem;
+  height: 0.25rem;
+  border-radius: 999px;
+  background: var(--chip-line);
+  transition:
+    width var(--dur-fast) var(--ease-out),
+    background var(--dur-fast) var(--ease-out);
+}
+
+.dotOn::before {
+  width: 1.875rem;
+  background: var(--muted-3);
+}
+
 /* ------------------------------------------------------------- footer */
 .footer {
   flex: none;
@@ -241,6 +280,27 @@
     place-items: center;
     height: clamp(17rem, 62vw, 22rem);
     margin-right: 0;
+    /* The sideways gesture is the deck's; up and down still belong to
+       the page. */
+    touch-action: pan-y;
+    cursor: pointer;
+  }
+
+  .bandDeck:focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 0.75rem;
+    border-radius: 0.5rem;
+  }
+
+  .dots {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 0.3125rem;
+    /* The deck's cards stand a little proud of the band — they are
+       tilted and lifted — so the marks clear the lowest of them rather
+       than sitting on its corner. */
+    margin-top: 1.75rem;
   }
 
   .bandDeck .item {

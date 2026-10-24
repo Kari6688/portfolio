@@ -231,11 +231,12 @@ a.segActive:hover {
   falloff runs in several stops — a two-stop ramp is linear in alpha,
   which the eye still reads as an edge.
 
-  It is off by default and only switched on at the phone breakpoint: on a
-  desktop the pages do not scroll under it.
+  It runs at every size. The bar rides the bottom of the window now
+  rather than waiting at the end of the document, so there is something
+  passing underneath it on a desktop too.
 */
 .veil {
-  display: none;
+  display: block;
   position: absolute;
   bottom: calc(-1 * clamp(0.75rem, 2.4vh, 1.25rem));
   left: 50%;
@@ -293,10 +294,6 @@ a.segActive:hover {
 
 /* -------------------------------------------------------------- phone */
 @media (max-width: 720px) {
-  .veil {
-    display: block;
-  }
-
   /*
     Open, the softening reaches up past the top of the menu. The panel
     is opaque, so what this blurs is the page either side of it and
