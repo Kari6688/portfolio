@@ -647,6 +647,15 @@
   justify-content: center;
   width: 100%;
   padding: 0 var(--gutter) 1.5rem;
+  /*
+    The bar rides the bottom of the window at every size, not only the
+    ones where the page happens to scroll far enough. Sticky on the
+    footer and not on the bar inside it: a sticky box can only travel
+    inside its own parent, and the bar's parent is exactly bar-sized.
+  */
+  position: sticky;
+  bottom: 0;
+  z-index: 20;
 }
 
 /* --------------------------------------------------------- responsive */

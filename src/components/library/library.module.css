@@ -343,17 +343,9 @@
   }
 }
 
-/*
-  The shelf page scrolls on a narrow window, so the bar rides the bottom
-  of it rather than waiting at the end of the document — same as the
-  homepage. Sticky on the footer, not on the bar: a sticky box can only
-  travel inside its own parent.
-*/
 @media (max-width: 820px) {
+  /* A little more room under it here; the sticking is in the base rule. */
   .footer {
-    position: sticky;
-    bottom: 0;
-    z-index: 20;
     padding-bottom: 1rem;
   }
 }
@@ -435,6 +427,15 @@
   margin-top: auto;
   padding: clamp(2rem, 6vh, 3.5rem) clamp(1.25rem, 6.4vw, 6.0625rem) 1.75rem
     var(--gutter);
+  /*
+    The bar rides the bottom of the window at every size, not only the
+    ones where the page happens to scroll far enough. Sticky on the
+    footer and not on the bar inside it: a sticky box can only travel
+    inside its own parent, and the bar's parent is exactly bar-sized.
+  */
+  position: sticky;
+  bottom: 0;
+  z-index: 20;
 }
 
 .footerMid {

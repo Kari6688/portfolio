@@ -109,6 +109,16 @@
   justify-content: center;
   flex: none;
   padding-top: clamp(1.25rem, 6vh, 3.25rem);
+  padding-bottom: 0.875rem;
+  /*
+    The bar rides the bottom of the window at every size, not only the
+    ones where the page happens to scroll far enough. Sticky on the
+    footer and not on the bar inside it: a sticky box can only travel
+    inside its own parent, and the bar's parent is exactly bar-sized.
+  */
+  position: sticky;
+  bottom: 0;
+  z-index: 20;
 }
 
 .footerMid {
@@ -677,16 +687,9 @@
     gap: 1.75rem;
   }
 
-  /*
-    The page scrolls from here down, so the bar rides the bottom of the
-    window rather than waiting at the end of the document. Sticky on the
-    footer itself, not on the bar inside it: a sticky box can only travel
-    inside its own parent, and the bar's parent is exactly bar-sized.
-  */
+  /* Closer in on a narrow window; the sticking itself is in the base
+     rule now. */
   .footer {
-    position: sticky;
-    bottom: 0;
-    z-index: 20;
     padding-top: 2.5rem;
     padding-bottom: 0.875rem;
   }
