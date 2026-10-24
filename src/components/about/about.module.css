@@ -162,9 +162,17 @@
 }
 
 /* --------------------------------------------------------------- note */
+/*
+  The note sits in the middle of the page rather than along its left
+  edge: a measure wide enough to read and no wider, centred under the
+  pile. The lines themselves stay ranged left — two paragraphs set
+  centred are a poster, not something you read.
+*/
 .main {
   flex: 1 1 auto;
+  width: 100%;
   max-width: 52ch;
+  margin-inline: auto;
   padding-top: clamp(2rem, 6vh, 4rem);
 }
 

@@ -48,9 +48,10 @@ const ITEMS: ScatterItem[] = [
  * About.
  *
  * The top of the page is a pile rather than a grid: photographs, the
- * library and what is coming, tilted and draggable. Underneath, the
- * note, and then the ways to reach her — which used to hang off the nav
- * and belong on the page about the person.
+ * library and what is coming, tilted and draggable. Underneath, held in
+ * the middle of the page under the pile, the note — and then the ways to
+ * reach her, which used to hang off the nav and belong on the page about
+ * the person.
  */
 export default function AboutSurface() {
   return (
@@ -64,17 +65,17 @@ export default function AboutSurface() {
       <div className={styles.main}>
         <h1 className={`${styles.title} display`}>About.</h1>
 
-        {/* Placeholder copy — the real note is being written. */}
         <div className={styles.body}>
           <p>
-            I&rsquo;m Karima — a product designer and a brand designer. I work
-            across both because the same judgment runs through them: what a
-            thing says, and what it does when someone uses it.
+            I&rsquo;m a product designer who cares about craft, from how an
+            experience flows to the small details that make it feel
+            considered. I&rsquo;m drawn to products I believe in, and I want to
+            keep growing by building things that feel meaningful to me and
+            useful to others.
           </p>
           <p>
-            [Placeholder. A longer note on how I work — craft, judgment, and
-            designing for the business — goes here, in Karima&rsquo;s own
-            words.]
+            Outside of design, you&rsquo;ll find me running, exploring new
+            places, or noticing the little details in everyday spaces.
           </p>
         </div>
 
