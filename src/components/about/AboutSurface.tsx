@@ -40,12 +40,20 @@ function Photo({
 }
 
 /** Named before it exists: the tooltip says so rather than the card. */
-function Soon({ label, ratio }: { label: string; ratio: number }) {
+function Soon({
+  src,
+  alt,
+  ratio,
+}: {
+  src: string;
+  alt: string;
+  ratio: number;
+}) {
   return (
     <span className={styles.soonCard} tabIndex={0}>
-      <span className={`${styles.photo} ph`} role="img" aria-label={label}
-            style={{ ["--ratio" as string]: String(ratio) }}>
-        <span className={`ph-label bit`}>{label}</span>
+      <span className={styles.photo} style={{ ["--ratio" as string]: String(ratio) }}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={src} alt={alt} draggable={false} loading="lazy" />
       </span>
       <span className={`${styles.tip} bit`} role="status">Coming soon</span>
     </span>
@@ -83,7 +91,22 @@ const ITEMS: ScatterItem[] = [
       />
     ),
   },
-  { id: "matcha", x: 29, y: 18, tilt: -3, w: 9, node: <Soon label="Matcha app" ratio={3 / 4} /> },
+  {
+    id: "matcha",
+    x: 29,
+    y: 18,
+    tilt: -3,
+    w: 8.5,
+    node: (
+      <Soon
+        src="/img/about/matcha.jpg"
+        alt="The matcha app's mark, brushed in green"
+        /* Square, as the mark is drawn: cropped to a portrait card it
+           would lose its own margins. */
+        ratio={1}
+      />
+    ),
+  },
   {
     id: "museum",
     x: 41,
