@@ -1,40 +1,32 @@
 import type { CaseStudy } from "./types";
 
 /**
- * Rebuilt from the "rebates" frame in Figma (2026 portfolio, node
- * 445:1837), read on 20 October 2026. Order, copy and section labels
- * follow that frame rather than the earlier Notion draft.
+ * Content from the "rebates 1" page in Notion, read on 25 October 2026.
+ * Layout and section order follow the "rebates — site layout" frame in
+ * Figma (2026 portfolio, node 518:13337), read the same day.
  *
- * Three things in the frame are not reproduced, each for a reason:
+ * Where the two disagree, Notion wins on words and Figma on shape. The
+ * Notion draft carries a handful of typing slips — "itereating",
+ * "decrese", "trancparency", "itterate" — which are set correctly here;
+ * nothing else in the wording is changed. "Sing up" is left as it is in
+ * the journey diagram, because the diagram is an exported image.
  *
- *  - "Magic Extractor is macOs" sits under the overview heading. It is
- *    template text left behind from whatever the frame was duplicated
- *    from, and names a product this case study has nothing to do with.
- *  - "The redesign resulted in one connected member journey…" is set
- *    twice, at the top of the approach and again just before the
- *    research block. It is printed once, where it introduces the journey
- *    diagram it is about.
- *  - The rail in the frame lists a "Visuals" entry. No such section
- *    exists on the canvas, so the rail here lists what the page has.
- *
- * Several blocks in the frame are flattened screenshots of text — the
- * stats panels, the three problems, the two columns, the research cards.
- * Those are set as real type here, which is why they can reflow.
+ * Four of the page's slots are still waiting on artwork: the interactive
+ * flow at the top, the landing page before and after, the post-onboarding
+ * before and after, and the Rebates 1.5 and Hub screens. Each is a
+ * labelled placeholder — the label is what the box prints now and what
+ * the picture will be described as later.
  */
 export const rebates: CaseStudy = {
   slug: "rebates",
   client: "Super.com",
-  title: "Designing trust into a high-converting membership flow",
-  /* No standfirst: the frame opens on the title and goes straight into
-     the overview. */
+  title: "Designing for trust in ambiguity",
 
   meta: [
-    { label: "Role", lines: ["design/product"] },
-    { label: "Timeline", lines: ["October 2025"] },
-    /* The frame reads "1 PM 2 Engereers" and "figma claude" — the typo
-       and the lowercase are not carried over. */
-    { label: "Team", lines: ["1 PM", "2 Engineers"] },
-    { label: "Tools", lines: ["Figma", "Claude"] },
+    { label: "Role", lines: ["Product Designer"] },
+    { label: "Timeline", lines: ["5 months", "Dec 2025 – Apr 2026"] },
+    { label: "Team", lines: ["1 PM", "3 Engineers", "1 Content designer"] },
+    { label: "Skills", lines: ["Product Design", "User Research", "Prototyping"] },
   ],
 
   hero: {
@@ -51,36 +43,29 @@ export const rebates: CaseStudy = {
       id: "overview",
       nav: "Overview",
       eyebrow: "Overview",
-      heading: "0→1 growth product, built quickly in ambiguity",
+      heading: "What is Rebates?",
       blocks: [
-        {
-          /* In the frame the acquisition screen stands beside the figures
-             rather than under them: the number and the thing it is about
-             are read together. */
-          type: "pair",
-          media: {
-            label: "Acquisition — the redesigned offer and payment screen",
-            ratio: 346 / 544,
-          },
-          blocks: [
-            {
-              type: "lede",
-              body: "The redesign improved trust — and exposed the real tension.",
-            },
-            {
-              type: "stats",
-              items: [
-                { value: "~4–5% → under 1%", label: "Payment disputes" },
-                { value: "~70% → ~35%", label: "Trial-to-paid after transparency" },
-                { value: "33% → 52%", label: "Post-signup app opens" },
-              ],
-            },
-          ],
-        },
         {
           type: "text",
           body: [
-            "The numbers are intentionally not all wins. They tell the core tension of the project: we improved trust and transaction quality, but at a real cost to conversion. The rest of the work was about rebuilding performance without undoing the transparency gains.",
+            "I worked on the acquisition team at Super.com, a membership app that helps people save on everyday spending. Rebates was one of the ways we introduced new users to Super+ through cashback offers shown after checkout with one of our partners.",
+            "The users entered right after making a purchase somewhere else, and many had little context about Super.com. The original flow converted well, but some users did not fully understand that they were signing up for a recurring membership. This led to quick cancellations and disputed charges.",
+            "Our main goal was to reduce cancellations while still growing acquisition and conversion numbers. The challenge was making the membership clearer and more trustworthy without making the offer less appealing or adding too much friction.",
+          ],
+        },
+        {
+          type: "image",
+          label: "Final designs — the interactive flow end to end",
+          ratio: 763 / 427,
+        },
+        {
+          /* The figures are not all wins, and they are not meant to be:
+             together they are the tension the rest of the page is about. */
+          type: "stats",
+          items: [
+            { value: "~4–5% → under 1%", label: "Disputed charges" },
+            { value: "~70% → ~35%", label: "Trial-to-paid conversion" },
+            { value: "33% → 52%", label: "Post-signup app opens" },
           ],
         },
       ],
@@ -90,53 +75,46 @@ export const rebates: CaseStudy = {
       id: "problem",
       nav: "The problem",
       eyebrow: "The problem",
-      heading: "A high-converting funnel was creating the wrong expectations",
+      heading: "A high-converting flow was setting the wrong expectations",
       blocks: [
         {
           type: "text",
           body: [
-            "A customer could finish a purchase in another app, see an offer for cashback, and enter a short trial that became a paid monthly membership. The original flow converted extremely well: roughly 70% of trial users became paid members. But downstream behavior showed that the journey was not creating enough informed intent. Customer complaints and chargebacks surfaced three connected problems:",
+            "About 70% of trial users became paid members, but 50% of those users would cancel and dispute charges in the first 3 months.",
+            "I ran two rapid validation sprints with UXR to understand where the confusion was coming from. The first focused on iterating on the landing page and signup experience. The second looked at the post-onboarding journey and the value we could bring to the user after they sign up.",
+            "Three problems kept coming up.",
           ],
         },
         {
-          /*
-            The frame sets the three screens in one row and the three
-            problems in another, so a claim and its evidence are a column
-            apart. Here they are one step each, and hovering a step
-            spotlights the part of the screen the problem is about.
-          */
-          type: "journey",
-          steps: [
+          type: "problems",
+          items: [
             {
-              label: "Offer — $20 cashback after a partner purchase",
-              src: "/img/rebates/journey-ad.svg",
-              /* The ad is 260x306 — not a phone screen. Cropped to the
-                 frame it lost both side margins and most of its copy. */
-              fit: "contain",
-              /* The one line that names Super+ as the source. */
-              focus: { x: 10, y: 42, w: 70, h: 7 },
-              title:
-                "Some users thought the cashback came from the partner they had just purchased from.",
-              body: "They did not immediately realize they were entering a separate Super.com experience.",
+              title: "People were not always sure who the cashback was coming from.",
+              body: "The cashback source was unclear. Some users thought the offer came from the partner they had just purchased from.",
+              media: {
+                label: "Offer — $20 cashback after a partner purchase",
+                src: "/img/rebates/journey-ad.svg",
+                /* The ad is 260×306, not a phone screen: cropped to the
+                   frame it loses both margins and most of its copy. */
+                fit: "contain",
+              },
             },
             {
-              label: "Payment — card details, with the membership terms below",
-              src: "/img/rebates/journey-landing.svg",
-              /* The legal block: trial, price and renewal, under the fold. */
-              focus: { x: 6, y: 82, w: 88, h: 6 },
-              title:
-                "Some customers did not realize they had signed up for a recurring membership at all.",
-              body: "This showed up directly in customer complaints.",
+              title: "Some did not realize they were signing up for a recurring membership.",
+              body: "The membership was easy to miss. Some users did not realize they had signed up for a recurring paid membership.",
+              media: {
+                label: "Payment — card details, with the membership terms below",
+                src: "/img/rebates/journey-landing.svg",
+              },
             },
             {
-              label: "Post-signup — upload your receipt to claim the $20",
-              src: "/img/rebates/journey-receipt.svg",
-              /* "Oh, and welcome to Super+!" — the membership arrives as an
-                 afterthought on a screen about uploading a receipt. */
-              focus: { x: 4, y: 47, w: 88, h: 8 },
               title:
-                "The ad, landing experience, and post-signup journey did not tell one coherent story.",
-              body: "Users could enter through one promise, encounter a different company and membership relationship, then land in a post-signup experience that did not always make the next action obvious.",
+                "The journey felt disconnected — from the ad, to signup, to what happened after.",
+              body: "The ad, landing page, onboarding, and post-signup experience did not always feel like one clear journey.",
+              media: {
+                label: "Post-signup — upload your receipt to claim the $20",
+                src: "/img/rebates/journey-receipt.svg",
+              },
             },
           ],
         },
@@ -146,110 +124,61 @@ export const rebates: CaseStudy = {
     {
       id: "approach",
       nav: "Approach",
-      eyebrow: "The core tension",
-      heading: "Clarity without cognitive overload",
+      eyebrow: "The approach",
+      heading: "Showing the right information at the right time",
       blocks: [
         {
           type: "text",
           body: [
-            "The problem was not simply adding more transparency. It was deciding what someone needed to understand before signing up, and what could wait until after.",
+            "After a number of iterations, the solution was not simply adding more information. I had to decide what people needed to understand before signing up, and what could wait until after.",
           ],
         },
         {
-          /* Set as sentences in the frame; the same four things, kept as
-             a list so the two moments stay comparable at a glance. */
           type: "split",
           items: [
             {
-              title: "Before payment",
+              title: "Before signup",
               points: [
                 "Who the offer was from",
-                "That this was a membership",
+                "That it was a membership",
                 "What it cost",
-                "That the charge recurred",
+                "That it renewed",
               ],
             },
             {
               title: "After signup",
               points: [
-                "What did I just unlock?",
+                "What did I unlock?",
                 "What do I do next?",
-                "How far along am I?",
+                "How much progress have I made?",
                 "How do I complete the reward?",
               ],
             },
           ],
         },
         {
-          type: "text",
-          body: [
-            "The redesign resulted in one connected member journey. The experience gives members a different kind of clarity at each stage: enough context to make an informed decision before signup, then enough guidance to understand what to do next after it.",
-          ],
-        },
-        {
-          type: "image",
-          label: "End-to-end journey — clarity before signup, guidance after it",
-          ratio: 763 / 427,
-        },
-        {
-          type: "lede",
-          body: "Make the recurring commitment impossible to miss.",
-        },
-        {
-          type: "text",
-          body: [
-            "The original experience benefited from feeling native to the partner checkout, but that same continuity made the transition into Super.com easier to overlook. My first judgment was to prioritize informed customer intent over maximum conversion. I made the information that materially changed the decision — who the offer was from, what the membership was, what it cost, and that it recurred — visually harder to miss before payment. The goal was not maximum disclosure. It was clearer prioritization at the decision point.",
-          ],
-        },
-        {
-          type: "image",
-          label: "Before / after — the hierarchy at the decision point",
-          ratio: 763 / 427,
-        },
-        {
-          type: "stats",
-          items: [
-            { value: "~4–5% → under 1%", label: "Payment disputes" },
-            { value: "~70% → ~35%", label: "Trial-to-paid" },
-            { value: "~$42 → ~$91", label: "Cost per subscriber" },
-          ],
-        },
-      ],
-    },
-
-    {
-      id: "learnings",
-      nav: "Learnings",
-      /* No eyebrow in the frame: the heading carries straight on from the
-         figures above it. */
-      heading: "The research told me what had to stay — and what could move later.",
-      blocks: [
-        {
-          type: "text",
-          body: [
-            "I used two rapid validation sprints alongside live product experiments: one focused on acquisition and onboarding, and one focused on the post-signup journey. Because this was a fast-moving 0→1 build, I did not treat research as a separate phase. I sat in on moderated sessions with recruited participants entering through a realistic post-purchase flow and iterated between sessions. The loop became: observe → make a judgment → change the design → validate again.",
-          ],
-        },
-        {
-          type: "findings",
-          items: [
+          type: "compare",
+          label: "The reward journey",
+          sides: [
             {
-              finding: "Users needed clearer continuity across the journey",
-              body: "The confusion between the partner experience and Super.com reinforced that the source of the reward and the membership relationship needed to become clear earlier.",
-              decision:
-                "I strengthened Super.com and membership context at the decision point.",
+              name: "Before",
+              title: "One sign-up, and the payoff at the end of it.",
+              body: "See the ad after a purchase, take the $20 offer, sign up, upload a receipt, get the cashback. Everything a member might want to know about the membership sat in the one screen they passed through on the way to the money.",
+              media: {
+                label: "Before — a single run from the ad to the cashback",
+                src: "/img/rebates/split-before.svg",
+                fit: "contain",
+              },
             },
             {
-              finding: "More copy did not automatically create more clarity",
-              body: "A location-rewards direction, “Earn on the go,” sounded concise internally but tested poorly with users.",
-              decision:
-                "I stopped treating shorter or more persuasive copy as inherently clearer and prioritized whether users formed the intended mental model.",
-            },
-            {
-              finding: "After signup, users needed direction more than persuasion",
-              body: "The guided, forced-task journey tested well qualitatively. Participants could understand their progress and identify what to do next.",
-              decision:
-                "Rather than keep adding education to the acquisition screen, I moved the next layer of guidance to the post-signup experience, where it became actionable.",
+              name: "After",
+              title: "Four steps, each one paying out.",
+              body: "The same $20, broken into a journey: sign up, get the app, turn on location rewards, upload a receipt — $5, $5, $5 and $10. Each step says what it is worth, and all of it feeds the Rebates Hub, which holds the progress and the next thing to do.",
+              media: {
+                label: "After — four steps, each with its own reward, feeding the Hub",
+                src: "/img/rebates/split-after.svg",
+                fit: "contain",
+              },
             },
           ],
         },
@@ -259,19 +188,125 @@ export const rebates: CaseStudy = {
     {
       id: "solution",
       nav: "Solution",
-      eyebrow: "End-to-end example",
-      heading: "From signup to a clear next action",
+      eyebrow: "The solution",
+      heading: "A clearer signup and a guided reward journey",
       blocks: [
         {
           type: "text",
           body: [
-            "Once someone had made an informed decision to join, the problem changed from explaining the membership to helping them experience its value. I restructured the reward from one large claim into a four-step journey with visible progress and explicit next actions.",
+            "I made the membership and recurring price clearer before payment, then turned the reward into a four-step journey that showed members their progress and next action.",
+            "The changes improved trust. Disputed charges dropped from about 4–5% to under 1%, and the guided post-signup experience increased app opens from about 33% to 52%.",
           ],
         },
         {
-          type: "image",
-          label: "Four-step welcome reward and app handoff",
-          ratio: 763 / 427,
+          type: "stats",
+          items: [
+            { value: "~4–5% → under 1%", label: "Disputed charges" },
+            { value: "33% → 52%", label: "Post-signup app opens" },
+          ],
+        },
+        {
+          type: "compare",
+          label: "Landing page",
+          sides: [
+            {
+              name: "Before",
+              media: {
+                label: "Landing page, before — the offer, with the terms below the fold",
+                ratio: 375 / 812,
+              },
+            },
+            {
+              name: "After",
+              media: {
+                label:
+                  "Landing page, after — the membership, the price and the renewal at the decision point",
+                ratio: 375 / 812,
+              },
+            },
+          ],
+        },
+        {
+          type: "compare",
+          label: "Post-onboarding",
+          sides: [
+            {
+              name: "Before",
+              media: {
+                label: "Post-onboarding, before — one claim screen",
+                ratio: 375 / 812,
+              },
+            },
+            {
+              name: "After",
+              media: {
+                label: "Post-onboarding, after — progress, and the next action",
+                ratio: 375 / 812,
+              },
+            },
+          ],
+        },
+      ],
+    },
+
+    {
+      id: "new-problem",
+      nav: "New problem",
+      eyebrow: "New problem",
+      heading: "Clearer, and harder to convert",
+      blocks: [
+        {
+          type: "text",
+          body: [
+            "Making the membership clearer came at the cost of a decrease in conversion rates, and we were aware of that going into it. Trial-to-paid conversion dropped from about 70% to 35%.",
+            "Going back to the drawing board, we continued to iterate on how to balance the amount of transparency against the amount of information users want to see, and on how we could bring the conversion rate back up. I used what we had learned to keep the information that helped people make an informed decision, and to question the friction that did not.",
+            "As Rebates continued to grow, I also carried the strongest part of the new experience — progress and a clear next action — into the Rebates Hub, where members could see what they had completed, what was available, and what to do next.",
+          ],
+        },
+        { type: "lede", body: "New solution" },
+        {
+          type: "gallery",
+          caption: "Rebates 1.5 — the same transparency, with less of it in the way.",
+          items: [
+            { label: "Rebates 1.5 — the offer", title: "Offer", ratio: 375 / 812 },
+            { label: "Rebates 1.5 — signup", title: "Signup", ratio: 375 / 812 },
+            { label: "Rebates 1.5 — the first step", title: "First step", ratio: 375 / 812 },
+          ],
+        },
+        {
+          type: "gallery",
+          caption: "Rebates Hub — what is done, what is available, and what to do next.",
+          items: [
+            { label: "Hub — in progress", title: "In progress", ratio: 375 / 812 },
+            { label: "Hub — a step complete", title: "Step complete", ratio: 375 / 812 },
+            { label: "Hub — the reward claimed", title: "Claimed", ratio: 375 / 812 },
+          ],
+        },
+      ],
+    },
+
+    {
+      id: "learnings",
+      nav: "Learnings",
+      eyebrow: "Learnings",
+      heading: "What I learned",
+      blocks: [
+        {
+          type: "notes",
+          items: [
+            {
+              title: "Clarity does not mean more information.",
+              body: "People need the right information at the right time, especially when they are deciding whether to sign up.",
+            },
+            {
+              title: "Good product decisions require looking at more than one metric.",
+              body: "Reducing disputed charges improved trust, but it also hurt conversion, so I had to think about both the user experience and the business impact.",
+            },
+            {
+              title: "Not every solution works everywhere.",
+              body: "Some patterns worked well after signup but did not translate back into acquisition. Testing helped us understand what to keep, what to change, and what not to pursue.",
+            },
+          ],
         },
       ],
     },
