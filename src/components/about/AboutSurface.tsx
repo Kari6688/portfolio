@@ -43,10 +43,12 @@ function Photo({
 function Soon({
   src,
   alt,
+  caption,
   ratio,
 }: {
   src: string;
   alt: string;
+  caption: string;
   ratio: number;
 }) {
   return (
@@ -54,6 +56,8 @@ function Soon({
       <span className={styles.photo} style={{ ["--ratio" as string]: String(ratio) }}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={src} alt={alt} draggable={false} loading="lazy" />
+        {/* The mark alone does not say what it is for. */}
+        <span className={`${styles.caption} bit`}>{caption}</span>
       </span>
       <span className={`${styles.tip} bit`} role="status">Coming soon</span>
     </span>
@@ -96,11 +100,14 @@ const ITEMS: ScatterItem[] = [
     x: 29,
     y: 18,
     tilt: -3,
-    w: 8.5,
+    /* The smallest thing in the pile: a mark rather than a picture, and
+       it has nothing in it that needs the room. */
+    w: 6.75,
     node: (
       <Soon
         src="/img/about/matcha.jpg"
         alt="The matcha app's mark, brushed in green"
+        caption="Matcha app"
         /* Square, as the mark is drawn: cropped to a portrait card it
            would lose its own margins. */
         ratio={1}
