@@ -11,12 +11,30 @@ const CONTACT_CTA: Record<string, { cta: string; download?: boolean; copy?: bool
   Email: { cta: "Copy email", copy: true },
 };
 
-/** A grey card waiting on a photograph. */
-function Photo({ label, ratio }: { label: string; ratio: number }) {
+/**
+ * A photograph, with a word about it.
+ *
+ * The caption waits under the pointer rather than sitting on the picture:
+ * a pile of photographs is something you look at first and read second.
+ * In the deck it is shown on whichever card is up, since there is no
+ * pointer there to wait for.
+ */
+function Photo({
+  src,
+  alt,
+  caption,
+  ratio,
+}: {
+  src: string;
+  alt: string;
+  caption: string;
+  ratio: number;
+}) {
   return (
-    <span className={`${styles.photo} ph`} role="img" aria-label={label}
-          style={{ ["--ratio" as string]: String(ratio) }}>
-      <span className={`ph-label bit`}>{label}</span>
+    <span className={styles.photo} style={{ ["--ratio" as string]: String(ratio) }}>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={src} alt={alt} draggable={false} loading="lazy" />
+      <span className={`${styles.caption} bit`}>{caption}</span>
     </span>
   );
 }
@@ -35,13 +53,85 @@ function Soon({ label, ratio }: { label: string; ratio: number }) {
 }
 
 const ITEMS: ScatterItem[] = [
-  { id: "p1", x: 1, y: 8, tilt: -4, w: 12, node: <Photo label="Photo" ratio={4 / 5} /> },
-  { id: "matcha", x: 22, y: 0, tilt: 3, w: 9.5, node: <Soon label="Matcha app" ratio={3 / 4} /> },
-  { id: "p2", x: 40, y: 14, tilt: 2, w: 13.5, node: <Photo label="Photo" ratio={5 / 4} /> },
+  {
+    id: "run",
+    x: 0,
+    y: 12,
+    tilt: -4,
+    w: 10.5,
+    node: (
+      <Photo
+        src="/img/about/half-marathon.jpg"
+        alt="Karima at the finish of a half marathon, medal in hand"
+        caption="Ran my 3rd half marathon"
+        ratio={3 / 4}
+      />
+    ),
+  },
+  {
+    id: "kyoto",
+    x: 13,
+    y: 0,
+    tilt: 3,
+    w: 13,
+    node: (
+      <Photo
+        src="/img/about/tenryuji.jpg"
+        alt="Karima under the wooden gate at Tenryu-ji in Kyoto"
+        caption="Tenryu-ji, Kyoto"
+        ratio={4 / 3}
+      />
+    ),
+  },
+  { id: "matcha", x: 29, y: 18, tilt: -3, w: 9, node: <Soon label="Matcha app" ratio={3 / 4} /> },
+  {
+    id: "museum",
+    x: 41,
+    y: 2,
+    tilt: 4,
+    w: 10,
+    node: (
+      <Photo
+        src="/img/about/museum.jpg"
+        alt="A figure crossing a wide stone museum floor"
+        caption="Wandering the museum"
+        ratio={3 / 4}
+      />
+    ),
+  },
   /* Square to the page: a pile of books is the one thing here that
      should not look tipped over. */
-  { id: "books", x: 62, y: 2, tilt: 0, w: 12, node: <BookStack /> },
-  { id: "p3", x: 83, y: 18, tilt: 5, w: 10.5, node: <Photo label="Photo" ratio={4 / 5} /> },
+  { id: "books", x: 52, y: 16, tilt: 0, w: 11, node: <BookStack /> },
+  {
+    id: "speaker",
+    x: 70,
+    y: 1,
+    tilt: -3,
+    w: 10,
+    node: (
+      <Photo
+        src="/img/about/speaker.jpg"
+        alt="A speaker cabinet held in clamps on a workshop table"
+        caption="Speaker-building workshop"
+        ratio={3 / 4}
+      />
+    ),
+  },
+  {
+    id: "gallery",
+    x: 83,
+    y: 15,
+    tilt: 5,
+    w: 10.5,
+    node: (
+      <Photo
+        src="/img/about/gallery.jpg"
+        alt="A gallery seen from above, vitrines and handwritten pages on the wall"
+        caption="Gallery afternoon"
+        ratio={3 / 4}
+      />
+    ),
+  },
 ];
 
 /**
@@ -63,7 +153,7 @@ export default function AboutSurface() {
       <Scatter items={ITEMS} />
 
       <div className={styles.main}>
-        <h1 className={`${styles.title} display`}>About.</h1>
+        <h1 className={`${styles.title} display`}>Hey I&rsquo;m Karima!</h1>
 
         <div className={styles.body}>
           <p>
