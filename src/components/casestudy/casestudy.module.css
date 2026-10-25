@@ -1004,6 +1004,347 @@
   longer room beside the text. Below that it goes entirely rather than
   folding into a wrapped row, which read as a second navigation.
 */
+
+/* ----------------------------------------------------------- problems */
+/*
+  Three problems, closed, with one panel beside them. The list keeps the
+  measure; the panel keeps a phone's width, because everything that goes
+  in it is a phone screen.
+*/
+.problems {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 300px);
+  gap: clamp(1.5rem, 3vw, 2.75rem);
+  align-items: start;
+  max-width: var(--col);
+}
+
+.problemList {
+  display: flex;
+  flex-direction: column;
+}
+
+/*
+  A button, not a summary element: this opens under the pointer as well
+  as under a click, and <details> only knows about the click.
+*/
+.problem {
+  display: grid;
+  grid-template-columns: 2.25rem minmax(0, 1fr);
+  align-items: start;
+  gap: 0 0.75rem;
+  padding: 1.125rem 0;
+  border: 0;
+  border-top: 1px solid var(--chip-line);
+  background: none;
+  text-align: left;
+  cursor: default;
+  transition: opacity 320ms var(--ease-out);
+}
+
+.problemList .problem:last-child {
+  border-bottom: 1px solid var(--chip-line);
+}
+
+/* Whichever one is open keeps its weight; the other two step back so
+   there is only one thing being said at a time. */
+.problems[data-open] .problem:not([data-on]) {
+  opacity: 0.38;
+}
+
+.problemIndex {
+  grid-row: 1;
+  font-size: 1.125rem;
+  line-height: normal;
+  color: var(--blue);
+  padding-top: 0.125rem;
+  transition: color 320ms var(--ease-out);
+}
+
+.problems[data-open] .problem:not([data-on]) .problemIndex {
+  color: var(--muted-3);
+}
+
+.problemTitle {
+  grid-row: 1;
+  grid-column: 2;
+  font-size: 1rem;
+  line-height: 1.38;
+  font-weight: 500;
+  text-wrap: pretty;
+}
+
+/*
+  The track is what opens, not the text. A row eased from 0fr to 1fr
+  carries its own height with it, so the row grows by exactly as much as
+  the sentence inside it needs and nothing has to be measured first.
+*/
+.problemReveal {
+  grid-column: 2;
+  display: grid;
+  grid-template-rows: 0fr;
+  overflow: hidden;
+  transition: grid-template-rows 380ms var(--ease-out);
+}
+
+.problem[data-on] .problemReveal {
+  grid-template-rows: 1fr;
+}
+
+.problemBody {
+  min-height: 0;
+  padding-top: 0.5rem;
+  font-size: 0.9375rem;
+  line-height: 1.56;
+  color: var(--muted-5);
+  text-wrap: pretty;
+  opacity: 0;
+  transition: opacity 260ms var(--ease-out);
+}
+
+.problem[data-on] .problemBody {
+  opacity: 1;
+  transition-delay: 90ms;
+}
+
+/* One frame, and the screens take turns inside it. */
+.problemMedia {
+  position: relative;
+  aspect-ratio: 750 / 1624;
+  border: 1px solid var(--chip-line);
+  border-radius: 10px;
+  overflow: hidden;
+  background: #fff;
+}
+
+.problemScreen {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 360ms var(--ease-out);
+}
+
+.problemScreen[data-on] {
+  opacity: 1;
+}
+
+/* At rest the panel holds the first screen rather than standing empty —
+   quieted, so it reads as waiting rather than as chosen. */
+.problems:not([data-open]) .problemScreen[data-on] {
+  opacity: 0.5;
+}
+
+.problemArt {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+}
+
+.problemArt[data-fit="contain"] {
+  object-fit: contain;
+  object-position: center;
+  padding: 1.25rem;
+}
+
+/* ------------------------------------------------------------ compare */
+.compare {
+  display: flex;
+  flex-direction: column;
+  gap: 1.125rem;
+  max-width: var(--col);
+}
+
+.compareHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.compareLabel {
+  color: var(--muted-3);
+}
+
+/* The switch. A capsule with the marker sliding under the two names. */
+.toggle {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  padding: 0.25rem;
+  border: 1px solid var(--chip-line);
+  border-radius: 999px;
+}
+
+.toggleThumb {
+  position: absolute;
+  top: 0.25rem;
+  bottom: 0.25rem;
+  left: 0.25rem;
+  width: calc((100% - 0.5rem) / 2);
+  border-radius: 999px;
+  background: var(--ink);
+  transform: translateX(calc(var(--i, 0) * 100%));
+  transition: transform 380ms var(--ease-out);
+}
+
+.toggleBtn {
+  position: relative;
+  z-index: 1;
+  min-width: 5.5rem;
+  padding: 0.5rem 1rem 0.4375rem;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: color 300ms var(--ease-out);
+}
+
+.toggleBtn[aria-selected="true"] {
+  color: var(--paper);
+}
+
+.compareBody {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  animation: compareIn 420ms var(--ease-out) both;
+}
+
+@keyframes compareIn {
+  from {
+    opacity: 0;
+    transform: translateY(0.375rem);
+  }
+}
+
+.compareMedia {
+  display: flex;
+  justify-content: center;
+  padding: clamp(0.875rem, 2vw, 1.5rem);
+  border: 1px solid var(--chip-line);
+  border-radius: 10px;
+  background: #fff;
+}
+
+.compareArt {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* A slot still waiting on its artwork keeps the shape it is promised. */
+.compareArt.ph {
+  aspect-ratio: var(--ratio, 16 / 10);
+}
+
+.compareTitle {
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.compareText {
+  margin-top: 0.5rem;
+  font-size: 0.9375rem;
+  line-height: 1.58;
+  color: var(--muted-5);
+  text-wrap: pretty;
+}
+
+.compareCopy .points {
+  margin-top: 0.875rem;
+}
+
+/* ------------------------------------------------------------ gallery */
+.gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+  gap: clamp(1rem, 2.4vw, 1.75rem);
+}
+
+.galleryItem {
+  display: flex;
+  flex-direction: column;
+  gap: 0.875rem;
+}
+
+.galleryScreen {
+  border: 1px solid var(--chip-line);
+  border-radius: 10px;
+  overflow: hidden;
+  background: #fff;
+}
+
+.galleryTitle {
+  color: var(--muted-3);
+}
+
+/* -------------------------------------------------------------- notes */
+/*
+  Three things carried out, each in its own box. Set as a list they read
+  as one argument in three parts; boxed, they read as three.
+*/
+.notes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(1rem, 2vw, 1.5rem);
+  max-width: var(--col);
+}
+
+.note {
+  display: flex;
+  flex-direction: column;
+  padding: 1.375rem 1.5rem 1.5rem;
+  border: 1px solid var(--chip-line);
+  border-radius: 10px;
+  transition: border-color 320ms var(--ease-out);
+}
+
+.note:hover {
+  border-color: var(--blue);
+}
+
+.noteIndex {
+  font-size: 1.125rem;
+  line-height: normal;
+  color: var(--blue);
+  margin-bottom: 0.875rem;
+}
+
+.noteTitle {
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1.4;
+  text-wrap: pretty;
+}
+
+.noteBody {
+  margin-top: 0.5rem;
+  font-size: 0.9375rem;
+  line-height: 1.58;
+  color: var(--muted-5);
+  text-wrap: pretty;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .problem,
+  .problemReveal,
+  .problemBody,
+  .problemScreen,
+  .toggleThumb,
+  .compareBody {
+    transition-duration: 1ms;
+    animation: none;
+  }
+}
+
+/* ------------------------------------------------------------- notes */
+
 @media (max-width: 1200px) and (min-width: 768px) {
   .body {
     grid-template-columns: minmax(140px, 200px) minmax(0, var(--col));
@@ -1118,5 +1459,34 @@
   .list {
     grid-template-columns: minmax(0, 1fr);
     gap: 1.875rem;
+  }
+
+  /* The panel goes under the list rather than beside it, and a tap is
+     what opens a row — there is no pointer here to hover with. */
+  .problems {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.75rem;
+  }
+
+  .problemMedia {
+    max-width: 260px;
+    margin-inline: auto;
+  }
+
+  .problem {
+    cursor: pointer;
+  }
+
+  .notes {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .gallery {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .compareHead {
+    flex-direction: column;
+    align-items: flex-start;
   }
 }

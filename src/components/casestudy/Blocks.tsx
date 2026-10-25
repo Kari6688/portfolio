@@ -1,5 +1,7 @@
 import type { Block } from "@/data/case-studies/types";
 import Reveal from "@/components/Reveal";
+import Compare from "./Compare";
+import ProblemAreas from "./ProblemAreas";
 import styles from "./casestudy.module.css";
 
 /** Every grey box in the Figma is an image slot waiting for artwork. */
@@ -337,6 +339,62 @@ export default function Blocks({ blocks }: { blocks: Block[] }) {
                 {block.caption ? (
                   <figcaption className={styles.figureCaption}>{block.caption}</figcaption>
                 ) : null}
+              </Reveal>
+            );
+
+          case "problems":
+            return (
+              <Reveal key={key}>
+                <ProblemAreas items={block.items} />
+              </Reveal>
+            );
+
+          case "compare":
+            return (
+              <Reveal key={key}>
+                <Compare
+                  label={block.label}
+                  sides={block.sides}
+                  caption={block.caption}
+                />
+              </Reveal>
+            );
+
+          case "gallery":
+            return (
+              <Reveal key={key} as="figure" className={styles.figure}>
+                <div className={styles.gallery}>
+                  {block.items.map((item) => (
+                    <div className={styles.galleryItem} key={item.label}>
+                      <div className={styles.galleryScreen}>
+                        <Art label={item.label} src={item.src} ratio={item.ratio} />
+                      </div>
+                      {item.title ? (
+                        <p className={`${styles.galleryTitle} bit`}>{item.title}</p>
+                      ) : null}
+                    </div>
+                  ))}
+                </div>
+                {block.caption ? (
+                  <figcaption className={styles.figureCaption}>{block.caption}</figcaption>
+                ) : null}
+              </Reveal>
+            );
+
+          case "notes":
+            return (
+              <Reveal key={key}>
+                <div className={styles.notes}>
+                  {block.items.map((item, j) => (
+                    <article className={styles.note} key={item.title}>
+                      <p className={`${styles.noteIndex} bit`} aria-hidden="true">
+                        {String(j + 1).padStart(2, "0")}
+                      </p>
+                      <h3 className={styles.noteTitle}>{item.title}</h3>
+                      <p className={styles.noteBody}>{item.body}</p>
+                    </article>
+                  ))}
+                </div>
               </Reveal>
             );
 

@@ -70,7 +70,64 @@ export type Block =
   /** A finding and the decision it produced. */
   | { type: "findings"; items: { finding: string; body: string; decision: string }[] }
   /** A small comparison table — policy vs product logic, outcome vs proof. */
-  | { type: "rules"; head: string[]; rows: string[][] };
+  | { type: "rules"; head: string[]; rows: string[][] }
+  /**
+   * Three problems, closed. Each shows only what it is about until the
+   * pointer finds it; then it opens, the other two go quiet, and the
+   * screen it is about comes up beside them. One panel does the showing
+   * for all three, so the screens never compete with each other.
+   */
+  | {
+      type: "problems";
+      items: {
+        /** The line that is always visible. */
+        title: string;
+        /** What the pointer uncovers. */
+        body: string;
+        media: Media;
+      }[];
+    }
+  /**
+   * Two states of the same thing, with a switch between them. The copy
+   * and the artwork change together, which is the only honest way to show
+   * a before and an after: side by side, the eye compares the frames
+   * rather than the change inside them.
+   */
+  | {
+      type: "compare";
+      /** Names what is being compared — "Landing page", say. */
+      label?: string;
+      sides: [CompareSide, CompareSide];
+      caption?: string;
+    }
+  /** A run of screens, each with what it is. */
+  | {
+      type: "gallery";
+      caption?: string;
+      items: (Media & { title?: string })[];
+    }
+  /** Standalone notes — the things carried out of the project. */
+  | { type: "notes"; items: { title: string; body: string }[] };
+
+/** A picture slot: a grey box until `src` lands, the artwork after. */
+export type Media = {
+  /** The placeholder's text and the artwork's alt, both. */
+  label: string;
+  src?: string;
+  ratio?: number;
+  /** Art that is not the frame's shape asks to be shown whole. */
+  fit?: "cover" | "contain";
+};
+
+export type CompareSide = {
+  /** What the switch says — "Before", "After". */
+  name: string;
+  /** The claim this state makes. */
+  title?: string;
+  body?: string;
+  points?: string[];
+  media: Media;
+};
 
 export type Section = {
   id: string;
