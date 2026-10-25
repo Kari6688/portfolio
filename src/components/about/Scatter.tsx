@@ -225,6 +225,9 @@ export default function Scatter({ items }: { items: ScatterItem[] }) {
             /* Past the third card there is nothing to see; the attribute
                is what the stylesheet fades out. */
             data-deep={deck && depth > 2 ? "" : undefined}
+            /* And the one that is up carries its caption, since a deck
+               has no pointer to wait under. */
+            data-top={deck && depth === 0 ? "" : undefined}
             onPointerDown={deck ? undefined : (e) => onPointerDown(e, item.id)}
             onPointerMove={deck ? undefined : onPointerMove}
             onPointerUp={deck ? undefined : end}
