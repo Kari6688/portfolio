@@ -1273,12 +1273,6 @@
   height: auto;
 }
 
-/* Nothing to drag on a desktop: the whole diagram is already in view. */
-.showcaseHint {
-  display: none;
-  color: var(--muted-3);
-}
-
 @media (prefers-reduced-motion: reduce) {
   .showcase .listItem,
   .showcaseFrame {
@@ -1517,12 +1511,6 @@
   .showcaseArt {
     width: auto;
     max-width: none;
-  }
-
-  .showcaseHint {
-    display: block;
-    margin-top: -0.75rem;
-    color: var(--muted-3);
   }
 
   .gallery {

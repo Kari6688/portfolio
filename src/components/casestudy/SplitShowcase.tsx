@@ -73,11 +73,6 @@ export default function SplitShowcase({ items }: { items: Item[] }) {
         ))}
       </ul>
 
-      {/* Only ever drawn at the phone size, where the frame pans. */}
-      <p className={`${styles.showcaseHint} bit`} aria-hidden="true">
-        Drag to follow the flow →
-      </p>
-
       <div className={styles.showcaseMedia} aria-hidden="true">
         {items.map((item, i) =>
           item.media ? (
