@@ -5,8 +5,12 @@ export const personalizedRewards: CaseStudy = {
   slug: "personalized-rewards",
   client: "Super.com",
   title: "Giving members control over their monthly reward",
-  standfirst:
-    "Turning a fixed, one-size-fits-all benefit into a flexible rewards experience people can choose for themselves.",
+  intro: {
+    heading: "Super.com, all in one savings app",
+    body: [
+      "Super.com is a membership app that helps people save on everyday spending. Members received the same monthly reward category whether or not it matched what they cared about — so the work was turning a fixed, one-size-fits-all benefit into a rewards experience people choose for themselves.",
+    ],
+  },
 
   meta: [
     { label: "Role", lines: ["Product Designer"] },

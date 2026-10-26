@@ -5,8 +5,15 @@ export const protection: CaseStudy = {
   slug: "protection",
   client: "Super.com",
   title: "Building a protection product from 0→1 to scale",
-  standfirst:
-    "From launching a new protection benefit to building the claims experience and scaling it into a system for multiple protection products.",
+  /* The standfirst used to carry this under the title. It says more as
+     a paragraph with the client named above it, which is how the other
+     studies open. */
+  intro: {
+    heading: "Super.com, all in one savings app",
+    body: [
+      "Super.com is a membership app that helps people save on everyday spending. Shipment Protection was a new benefit inside that membership, with no established mental model for members to fall back on — so the work ran from launching the benefit, through building the claims experience, and into a system that could hold more than one protection product.",
+    ],
+  },
 
   meta: [
     { label: "Role", lines: ["Product Designer"] },

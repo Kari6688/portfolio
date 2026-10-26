@@ -13,11 +13,20 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { slug } = await params;
   const study = getCaseStudy(slug);
   if (!study) return {};
-  /* A study that opens on its title alone has no standfirst to describe
-     itself with; its overview heading says the same thing in one line. */
+  /*
+    What the study says about itself, in the order it is worth saying:
+    the standfirst if it has one, then the intro's opening paragraph,
+    which is a sentence about the work rather than a label for it. The
+    overview heading is the last resort — "What is Rebates?" describes
+    nothing to someone reading a search result.
+  */
   return {
     title: study.title,
-    description: study.standfirst ?? study.sections[0]?.heading ?? study.title,
+    description:
+      study.standfirst ??
+      study.intro?.body[0] ??
+      study.sections[0]?.heading ??
+      study.title,
   };
 }
 

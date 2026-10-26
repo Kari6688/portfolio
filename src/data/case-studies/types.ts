@@ -57,7 +57,20 @@ export type Block =
    * counterpart in "what did I unlock?" — they are two separate lists that
    * happen to be about two moments.
    */
-  | { type: "split"; items: { title: string; points: string[] }[] }
+  | {
+      type: "split";
+      items: {
+        title: string;
+        points: string[];
+        /**
+         * Optional. Give the columns artwork and the block stops being a
+         * list: the headings become the control, and whichever column is
+         * under the pointer shows its own picture underneath. Without it
+         * the columns are just two lists side by side.
+         */
+        media?: Media;
+      }[];
+    }
   /**
    * A column of blocks with one piece of art standing beside it. The art
    * is portrait — a phone screen — and a phone run the full width of the

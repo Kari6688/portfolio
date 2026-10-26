@@ -143,6 +143,11 @@ export const rebates: CaseStudy = {
           ],
         },
         {
+          /*
+            The columns carry the diagrams: hovering one shows the
+            journey it belongs to, which is why there is no separate
+            before/after switch under them any more.
+          */
           type: "split",
           items: [
             {
@@ -153,6 +158,10 @@ export const rebates: CaseStudy = {
                 "What it cost",
                 "That it renewed",
               ],
+              media: {
+                label: "A single run from the ad to the cashback",
+                src: "/img/rebates/split-before.svg",
+              },
             },
             {
               title: "After signup",
@@ -162,31 +171,9 @@ export const rebates: CaseStudy = {
                 "How much progress have I made?",
                 "How do I complete the reward?",
               ],
-            },
-          ],
-        },
-        {
-          type: "compare",
-          label: "The reward journey",
-          sides: [
-            {
-              name: "Before",
-              title: "One sign-up, and the payoff at the end of it.",
-              body: "See the ad after a purchase, take the $20 offer, sign up, upload a receipt, get the cashback. Everything a member might want to know about the membership sat in the one screen they passed through on the way to the money.",
               media: {
-                label: "Before — a single run from the ad to the cashback",
-                src: "/img/rebates/split-before.svg",
-                fit: "contain",
-              },
-            },
-            {
-              name: "After",
-              title: "Four steps, each one paying out.",
-              body: "The same $20, broken into a journey: sign up, get the app, turn on location rewards, upload a receipt — $5, $5, $5 and $10. Each step says what it is worth, and all of it feeds the Rebates Hub, which holds the progress and the next thing to do.",
-              media: {
-                label: "After — four steps, each with its own reward, feeding the Hub",
+                label: "Four steps, each with its own reward, feeding the Hub",
                 src: "/img/rebates/split-after.svg",
-                fit: "contain",
               },
             },
           ],

@@ -1195,6 +1195,91 @@
   padding: 1.25rem;
 }
 
+/* ---------------------------------------------------------- showcase */
+/*
+  Two headed lists with the picture belonging to whichever one is being
+  read. The columns reuse the list's own grid, so they sit exactly where
+  the static version of this block sat.
+*/
+.showcase {
+  display: flex;
+  flex-direction: column;
+  gap: 1.75rem;
+  max-width: var(--col);
+}
+
+/* The column under the pointer keeps its weight and the other steps
+   back, as the problems do. */
+.showcase[data-open] .listItem:not([data-on]) {
+  opacity: 0.38;
+  transition: opacity 320ms var(--ease-out);
+}
+
+.showcase .listItem {
+  transition: opacity 320ms var(--ease-out);
+}
+
+/*
+  The heading is the control. A button so it can be reached by keyboard
+  and tapped on a phone, set to look exactly like the heading it
+  replaces — there is no second affordance to explain, since hovering the
+  column is the obvious thing to do with it.
+*/
+.showcaseTitle {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: left;
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--ink);
+  cursor: default;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/*
+  One frame, both pictures stacked in the same cell. It stands at the
+  height of the taller of the two and fades between them, so it does not
+  resize under the pointer — a box that changes height while you move
+  across it is a box you end up chasing.
+*/
+.showcaseMedia {
+  display: grid;
+  padding: clamp(0.875rem, 2vw, 1.5rem);
+  border: 1px solid var(--chip-line);
+  border-radius: 10px;
+  background: #fff;
+}
+
+.showcaseFrame {
+  grid-area: 1 / 1;
+  display: flex;
+  align-items: center;
+  opacity: 0;
+  transition: opacity 360ms var(--ease-out);
+  pointer-events: none;
+}
+
+.showcaseFrame[data-on] {
+  opacity: 1;
+}
+
+.showcaseArt {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .showcase .listItem,
+  .showcaseFrame {
+    transition-duration: 1ms;
+  }
+}
+
 /* ------------------------------------------------------------ compare */
 .compare {
   display: flex;
