@@ -1463,6 +1463,61 @@
   text-wrap: pretty;
 }
 
+@media (max-width: 1100px) {
+  /*
+    The flow diagrams are pictures — their labels are outlined paths, not
+    text — and they are drawn at desktop scale, 1624 and 2333 pixels
+    across. Fitted to a phone column that puts their labels at about two
+    pixels tall, which is a picture of a diagram rather than a diagram
+    you can read.
+
+    So they stop being fitted. The art is let out to its own size and the
+    frame pans instead. The zoom holds both at the same 0.7 — a shared
+    scale rather than a shared width, since the two have different
+    proportions and matching their widths would shrink the taller one
+    twice as far. It puts the labels around 11px, and unlike a transform
+    it is laid out at the scaled size, so the frame scrolls exactly as
+    far as there is diagram to see. A browser that ignores it shows the
+    art at full size: more panning, still legible.
+  */
+  .showcaseMedia {
+    position: relative;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+  }
+
+  .showcaseFrame {
+    zoom: 0.7;
+  }
+
+  /*
+    Only the one being shown, and no crossfade. Stacked, the cell is as
+    wide as the wider diagram and the shorter one scrolls on into empty
+    paper — and the hidden one cannot simply be lifted out of the
+    sizing, since its art is wider than the frame and goes on extending
+    the scroll from there.
+
+    The fade is a hover nicety and there is no hover here: this one
+    swaps on a tap, and the frame resizes to the new diagram either way.
+  */
+  .showcaseFrame:not([data-on]) {
+    display: none;
+  }
+
+  .showcaseFrame {
+    transition: none;
+  }
+
+  .showcaseArt {
+    width: auto;
+    max-width: none;
+  }
+
+  .gallery {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .problem,
   .problemReveal,
@@ -1641,9 +1696,6 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .gallery {
-    grid-template-columns: minmax(0, 1fr);
-  }
 
   .compareHead {
     flex-direction: column;
