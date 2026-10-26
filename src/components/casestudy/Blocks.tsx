@@ -2,6 +2,7 @@ import type { Block } from "@/data/case-studies/types";
 import Reveal from "@/components/Reveal";
 import Compare from "./Compare";
 import ProblemAreas from "./ProblemAreas";
+import SplitShowcase from "./SplitShowcase";
 import styles from "./casestudy.module.css";
 
 /** Every grey box in the Figma is an image slot waiting for artwork. */
@@ -241,6 +242,15 @@ export default function Blocks({ blocks }: { blocks: Block[] }) {
             );
 
           case "split":
+            /* Columns with artwork are a different thing: the headings
+               become the control and the picture follows the pointer. */
+            if (block.items.some((item) => item.media)) {
+              return (
+                <Reveal key={key}>
+                  <SplitShowcase items={block.items} />
+                </Reveal>
+              );
+            }
             return (
               <Reveal key={key}>
                 <ul
