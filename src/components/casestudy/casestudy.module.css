@@ -241,6 +241,24 @@
   letter-spacing: -0.015em;
 }
 
+/*
+  The client line and the context under it, between the title and the
+  first chapter. Its own stack rather than two loose children, so the
+  heading sits the same distance from its paragraph as every other
+  heading on the page does.
+*/
+.intro {
+  display: flex;
+  flex-direction: column;
+  gap: 1.625rem;
+  /* Two steps of the section's own rhythm under the title, one between
+     the heading and its paragraph. The title is the largest thing on
+     the page and wants the deeper rest after it — the same number
+     twice reads as the heading belonging to the title rather than
+     opening something of its own. */
+  margin-top: 1.625rem;
+}
+
 .standfirst {
   margin-top: 1.25rem;
   /*
