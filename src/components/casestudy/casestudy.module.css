@@ -384,19 +384,28 @@
   color: var(--ink);
 }
 
-/* One line per item: the values read across rather than stacking. */
+/*
+  One line per line. Set across with separators, a team of three read as
+  one long string and the row ran to two lines; stacked, each chip is as
+  wide as its longest value and the four of them sit on one row.
+
+  The body face rather than NeueBit: these are names and dates, not
+  labels, and set in caps "Dec 2025 – Apr 2026" stops looking like a
+  date.
+*/
 .metaChip {
-  display: inline-block;
-  padding: 0.4375rem 0.8125rem 0.375rem 0.875rem;
-  border-radius: var(--radius-chip);
+  display: flex;
+  flex-direction: column;
+  padding: 0.375rem 0.875rem 0.4375rem;
+  border-radius: 8px;
   background: var(--chip-alt);
   color: var(--muted);
-  white-space: nowrap;
+  font-size: 1rem;
+  line-height: 1.45;
 }
 
-.metaSep {
-  padding-inline: 0.3125rem;
-  color: var(--muted-3);
+.metaChip span {
+  white-space: nowrap;
 }
 
 /* ------------------------------------------------------------ section */
@@ -1411,9 +1420,12 @@
     gap: 5.25rem;
   }
 
+  /* The chips stack their lines, so two rows of them stand a good deal
+     taller than they used to. The pull has to give back what they took,
+     or the title lands on the last chip. */
   .meta {
     gap: 1.25rem 1.75rem;
-    margin-bottom: -2.5rem;
+    margin-bottom: -0.375rem;
   }
 
   .foot {

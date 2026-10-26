@@ -80,16 +80,9 @@ export default function CaseStudySurface({
               {study.meta.map((item) => (
                 <div className={styles.metaItem} key={item.label}>
                   <p className={styles.metaLabel}>{item.label}</p>
-                  <p className={`${styles.metaChip} bit bit-16`}>
-                    {item.lines.map((line, i) => (
-                      <span key={line}>
-                        {i > 0 ? (
-                          <span className={styles.metaSep} aria-hidden="true">
-                            ·
-                          </span>
-                        ) : null}
-                        {line}
-                      </span>
+                  <p className={styles.metaChip}>
+                    {item.lines.map((line) => (
+                      <span key={line}>{line}</span>
                     ))}
                   </p>
                 </div>
