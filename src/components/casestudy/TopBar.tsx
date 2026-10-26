@@ -64,7 +64,11 @@ export default function TopBar() {
           ))}
         </nav>
 
-        <CmdChip />
+        {/* Wrapped so the phone size can take it out: see the note in
+            the stylesheet. */}
+        <div className={styles.topCmd}>
+          <CmdChip />
+        </div>
       </div>
     </header>
   );
