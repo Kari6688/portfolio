@@ -159,6 +159,15 @@ export type CaseStudy = {
    * description.
    */
   standfirst?: string;
+  /**
+   * What the piece is about, before the first chapter opens: a line
+   * naming the client and what they do, and the paragraph of context
+   * under it. It sits between the title and the overview's own heading.
+   *
+   * A study that carries one does not also print the client's name above
+   * the title — the heading here already says it, and better.
+   */
+  intro?: { heading: string; body: string[] };
   meta: { label: string; lines: string[] }[];
   /**
    * Longer rows that sit under the chip run — the things that do not fit

@@ -80,16 +80,9 @@ export default function CaseStudySurface({
               {study.meta.map((item) => (
                 <div className={styles.metaItem} key={item.label}>
                   <p className={styles.metaLabel}>{item.label}</p>
-                  <p className={`${styles.metaChip} bit bit-16`}>
-                    {item.lines.map((line, i) => (
-                      <span key={line}>
-                        {i > 0 ? (
-                          <span className={styles.metaSep} aria-hidden="true">
-                            ·
-                          </span>
-                        ) : null}
-                        {line}
-                      </span>
+                  <p className={styles.metaChip}>
+                    {item.lines.map((line) => (
+                      <span key={line}>{line}</span>
                     ))}
                   </p>
                 </div>
@@ -116,12 +109,28 @@ export default function CaseStudySurface({
           */}
           <section className={styles.section} id={overview.id}>
             <Reveal>
-              <p className={`${styles.client} bit`}>{study.client}</p>
+              {/* The intro's heading names the client in a full sentence,
+                  so a study that has one does not also stack the bare
+                  name above the title. */}
+              {study.intro ? null : (
+                <p className={`${styles.client} bit`}>{study.client}</p>
+              )}
               <h1 className={styles.title}>{study.title}</h1>
               {study.standfirst ? (
                 <p className={styles.standfirst}>{study.standfirst}</p>
               ) : null}
             </Reveal>
+
+            {study.intro ? (
+              <Reveal className={styles.intro} delay={40}>
+                <h2 className={styles.heading}>{study.intro.heading}</h2>
+                <div className={styles.text}>
+                  {study.intro.body.map((para) => (
+                    <p key={para}>{para}</p>
+                  ))}
+                </div>
+              </Reveal>
+            ) : null}
 
             <Reveal delay={60}>
               {overview.eyebrow ? (

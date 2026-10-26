@@ -7,6 +7,23 @@
     type was set against and only genuinely wide screens widen at all.
   */
   --col: clamp(864px, 46vw, 1120px);
+
+  /*
+    Two distances carry the page, and everything vertical is one of them.
+
+    --gap-chapter is the break between sections. --gap-head is the
+    smaller step where a framing row meets the thing it frames: the meta
+    chips to the client line and title under them.
+
+    They are named here because the second is expressed as a pull against
+    the first — the content column is one flex stack, so the only way to
+    shorten a single boundary in it is to take the difference back — and
+    a pull written as a bare negative number silently breaks the moment
+    either value moves. At the phone size both are redefined, and the
+    pull follows them.
+  */
+  --gap-chapter: 7.375rem;
+  --gap-head: 3.5rem;
   position: relative;
 }
 
@@ -224,6 +241,24 @@
   letter-spacing: -0.015em;
 }
 
+/*
+  The client line and the context under it, between the title and the
+  first chapter. Its own stack rather than two loose children, so the
+  heading sits the same distance from its paragraph as every other
+  heading on the page does.
+*/
+.intro {
+  display: flex;
+  flex-direction: column;
+  gap: 1.625rem;
+  /* Two steps of the section's own rhythm under the title, one between
+     the heading and its paragraph. The title is the largest thing on
+     the page and wants the deeper rest after it — the same number
+     twice reads as the heading belonging to the title rather than
+     opening something of its own. */
+  margin-top: 1.625rem;
+}
+
 .standfirst {
   margin-top: 1.25rem;
   /*
@@ -314,7 +349,7 @@
   grid-column: 2;
   display: flex;
   flex-direction: column;
-  gap: 7.375rem;
+  gap: var(--gap-chapter);
   min-width: 0;
   max-width: var(--col);
 }
@@ -330,7 +365,10 @@
   its own, so most of that gap is taken back out here.
 */
 .metaBlock {
-  margin-bottom: -4.625rem;
+  /* The column's own gap is a chapter break, which is far too much
+     between the framing and the title it frames. Give back the
+     difference and the boundary lands on --gap-head. */
+  margin-bottom: calc(var(--gap-head) - var(--gap-chapter));
   animation: metaIn 700ms var(--ease-out) both;
 }
 
@@ -384,19 +422,28 @@
   color: var(--ink);
 }
 
-/* One line per item: the values read across rather than stacking. */
+/*
+  One line per line. Set across with separators, a team of three read as
+  one long string and the row ran to two lines; stacked, each chip is as
+  wide as its longest value and the four of them sit on one row.
+
+  The body face rather than NeueBit: these are names and dates, not
+  labels, and set in caps "Dec 2025 – Apr 2026" stops looking like a
+  date.
+*/
 .metaChip {
-  display: inline-block;
-  padding: 0.4375rem 0.8125rem 0.375rem 0.875rem;
-  border-radius: var(--radius-chip);
+  display: flex;
+  flex-direction: column;
+  padding: 0.375rem 0.875rem 0.4375rem;
+  border-radius: 8px;
   background: var(--chip-alt);
   color: var(--muted);
-  white-space: nowrap;
+  font-size: 1rem;
+  line-height: 1.45;
 }
 
-.metaSep {
-  padding-inline: 0.3125rem;
-  color: var(--muted-3);
+.metaChip span {
+  white-space: nowrap;
 }
 
 /* ------------------------------------------------------------ section */
@@ -1405,15 +1452,43 @@
     display: none;
   }
 
+  /*
+    The top bar had no phone size at all, and at 390 the four things in
+    it fought: the name broke across two lines and the shortcut chip
+    wrapped inside itself.
+
+    The shortcut goes first. There is no keyboard here to press it with,
+    so it was spending the width on something nobody can use. With it
+    gone the name holds one line and the three links sit comfortably.
+  */
+  .topCmd {
+    display: none;
+  }
+
+  .topWordmark {
+    white-space: nowrap;
+  }
+
+  .topBarInner {
+    gap: 1rem;
+    padding-inline: 1.25rem;
+  }
+
+  /* Both distances come in on a phone — a chapter break sized for a
+     desktop column is most of a screen here — and the pull under the
+     meta row follows them without being touched. */
+  .page {
+    --gap-chapter: 5.25rem;
+    --gap-head: 2.5rem;
+  }
+
   .content {
     grid-column: 1;
     max-width: none;
-    gap: 5.25rem;
   }
 
   .meta {
     gap: 1.25rem 1.75rem;
-    margin-bottom: -2.5rem;
   }
 
   .foot {

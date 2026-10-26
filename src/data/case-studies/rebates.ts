@@ -22,6 +22,16 @@ export const rebates: CaseStudy = {
   client: "Super.com",
   title: "Designing for trust in ambiguity",
 
+  /* Between the title and the first chapter, as the layout has it. The
+     client's name is said here in a sentence, so it is not also stacked
+     bare above the title. */
+  intro: {
+    heading: "Super.com, all in one savings app",
+    body: [
+      "I worked on the acquisition team at Super.com, a membership app that helps people save on everyday spending. Rebates was one of the ways we introduced new users to Super+ through cashback offers shown after checkout with one of our partners.",
+    ],
+  },
+
   meta: [
     { label: "Role", lines: ["Product Designer"] },
     { label: "Timeline", lines: ["5 months", "Dec 2025 – Apr 2026"] },
@@ -48,8 +58,7 @@ export const rebates: CaseStudy = {
         {
           type: "text",
           body: [
-            "I worked on the acquisition team at Super.com, a membership app that helps people save on everyday spending. Rebates was one of the ways we introduced new users to Super+ through cashback offers shown after checkout with one of our partners.",
-            "The users entered right after making a purchase somewhere else, and many had little context about Super.com. The original flow converted well, but some users did not fully understand that they were signing up for a recurring membership. This led to quick cancellations and disputed charges.",
+            "The users entered the Rebates flow right after making a purchase somewhere else, many had little context about Super.com. The original flow converted well, but some users did not fully understand that they were signing up for a recurring membership. This led to quick cancellations and disputed charges.",
             "Our main goal was to reduce cancellations while still growing acquisition and conversion numbers. The challenge was making the membership clearer and more trustworthy without making the offer less appealing or adding too much friction.",
           ],
         },
