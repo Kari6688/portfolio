@@ -41,7 +41,14 @@
   display: grid;
   /* The rail's floor is in rem so it widens with the type it holds;
      at 170px flat the identity block gained a line on a large display. */
-  grid-template-columns: minmax(10.625rem, 1fr) minmax(0, var(--cards-max)) minmax(0, 1fr);
+  /*
+    Two tracks, not three. The old middle track was capped at --cards-max
+    and a third 1fr swept up whatever was left — 213px of nothing down
+    the right-hand side at 1440, which read as the work being tucked into
+    a corner of its own page. The rail takes what it needs and the cards
+    take the rest.
+  */
+  grid-template-columns: minmax(10.625rem, 12.5rem) minmax(0, 1fr);
   column-gap: clamp(1rem, 1.4vw, 1.3125rem);
   align-items: start;
   flex: 1 1 auto;
@@ -74,8 +81,10 @@
   height: 100%;
   min-height: 0;
   /* Equal above and below, so the group sits on the page's middle rather
-     than hanging off the identity block. */
-  padding-block: clamp(1.5rem, 6vh, 3.5rem);
+     than hanging off the identity block. Shallower than it was: at 6vh
+     the two rows were giving up a hundred pixels of card to white space
+     they did not need. */
+  padding-block: clamp(0.75rem, 2.4vh, 1.5rem);
 }
 
 .rail {

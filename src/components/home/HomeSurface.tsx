@@ -1,10 +1,12 @@
 import Identity from "@/components/shell/Identity";
 import NavBar from "@/components/shell/NavBar";
+import SiteFooter from "@/components/shell/SiteFooter";
 import { site } from "@/data/site";
 import { featured, personal, work } from "@/data/work";
 import CoverVideo from "@/components/ui/CoverVideo";
 import Card from "./Card";
 import LibraryCard from "./LibraryCard";
+import shell from "@/components/shell/shell.module.css";
 import styles from "./home.module.css";
 
 /**
@@ -21,6 +23,14 @@ export default function HomeSurface() {
         <div className={styles.rail}>
           <div className={styles.enter}>
             <Identity />
+            {/* Who the work is for, under the tagline that says what it
+                is — a name someone recognises does more for the page
+                than another adjective would. */}
+            <p className={`${shell.clients} bit`}>
+              {site.clients.map((client) => (
+                <span key={client}>{client}</span>
+              ))}
+            </p>
           </div>
         </div>
 
@@ -112,6 +122,8 @@ export default function HomeSurface() {
           <LibraryCard delay={465} />
         </div>
       </div>
+
+      <SiteFooter />
 
       <div className={styles.footer}>
         {/* The display headline is out for now. The page still needs one
