@@ -103,19 +103,23 @@
   pointer-events: none;
 }
 
+/* The one accent, as the dots and underlines elsewhere use it: shut, the
+   nav is a single blue line on the page. */
 .gripBar {
   display: block;
   flex: none;
   width: 2.75rem;
   height: 0.25rem;
   border-radius: 999px;
-  background: var(--muted-3);
+  background: var(--blue);
   transition: background var(--dur-fast) var(--ease-out);
 }
 
+/* It darkens under the pointer, as it did from grey to grey — into ink,
+   which is what the nav fills the page you are on with. */
 .grip:hover .gripBar,
 .grip:focus-visible .gripBar {
-  background: var(--muted);
+  background: var(--ink);
 }
 
 /* ------------------------------------------------------- the segments */
