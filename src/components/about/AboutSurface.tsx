@@ -27,14 +27,18 @@ function Photo({
 }: {
   src: string;
   alt: string;
-  caption: string;
+  /* Optional: the portrait carries none. A caption tells you what you
+     are looking at, and a face does not need telling. */
+  caption?: string;
   ratio: number;
 }) {
   return (
     <span className={styles.photo} style={{ ["--ratio" as string]: String(ratio) }}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={src} alt={alt} draggable={false} loading="lazy" />
-      <span className={`${styles.caption} bit`}>{caption}</span>
+      {caption ? (
+        <span className={`${styles.caption} bit`}>{caption}</span>
+      ) : null}
     </span>
   );
 }
@@ -66,11 +70,32 @@ function Soon({
 
 const ITEMS: ScatterItem[] = [
   {
+    /*
+      First in the array and in the middle of the band — two different
+      things. The deck on a phone opens on whatever comes first here, so
+      the face is the card you meet. Scattered, x is what places it, and
+      it has swapped places with the museum photo: the middle, rather
+      than the left-hand end, where it read as the start of a queue.
+    */
+    id: "portrait",
+    x: 43,
+    y: 8,
+    tilt: -3,
+    w: 10,
+    node: (
+      <Photo
+        src="/img/about/portrait.jpg"
+        alt="Karima, in a dark jumper against a pale grey wall"
+        ratio={2 / 3}
+      />
+    ),
+  },
+  {
     id: "run",
-    x: 0,
-    y: 12,
-    tilt: -4,
-    w: 10.5,
+    x: 12,
+    y: 2,
+    tilt: -5,
+    w: 9.5,
     node: (
       <Photo
         src="/img/about/half-marathon.jpg"
@@ -82,10 +107,10 @@ const ITEMS: ScatterItem[] = [
   },
   {
     id: "kyoto",
-    x: 13,
-    y: 0,
+    x: 25,
+    y: 16,
     tilt: 3,
-    w: 13,
+    w: 12,
     node: (
       <Photo
         src="/img/about/tenryuji.jpg"
@@ -97,8 +122,8 @@ const ITEMS: ScatterItem[] = [
   },
   {
     id: "matcha",
-    x: 29,
-    y: 18,
+    x: 54,
+    y: 20,
     tilt: -3,
     /* The smallest thing in the pile: a mark rather than a picture, and
        it has nothing in it that needs the room. */
@@ -116,10 +141,10 @@ const ITEMS: ScatterItem[] = [
   },
   {
     id: "museum",
-    x: 41,
-    y: 2,
-    tilt: 4,
-    w: 10,
+    x: 0,
+    y: 12,
+    tilt: -3,
+    w: 9.5,
     node: (
       <Photo
         src="/img/about/museum.jpg"
@@ -131,13 +156,13 @@ const ITEMS: ScatterItem[] = [
   },
   /* Square to the page: a pile of books is the one thing here that
      should not look tipped over. */
-  { id: "books", x: 52, y: 16, tilt: 0, w: 11, node: <BookStack /> },
+  { id: "books", x: 65, y: 15, tilt: 0, w: 10.5, node: <BookStack /> },
   {
     id: "speaker",
-    x: 70,
+    x: 75,
     y: 1,
     tilt: -3,
-    w: 10,
+    w: 9.5,
     node: (
       <Photo
         src="/img/about/speaker.jpg"
@@ -149,10 +174,10 @@ const ITEMS: ScatterItem[] = [
   },
   {
     id: "gallery",
-    x: 83,
-    y: 15,
+    x: 85,
+    y: 13,
     tilt: 5,
-    w: 10.5,
+    w: 10,
     node: (
       <Photo
         src="/img/about/gallery.jpg"
