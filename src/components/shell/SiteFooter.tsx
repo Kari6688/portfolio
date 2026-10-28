@@ -57,9 +57,6 @@ export default function SiteFooter() {
             Resume
           </a>
         ) : null}
-        {site.location ? (
-          <span className={styles.signoffWhere}>{site.location}</span>
-        ) : null}
       </p>
     </footer>
   );

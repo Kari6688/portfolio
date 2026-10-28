@@ -22,10 +22,12 @@ export default function HomeSurface() {
             so the identity is all that stands in the margin now. */}
         <div className={styles.rail}>
           <div className={styles.enter}>
-            <Identity />
-            {/* Where she is now, under the tagline that says what she
-                does. One line of fact beats a row of logos. */}
-            <p className={`${shell.now} bit`}>{site.now}</p>
+            <Identity>
+              {/* Where she is now, under the tagline that says what she
+                  does. One line of fact beats a row of logos — and it
+                  belongs with the words about her, above the menu. */}
+              <p className={`${shell.now} bit`}>{site.now}</p>
+            </Identity>
           </div>
         </div>
 

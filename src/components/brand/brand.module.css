@@ -661,6 +661,19 @@
   z-index: 20;
 }
 
+/*
+  On a desktop the menu stands open down the left margin, and this head
+  floats over the run rather than sitting above it — so the run is inset
+  to leave that column alone. Without it the artwork scrolls under the
+  menu, which is fine for the identity's two lines over a card's corner
+  and not fine for six words of type over a moving picture.
+*/
+@media (min-width: 1081px) {
+  .run {
+    padding-left: calc(var(--gutter) + 13rem);
+  }
+}
+
 /* --------------------------------------------------------- responsive */
 @media (max-width: 900px) {
   .panelTop {

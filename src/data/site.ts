@@ -5,8 +5,6 @@ export const site = {
   headline: ["Designing with", "intention."],
   /* Under the tagline: where she is now, rather than a list of logos. */
   now: "Currently designing at Super.com",
-  /* Shown in the footer, after the links. */
-  location: "Toronto · EST",
   links: [
     { label: "Linkedin", href: "https://www.linkedin.com/in/karima-afghoul/" },
     { label: "X", href: "https://x.com/" },

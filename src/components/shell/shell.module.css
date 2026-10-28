@@ -406,13 +406,6 @@
   color: var(--ink);
 }
 
-/* Where she is, not somewhere to go. A hairline before it so it does not
-   read as a third link sitting quieter than the other two. */
-.signoffWhere {
-  padding-left: 1.25rem;
-  border-left: 1px solid var(--chip-line);
-  color: var(--muted-3);
-}
 
 /* ----------------------------------------------------------------- now */
 /*
@@ -423,4 +416,85 @@
 .now {
   margin-top: 0.9375rem;
   color: var(--muted);
+}
+
+/* ------------------------------------------------------------ rail nav */
+/*
+  The menu, standing open under the identity. Not drawn at all below the
+  desktop breakpoint: there the bar at the foot of the window is the nav,
+  and a thumb is better served by it.
+*/
+.rail {
+  display: none;
+}
+
+@media (min-width: 1081px) {
+  .rail {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.0625rem;
+    margin-top: 1.5rem;
+    /* Clear of the identity's measure, so a long page name cannot push
+       the column wider than the margin it stands in. */
+    max-width: 12.5rem;
+  }
+
+  .railItem,
+  .railSoon,
+  .railCmd {
+    display: flex;
+    align-items: baseline;
+    gap: 0.4375rem;
+    width: 100%;
+    padding: 0.3125rem 0.5rem;
+    margin-left: -0.5rem;
+    border: 0;
+    border-radius: 7px;
+    background: none;
+    text-align: left;
+    color: var(--muted);
+    transition:
+      color var(--dur-fast) var(--ease-out),
+      background var(--dur-fast) var(--ease-out);
+  }
+
+  .railItem:hover,
+  .railItem:focus-visible,
+  .railCmd:hover,
+  .railCmd:focus-visible {
+    color: var(--ink);
+    background: var(--chip-alt);
+  }
+
+  /* Where you are, filled in — the same mark the bar made at the foot. */
+  .railItemOn,
+  .railItemOn:hover {
+    color: var(--paper);
+    background: var(--ink);
+  }
+
+  /* Named, but not yet a place to go. */
+  .railSoon {
+    color: var(--muted-3);
+    cursor: default;
+    justify-content: space-between;
+  }
+
+  .railSoonTag {
+    padding: 0.1875rem 0.4375rem 0.125rem;
+    border: 1px solid var(--chip-line);
+    border-radius: 999px;
+    font-size: 0.6875rem;
+    color: var(--muted-3);
+  }
+
+  .railCmd {
+    margin-top: 0.4375rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--chip-line);
+    border-radius: 0;
+    color: var(--muted-3);
+    cursor: pointer;
+  }
 }
