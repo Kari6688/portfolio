@@ -642,9 +642,12 @@
 
 /* ------------------------------------------------------------- footer */
 /* The nav alone, centred, as on the homepage. */
+/* A column, not a row: this page's height is the window's, so the
+   sign-off sits above the bar and the run above gives up its height. */
 .footer {
   display: flex;
-  justify-content: center;
+  flex-direction: column;
+  gap: 0.8125rem;
   width: 100%;
   padding: 0 var(--gutter) 1.5rem;
   /*

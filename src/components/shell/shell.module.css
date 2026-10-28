@@ -344,6 +344,22 @@
   page is not a footer.
 */
 .signoff {
+  /* On a page with room to spare, the sign-off and the bar go to the
+     bottom as one block. This auto margin used to live on the footer
+     below, which would have left the sign-off stranded up with the
+     content. On a page whose height is already spoken for it is a
+     no-op. */
+  margin-top: auto;
+  /*
+    Above the veil, for the same reason the bar is. The softening at the
+    foot of the page reaches 7.5rem up, and on a page where the sign-off
+    sits close under the bar — the brand run, whose height is the
+    window's — it was landing deep enough in that wash to come out at
+    rgb(41, 41, 41) instead of ink. The dock is z-index 20; this clears
+    it, whether it sits inside the footer or above it.
+  */
+  position: relative;
+  z-index: 21;
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
