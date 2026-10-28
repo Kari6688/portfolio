@@ -414,26 +414,13 @@
   color: var(--muted-3);
 }
 
-/* ------------------------------------------------------------- clients */
+/* ----------------------------------------------------------------- now */
 /*
-  The three names the work is for, under the tagline. Credibility before
-  anyone clicks anything — and the separators are decoration, so they are
-  drawn rather than typed into the text.
+  Where she is, under the tagline that says what she does. Air above it,
+  or set tight it reads as a fourth line of the strapline rather than a
+  fact of its own.
 */
-.clients {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.375rem 0.5rem;
-  /* Air under the tagline: set tight against it the names read as a
-     fourth line of the strapline rather than a row of their own. */
+.now {
   margin-top: 0.9375rem;
-  /* And a weight that can be read. These are here to be recognised —
-     at --muted-3 they were the faintest thing on the page. */
   color: var(--muted);
-}
-
-.clients span + span::before {
-  content: "·";
-  padding-right: 0.5rem;
-  color: var(--chip-line);
 }
