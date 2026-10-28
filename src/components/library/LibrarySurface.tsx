@@ -1,5 +1,6 @@
 import Identity from "@/components/shell/Identity";
 import NavBar from "@/components/shell/NavBar";
+import SiteFooter from "@/components/shell/SiteFooter";
 import Colophon from "@/components/shell/Colophon";
 import { library } from "@/data/library";
 import Shelf from "./Shelf";
@@ -35,6 +36,8 @@ export default function LibrarySurface() {
       </header>
 
       <Shelf />
+
+      <SiteFooter />
 
       <div className={styles.footer}>
         <span />

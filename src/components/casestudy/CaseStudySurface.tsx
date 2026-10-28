@@ -1,4 +1,5 @@
 import Link from "next/link";
+import SiteFooter from "@/components/shell/SiteFooter";
 import Reveal from "@/components/Reveal";
 import type { CaseStudy } from "@/data/case-studies/types";
 import Blocks from "./Blocks";
@@ -169,6 +170,10 @@ export default function CaseStudySurface({
               →
             </span>
           </Link>
+        </div>
+
+        <div className={styles.footInner}>
+          <SiteFooter />
         </div>
       </div>
     </article>

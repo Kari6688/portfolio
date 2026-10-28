@@ -1,5 +1,6 @@
 import Identity from "./Identity";
 import NavBar from "./NavBar";
+import SiteFooter from "./SiteFooter";
 import Colophon from "./Colophon";
 import ContactLink from "./ContactLink";
 import { site } from "@/data/site";
@@ -70,6 +71,8 @@ export default function SimplePage({
           ) : null}
         </div>
       </div>
+
+      <SiteFooter />
 
       <div className={styles.footer}>
         <span />

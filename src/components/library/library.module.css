@@ -424,7 +424,6 @@
   max-width: var(--shell-max);
   width: 100%;
   margin-inline: auto;
-  margin-top: auto;
   padding: clamp(2rem, 6vh, 3.5rem) clamp(1.25rem, 6.4vw, 6.0625rem) 1.75rem
     var(--gutter);
   /*

@@ -1,5 +1,6 @@
 import Identity from "@/components/shell/Identity";
 import NavBar from "@/components/shell/NavBar";
+import SiteFooter from "@/components/shell/SiteFooter";
 import Gallery from "./Gallery";
 import styles from "./brand.module.css";
 
@@ -23,6 +24,7 @@ export default function BrandSurface() {
       <Gallery />
 
       <div className={styles.footer}>
+        <SiteFooter />
         <NavBar active="brand" />
       </div>
     </div>

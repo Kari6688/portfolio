@@ -968,12 +968,19 @@
     minmax(0, 1fr)
     minmax(0, var(--col))
     minmax(0, 1fr);
+  row-gap: 1.75rem;
   padding: 0 clamp(1.25rem, 4vw, 2.5rem) 2.5rem;
 }
 
 .footInner {
   grid-column: 2;
   display: flex;
+}
+
+/* The sign-off spans the measure rather than hugging the next-study
+   link, so its two ends line up with the column the piece was set in. */
+.footInner > footer {
+  width: 100%;
 }
 
 .nextStudy {
