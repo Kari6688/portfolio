@@ -66,11 +66,28 @@ function Soon({
 
 const ITEMS: ScatterItem[] = [
   {
-    id: "run",
+    /* The face first. Everything else in the pile is somewhere she has
+       been or something she made; this one is her. */
+    id: "portrait",
     x: 0,
-    y: 12,
-    tilt: -4,
-    w: 10.5,
+    y: 10,
+    tilt: -3,
+    w: 10,
+    node: (
+      <Photo
+        src="/img/about/portrait.jpg"
+        alt="Karima, in a dark jumper against a pale grey wall"
+        caption="That's me"
+        ratio={2 / 3}
+      />
+    ),
+  },
+  {
+    id: "run",
+    x: 12,
+    y: 17,
+    tilt: -5,
+    w: 9.5,
     node: (
       <Photo
         src="/img/about/half-marathon.jpg"
@@ -82,10 +99,10 @@ const ITEMS: ScatterItem[] = [
   },
   {
     id: "kyoto",
-    x: 13,
-    y: 0,
+    x: 23,
+    y: 1,
     tilt: 3,
-    w: 13,
+    w: 12,
     node: (
       <Photo
         src="/img/about/tenryuji.jpg"
@@ -97,8 +114,8 @@ const ITEMS: ScatterItem[] = [
   },
   {
     id: "matcha",
-    x: 29,
-    y: 18,
+    x: 37,
+    y: 19,
     tilt: -3,
     /* The smallest thing in the pile: a mark rather than a picture, and
        it has nothing in it that needs the room. */
@@ -116,10 +133,10 @@ const ITEMS: ScatterItem[] = [
   },
   {
     id: "museum",
-    x: 41,
-    y: 2,
+    x: 46,
+    y: 3,
     tilt: 4,
-    w: 10,
+    w: 9.5,
     node: (
       <Photo
         src="/img/about/museum.jpg"
@@ -131,13 +148,13 @@ const ITEMS: ScatterItem[] = [
   },
   /* Square to the page: a pile of books is the one thing here that
      should not look tipped over. */
-  { id: "books", x: 52, y: 16, tilt: 0, w: 11, node: <BookStack /> },
+  { id: "books", x: 57, y: 16, tilt: 0, w: 10.5, node: <BookStack /> },
   {
     id: "speaker",
-    x: 70,
+    x: 71,
     y: 1,
     tilt: -3,
-    w: 10,
+    w: 9.5,
     node: (
       <Photo
         src="/img/about/speaker.jpg"
@@ -150,9 +167,9 @@ const ITEMS: ScatterItem[] = [
   {
     id: "gallery",
     x: 83,
-    y: 15,
+    y: 14,
     tilt: 5,
-    w: 10.5,
+    w: 10,
     node: (
       <Photo
         src="/img/about/gallery.jpg"
