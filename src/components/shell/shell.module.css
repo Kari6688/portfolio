@@ -406,6 +406,14 @@
   color: var(--ink);
 }
 
+/* Where she is, not somewhere to go. A hairline before it so it does not
+   read as a third link sitting quieter than the other two. */
+.signoffWhere {
+  padding-left: 1.25rem;
+  border-left: 1px solid var(--chip-line);
+  color: var(--muted-3);
+}
+
 /* ------------------------------------------------------------- clients */
 /*
   The three names the work is for, under the tagline. Credibility before
