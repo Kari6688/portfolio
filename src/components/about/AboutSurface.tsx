@@ -1,15 +1,9 @@
 import Identity from "@/components/shell/Identity";
 import NavBar from "@/components/shell/NavBar";
-import ContactLink from "@/components/shell/ContactLink";
-import { site } from "@/data/site";
+import SiteFooter from "@/components/shell/SiteFooter";
 import BookStack from "./BookStack";
 import Scatter, { type ScatterItem } from "./Scatter";
 import styles from "./about.module.css";
-
-const CONTACT_CTA: Record<string, { cta: string; download?: boolean; copy?: boolean }> = {
-  Resume: { cta: "Download", download: true },
-  Email: { cta: "Copy email", copy: true },
-};
 
 /**
  * A photograph, with a word about it.
@@ -224,35 +218,9 @@ export default function AboutSurface() {
           </p>
         </div>
 
-        <div className={styles.contact}>
-          <p className={`${styles.contactLabel} bit`}>Contact</p>
-          <div className={`${styles.contactList} bit bit-16`}>
-            {site.links.map((link) => {
-              const cta = CONTACT_CTA[link.label];
-              return cta ? (
-                <ContactLink
-                  key={link.label}
-                  label={link.label}
-                  href={link.href}
-                  cta={cta.cta}
-                  download={cta.download}
-                  copy={cta.copy ? site.email : undefined}
-                />
-              ) : (
-                <a
-                  key={link.label}
-                  href={link.href}
-                  className={styles.contactItem}
-                  target={link.href.startsWith("http") ? "_blank" : undefined}
-                  rel={link.href.startsWith("http") ? "noreferrer" : undefined}
-                >
-                  {link.label}
-                </a>
-              );
-            })}
-          </div>
-        </div>
       </div>
+
+      <SiteFooter />
 
       <div className={styles.footer}>
         <NavBar active="about" />

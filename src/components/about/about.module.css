@@ -235,24 +235,9 @@
   color: var(--muted-5);
 }
 
-.contact {
-  margin-top: clamp(2rem, 5vh, 3.25rem);
-}
 
-.contactLabel {
-  color: var(--muted-3);
-  margin-bottom: 0.875rem;
-}
 
-.contactList {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.875rem 1.75rem;
-}
 
-.contactItem {
-  color: var(--ink);
-}
 
 /* ---------------------------------------------------------- the marks */
 /*
