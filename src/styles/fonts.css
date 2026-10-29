@@ -17,10 +17,15 @@
   so every label on the site was reading a third smaller than the figure
   that set it.
 
-  Scaling the face by 150% here, rather than editing the forty-odd rules
-  that size a label, means 12px in the stylesheet is a label that reads
-  at 12px on the screen. Every existing size, and the relationships
-  between them, carries over untouched.
+  Scaling the face here, rather than editing the forty-odd rules that
+  size a label, keeps every existing size and the relationships between
+  them untouched.
+
+  133% rather than a round number: NeueBit is drawn on a pixel grid and
+  its cap height lands on whole pixels — 6 at 12px, 8 at 16, 9 at 18. A
+  scale between those steps rounds to one of them anyway and blurs the
+  stems getting there. This one puts a 12px label on the 8px cap, one
+  step down from the 9px that matches the body face exactly.
 */
 @font-face {
   font-family: "PP NeueBit";
@@ -28,7 +33,7 @@
   font-weight: 700;
   font-style: normal;
   font-display: swap;
-  size-adjust: 150%;
+  size-adjust: 133%;
 }
 
 /* --- PP Cirka — the display serif --------------------------------- */
