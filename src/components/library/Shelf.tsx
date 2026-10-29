@@ -1,17 +1,20 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { library } from "@/data/library";
+import { arrange } from "./shelf-order";
 import styles from "./library.module.css";
 
 /**
  * The shelf.
  *
- * Books stand as spines, tight against each other, and one at a time opens
- * into its cover with its details beside it. The open book is the only
- * thing that changes width; everything to its right is pushed along by it,
- * which is what makes the row read as a shelf being handled rather than as
- * a carousel advancing.
+ * Books stand as spines of their own height and thickness, tight against
+ * each other, with whatever is being read now standing cover-out in the
+ * middle and its two neighbours tipped into the gap it leaves. One book at
+ * a time opens into its cover with its details beside it. The open book is
+ * the only thing that changes width; everything to its right is pushed
+ * along by it, which is what makes the row read as a shelf being handled
+ * rather than as a carousel advancing.
  *
  * Exactly one box changes size: the open slot's width. Everything else is
  * ordinary flow, pushed along by it. Sharing the movement out across the
@@ -23,6 +26,10 @@ export default function Shelf() {
   const [open, setOpen] = useState<number | null>(null);
   const railRef = useRef<HTMLDivElement>(null);
   const bookRefs = useRef<(HTMLButtonElement | null)[]>([]);
+
+  /* Standing order, not reading order: the data stays the plain record of
+     what was read when, and the arrangement is worked out from it. */
+  const shelf = useMemo(() => arrange(library), []);
 
   /* Whichever book opened should be in view, and the book on the far side
      of it should still be reachable — so it is brought to the near edge
@@ -45,10 +52,16 @@ export default function Shelf() {
     return () => window.clearTimeout(id);
   }, [open]);
 
-  const move = useCallback((from: number, dir: 1 | -1) => {
-    const to = Math.max(0, Math.min(library.length - 1, from + dir));
-    bookRefs.current[to]?.focus();
-  }, []);
+  /* Left and right mean the next book along the shelf, which is not the
+     next row in the data — the arrangement deals them either side of the
+     one being read. */
+  const move = useCallback(
+    (fromPos: number, dir: 1 | -1) => {
+      const to = Math.max(0, Math.min(shelf.length - 1, fromPos + dir));
+      bookRefs.current[shelf[to].index]?.focus();
+    },
+    [shelf],
+  );
 
   return (
     <div className={styles.shelfWrap}>
@@ -58,14 +71,20 @@ export default function Shelf() {
         role="list"
         aria-label="The shelf"
       >
-        {library.map((book, i) => {
+        {shelf.map((stand, pos) => {
+          const { book, index: i } = stand;
           const isOpen = open === i;
+          /* Cover-out at rest, and still cover-out when opened — the book
+             being read does not have a spine state to go back to. */
+          const isFace = stand.face;
           return (
             <div
               role="listitem"
               key={book.slug}
               className={styles.slot}
               data-open={isOpen ? "true" : "false"}
+              data-face={isFace ? "true" : undefined}
+              data-lean={stand.lean ?? undefined}
               style={{
                 /* Prefixed, and deliberately. Calling these --ground and
                    --ink shadowed the page's own --ink token for everything
@@ -74,6 +93,8 @@ export default function Shelf() {
                    vanished against the paper. */
                 ["--book-ground" as string]: book.ground,
                 ["--book-ink" as string]: book.ink,
+                ["--book-scale" as string]: String(stand.scale),
+                ["--book-w" as string]: String(stand.width),
               }}
             >
               <button
@@ -87,10 +108,10 @@ export default function Shelf() {
                 onKeyDown={(e) => {
                   if (e.key === "ArrowRight") {
                     e.preventDefault();
-                    move(i, 1);
+                    move(pos, 1);
                   } else if (e.key === "ArrowLeft") {
                     e.preventDefault();
-                    move(i, -1);
+                    move(pos, -1);
                   } else if (e.key === "Escape" && isOpen) {
                     setOpen(null);
                   }
@@ -102,14 +123,14 @@ export default function Shelf() {
                   as the track grows, so nothing pops into place at the end
                   of the movement.
                 */}
-                <span className={styles.spine} aria-hidden={isOpen}>
+                <span className={styles.spine} aria-hidden={isOpen || isFace}>
                   <span className={styles.spineType}>
                     <span className={styles.spineTitle}>{book.title}</span>
                     <span className={styles.spineAuthor}>{book.author}</span>
                   </span>
                 </span>
 
-                <span className={styles.face} aria-hidden={!isOpen}>
+                <span className={styles.face} aria-hidden={!isOpen && !isFace}>
                   {book.cover ? (
                     /* eslint-disable-next-line @next/next/no-img-element */
                     <img
