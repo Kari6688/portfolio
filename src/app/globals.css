@@ -99,9 +99,10 @@ a {
   font-family: var(--font-bit);
   font-weight: 700;
   font-size: 0.75rem;
-  /* NeueBit carries very tight vertical metrics — three lines of the role
-     set solid come to 24px at 12px, which is the rhythm the artboard uses.
-     Anything explicit here loosens it. */
+  /* Left to the face. NeueBit carries very tight vertical metrics and
+     the size-adjust in fonts.css scales them with everything else, so
+     the lines stay in the proportion the face was drawn to. Anything
+     explicit here loosens it. */
   line-height: normal;
   letter-spacing: var(--bit-tracking);
   text-transform: uppercase;
