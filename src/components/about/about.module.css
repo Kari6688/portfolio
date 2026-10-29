@@ -312,6 +312,66 @@
 }
 
 /* --------------------------------------------------------- responsive */
+/* ------------------------------------------------------------ desktop */
+/*
+  Two columns rather than a stack. The identity and its menu keep the
+  left margin, and the pile starts at the top of the page beside them
+  instead of waiting for the head to finish — which had the pictures
+  sitting halfway down the page with a field of white under them and the
+  note pushed below the fold.
+
+  The note then comes up with everything else, spanning both columns and
+  centred as before. It passes under the menu's column on its way, which
+  is the right trade: the menu is five short words down one edge and the
+  note is what the page is for.
+*/
+@media (min-width: 1081px) {
+  .page {
+    display: grid;
+    grid-template-columns: minmax(10.625rem, 13rem) minmax(0, 1fr);
+    /* The note's row takes the slack, so the sign-off and the bar stay
+       at the foot on a tall window. */
+    grid-template-rows: auto 1fr auto auto;
+    column-gap: clamp(1rem, 1.4vw, 1.3125rem);
+  }
+
+  .head {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .band {
+    grid-column: 2;
+    grid-row: 1;
+    /* Level with the head, not under it. */
+    margin-top: 0;
+    /* And only as tall as the pile needs: at 26vw the cards were using
+       272 of its 336 pixels and the rest was white. */
+    height: clamp(15rem, 21vw, 18.5rem);
+    /* The band gave up the width of the left column when it moved
+       beside the head, and the cards — placed in percentages of it —
+       closed up on each other: the workshop photo came down on the
+       library's label. Most of the right-hand margin goes back, since
+       the outermost card no longer has the whole page to hang off. */
+    margin-right: clamp(1rem, 3.5vw, 4rem);
+  }
+
+  .main {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    padding-top: clamp(1.25rem, 3.2vh, 2.5rem);
+  }
+
+  /* The sign-off and the bar span the page under it. */
+  .page > footer {
+    grid-column: 1 / -1;
+  }
+
+  .footer {
+    grid-column: 1 / -1;
+  }
+}
+
 @media (max-width: 860px) {
   /*
     A deck rather than a scatter. There is no room to spread anything
