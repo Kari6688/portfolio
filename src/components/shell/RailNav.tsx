@@ -57,7 +57,7 @@ export default function RailNav() {
         item.soon ? (
           <span key={item.label} className={`${styles.railSoon} bit`}>
             {item.label}
-            <span className={styles.railSoonTag}>Soon</span>
+            <span className={styles.railSoonTag}>Coming soon</span>
           </span>
         ) : (
           <Link
