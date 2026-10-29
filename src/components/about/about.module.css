@@ -235,6 +235,15 @@
   color: var(--muted-5);
 }
 
+/*
+  The sign-off sits in the measure with the paragraphs now, so it needs a
+  gap of its own and no longer wants the auto top margin that carried it
+  to the foot of the window.
+*/
+.main > footer {
+  margin-top: clamp(1.75rem, 4vh, 2.75rem);
+}
+
 
 
 
@@ -347,11 +356,8 @@
     padding-top: clamp(1.25rem, 3.2vh, 2.5rem);
   }
 
-  /* The sign-off and the bar span the page under it. */
-  .page > footer {
-    grid-column: 1 / -1;
-  }
-
+  /* The bar spans the page under it. The sign-off is inside the measure
+     with the text and is placed by it, not by the grid. */
   .footer {
     grid-column: 1 / -1;
   }
