@@ -142,8 +142,8 @@ const ITEMS: ScatterItem[] = [
     node: (
       <Photo
         src="/img/about/museum.jpg"
-        alt="A figure crossing a wide stone museum floor"
-        caption="Wandering the museum"
+        alt="Stone spheres on the lawn outside the Louisiana Museum of Modern Art, with the glass gallery behind the trees"
+        caption="Louisiana Museum in Copenhagen"
         ratio={3 / 4}
       />
     ),
