@@ -95,13 +95,15 @@ a {
 /* ----------------------------------------------------------- type roles */
 
 /* The all-caps micro type that labels everything in this design. */
+/*
+  The micro label: Neue Montreal at its regular weight, 12px, set in
+  caps. It was a condensed face at 700 before; this is the same role
+  played by the one text family the site now has.
+*/
 .bit {
   font-family: var(--font-bit);
-  font-weight: 700;
+  font-weight: 400;
   font-size: 0.75rem;
-  /* NeueBit carries very tight vertical metrics — three lines of the role
-     set solid come to 24px at 12px, which is the rhythm the artboard uses.
-     Anything explicit here loosens it. */
   line-height: normal;
   letter-spacing: var(--bit-tracking);
   text-transform: uppercase;

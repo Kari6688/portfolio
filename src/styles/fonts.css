@@ -1,6 +1,7 @@
 /* ------------------------------------------------------------------
-   Self-hosted Pangram Pangram faces — the three used in the Figma.
-   Converted from the supplied .otf/.ttf to .woff2.
+   Self-hosted Pangram Pangram faces. Two of them: Neue Montreal sets
+   the site, and Editorial Old takes the display headings and the
+   figures. Converted from the supplied .otf to .woff2.
 
    The foundry ships Neue Montreal's weights as separate families
    ("PP Neue Montreal Book", "PP Neue Montreal Medium", …). They are
@@ -8,22 +9,19 @@
    them the way it should.
    ------------------------------------------------------------------ */
 
-/* --- PP NeueBit — every uppercase micro label ---------------------- */
+/* --- PP Editorial Old — headings, and anything that is a number ---- */
 @font-face {
-  font-family: "PP NeueBit";
-  src: url("/fonts/PPNeueBit-Bold.woff2") format("woff2");
-  font-weight: 700;
+  font-family: "PP Editorial Old";
+  src: url("/fonts/PPEditorialOld-Regular.woff2") format("woff2");
+  font-weight: 400;
   font-style: normal;
   font-display: swap;
 }
 
-/* --- PP Cirka — the display serif --------------------------------- */
-/* Variable across 300–700, so one file covers Light through Bold. */
 @font-face {
-  font-family: "PP Cirka";
-  src: url("/fonts/PPCirka-Variable.woff2") format("woff2-variations"),
-    url("/fonts/PPCirka-Variable.woff2") format("woff2");
-  font-weight: 300 700;
+  font-family: "PP Editorial Old";
+  src: url("/fonts/PPEditorialOld-Ultralight.woff2") format("woff2");
+  font-weight: 200;
   font-style: normal;
   font-display: swap;
 }

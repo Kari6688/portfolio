@@ -456,6 +456,19 @@
     display: inline-block;
   }
 
+  /*
+    Neue Montreal, regular, 12px — written here rather than left to the
+    label class. The menu is the one place on the site where that size is
+    the point, and the label class is scaled up all over the case studies.
+  */
+  .rail .railItem,
+  .rail .railSoon,
+  .rail .railCmd {
+    font-family: var(--font-text);
+    font-weight: 400;
+    font-size: 0.75rem;
+  }
+
   /* These two do want the column: the chip goes to the far end of its
      row, and the shortcut's rule runs the width of the menu. */
   .railSoon,

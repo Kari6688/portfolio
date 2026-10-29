@@ -22,18 +22,19 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en">
       <head>
-        {/* The three faces the design is set in are self-hosted; these are
-            the two that paint first, so they are fetched up front. */}
+        {/* Both faces the design is set in are self-hosted, and both
+            paint on the first screen — the body in Montreal and the
+            title in Editorial — so they are fetched up front. */}
         <link
           rel="preload"
-          href="/fonts/PPNeueBit-Bold.woff2"
+          href="/fonts/PPNeueMontreal-Book.woff2"
           as="font"
           type="font/woff2"
           crossOrigin="anonymous"
         />
         <link
           rel="preload"
-          href="/fonts/PPCirka-Variable.woff2"
+          href="/fonts/PPEditorialOld-Regular.woff2"
           as="font"
           type="font/woff2"
           crossOrigin="anonymous"

@@ -30,16 +30,22 @@
   --scrim: rgba(91, 89, 103, 0.05);
 
   /* --- Type -------------------------------------------------------- */
-  /* The three Pangram Pangram faces the design is set in, self-hosted in
-     /public/fonts and declared in fonts.css. The stacks behind them are
-     only a safety net for a failed font load. */
-  --font-bit: "PP NeueBit", "Arial Narrow", sans-serif;
-  --font-display: "PP Cirka", "Times New Roman", serif;
+  /* The two Pangram Pangram faces the site is set in, self-hosted in
+     /public/fonts and declared in fonts.css: Neue Montreal for
+     everything, Editorial Old for the display headings and the figures.
+     The stacks behind them are only a safety net for a failed load. */
+  /* Kept as its own token because a hundred call sites name it, but it
+     is the body face now: the micro labels are Neue Montreal set in
+     caps rather than a condensed face of their own. */
+  --font-bit: var(--font-text);
+  --font-display: "PP Editorial Old", "Times New Roman", serif;
   --font-text: "PP Neue Montreal", -apple-system, BlinkMacSystemFont,
     "Segoe UI", sans-serif;
 
-  /* NeueBit is drawn to be set solid — no tracking, as in the Figma. */
-  --bit-tracking: 0;
+  /* The condensed face this used to be needed no tracking. Montreal set
+     in caps at 12px does: without it the letters sit too close to read
+     at that size. */
+  --bit-tracking: 0.03em;
 
   /* --- Layout ------------------------------------------------------ */
   /* Grows with the display too, or the page margin would stay a laptop's

@@ -14,9 +14,8 @@ export const site = {
   colophon: {
     title: "Colophon",
     rows: [
-      ["Fonts", "PP NeueBit"],
-      ["", "PP Cirka"],
-      ["", "PP Neue Montreal"],
+      ["Fonts", "PP Neue Montreal"],
+      ["", "PP Editorial Old"],
       ["Built with", "Next.js"],
     ] as const,
   },

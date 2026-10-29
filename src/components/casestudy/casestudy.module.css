@@ -236,6 +236,9 @@
 
 .title {
   font-family: var(--font-display);
+  /* The display face has a regular and an ultralight, no bold — a
+     heading left at the browser's default gets a synthesised one. */
+  font-weight: 400;
   font-size: clamp(1.875rem, 3.4vw, 2.875rem);
   line-height: 1.04;
   letter-spacing: -0.015em;
@@ -427,9 +430,9 @@
   one long string and the row ran to two lines; stacked, each chip is as
   wide as its longest value and the four of them sit on one row.
 
-  The body face rather than NeueBit: these are names and dates, not
-  labels, and set in caps "Dec 2025 – Apr 2026" stops looking like a
-  date.
+  The body face in sentence case rather than the label treatment: these
+  are names and dates, and set in caps "Dec 2025 – Apr 2026" stops
+  looking like a date.
 */
 .metaChip {
   display: flex;
@@ -595,12 +598,12 @@
 }
 
 .listIndex {
-  font-family: var(--font-bit);
-  font-weight: 700;
+  /* A figure, so the display face — the same rule the stats follow. */
+  font-family: var(--font-display);
+  font-weight: 400;
   font-size: 1.625rem;
-  /* NeueBit carries its own tight metrics; anything explicit loosens it. */
   line-height: normal;
-  letter-spacing: var(--bit-tracking);
+  letter-spacing: -0.01em;
   color: var(--blue);
   margin-bottom: 0.875rem;
 }
@@ -745,10 +748,11 @@
 }
 
 .journeyIndex {
+  font-family: var(--font-display);
+  font-weight: 400;
   font-size: 1.625rem;
-  /* NeueBit carries its own tight metrics. */
   line-height: normal;
-  letter-spacing: var(--bit-tracking);
+  letter-spacing: -0.01em;
   color: var(--blue);
   margin-bottom: 0.75rem;
   padding-top: 1rem;
@@ -1108,6 +1112,9 @@
 
 .problemIndex {
   grid-row: 1;
+  font-family: var(--font-display);
+  font-weight: 400;
+  letter-spacing: 0;
   font-size: 1.125rem;
   line-height: normal;
   color: var(--blue);
@@ -1449,6 +1456,11 @@
 }
 
 .noteIndex {
+  /* A figure, so the display face, as the stats and the other block
+     enumerators are. */
+  font-family: var(--font-display);
+  font-weight: 400;
+  letter-spacing: 0;
   font-size: 1.125rem;
   line-height: normal;
   color: var(--blue);

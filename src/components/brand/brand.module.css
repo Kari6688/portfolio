@@ -464,6 +464,9 @@
 
 .panelTitle {
   font-family: var(--font-display);
+  /* The display face has a regular and an ultralight, no bold — a
+     heading left at the browser's default gets a synthesised one. */
+  font-weight: 400;
   font-size: clamp(1.75rem, 2.6vw, 2.5rem);
   line-height: 1.04;
   letter-spacing: -0.015em;
