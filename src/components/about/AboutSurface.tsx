@@ -148,9 +148,6 @@ const ITEMS: ScatterItem[] = [
       />
     ),
   },
-  /* Square to the page: a pile of books is the one thing here that
-     should not look tipped over. */
-  { id: "books", x: 65, y: 15, tilt: 0, w: 10.5, node: <BookStack /> },
   {
     id: "speaker",
     x: 75,
@@ -181,6 +178,21 @@ const ITEMS: ScatterItem[] = [
       />
     ),
   },
+  /*
+    Square to the page: a pile of books is the one thing here that should
+    not look tipped over.
+
+    Last in the list, which on this page is the top of the heap — nothing
+    sets a z-index, so the order here is the order they are drawn in. The
+    pile is as tall as the shelf is long, and the shelf went from twelve
+    books to six; the card got shorter, its label came up with it, and
+    the count ended up behind the workshop photo. It is the only card
+    here with something to read on it, so it is the one that goes on top
+    — and it sits lower in the band than the photographs it stands
+    between, so its label hangs clear of their feet rather than printing
+    over one of them.
+  */
+  { id: "books", x: 62.5, y: 27, tilt: 0, w: 10.5, node: <BookStack /> },
 ];
 
 /**
@@ -218,9 +230,11 @@ export default function AboutSurface() {
           </p>
         </div>
 
+        {/* Under the paragraphs rather than down at the foot of the
+            window: on this page the text is the whole of the page, and
+            the thing to do when you have read it is get in touch. */}
+        <SiteFooter />
       </div>
-
-      <SiteFooter />
 
       <div className={styles.footer}>
         <NavBar active="about" />
