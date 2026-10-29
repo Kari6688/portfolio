@@ -16,28 +16,37 @@ export default function LibrarySurface() {
 
   return (
     <div className={styles.page}>
-      <header className={styles.head}>
-        <div className={styles.headLeft}>
+      {/*
+        One two-column block rather than a head with the shelf loose
+        under it. The shelf, the heading and the sign-off all want to
+        start at the same place, and that place is wherever the identity
+        happens to end — which moves with the viewport, so it is better
+        held by a column than written down as a number.
+      */}
+      <div className={styles.body}>
+        <div className={styles.bodyLeft}>
           <Identity />
         </div>
 
-        <div className={styles.headMain}>
-          <h1 className={`${styles.title} display`}>Library.</h1>
-          <p className={styles.blurb}>
-            An ongoing shelf of the books the work is argued out of — design,
-            type, colour and the odd thing that does not fit. Open a spine to
-            read why it is here.
-          </p>
-          <p className={`${styles.count} bit`}>
-            {library.length} on the shelf
-            {reading ? ` · reading ${reading}` : ""}
-          </p>
+        <div className={styles.bodyMain}>
+          <header className={styles.head}>
+            <h1 className={`${styles.title} display`}>Library.</h1>
+            <p className={styles.blurb}>
+              An ongoing shelf of the books the work is argued out of —
+              novels mostly, and whatever else is being read at the time.
+              Open a spine to read why it is here.
+            </p>
+            <p className={`${styles.count} bit`}>
+              {library.length} on the shelf
+              {reading ? ` · reading ${reading}` : ""}
+            </p>
+          </header>
+
+          <Shelf />
+
+          <SiteFooter />
         </div>
-      </header>
-
-      <Shelf />
-
-      <SiteFooter />
+      </div>
 
       <div className={styles.footer}>
         <span />
