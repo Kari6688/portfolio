@@ -108,6 +108,22 @@
   min-height: 0;
 }
 
+/* ---------------------------------------------------------- sign-off */
+/*
+  The same two tracks the top of the page uses, so the sign-off's two
+  ends line up with the card grid's — left edge on the first card, right
+  edge on the last.
+*/
+.signoffRow {
+  display: grid;
+  grid-template-columns: minmax(10.625rem, 12.5rem) minmax(0, 1fr);
+  column-gap: clamp(1rem, 1.4vw, 1.3125rem);
+}
+
+.signoffRow > footer {
+  grid-column: 2;
+}
+
 /* ------------------------------------------------------------ footer */
 /*
   One thing lives down here now — the nav. The colophon is out for the
@@ -626,6 +642,15 @@
 
   /* The page scrolls from here down, so the rows take their height from
      the cards' own aspect ratios rather than splitting the window. */
+  /* One column here, so the sign-off spans it like everything else. */
+  .signoffRow {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .signoffRow > footer {
+    grid-column: 1;
+  }
+
   .cards {
     grid-column: 1 / -1;
     grid-template-rows: auto auto;

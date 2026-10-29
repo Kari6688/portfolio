@@ -210,7 +210,7 @@ export default function NavBar({ active }: { active?: NavKey }) {
                   aria-disabled="true"
                 >
                   {item.label}
-                  <span className={styles.soon}>Soon</span>
+                  <span className={styles.soon}>Coming soon</span>
                 </span>
               ) : (
                 <Link

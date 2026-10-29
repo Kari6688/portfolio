@@ -3,12 +3,8 @@ export const site = {
   role: ["Visual & interaction designer", "designing for craft, thinking for the business"],
   email: "karima.afghoul@gmail.com",
   headline: ["Designing with", "intention."],
-  /* Named under the tagline, so the work has a face on it before anyone
-     clicks. These are the three the site already shows: Super.com across
-     the case studies, Dynamite and LŌM on the brand page. */
-  clients: ["Super.com", "Dynamite", "LŌM"],
-  /* Shown in the footer, after the links. */
-  location: "Toronto · EST",
+  /* Under the tagline: where she is now, rather than a list of logos. */
+  now: "Currently designing at Super.com",
   links: [
     { label: "Linkedin", href: "https://www.linkedin.com/in/karima-afghoul/" },
     { label: "X", href: "https://x.com/" },

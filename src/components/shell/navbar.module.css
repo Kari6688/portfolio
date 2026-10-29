@@ -225,6 +225,19 @@ a.segActive:hover {
 }
 
 /* Named only where the menu is a stack and there is room for the word. */
+/* ------------------------------------------------------------ desktop */
+/*
+  No bar at the foot of a desktop window: the menu stands open in the
+  left margin instead, under the identity. The whole dock goes, veil and
+  all — the veil was there to keep the bar legible over the page running
+  under it, and there is no bar here to keep legible.
+*/
+@media (min-width: 1081px) {
+  .dock {
+    display: none;
+  }
+}
+
 /* --------------------------------------------------------- the veil */
 /*
   On a phone the page runs under the bar, so the foot of the screen gets

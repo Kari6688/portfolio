@@ -1,9 +1,18 @@
+import type { ReactNode } from "react";
 import Link from "next/link";
 import { site } from "@/data/site";
+import RailNav from "./RailNav";
 import Star from "./Star";
 import styles from "./shell.module.css";
 
-export default function Identity() {
+/**
+ * The name, what she does, and the menu under it.
+ *
+ * `children` lands between the strapline and the menu — the homepage puts
+ * its "currently designing at" line there, which belongs with the words
+ * about her rather than below a list of pages.
+ */
+export default function Identity({ children }: { children?: ReactNode }) {
   return (
     <div className={styles.identity}>
       <Link href="/" className={`${styles.wordmark} bit`}>
@@ -17,6 +26,12 @@ export default function Identity() {
           <span key={line}>{line}</span>
         ))}
       </p>
+
+      {children}
+
+      {/* The menu stands under the identity on a desktop. Below that it
+          is not drawn: the bar at the foot of the window is the nav. */}
+      <RailNav />
     </div>
   );
 }

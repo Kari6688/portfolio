@@ -406,34 +406,96 @@
   color: var(--ink);
 }
 
-/* Where she is, not somewhere to go. A hairline before it so it does not
-   read as a third link sitting quieter than the other two. */
-.signoffWhere {
-  padding-left: 1.25rem;
-  border-left: 1px solid var(--chip-line);
-  color: var(--muted-3);
-}
 
-/* ------------------------------------------------------------- clients */
+/* ----------------------------------------------------------------- now */
 /*
-  The three names the work is for, under the tagline. Credibility before
-  anyone clicks anything — and the separators are decoration, so they are
-  drawn rather than typed into the text.
+  Where she is, under the tagline that says what she does. Air above it,
+  or set tight it reads as a fourth line of the strapline rather than a
+  fact of its own.
 */
-.clients {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.375rem 0.5rem;
-  /* Air under the tagline: set tight against it the names read as a
-     fourth line of the strapline rather than a row of their own. */
+.now {
   margin-top: 0.9375rem;
-  /* And a weight that can be read. These are here to be recognised —
-     at --muted-3 they were the faintest thing on the page. */
   color: var(--muted);
 }
 
-.clients span + span::before {
-  content: "·";
-  padding-right: 0.5rem;
-  color: var(--chip-line);
+/* ------------------------------------------------------------ rail nav */
+/*
+  The menu, standing open under the identity. Not drawn at all below the
+  desktop breakpoint: there the bar at the foot of the window is the nav,
+  and a thumb is better served by it.
+*/
+.rail {
+  display: none;
+}
+
+@media (min-width: 1081px) {
+  .rail {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    /* The rows have no padding of their own any more — the underline has
+       to sit just under its word — so the column spaces them. */
+    gap: 0.5625rem;
+    margin-top: 1.5rem;
+    /* Clear of the identity's measure, so a long page name cannot push
+       the column wider than the margin it stands in. */
+    max-width: 12.5rem;
+  }
+
+  /*
+    Text, not chips. Each item is the site's own link — ink, with the
+    underline wiping in from the left on hover — so the menu reads as a
+    list of places rather than a strip of buttons, and the page you are
+    on is the one already wearing its underline.
+
+    The item takes its width from its own word rather than the column's:
+    the underline is drawn to the item's edges, so a full-width row would
+    run it the whole way across whatever the word was.
+  */
+  .railItem {
+    display: inline-block;
+  }
+
+  /* These two do want the column: the chip goes to the far end of its
+     row, and the shortcut's rule runs the width of the menu. */
+  .railSoon,
+  .railCmd {
+    display: flex;
+    align-items: baseline;
+    gap: 0.4375rem;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+    text-align: left;
+  }
+
+  /* Named, but not yet a place to go. */
+  .railSoon {
+    color: var(--muted-3);
+    cursor: default;
+    justify-content: space-between;
+  }
+
+  .railSoonTag {
+    padding: 0.1875rem 0.4375rem 0.125rem;
+    border: 1px solid var(--chip-line);
+    border-radius: 999px;
+    font-size: 0.6875rem;
+    color: var(--muted-3);
+  }
+
+  .railCmd {
+    margin-top: 0.3125rem;
+    padding-top: 0.8125rem;
+    border-top: 1px solid var(--chip-line);
+    color: var(--muted-3);
+    cursor: pointer;
+    transition: color var(--dur-fast) var(--ease-out);
+  }
+
+  .railCmd:hover,
+  .railCmd:focus-visible {
+    color: var(--ink);
+  }
 }
