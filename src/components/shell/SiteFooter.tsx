@@ -44,6 +44,24 @@ export default function SiteFooter() {
           cta="Copy email"
           copy={site.email}
         />
+        {/*
+          Named by what it does, as the email is: a resume link that says
+          "Download" has told you what the click costs.
+
+          It comes before the plain links rather than after them, which
+          is not a matter of taste. The badge is parked just past its
+          label, so on the last item of a row set against the right edge
+          it hung 62px off the page and gave the whole document a
+          sideways scroll. Ahead of them it has somewhere to sit.
+        */}
+        {resume ? (
+          <ContactLink
+            label="Resume"
+            href={resume.href}
+            cta="Download"
+            download
+          />
+        ) : null}
         {places.map((link) => (
           <a
             key={link.label}
@@ -55,11 +73,6 @@ export default function SiteFooter() {
             {link.label === "Linkedin" ? "LinkedIn" : link.label}
           </a>
         ))}
-        {resume ? (
-          <a className={styles.signoffLink} href={resume.href} download>
-            Resume
-          </a>
-        ) : null}
       </p>
     </footer>
   );
