@@ -63,8 +63,11 @@ export default function RailNav() {
           <Link
             key={item.label}
             href={item.href ?? "/"}
-            className={`${styles.railItem} bit ${
-              current(item.href) || onWork(item.href) ? styles.railItemOn : ""
+            /* The site's own link: ink, with the underline wiping in
+               from the left on hover. The page you are on wears it
+               already. */
+            className={`${styles.navItem} ${styles.railItem} bit ${
+              current(item.href) || onWork(item.href) ? styles.navItemActive : ""
             }`}
             aria-current={current(item.href) ? "page" : undefined}
             download={item.download || undefined}
