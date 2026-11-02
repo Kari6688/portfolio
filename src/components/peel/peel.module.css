@@ -97,8 +97,46 @@
   inset: 0;
   z-index: 1;
   pointer-events: none;
+  overflow: hidden;
   opacity: 0;
-  /* Painted from JS so the falloff stays anchored to the crease. */
+  /* Clipped from JS to the region the flap has vacated; the shadow itself
+     is the strip inside it. */
+}
+
+/*
+  A lighting strip.
+
+  All three of these used to be full-page boxes carrying a
+  `linear-gradient(45deg, …)` whose stops were recomputed in px and
+  rewritten every time the crease moved. That cannot survive a crease free
+  to turn — 45deg is baked into the gradient — and rewriting a background
+  re-parses it and repaints the layer besides.
+
+  A strip is a long thin box pinned to the crease midpoint and rotated to
+  the crease, with the gradient running across its width. The gradient is
+  written here, once, and a frame only moves and rotates the box. JS sets
+  left, top, width, height and transform; everything else lives below.
+*/
+.strip {
+  position: absolute;
+  transform-origin: 0 0;
+  pointer-events: none;
+}
+
+/*
+  The shadow the flap throws onto the page it has uncovered. Darkest
+  against the crease and gone within about 60px of it — a contact shadow,
+  so its reach is fixed rather than growing with the flap. The strip is
+  64px wide, which is where those px distances became these percentages.
+*/
+.castShadow .strip {
+  background: linear-gradient(
+    90deg,
+    rgba(22, 20, 30, 0.34) 0%,
+    rgba(22, 20, 30, 0.17) 16%,
+    rgba(22, 20, 30, 0.07) 41%,
+    rgba(22, 20, 30, 0) 100%
+  );
 }
 
 /* Pill + hint. Printed on the sheet, so they fade as the fold takes them. */
@@ -164,18 +202,43 @@
 
 /* Light falls off away from the crease — the flap curves away from the
    viewer, so it darkens towards its free edge. */
+/*
+  Light rakes off the crease and falls away towards the flap's free edge.
+  This strip is given the flap's own span, so the stops are the same
+  fractions of the paper they always were — only now they are written as
+  percentages of a box rather than px along a 45° axis.
+*/
 .flapShade {
-  position: absolute;
-  inset: 0;
-  /* Painted from JS, anchored to the crease. */
+  composes: strip;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.92) 0%,
+    rgba(247, 246, 243, 0.52) 14%,
+    rgba(214, 211, 205, 0.42) 48%,
+    rgba(179, 175, 169, 0.5) 82%,
+    rgba(151, 147, 142, 0.6) 100%
+  );
 }
 
-/* Specular band sitting on the crease itself. */
+/*
+  Specular band sitting on the crease itself.
+
+  Its width is capped in JS at 64px, so on anything but a very small fold
+  these stops are the old 7 / 26 / 64px as fractions of that cap. Below
+  the cap they were 7 / 20 / 38 percent of the flap, which lands within a
+  few percent of the same place — so one set of stops covers both, and
+  the gradient gets to be constant.
+*/
 .flapSheen {
-  position: absolute;
-  inset: 0;
+  composes: strip;
   mix-blend-mode: screen;
-  /* Painted from JS, anchored to the crease. */
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.8) 14%,
+    rgba(255, 255, 255, 0.1) 46%,
+    rgba(255, 255, 255, 0) 100%
+  );
 }
 
 /* Ink bleeding faintly through the paper from the printed side. */

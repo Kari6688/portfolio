@@ -14,11 +14,13 @@ import { useDialKit, type TransitionConfig } from "dialkit";
 import Pill from "@/components/ui/Pill";
 import CursorFollow from "@/components/ui/CursorFollow";
 import {
-  creaseGradientOffset,
-  creaseK,
+  constrainCorner,
+  cornerAt,
   peelFrame,
+  COMMIT_AREA,
   HOVER_FOLD,
   RESTING_FOLD,
+  type Pt,
 } from "./geometry";
 import styles from "./peel.module.css";
 
@@ -35,7 +37,6 @@ type Props = {
   handleLabel: string;
 };
 
-const COMMIT_RATIO = 0.42;
 /*
   Past this, the gesture was a drag and the click it ends with is not a
   click. A press on the corner commits the turn outright — that is the
@@ -124,15 +125,29 @@ export default function PeelStage({
   const shadowRef = useRef<HTMLDivElement>(null);
   const cornerRef = useRef<HTMLDivElement>(null);
   const underRef = useRef<HTMLDivElement>(null);
+  const shadowStripRef = useRef<HTMLDivElement>(null);
   const shadeRef = useRef<HTMLDivElement>(null);
   const sheenRef = useRef<HTMLDivElement>(null);
 
-  const fold = useMotionValue(RESTING_FOLD);
+  /*
+    The lifted corner, as a point.
+
+    This used to be a single scalar — the fold distance down the diagonal —
+    which held the crease at 45° however you dragged. Two values let the
+    corner go where the pointer actually is, and the crease angle falls out
+    of where that is. Rest, hover and the committed turn still travel the
+    diagonal, so everything that is not a drag is unchanged; `cornerAt` is
+    the mapping from the old scalar to a point on it.
+  */
+  const start = cornerAt(0, RESTING_FOLD);
+  const foldX = useMotionValue(start.x);
+  const foldY = useMotionValue(start.y);
   /* Springs on the same config as the fold, so reaching for the corner is
      one gesture rather than two things happening at once. */
   const scaleMV = useMotionValue(1);
   const scaleRunRef = useRef<AnimationPlaybackControls | null>(null);
   const runRef = useRef<AnimationPlaybackControls | null>(null);
+  const runYRef = useRef<AnimationPlaybackControls | null>(null);
   const sizeRef = useRef({ w: 0, h: 0 });
   const draggingRef = useRef(false);
   /* The pointer position waiting to be read, and the frame that will read
@@ -142,18 +157,22 @@ export default function PeelStage({
   /* Where the press started, and how far it has been from there since. */
   const pressRef = useRef({ x: 0, y: 0, moved: 0 });
   const committedRef = useRef(false);
-  const lastPaintedRef = useRef(-1);
+  const lastPaintedRef = useRef({ x: NaN, y: NaN });
   /*
-    The crease anchors the three gradients are measured from, as last
-    written. Every one of them is a soft falloff over hundreds of pixels,
-    so a sub-pixel move in the anchor is invisible — but writing the
-    background re-parses the gradient and repaints the flap, which is not.
-    Rounding to 2px and skipping the write when nothing changed takes those
-    three repaints out of roughly half the frames of a turn, and out of
-    almost every frame of a slow drag, which is where a finger is actually
-    waiting on them.
+    The three gradients used to be painted onto full-page boxes as
+    `linear-gradient(45deg, …)` with the stops in px, recomputed and
+    rewritten whenever the crease moved — and writing a background
+    re-parses the gradient and repaints the layer. There was a whole
+    rounding dance here to skip those writes on frames where the anchor had
+    barely moved.
+
+    None of it is needed now. Each one is a strip: a long thin box pinned
+    to the crease midpoint and rotated to the crease, carrying a gradient
+    that runs across its width. The gradient itself is written once, in
+    CSS, and never changes — a frame only moves and rotates the box, which
+    is the cheap kind of change. It also had to become a strip: a gradient
+    fixed at 45° cannot follow a crease that is free to turn.
   */
-  const lastGradRef = useRef({ a: NaN, span: NaN });
   const lastShadowOpacityRef = useRef(-1);
   const lastSheetBlurRef = useRef(-1);
   const lastUnderBlurRef = useRef(-1);
@@ -188,6 +207,17 @@ export default function PeelStage({
     spring: { type: "spring", visualDuration: 0.3, bounce: 0.08 },
     /* The page swells a little as you reach for the corner. 1 is off. */
     hoverScale: [1, 1, 1.08, 0.002],
+    /*
+      How much the sheet behaves like paper while it is being dragged.
+
+      At 1 the lifted corner cannot get further from the hinge than the
+      page reaches, so pulling it somewhere paper cannot go slides it back
+      onto what the sheet allows. At 0 it goes wherever the pointer does,
+      which is what this component did before the crease could turn — and
+      is worth a moment with the dial, because stretching is most of what
+      the old fold was doing whenever you dragged away from the diagonal.
+    */
+    paperHinge: [1, 0, 1, 0.01],
     /* The flap's cast shadow, in pixels. Held constant through a turn —
        see the note in paint() — so this is the radius itself, not a base
        that the lift multiplies. */
@@ -230,13 +260,36 @@ export default function PeelStage({
   tuning.current = dials;
 
   /* ------------------------------------------------------------- paint */
-  const paint = useCallback((t: number) => {
+  /*
+    Pins a lighting strip to the crease: a long box whose top-left sits on
+    the crease midpoint, turned to the crease, so the gradient across its
+    width runs out from the fold. The length is the page's own diagonal
+    doubled, which is more than enough to overrun both ends of any crease
+    the sheet can hold, and it is centred on the midpoint so it does.
+  */
+  const placeStrip = (
+    node: HTMLDivElement | null,
+    M: Pt,
+    angle: number,
+    width: number,
+    len: number,
+  ) => {
+    if (!node) return;
+    node.style.left = `${M.x}px`;
+    node.style.top = `${M.y}px`;
+    node.style.width = `${Math.max(1, width)}px`;
+    node.style.height = `${len}px`;
+    node.style.transform = `rotate(${angle}rad) translateY(${-len / 2}px)`;
+  };
+
+  const paint = useCallback((p: Pt) => {
     const { w, h } = sizeRef.current;
     if (!w || !h) return;
-    if (Math.abs(t - lastPaintedRef.current) < 0.25) return;
-    lastPaintedRef.current = t;
+    const last = lastPaintedRef.current;
+    if (Math.abs(p.x - last.x) < 0.25 && Math.abs(p.y - last.y) < 0.25) return;
+    lastPaintedRef.current = { x: p.x, y: p.y };
 
-    const f = peelFrame(w, h, t);
+    const f = peelFrame(w, h, p);
 
     if (sheetRef.current) sheetRef.current.style.clipPath = f.staticClip;
     if (flapRef.current) flapRef.current.style.clipPath = f.flapClip;
@@ -252,6 +305,7 @@ export default function PeelStage({
       sheetRef.current.style.transform = scale === 1 ? "" : `scale(${scale})`;
     }
     if (flapWrapRef.current) {
+      flapWrapRef.current.style.visibility = f.lifted ? "" : "hidden";
       flapWrapRef.current.style.transform =
         scale === 1 ? f.flapTransform : `scale(${scale}) ${f.flapTransform}`;
       /*
@@ -270,50 +324,42 @@ export default function PeelStage({
         `drop-shadow(${-10 - lift * 26}px ${10 + lift * 20}px ${tuning.current.shadowBlur}px rgba(30,28,38,${0.16 + lift * 0.12}))` +
         ` drop-shadow(-2px 2px 3px rgba(30,28,38,0.12))`;
     }
-    /*
-      Every gradient on the fold is measured along the same 45° axis the
-      crease lies on, so lighting stays welded to the fold instead of to the
-      viewport. `a` is where the crease falls on that axis and `b` is the
-      sheet's free corner, so `span` is the width of the flap itself.
-    */
-    const k = creaseK(w, t);
-    const aRaw = creaseGradientOffset(h, k);
-    const bEdge = creaseGradientOffset(h, w);
-    /* Snapped, so the comparison below has something stable to compare. */
-    const a = Math.round(aRaw / 2) * 2;
-    const span = Math.max(1, Math.round((bEdge - aRaw) / 2) * 2);
-    const gradMoved =
-      a !== lastGradRef.current.a || span !== lastGradRef.current.span;
-    if (gradMoved) lastGradRef.current = { a, span };
+
+    /* Long enough to overrun the crease at any angle the sheet allows. */
+    const stripLen = (w + h) * 2;
 
     if (shadowRef.current) {
       shadowRef.current.style.clipPath = f.flapClip;
+      shadowRef.current.style.visibility = f.lifted ? "" : "hidden";
       /* Saturates a fifth of the way in and then never changes again. */
       const shadowOpacity = Math.min(1, f.progress * 5);
       if (shadowOpacity !== lastShadowOpacityRef.current) {
         lastShadowOpacityRef.current = shadowOpacity;
         shadowRef.current.style.opacity = String(shadowOpacity);
       }
+      /* Falls away from the crease over a fixed distance, as before: this
+         is a contact shadow, so it does not grow with the flap. */
+      placeStrip(shadowStripRef.current, f.creaseMid, f.normalAngle, 64, stripLen);
     }
 
-    if (gradMoved && shadowRef.current) {
-      shadowRef.current.style.background = `linear-gradient(45deg,
-        rgba(22,20,30,0) ${a - 3}px,
-        rgba(22,20,30,0.34) ${a + 1}px,
-        rgba(22,20,30,0.17) ${a + 10}px,
-        rgba(22,20,30,0.07) ${a + 26}px,
-        rgba(22,20,30,0) ${a + 62}px)`;
-    }
+    /*
+      Light rakes off the crease and falls away towards the free tip, so
+      the shade spans exactly as far as the paper does. Inside the flap,
+      which is mirrored by its parent — the crease is the mirror line, so
+      a strip pinned to it lands on the crease either way, and the width
+      runs out across the paper.
+    */
+    placeStrip(shadeRef.current, f.creaseMid, f.normalAngle, f.flapSpan, stripLen);
 
-    if (gradMoved && shadeRef.current) {
-      // Light rakes off the crease and falls away towards the free tip.
-      shadeRef.current.style.background = `linear-gradient(45deg,
-        rgba(255,255,255,0.92) ${a}px,
-        rgba(247,246,243,0.52) ${a + span * 0.14}px,
-        rgba(214,211,205,0.42) ${a + span * 0.48}px,
-        rgba(179,175,169,0.5) ${a + span * 0.82}px,
-        rgba(151,147,142,0.6) ${bEdge}px)`;
-    }
+    /* The specular band sits on the crease itself and is capped, so it
+       stays a band rather than widening into the shade behind it. */
+    placeStrip(
+      sheenRef.current,
+      f.creaseMid,
+      f.normalAngle,
+      Math.min(64, f.flapSpan * 0.38),
+      stripLen,
+    );
 
     /*
       Depth of field, tied to the same progress as the geometry: the sheet
@@ -345,17 +391,6 @@ export default function PeelStage({
         underRef.current.style.filter = `blur(${underBlur.toFixed(2)}px)`;
       }
     }
-
-    if (gradMoved && sheenRef.current) {
-      const w1 = Math.min(7, span * 0.07);
-      const w2 = Math.min(26, span * 0.2);
-      const w3 = Math.min(64, span * 0.38);
-      sheenRef.current.style.background = `linear-gradient(45deg,
-        rgba(255,255,255,0) ${a - 2}px,
-        rgba(255,255,255,0.8) ${a + w1}px,
-        rgba(255,255,255,0.1) ${a + w2}px,
-        rgba(255,255,255,0) ${a + w3}px)`;
-    }
     // scaleMV is a stable motion value; named so the dependency rule holds.
   }, [scaleMV]);
 
@@ -375,31 +410,46 @@ export default function PeelStage({
     if (!el) return;
 
     const measure = () => {
+      const prev = sizeRef.current.w;
       sizeRef.current = { w: el.clientWidth, h: el.clientHeight };
-      lastPaintedRef.current = -1;
-      paint(fold.get());
+      /*
+        The corner is a point in page coordinates, so a resize moves it:
+        at rest it hangs off the right edge, and that edge has just moved.
+        Carrying it across keeps the dog-ear in the corner instead of
+        leaving it stranded where the corner used to be.
+      */
+      if (prev && !draggingRef.current && !committedRef.current) {
+        foldX.set(foldX.get() + (sizeRef.current.w - prev));
+      }
+      lastPaintedRef.current = { x: NaN, y: NaN };
+      paint({ x: foldX.get(), y: foldY.get() });
     };
 
     measure();
     const ro = new ResizeObserver(measure);
     ro.observe(el);
     return () => ro.disconnect();
-  }, [fold, paint]);
+  }, [foldX, foldY, paint]);
 
   useEffect(() => {
-    const unsub = fold.on("change", paint);
-    return () => unsub();
-  }, [fold, paint]);
+    const repaint = () => paint({ x: foldX.get(), y: foldY.get() });
+    const a = foldX.on("change", repaint);
+    const b = foldY.on("change", repaint);
+    return () => {
+      a();
+      b();
+    };
+  }, [foldX, foldY, paint]);
 
-  /* paint() dedupes on the fold value, so a frame where only the scale
-     moved would be dropped — clear the guard before asking for it. */
+  /* paint() dedupes on the corner position, so a frame where only the
+     scale moved would be dropped — clear the guard before asking for it. */
   useEffect(() => {
     const unsub = scaleMV.on("change", () => {
-      lastPaintedRef.current = -1;
-      paint(fold.get());
+      lastPaintedRef.current = { x: NaN, y: NaN };
+      paint({ x: foldX.get(), y: foldY.get() });
     });
     return () => unsub();
-  }, [scaleMV, fold, paint]);
+  }, [scaleMV, foldX, foldY, paint]);
 
   /*
     Arriving from a turn: the sheet starts as soft as the preview that was
@@ -494,19 +544,34 @@ export default function PeelStage({
      for the next hover to read it. */
   useEffect(() => {
     if (draggingRef.current || committedRef.current || reduced) return;
-    fold.set(dials.corner.resting);
-  }, [dials.corner.resting, fold, reduced]);
+    const p = cornerAt(sizeRef.current.w, dials.corner.resting);
+    foldX.set(p.x);
+    foldY.set(p.y);
+  }, [dials.corner.resting, foldX, foldY, reduced]);
 
   const stop = () => {
     runRef.current?.stop();
+    runYRef.current?.stop();
     runRef.current = null;
+    runYRef.current = null;
   };
 
-  /* One spring for the corner, straight off the dial. */
-  const springTo = (target: number) => {
+  /*
+    One spring for the corner, straight off the dial — run on both axes
+    with the same config, so they are one movement rather than two that
+    happen to overlap.
+  */
+  const springTo = (target: Pt) => {
     stop();
-    runRef.current = animate(fold, target, toTransition(tuning.current.spring));
+    const t = toTransition(tuning.current.spring);
+    runRef.current = animate(foldX, target.x, t);
+    runYRef.current = animate(foldY, target.y, t);
   };
+
+  /* Where the corner rests and where it lifts to, both still on the
+     diagonal the old scalar described. */
+  const restPoint = () => cornerAt(sizeRef.current.w, tuning.current.corner.resting);
+  const hoverPoint = () => cornerAt(sizeRef.current.w, tuning.current.corner.hover);
 
   const scaleTo = (target: number) => {
     scaleRunRef.current?.stop();
@@ -533,9 +598,18 @@ export default function PeelStage({
       the sheet is entirely off-screen and the destination — already painted
       underneath this whole time — is what you are looking at when the route
       actually changes, so the swap has nothing left to show.
+
+      The turn still runs down the diagonal to the same place it always
+      did, and it is the one path the hinge is not allowed to shorten. A
+      drag is held to what paper can do because a hand is doing it; this
+      is the page leaving, and by the time it would strain the crease has
+      already left the sheet.
     */
-    const run = animate(fold, w + h, toTransition(tuning.current.turn));
+    const target = cornerAt(w, w + h);
+    const t = toTransition(tuning.current.turn);
+    const run = animate(foldX, target.x, t);
     runRef.current = run;
+    runYRef.current = animate(foldY, target.y, t);
     void run.then(() => {
       // The page under the fold has been soft this whole time; tell the
       // destination to pick that up and resolve into focus on arrival.
@@ -546,17 +620,29 @@ export default function PeelStage({
       }
       router.push(href);
     });
-  }, [fold, href, reduced, router]);
+  }, [foldX, foldY, href, reduced, router]);
 
   /* -------------------------------------------------------- pointer UX */
-  const foldFromEvent = (clientX: number, clientY: number) => {
+  /*
+    The corner goes where the pointer is, and that is the whole change.
+    It used to be projected onto the page diagonal and collapsed to one
+    number, which is why the crease could only ever be 45°.
+
+    Constrained on the way out: the sheet is still attached down its left
+    edge, so there are places the pointer can reach that the corner of a
+    piece of paper cannot.
+  */
+  const cornerFromEvent = (clientX: number, clientY: number): Pt => {
     const el = stageRef.current;
-    if (!el) return RESTING_FOLD;
+    const { w, h } = sizeRef.current;
+    if (!el) return cornerAt(w, RESTING_FOLD);
     const r = el.getBoundingClientRect();
-    const x = clientX - r.left;
-    const y = clientY - r.top;
-    // Distance the corner has been pulled along the page diagonal.
-    return Math.max(RESTING_FOLD * 0.35, r.width - x + y);
+    return constrainCorner(
+      w,
+      h,
+      { x: clientX - r.left, y: clientY - r.top },
+      tuning.current.paperHinge,
+    );
   };
 
   const onPointerDown = (e: React.PointerEvent<HTMLButtonElement>) => {
@@ -565,7 +651,9 @@ export default function PeelStage({
     draggingRef.current = true;
     pressRef.current = { x: e.clientX, y: e.clientY, moved: 0 };
     stop();
-    fold.set(foldFromEvent(e.clientX, e.clientY));
+    const p = cornerFromEvent(e.clientX, e.clientY);
+    foldX.set(p.x);
+    foldY.set(p.y);
   };
 
   /*
@@ -593,8 +681,11 @@ export default function PeelStage({
     if (moveRafRef.current) return;
     moveRafRef.current = requestAnimationFrame(() => {
       moveRafRef.current = 0;
-      const p = pendingMoveRef.current;
-      if (p && draggingRef.current) fold.set(foldFromEvent(p.x, p.y));
+      const m = pendingMoveRef.current;
+      if (!m || !draggingRef.current) return;
+      const p = cornerFromEvent(m.x, m.y);
+      foldX.set(p.x);
+      foldY.set(p.y);
     });
   };
 
@@ -608,8 +699,12 @@ export default function PeelStage({
     if (moveRafRef.current) {
       cancelAnimationFrame(moveRafRef.current);
       moveRafRef.current = 0;
-      const p = pendingMoveRef.current;
-      if (p) fold.set(foldFromEvent(p.x, p.y));
+      const m = pendingMoveRef.current;
+      if (m) {
+        const p = cornerFromEvent(m.x, m.y);
+        foldX.set(p.x);
+        foldY.set(p.y);
+      }
     }
     pendingMoveRef.current = null;
     draggingRef.current = false;
@@ -617,8 +712,14 @@ export default function PeelStage({
       e.currentTarget.releasePointerCapture(e.pointerId);
     }
     const { w, h } = sizeRef.current;
-    if (fold.get() > (w + h) * COMMIT_RATIO) commit();
-    else springTo(dials.corner.resting);
+    /*
+      Judged on how much paper has gone over, not on how far the corner
+      travelled or in which direction. One peelFrame on release is nothing
+      next to the sixty a second a drag has just been asking for.
+    */
+    const over = peelFrame(w, h, { x: foldX.get(), y: foldY.get() }).folded;
+    if (over > COMMIT_AREA) commit();
+    else springTo(restPoint());
   };
 
   const onEnter = () => {
@@ -626,13 +727,13 @@ export default function PeelStage({
     // warm the destination while the corner is being considered
     router.prefetch(href);
     if (draggingRef.current || reduced) return;
-    springTo(dials.corner.hover);
+    springTo(hoverPoint());
     scaleTo(dials.hoverScale);
   };
 
   const onLeave = () => {
     if (draggingRef.current || committedRef.current || reduced) return;
-    springTo(dials.corner.resting);
+    springTo(restPoint());
     scaleTo(1);
   };
 
@@ -648,7 +749,9 @@ export default function PeelStage({
         {under}
       </div>
 
-      <div className={styles.castShadow} ref={shadowRef} />
+      <div className={styles.castShadow} ref={shadowRef}>
+        <div className={styles.strip} ref={shadowStripRef} />
+      </div>
 
       <div className={styles.sheet} ref={sheetRef}>
         {children}
