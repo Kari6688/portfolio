@@ -20,7 +20,18 @@
 .band {
   position: relative;
   flex: none;
-  height: clamp(15rem, 26vw, 21rem);
+  /*
+    Deep in proportion to its own width, not to the window's.
+
+    Everything in the pile is now placed and sized as a percentage of
+    this box, so its depth has to come from the same place or the
+    proportions drift: a viewport-derived height left 37px of nothing
+    under the cards at 1120 and let them hang 6px past it at 1920. One
+    ratio holds the arrangement at every width.
+  */
+  aspect-ratio: 2.5;
+  height: auto;
+  min-height: 15rem;
   margin-top: clamp(1.5rem, 4vh, 3rem);
   /* Room for the outermost card's own width, since x is its left edge. */
   margin-right: clamp(2rem, 12vw, 11rem);
@@ -339,9 +350,13 @@
     grid-row: 1;
     /* Level with the head, not under it. */
     margin-top: 0;
-    /* And only as tall as the pile needs: at 26vw the cards were using
-       272 of its 336 pixels and the rest was white. */
-    height: clamp(15rem, 21vw, 18.5rem);
+    /* Depth comes from the ratio in the base rule; only the margins
+       change once the band sits beside the identity rather than under
+       it. */
+    /* The lowest cards hang a little past the band — they are a pile, not
+       a row — so this is the air between the bottom of that and the
+       heading, rather than letting the two meet on a narrow display. */
+    margin-bottom: clamp(1rem, 2.5vw, 2.25rem);
     /* The band gave up the width of the left column when it moved
        beside the head, and the cards — placed in percentages of it —
        closed up on each other: the workshop photo came down on the

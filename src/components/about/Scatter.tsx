@@ -16,7 +16,14 @@ export type ScatterItem = {
   y: number;
   /** Tilt, in degrees — nothing in a pile is square to the page. */
   tilt: number;
-  /** Width in rem at the laptop size; the band scales it from there. */
+  /**
+   * Width, as a percentage of the band — the same unit x and y are in.
+   *
+   * This was a rem measurement said to scale with the band, and it did
+   * not: the root font-size bottoms out at 16px below 1512px wide, so on
+   * a narrower display the band kept shrinking while the cards stayed
+   * the size they were and the pile closed up on itself.
+   */
   w: number;
   node: ReactNode;
 };
@@ -217,7 +224,7 @@ export default function Scatter({ items }: { items: ScatterItem[] }) {
             style={{
               left: `${item.x}%`,
               top: `${item.y}%`,
-              width: `${item.w}rem`,
+              width: `${item.w}%`,
               ["--tilt" as string]: `${item.tilt}deg`,
               ["--d" as string]: String(depth),
               zIndex: deck ? items.length - depth : undefined,
