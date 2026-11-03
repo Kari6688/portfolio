@@ -72,10 +72,10 @@ const ITEMS: ScatterItem[] = [
       than the left-hand end, where it read as the start of a queue.
     */
     id: "portrait",
-    x: 43,
-    y: 8,
-    tilt: -3,
-    w: 10,
+    x: 35,
+    y: 30,
+    tilt: -1,
+    w: 16.9,
     node: (
       <Photo
         src="/img/about/portrait.jpg"
@@ -86,10 +86,10 @@ const ITEMS: ScatterItem[] = [
   },
   {
     id: "run",
-    x: 12,
-    y: 2,
-    tilt: -5,
-    w: 9.5,
+    x: 14,
+    y: 22,
+    tilt: -4,
+    w: 15.8,
     node: (
       <Photo
         src="/img/about/half-marathon.jpg"
@@ -101,10 +101,10 @@ const ITEMS: ScatterItem[] = [
   },
   {
     id: "kyoto",
-    x: 25,
-    y: 16,
+    x: 27,
+    y: 0,
     tilt: 3,
-    w: 12,
+    w: 19.8,
     node: (
       <Photo
         src="/img/about/tenryuji.jpg"
@@ -116,12 +116,12 @@ const ITEMS: ScatterItem[] = [
   },
   {
     id: "matcha",
-    x: 54,
-    y: 20,
-    tilt: -3,
+    x: 48,
+    y: 4,
+    tilt: 4,
     /* The smallest thing in the pile: a mark rather than a picture, and
        it has nothing in it that needs the room. */
-    w: 6.75,
+    w: 11.5,
     node: (
       <Soon
         src="/img/about/matcha.jpg"
@@ -136,9 +136,9 @@ const ITEMS: ScatterItem[] = [
   {
     id: "museum",
     x: 0,
-    y: 12,
-    tilt: -3,
-    w: 9.5,
+    y: 11,
+    tilt: -8,
+    w: 15.8,
     node: (
       <Photo
         src="/img/about/museum.jpg"
@@ -148,12 +148,23 @@ const ITEMS: ScatterItem[] = [
       />
     ),
   },
+  /*
+    Square to the page: a pile of books is the one thing here that should
+    not look tipped over.
+
+    It sits ahead of the photographs again, so they lie in front of it the
+    way the rest of the pile overlaps. That was moved to the end once, to
+    stop the workshop photo covering the count — the fix now is depth
+    rather than order: the card hangs low enough that its label clears the
+    foot of every photograph around it.
+  */
+  { id: "books", x: 57, y: 38, tilt: 0, w: 16.9, node: <BookStack /> },
   {
     id: "speaker",
-    x: 75,
+    x: 72,
     y: 1,
-    tilt: -3,
-    w: 9.5,
+    tilt: 3,
+    w: 15.8,
     node: (
       <Photo
         src="/img/about/speaker.jpg"
@@ -165,10 +176,10 @@ const ITEMS: ScatterItem[] = [
   },
   {
     id: "gallery",
-    x: 85,
-    y: 13,
-    tilt: 5,
-    w: 10,
+    x: 80,
+    y: 27,
+    tilt: 6,
+    w: 16.9,
     node: (
       <Photo
         src="/img/about/gallery.jpg"
@@ -178,21 +189,6 @@ const ITEMS: ScatterItem[] = [
       />
     ),
   },
-  /*
-    Square to the page: a pile of books is the one thing here that should
-    not look tipped over.
-
-    Last in the list, which on this page is the top of the heap — nothing
-    sets a z-index, so the order here is the order they are drawn in. The
-    pile is as tall as the shelf is long, and the shelf went from twelve
-    books to six; the card got shorter, its label came up with it, and
-    the count ended up behind the workshop photo. It is the only card
-    here with something to read on it, so it is the one that goes on top
-    — and it sits lower in the band than the photographs it stands
-    between, so its label hangs clear of their feet rather than printing
-    over one of them.
-  */
-  { id: "books", x: 62.5, y: 27, tilt: 0, w: 10.5, node: <BookStack /> },
 ];
 
 /**
