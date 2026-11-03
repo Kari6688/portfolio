@@ -14,10 +14,15 @@
   display type up here now: the serif, sentence case, and large enough to
   be read as a name before it is read as a link.
 */
+/*
+  Mark above, name under it — the two stacked rather than set on one line.
+  Still one link, so either half takes you home.
+*/
 .wordmark {
   display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.9375rem;
   font-family: var(--font-display);
   font-weight: 400;
   /*
@@ -26,13 +31,13 @@
     this twice, which is how the name came to be 39px on a 1920 display
     inside a 237px column.
 
-    1.6875rem is the largest that fits. The name is 6em of text plus a
-    1em mark and a half-rem gap, call it 12.3rem all told, and the
-    narrowest column it has to live in is About's, which is capped at
-    13rem. Going up to 1.75rem leaves a quarter of a rem spare, which is
-    not enough to survive a fallback face on a slow font load.
+    2rem is the largest that fits. The name is a shade under 6em of text
+    and it now has the column to itself — the mark used to sit on the
+    same line and take an em of it, plus the gap — so 12rem against the
+    13rem that About's column is capped at, with a rem to spare for a
+    fallback face on a slow font load.
   */
-  font-size: 1.6875rem;
+  font-size: 2rem;
   line-height: 1.05;
   letter-spacing: -0.015em;
   text-transform: none;
@@ -66,9 +71,9 @@
 */
 .wordmarkStar svg {
   display: block;
-  /* About the cap height of the name beside it. 1.5em towered over the
-     wordmark and made the line about the mark; at 1em the two read as one
-     lockup, which is still more than twice what 6px was. */
+  /* About the cap height of the name under it. Stacked rather than set
+     beside it, the mark is no longer competing with the name along a
+     line, so it can sit at the full em without taking the eye first. */
   width: 1em;
   height: 1em;
 }
