@@ -26,7 +26,7 @@ export default function HomeSurface() {
               {/* Where she is now, under the tagline that says what she
                   does. One line of fact beats a row of logos — and it
                   belongs with the words about her, above the menu. */}
-              <p className={`${shell.now} bit`}>{site.now}</p>
+              <p className={shell.now}>{site.now}</p>
             </Identity>
           </div>
         </div>

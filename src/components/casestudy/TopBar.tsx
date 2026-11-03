@@ -51,7 +51,10 @@ export default function TopBar() {
   return (
     <header className={`${styles.topBar} ${hidden ? styles.topBarHidden : ""}`}>
       <div className={styles.topBarInner}>
-        <Link href="/" className={`${styles.topWordmark} bit bit-14`}>
+        {/* The name, in the display face as it is everywhere else. The
+            links beside it stay labels; it is the only thing in this bar
+            that is a name rather than a destination. */}
+        <Link href="/" className={styles.topWordmark}>
           <Star size={7} />
           {site.name}
         </Link>

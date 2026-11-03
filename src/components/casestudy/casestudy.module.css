@@ -162,7 +162,28 @@
   display: inline-flex;
   align-items: center;
   gap: 0.4375rem;
+  /* Set as the identity in the margin is — the display face, sentence
+     case — only at the size a utility bar can carry. */
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 1.0625rem;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  text-transform: none;
+  white-space: nowrap;
   color: var(--ink);
+}
+
+/*
+  The mark, tied to the name beside it rather than left at the 7px the
+  component is asked for. That number was chosen against a 14px label;
+  against a 17px serif it is two fifths of the cap height and reads as a
+  speck, which is the same trap the identity's own mark fell into.
+*/
+.topWordmark svg {
+  display: block;
+  width: 0.8em;
+  height: 0.8em;
 }
 
 .topNav {
