@@ -200,12 +200,24 @@ a.segActive:hover {
   height: 1.125rem;
   margin-inline: 0.375rem;
   background: var(--chip-line);
+  /* Divides the pages from the shortcut, which is hidden — so there is
+     nothing on the far side of it to divide. */
+  display: none;
 }
 
-/* The shortcut names itself — it is the one item on the bar that is a
-   key to press rather than a place to go. */
+/*
+  Hidden for now, not removed.
+
+  The shortcut names itself — it is the one item on the bar that is a key
+  to press rather than a place to go — but the side menu stopped
+  advertising it when it was set from the design, and a bar that still
+  does is the odd one out. The key itself is untouched: ⌘K opens the
+  command menu from anywhere, it simply says so nowhere.
+
+  Take this line out, and the one on .sep below it, to have it back.
+*/
 .cmd {
-  display: inline-flex;
+  display: none;
   align-items: center;
   justify-content: center;
   height: 2rem;
