@@ -193,6 +193,19 @@
   margin-right: auto;
 }
 
+/*
+  Hidden for now, not removed — the same as the row at the foot of the
+  bar on a phone, and for the same reason: nothing else on the site
+  advertises the shortcut any more. Delete this rule to have it back.
+
+  The phone rule further down stays. It hides this for a different
+  reason — there is no keyboard there to press — so it has to survive
+  this one being taken out.
+*/
+.topCmd {
+  display: none;
+}
+
 .topNavItem {
   position: relative;
   color: var(--ink);
