@@ -15,13 +15,19 @@ import styles from "./shell.module.css";
 export default function Identity({ children }: { children?: ReactNode }) {
   return (
     <div className={styles.identity}>
-      <Link href="/" className={`${styles.wordmark} bit`}>
+      {/* The name is the one piece of display type in the margin, so it
+          is set in the display face rather than in the label treatment
+          every other small thing here wears. */}
+      <Link href="/" className={styles.wordmark}>
         <span className={styles.wordmarkStar}>
           <Star />
         </span>
         {site.name}
       </Link>
-      <p className={`${styles.role} bit`}>
+      {/* What she does, then the longer line about it: the same two tiers
+          the name's own hierarchy implies, the first in ink and the rest
+          stepped back. */}
+      <p className={styles.role}>
         {site.role.map((line) => (
           <span key={line}>{line}</span>
         ))}

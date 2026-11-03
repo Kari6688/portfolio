@@ -5,14 +5,50 @@
   gap: 0.875rem;
 }
 
+/*
+  The name, set in the display face.
+
+  It used to wear the same label treatment as everything else in this
+  margin — the condensed face, in caps, at 19px — which made the person's
+  name the same kind of thing as the word RESUME. It is the one piece of
+  display type up here now: the serif, sentence case, and large enough to
+  be read as a name before it is read as a link.
+*/
+/*
+  Mark above, name under it — the two stacked rather than set on one line.
+  Still one link, so either half takes you home.
+*/
 .wordmark {
   display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  /* The name and the line under it are the only type in this margin now
-     that the nav has moved to the foot of the page, so they take the room
-     the nav left rather than staying at the size they were squeezed to. */
-  font-size: clamp(1.1875rem, 1.25vw, 1.5rem);
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.9375rem;
+  font-family: var(--font-display);
+  font-weight: 400;
+  /*
+    A plain rem, not a clamp against vw. The root font-size already grows
+    with the display — see globals.css — so a vw term on top of it scales
+    this twice, which is how the name came to be 39px on a 1920 display
+    inside a 237px column.
+
+    2rem is the largest that fits. The name is a shade under 6em of text
+    and it now has the column to itself — the mark used to sit on the
+    same line and take an em of it, plus the gap — so 12rem against the
+    13rem that About's column is capped at, with a rem to spare for a
+    fallback face on a slow font load.
+  */
+  font-size: 2rem;
+  line-height: 1.05;
+  letter-spacing: -0.015em;
+  text-transform: none;
+  /*
+    No text-wrap: balance here. The name is a bare text node beside the
+    mark, so it is an anonymous flex item, and the balancer split "Karima
+    Afghoul" across two lines in a column it fitted on one — balancing
+    two words means one word each. nowrap says what is actually wanted:
+    the name is a name, and it stays on its line.
+  */
+  white-space: nowrap;
 }
 
 .wordmarkStar {
@@ -29,15 +65,15 @@
   Sized here rather than through the component's `size` prop, and in em
   rather than px: the prop writes width and height attributes, which CSS
   overrides, and em ties the mark to the wordmark's own type so it grows
-  with the display like everything else. The other two Stars on the site
-  (the command menu, the case study top bar) are set small on purpose and
-  keep their own sizes.
+  with the display like everything else. The case study's top bar now
+  does the same against its own smaller name; the command menu's Star is
+  set small on purpose and keeps its own size.
 */
 .wordmarkStar svg {
   display: block;
-  /* About the cap height of the name beside it. 1.5em towered over the
-     wordmark and made the line about the mark; at 1em the two read as one
-     lockup, which is still more than twice what 6px was. */
+  /* About the cap height of the name under it. Stacked rather than set
+     beside it, the mark is no longer competing with the name along a
+     line, so it can sit at the full em without taking the eye first. */
   width: 1em;
   height: 1em;
 }
@@ -46,17 +82,33 @@
   transform: rotate(180deg) scale(1.15);
 }
 
+/*
+  What she does, under the name. Sentence case in the body face, not caps
+  in the label face: it is a sentence about a person, and set in caps it
+  read as a category heading for whatever came after it.
+*/
 .role {
   /* In rem: this is a measure for the strapline, so it has to widen with
      the type or the line count climbs on a large display. */
   max-width: 15.5rem;
-  font-size: clamp(0.9375rem, 0.95vw, 1.125rem);
-  line-height: 1.22;
-  color: var(--ink);
+  font-family: var(--font-text);
+  font-weight: 400;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--muted-5);
 }
 
 .role span {
   display: block;
+}
+
+/* The first line is the title and the rest is the longer thought about
+   it, so the title holds the ink and the rest steps back. */
+.role span:first-child {
+  margin-bottom: 0.5rem;
+  color: var(--ink);
 }
 
 /* --------------------------------------------------------------- sidebar */
@@ -415,6 +467,12 @@
 */
 .now {
   margin-top: 0.9375rem;
+  font-family: var(--font-text);
+  font-weight: 400;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  letter-spacing: 0;
+  text-transform: none;
   color: var(--muted);
 }
 
