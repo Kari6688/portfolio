@@ -53,7 +53,10 @@
 
 .wordmarkStar {
   display: inline-flex;
-  color: var(--ink);
+  /* The accent, as the design has it — the one spot of colour above the
+     name. The same mark stays in ink where it sits beside type rather
+     than over it: the command menu and the case study bar. */
+  color: var(--blue);
   transition: transform 620ms var(--ease-out);
 }
 
@@ -71,11 +74,14 @@
 */
 .wordmarkStar svg {
   display: block;
-  /* About the cap height of the name under it. Stacked rather than set
-     beside it, the mark is no longer competing with the name along a
-     line, so it can sit at the full em without taking the eye first. */
-  width: 1em;
-  height: 1em;
+  /*
+    The design draws it at 14px over a 29px name — a little under half,
+    which in em is what this is. At the full em it was twice that and
+    read as a second piece of display type rather than as a mark, now
+    that it carries the accent as well.
+  */
+  width: 0.4375em;
+  height: 0.4375em;
 }
 
 .wordmark:hover .wordmarkStar {

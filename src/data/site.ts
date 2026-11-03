@@ -1,6 +1,9 @@
 export const site = {
   name: "Karima Afghoul",
-  role: ["Visual & interaction designer", "designing for craft, thinking for the business"],
+  role: [
+    "Product & interaction designer",
+    "Building products from 0 to 1, with care for how they work and how they make people feel.",
+  ],
   email: "karima.afghoul@gmail.com",
   headline: ["Designing with", "intention."],
   /* Under the tagline: where she is now, rather than a list of logos. */

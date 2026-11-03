@@ -6,7 +6,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: {
-    default: `${site.name} — Visual & interaction designer`,
+    default: `${site.name} — ${site.role[0]}`,
     template: `%s — ${site.name}`,
   },
   description: site.role.join(", "),
