@@ -15,6 +15,18 @@
   */
   --card-gap: clamp(0.875rem, 1.4vw, 1.3125rem);
 
+  /*
+    The page's two tracks, written once.
+
+    The sign-off is laid on the same two as the work above it so their
+    ends line up, and it carried its own copy of the numbers. Widening
+    the margin left that copy behind, and the sign-off went on starting
+    where the first card used to. One pair of values, read in both
+    places, cannot drift apart again.
+  */
+  --margin-col: minmax(13rem, 18.75rem);
+  --col-gap: clamp(1.75rem, 2.6vw, 2.75rem);
+
   position: relative;
   display: flex;
   flex-direction: column;
@@ -48,8 +60,18 @@
     a corner of its own page. The rail takes what it needs and the cards
     take the rest.
   */
-  grid-template-columns: minmax(10.625rem, 12.5rem) minmax(0, 1fr);
-  column-gap: clamp(1rem, 1.4vw, 1.3125rem);
+  /*
+    A wider margin, and more air before the work starts.
+
+    At 12.5rem the column was narrower than the identity standing in it:
+    the strapline is set to a 15.5rem measure, so its box ran 27px past
+    the track and under the first card. The track is wider than the
+    measure now, which is the fix as well as the look — and the gap it
+    shares with the work went from 21px to about 40, which at 1512 puts
+    the margin at a fifth of the page and the work at three quarters.
+  */
+  grid-template-columns: var(--margin-col) minmax(0, 1fr);
+  column-gap: var(--col-gap);
   align-items: start;
   flex: 1 1 auto;
   min-height: 0;
@@ -116,8 +138,8 @@
 */
 .signoffRow {
   display: grid;
-  grid-template-columns: minmax(10.625rem, 12.5rem) minmax(0, 1fr);
-  column-gap: clamp(1rem, 1.4vw, 1.3125rem);
+  grid-template-columns: var(--margin-col) minmax(0, 1fr);
+  column-gap: var(--col-gap);
 }
 
 .signoffRow > footer {
