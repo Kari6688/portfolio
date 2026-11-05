@@ -18,10 +18,15 @@ type Item = {
   download?: boolean;
 };
 
+/*
+  The same three places the side menu lists, in the same order. The
+  kitchen is off this bar as it is off that one — the page is still
+  there and the command menu still goes to it, but a room with nothing
+  in it yet was the one segment here that led nowhere.
+*/
 const ITEMS: Item[] = [
   { label: "Work", key: "product", href: "/" },
   { label: "Brand", key: "brand", href: "/brand" },
-  { label: "Playground", key: "kitchen", soon: true },
   /* The library lives on About, so it is not a stop of its own. */
   { label: "About", key: "about", href: "/about" },
 ];
