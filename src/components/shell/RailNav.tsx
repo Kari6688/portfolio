@@ -3,17 +3,26 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { site } from "@/data/site";
+import ContactLink from "./ContactLink";
 import styles from "./shell.module.css";
 
+/* Two places, not three. The kitchen is still a page and the command
+   menu and the bar still go there — it is only off this list, because
+   what it holds is not finished enough to be offered beside the work. */
 const PAGES = [
   { label: "Work", href: "/" },
   { label: "About", href: "/about" },
-  { label: "Kitchen", href: "/kitchen" },
 ];
 
 /* In the order the design sets them, which is the order they are written
    in the site's own data — so this is the list itself, not a copy of it. */
 const CONTACT = ["Linkedin", "X", "Resume", "Email"];
+
+/* The two that act rather than travel, and what each one does. */
+const ACTIONS: Record<string, string> = {
+  Resume: "Download",
+  Email: "Copy email",
+};
 
 /**
  * The menu, standing open in the left margin.
@@ -73,19 +82,30 @@ export default function RailNav() {
       <div className={styles.railContact}>
         <p className={`${styles.railLabel} bit`}>Contact</p>
         <div className={styles.railGroup}>
-          {contact.map((l) =>
-            /* Resume is a file and the rest are elsewhere, so none of them
-               is a route this menu can be "on". */
-            l.href.startsWith("/") ? (
-              <Link
-                key={l.label}
-                href={l.href}
-                className={`${styles.navItem} ${styles.railItem} bit`}
-                download
-              >
-                {l.label}
-              </Link>
-            ) : (
+          {contact.map((l) => {
+            /* Two of these four do something other than go somewhere, and
+               the word on its own does not say which. They get the badge
+               the sign-off gives them — "Download" past Resume, "Copy
+               email" past Email — so the menu names the action before the
+               click rather than after it. */
+            const action = ACTIONS[l.label];
+            if (action) {
+              return (
+                <ContactLink
+                  key={l.label}
+                  label={l.label}
+                  href={l.href}
+                  cta={action}
+                  copy={l.label === "Email" ? site.email : undefined}
+                  download={l.label === "Resume"}
+                  className={`${styles.railItem} bit`}
+                />
+              );
+            }
+
+            /* The rest are elsewhere, so none of them is a route this
+               menu can be "on". */
+            return (
               <a
                 key={l.label}
                 href={l.href}
@@ -95,8 +115,8 @@ export default function RailNav() {
               >
                 {l.label === "Linkedin" ? "LinkedIn" : l.label}
               </a>
-            ),
-          )}
+            );
+          })}
         </div>
       </div>
     </nav>

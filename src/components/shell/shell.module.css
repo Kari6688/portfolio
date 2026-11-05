@@ -454,6 +454,30 @@
   color: var(--muted-3);
 }
 
+/*
+  Here the links are a row, and a badge parked beside its own word lands
+  on the next word along: "Copy email" covered Resume whole and reached
+  into LinkedIn, and "Download" covered LinkedIn and X. The gap would
+  have to be as wide as the longest badge for that to work, which would
+  space the row on a word nobody can see.
+
+  Above the word instead — the same place the narrow layout already puts
+  it, for the same reason. The line is the last thing on the page and
+  what sits over it is the gap above it, so there is nothing up there for
+  the badge to be in the way of.
+*/
+.signoffLinks .contactCta {
+  left: 0;
+  top: auto;
+  bottom: calc(100% + 0.375rem);
+  transform: translateY(4px);
+}
+
+.signoffLinks .contactItem:hover .contactCta,
+.signoffLinks .contactItem:focus-within .contactCta {
+  transform: translateY(0);
+}
+
 .signoffLink {
   color: var(--muted);
   transition: color var(--dur-fast) var(--ease-out);
