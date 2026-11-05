@@ -17,6 +17,8 @@ type Props = {
   copy?: string;
   /** Fetch the file rather than opening it in a tab. */
   download?: boolean;
+  /** Extra classes for the link itself, so a menu can style its own rows. */
+  className?: string;
 };
 
 const DONE_MS = 1500;
@@ -32,7 +34,14 @@ const DONE_MS = 1500;
  * pointer-anchored badge cannot hold an even gap when both the word and
  * the label it carries change length.
  */
-export default function ContactLink({ label, href, cta, copy, download }: Props) {
+export default function ContactLink({
+  label,
+  href,
+  cta,
+  copy,
+  download,
+  className,
+}: Props) {
   const [done, setDone] = useState(false);
   const external = href.startsWith("http");
 
@@ -57,7 +66,7 @@ export default function ContactLink({ label, href, cta, copy, download }: Props)
     <span className={styles.contactItem}>
       <a
         href={href}
-        className={styles.navItem}
+        className={`${styles.navItem}${className ? ` ${className}` : ""}`}
         onClick={onClick}
         download={download || undefined}
         target={external ? "_blank" : undefined}

@@ -23,9 +23,14 @@
     the margin left that copy behind, and the sign-off went on starting
     where the first card used to. One pair of values, read in both
     places, cannot drift apart again.
+
+    Only the margin is wider than it was. The gap beside it is the one
+    the rest of the page is spaced on — it is the same clamp as the gap
+    between two cards, which is what keeps the margin reading as part of
+    the same grid rather than as a column parked off to one side.
   */
   --margin-col: minmax(13rem, 18.75rem);
-  --col-gap: clamp(1.75rem, 2.6vw, 2.75rem);
+  --col-gap: clamp(1rem, 1.4vw, 1.3125rem);
 
   position: relative;
   display: flex;
@@ -61,14 +66,12 @@
     take the rest.
   */
   /*
-    A wider margin, and more air before the work starts.
+    A wider margin, on the spacing the page already had.
 
     At 12.5rem the column was narrower than the identity standing in it:
     the strapline is set to a 15.5rem measure, so its box ran 27px past
     the track and under the first card. The track is wider than the
-    measure now, which is the fix as well as the look — and the gap it
-    shares with the work went from 21px to about 40, which at 1512 puts
-    the margin at a fifth of the page and the work at three quarters.
+    measure now, which is the fix as well as the look.
   */
   grid-template-columns: var(--margin-col) minmax(0, 1fr);
   column-gap: var(--col-gap);
@@ -128,22 +131,6 @@
 .small {
   grid-column: span 1;
   min-height: 0;
-}
-
-/* ---------------------------------------------------------- sign-off */
-/*
-  The same two tracks the top of the page uses, so the sign-off's two
-  ends line up with the card grid's — left edge on the first card, right
-  edge on the last.
-*/
-.signoffRow {
-  display: grid;
-  grid-template-columns: var(--margin-col) minmax(0, 1fr);
-  column-gap: var(--col-gap);
-}
-
-.signoffRow > footer {
-  grid-column: 2;
 }
 
 /* ------------------------------------------------------------ footer */
@@ -664,15 +651,6 @@
 
   /* The page scrolls from here down, so the rows take their height from
      the cards' own aspect ratios rather than splitting the window. */
-  /* One column here, so the sign-off spans it like everything else. */
-  .signoffRow {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .signoffRow > footer {
-    grid-column: 1;
-  }
-
   .cards {
     grid-column: 1 / -1;
     grid-template-rows: auto auto;

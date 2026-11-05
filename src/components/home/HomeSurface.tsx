@@ -1,6 +1,5 @@
 import Identity from "@/components/shell/Identity";
 import NavBar from "@/components/shell/NavBar";
-import SiteFooter from "@/components/shell/SiteFooter";
 import { site } from "@/data/site";
 import { featured, personal, work } from "@/data/work";
 import CoverVideo from "@/components/ui/CoverVideo";
@@ -118,12 +117,6 @@ export default function HomeSurface() {
 
           <LibraryCard delay={465} />
         </div>
-      </div>
-
-      {/* In the grid's own tracks, so the sign-off starts where the work
-          starts rather than out at the page's edge. */}
-      <div className={styles.signoffRow}>
-        <SiteFooter />
       </div>
 
       <div className={styles.footer}>
