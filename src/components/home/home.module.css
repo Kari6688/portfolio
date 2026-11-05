@@ -102,6 +102,11 @@
   */
   grid-template-columns: repeat(4, minmax(0, 1fr));
   grid-template-rows: repeat(2, minmax(0, 1fr));
+  /* A row the template did not name — one more case study than the
+     composition was drawn for — takes a share of the height like the
+     others rather than an auto height that pushes the page past the
+     fold. The screen gets tighter; it never gets longer. */
+  grid-auto-rows: minmax(0, 1fr);
   gap: var(--card-gap);
   height: 100%;
   min-height: 0;
@@ -631,30 +636,30 @@
 
 /* ------------------------------------------------------- responsive */
 @media (max-width: 1080px) {
-  .page {
-    height: auto;
-    min-height: 100svh;
-    overflow: visible;
-  }
+  /*
+    Stacked, and still one screen.
 
+    The identity goes above the work rather than beside it, so the grid
+    becomes one column of two rows: the identity takes what its own type
+    needs, and the work takes everything that is left. That second row
+    is what keeps the page the height of the window — the cards used to
+    be given their drawn aspect ratios here and left to run on, which is
+    what made the homepage scroll, and on a phone it ran 307px past the
+    fold into a second screen.
+
+    The gap between the two follows the window's height, not its width:
+    this is a layout decided by how much room there is above the fold,
+    and 40px of air is generous at 900 and most of a card at 640.
+  */
   .top {
     grid-template-columns: minmax(0, 1fr);
-    row-gap: 2.5rem;
-    /*
-      Stacked, the grid's two rows are auto — and an auto row in a grid
-      taller than its content stretches. The identity's row grew by a
-      hundred-odd pixels of nothing, which read as a hole between the name
-      and the work.
-    */
-    align-content: start;
+    grid-template-rows: auto minmax(0, 1fr);
+    row-gap: clamp(1rem, 3.2vh, 2.5rem);
   }
 
-  /* The page scrolls from here down, so the rows take their height from
-     the cards' own aspect ratios rather than splitting the window. */
   .cards {
     grid-column: 1 / -1;
-    grid-template-rows: auto auto;
-    height: auto;
+    /* The row gap above already separates the work from the identity. */
     padding-block: 0;
   }
 
@@ -664,23 +669,14 @@
     justify-content: space-between;
     gap: 2rem;
   }
-
-  .featured .cardBody {
-    aspect-ratio: 495 / 388;
-  }
-
-  .wide .cardBody {
-    aspect-ratio: 462 / 254;
-  }
-
-  .small .cardBody {
-    aspect-ratio: 151 / 131;
-  }
 }
 
 @media (max-width: 720px) {
   .page {
-    padding: 1.5rem 1.25rem;
+    /* Height-aware top and bottom, as everything else on this page is:
+       24px of margin is right on a tall phone and a card's worth of it
+       on a short one. */
+    padding: clamp(1rem, 2.6vh, 1.5rem) 1.25rem;
   }
 
   /*
@@ -693,18 +689,27 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
-  /* One card per row at phone width — six columns of a 350px screen is
-     58px a piece, which is not a card. */
+  /*
+    Two columns at phone width, not four — four columns of a 350px screen
+    is 80px a piece, which is not a card — and not one, which is what this
+    was: a column of cards at their drawn heights is three screens of
+    scrolling, and the page is meant to be one.
+
+    The featured card keeps the full width on the first row and the case
+    studies share the second, so the shape of the composition survives:
+    one piece of work shown, the rest named beneath it.
+  */
   .cards {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto;
-    row-gap: 2.5rem;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: repeat(2, minmax(0, 1fr));
   }
 
-  .featured,
-  .wide,
-  .small {
+  .featured {
     grid-column: 1 / -1;
+  }
+
+  .wide {
+    grid-column: span 1;
   }
 
   /*
@@ -722,9 +727,35 @@
   }
 
   /* Closer in on a narrow window; the sticking itself is in the base
-     rule now. */
+     rule now. The top follows the window's height for the same reason
+     the gap above the cards does. */
   .footer {
-    padding-top: 2.5rem;
+    padding-top: clamp(1rem, 3vh, 2.5rem);
     padding-bottom: 0.875rem;
+  }
+}
+
+/*
+  A window too short to hold the page at all.
+
+  A phone on its side is 360 to 390 pixels tall, and the identity alone
+  is 175 of them. Fitting the work into what is left gives it four
+  pixels, which is not showing the work — it is hiding it. So this is
+  the one size where the page is a column you scroll, and it says so
+  rather than squeezing the composition to nothing.
+
+  The cards take a stated height here because the page no longer has
+  one: rows written as fractions of their grid need something to be a
+  fraction of, and a grid as tall as its content gives them nothing.
+*/
+@media (max-width: 1080px) and (max-height: 520px) {
+  .page {
+    height: auto;
+    min-height: 100svh;
+    overflow: visible;
+  }
+
+  .cards {
+    height: 26rem;
   }
 }
