@@ -181,6 +181,21 @@
   position: absolute;
   inset: 0;
   clip-path: polygon(0 0, 0 0, 0 0);
+  /*
+    The lighting strips inside are long boxes laid across the crease —
+    3400px of them, hung off negative offsets so they span the fold at
+    any angle. The clip-path above hides whatever falls outside the
+    folded region, but hiding is not containing: the boxes were still
+    real layout overflow, and every page carrying a peel had a second
+    empty screen under it that the document would scroll down into. The
+    homepage, which is one screen by construction, scrolled 898px into
+    nothing.
+
+    `clip` rather than `hidden` so this stays a clip and not a scroll
+    container. It takes away no pixels: the flap's box is the page, and
+    anything outside it is already outside the clip-path.
+  */
+  overflow: clip;
 }
 
 /* Back of the sheet: paper colour, then fibre, then the light raking
