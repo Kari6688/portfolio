@@ -7,10 +7,10 @@ import CmdChip from "@/components/shell/CmdChip";
 import { site } from "@/data/site";
 import styles from "./casestudy.module.css";
 
+/* What the side menu lists, which is where this bar stands in for it. */
 const LINKS = [
   { label: "Work", href: "/" },
   { label: "About", href: "/about" },
-  { label: "Kitchen", href: "/kitchen" },
 ];
 
 /**
