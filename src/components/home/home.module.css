@@ -657,10 +657,42 @@
     row-gap: clamp(1rem, 3.2vh, 2.5rem);
   }
 
+  /*
+    Two columns, not four.
+
+    Stacked, the work gets the lower half of the window, and four
+    columns of that is a grid of tall slivers: at 768 the small cards
+    came out 165 wide and 290 high, standing on end. Two columns and
+    three cards fill the same box with pieces that keep something like
+    the proportion they were drawn at — the featured piece across the
+    first row, the case studies sharing the second.
+  */
   .cards {
     grid-column: 1 / -1;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: repeat(2, minmax(0, 1fr));
     /* The row gap above already separates the work from the identity. */
     padding-block: 0;
+  }
+
+  .featured {
+    grid-column: 1 / -1;
+  }
+
+  .wide {
+    grid-column: span 1;
+  }
+
+  /*
+    The case studies only, at every size the page is stacked.
+
+    The shelf and the side project are the two things here that have a
+    place of their own in the nav, and in half a window they were the
+    two taking room from the work. What is left is one screen of the
+    work and nothing else.
+  */
+  .small {
+    display: none;
   }
 
   .rail {
@@ -668,6 +700,31 @@
     flex-direction: row;
     justify-content: space-between;
     gap: 2rem;
+  }
+}
+
+/*
+  Stacked and wider than it is tall — a tablet on its side.
+
+  The two-row arrangement above assumes the work gets a box with some
+  height to it. In landscape it gets a letterbox: at 1024x768 the
+  featured card came out 974 wide and 173 high, and its artwork, which
+  is contained rather than cropped, sat as a small island in the middle
+  of a very wide field of its own background.
+
+  One row of three instead. The cards come out close to square, which
+  is nearer what both of them were drawn at than a 5:1 band is, and the
+  row fills the box exactly.
+*/
+@media (max-width: 1080px) and (min-aspect-ratio: 1 / 1) {
+  .cards {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: minmax(0, 1fr);
+  }
+
+  .featured,
+  .wide {
+    grid-column: span 1;
   }
 }
 
@@ -687,38 +744,6 @@
   */
   .top {
     grid-template-columns: minmax(0, 1fr);
-  }
-
-  /*
-    Two columns at phone width, not four — four columns of a 350px screen
-    is 80px a piece, which is not a card — and not one, which is what this
-    was: a column of cards at their drawn heights is three screens of
-    scrolling, and the page is meant to be one.
-
-    The featured card keeps the full width on the first row and the case
-    studies share the second, so the shape of the composition survives:
-    one piece of work shown, the rest named beneath it.
-  */
-  .cards {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-template-rows: repeat(2, minmax(0, 1fr));
-  }
-
-  .featured {
-    grid-column: 1 / -1;
-  }
-
-  .wide {
-    grid-column: span 1;
-  }
-
-  /*
-    The case studies only. A phone is a column, and the shelf and the side
-    project at the end of it are a long scroll past the work for something
-    that has its own place in the nav.
-  */
-  .small {
-    display: none;
   }
 
   .rail {
