@@ -51,12 +51,18 @@ export default function TopBar() {
   return (
     <header className={`${styles.topBar} ${hidden ? styles.topBarHidden : ""}`}>
       <div className={styles.topBarInner}>
-        {/* The name, in the display face as it is everywhere else. The
-            links beside it stay labels; it is the only thing in this bar
-            that is a name rather than a destination. */}
-        <Link href="/" className={styles.topWordmark}>
+        {/*
+          The mark alone, without the name beside it.
+
+          A case study is her work on someone else's product, and her name
+          was standing over the top of it in the display face — twice the
+          size of anything else in the bar, on every page of a document
+          that is not about her. The mark holds the left end and goes
+          home, which is all this corner was for; the name is read on the
+          pages that are about her.
+        */}
+        <Link href="/" className={styles.topWordmark} aria-label={site.name}>
           <Star size={7} />
-          {site.name}
         </Link>
 
         <nav className={`${styles.topNav} bit bit-14`} aria-label="Primary">
