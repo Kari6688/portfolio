@@ -329,10 +329,6 @@ export default function Gallery() {
       <div className={`${styles.fade} ${styles.fadeLeft}`} />
       <div className={`${styles.fade} ${styles.fadeRight}`} />
 
-      <p className={`${styles.hint} bit`} aria-hidden="true">
-        Drag or scroll →
-      </p>
-
       {open !== null ? (
         <Detail index={open} onClose={() => setOpen(null)} onStep={step} />
       ) : null}

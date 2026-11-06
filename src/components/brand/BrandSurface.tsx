@@ -1,6 +1,5 @@
 import Identity from "@/components/shell/Identity";
 import NavBar from "@/components/shell/NavBar";
-import SiteFooter from "@/components/shell/SiteFooter";
 import Gallery from "./Gallery";
 import styles from "./brand.module.css";
 
@@ -23,8 +22,15 @@ export default function BrandSurface() {
 
       <Gallery />
 
+      {/*
+        The bar alone, as on the homepage.
+
+        This is the other page that is one screen and never scrolls, and
+        the menu standing in its margin carries the same four ways to
+        reach her — so a contact line at the foot of it was the second
+        copy on one screen, which is the reason it came off the homepage.
+      */}
       <div className={styles.footer}>
-        <SiteFooter />
         <NavBar active="brand" />
       </div>
     </div>
