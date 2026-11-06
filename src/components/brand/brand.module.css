@@ -235,32 +235,6 @@
   soft edge; the extra stops put most of the change in the first third and
   leave a long, almost invisible tail.
 */
-/*
-  The left fade reaches across the margin the menu stands in.
-
-  It was 14vw, which is 212px at 1512 against a menu whose column ends
-  at 225 — so the artwork ran out from under the wash a dozen pixels
-  before it reached the last word of it, and the menu was reading
-  against whatever happened to be scrolling past. Wide enough to take
-  the whole column now, with a couple of inches of falloff past it so
-  the wash is still going when it clears the type rather than stopping
-  on it.
-
-  The width is the column's own arithmetic rather than a number: the
-  page is centred inside --shell-max, so the margin starts at half of
-  whatever is left over plus the gutter, and the identity is set to a
-  15.5rem measure. Only above 1081, because below that the menu is not
-  drawn and a 270px wash on a 768 screen is a third of the run.
-*/
-@media (min-width: 1081px) {
-  .fadeLeft {
-    width: max(
-      clamp(4.5rem, 14vw, 17rem),
-      calc(max(0px, (100vw - var(--shell-max)) / 2) + var(--gutter) + 15.5rem)
-    );
-  }
-}
-
 .fadeLeft {
   left: 0;
   mask-image: linear-gradient(
