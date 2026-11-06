@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRef } from "react";
 import Pill from "@/components/ui/Pill";
 import CursorFollow from "@/components/ui/CursorFollow";
+import useTilt from "./useTilt";
 import { library } from "@/data/library";
 import { spine } from "@/components/library/spine";
 import styles from "./home.module.css";
@@ -23,6 +24,10 @@ import styles from "./home.module.css";
  */
 export default function LibraryCard({ delay = 0 }: { delay?: number }) {
   const ref = useRef<HTMLAnchorElement | null>(null);
+
+  /* It leans like the rest of them; the lit edge is off in the stylesheet,
+     because this slot has no box for an edge to be. */
+  useTilt(ref);
   /* Newest on top, and only as many as sit comfortably in the slot. */
   const books = library.slice(-8).reverse();
 
