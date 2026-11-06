@@ -1,0 +1,130 @@
+/*
+  Pinned to the window's bottom-left corner.
+
+  Every other corner is spoken for: the peel takes the top right, the
+  identity the top left, the bar the bottom middle. This one is empty on
+  every page the site has, which is why the control can be the same
+  control everywhere rather than something each layout has to make room
+  for.
+
+  Fixed, and mounted outside the page-turn stage — inside it the sheet
+  carries a transform mid-turn, and a transformed ancestor becomes the
+  containing block for anything fixed, so the control would ride the
+  folding paper instead of staying on the window. Being outside also
+  means the destination page painted under the turn does not bring a
+  second copy of it with it.
+*/
+.dock {
+  position: fixed;
+  left: var(--gutter);
+  bottom: 1.25rem;
+  /* Over the page, under the nav panel (20) and the sign-off (21): this
+     is the least urgent thing on the screen and it should never be what
+     covers something else. */
+  z-index: 15;
+}
+
+/*
+  Clear of the brand run's own corner — see the note in the component.
+
+  Only on a desktop, because that is the only place the run's foot is
+  tight against the window: there its hint sits 75px off the bottom and
+  the sign-off 25px, which leaves nothing. Once the layout stacks the
+  same foot ends 78px up and the corner under it is empty again, so the
+  control stays where it stands on every other page.
+*/
+@media (min-width: 1081px) {
+  .lifted {
+    bottom: 6.25rem;
+  }
+}
+
+.switch {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  /* Nothing here takes a pointer yet, and the cursor is the first thing
+     to say so. */
+  cursor: default;
+}
+
+.label {
+  color: var(--muted-3);
+}
+
+/* The track it will have, at the size it will have it — 26 by 14, which
+   is the smallest a switch can be and still read as one. */
+.track {
+  position: relative;
+  flex: none;
+  width: 1.625rem;
+  height: 0.875rem;
+  border: 1px solid var(--chip-line);
+  border-radius: 999px;
+  background: var(--paper);
+}
+
+/* Left, because it is off. */
+.knob {
+  position: absolute;
+  top: 50%;
+  left: 2px;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--muted-3);
+  transform: translateY(-50%);
+}
+
+/*
+  The word, beside the switch.
+
+  It sits above rather than after it: the control is in the bottom-left
+  corner and the bar is in the bottom middle, so a chip that grew to the
+  right would walk into the bar on a phone. Above, there is nothing but
+  page.
+*/
+.soon {
+  position: absolute;
+  left: 0;
+  bottom: calc(100% + 0.4375rem);
+  padding: 0.1875rem 0.4375rem 0.125rem;
+  border: 1px solid var(--chip-line);
+  border-radius: 999px;
+  white-space: nowrap;
+  color: var(--muted-3);
+  background: var(--paper);
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(4px);
+  transition:
+    opacity 200ms var(--ease-out),
+    transform 280ms var(--ease-out);
+}
+
+.switch:hover .soon {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* No hover to ask with, so it says it standing. */
+@media (hover: none) {
+  .soon {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (max-width: 720px) {
+  .dock {
+    left: 1.25rem;
+    bottom: 1rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .soon {
+    transition: none;
+  }
+}
