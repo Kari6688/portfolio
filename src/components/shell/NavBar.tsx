@@ -242,6 +242,31 @@ export default function NavBar({ active }: { active?: NavKey }) {
 
             <span className={styles.sep} aria-hidden="true" />
 
+            {/*
+              The same switch the side menu carries, in this bar's own
+              language rather than the menu's — a row with the chip the
+              bar already uses to say a thing is named but not ready yet.
+
+              It takes the far side of the divider because it is not a
+              place to go: the pages and the file are things you open,
+              and this is how you would like to read them.
+            */}
+            <span
+              className={`${styles.seg} ${styles.segSoon} ${styles.segSwitch}`}
+              role="switch"
+              aria-checked="false"
+              aria-disabled="true"
+              aria-label="Annotation, coming soon"
+            >
+              Annotation
+              <span className={styles.segEnd}>
+                <span className={styles.segTrack} aria-hidden="true">
+                  <span className={styles.segKnob} />
+                </span>
+                <span className={styles.soon}>Coming soon</span>
+              </span>
+            </span>
+
             <button
               type="button"
               className={styles.cmd}
