@@ -173,22 +173,35 @@
   height: 100%;
   min-height: 0;
   border-radius: var(--radius-card);
+  /* The room the lean happens in. Per card rather than on the grid, so
+     each one turns about its own middle instead of sharing a vanishing
+     point with the five beside it — at a shared one the cards on the
+     edges would lean as though seen from the side. */
+  perspective: 60rem;
 }
 
 /* Everything that makes up a card lives in here, so the hover lift moves
    the art, the ring and the handles as one piece. */
+/*
+  The lift, the lean and the scale, written once and driven by the loop in
+  useTilt rather than by a transition.
+
+  The lift used to be a transition on hover. A transition cannot ease a
+  value that is being rewritten every frame, and it cannot promise the way
+  out will match the way in once the pointer leaves mid-travel — so all
+  three now hang off `--hover`, which the loop eases from 0 to 1 and back.
+  Nothing moves until it is set, which is also what happens before the
+  script arrives and on a screen with no pointer to follow.
+*/
 .cardInner {
   position: relative;
   display: block;
   width: 100%;
   height: 100%;
-  transition: transform 520ms var(--ease-out);
+  transform: translateY(calc(var(--hover, 0) * -4px))
+    rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg))
+    scale(calc(1 + var(--hover, 0) * 0.02));
   will-change: transform;
-}
-
-.cardLink:hover .cardInner,
-.cardLink:focus-visible .cardInner {
-  transform: translateY(-4px);
 }
 
 .cardBody {
@@ -208,9 +221,72 @@
   — it read as a hard object dropped on the page rather than as the card
   lifting off it. Half the opacity over half again as much blur, so the
   falloff is long enough that you cannot find where it ends.
+
+  Carried by `--hover` like the lean, so it arrives with the card rather
+  than on its own clock.
 */
-.cardLink:hover .cardBody {
-  box-shadow: 0 16px 56px -16px rgba(20, 18, 40, 0.16);
+.cardBody {
+  box-shadow: 0 16px 56px -16px rgba(20, 18, 40, calc(var(--hover, 0) * 0.16));
+}
+
+/*
+  The edge, lit where the pointer is.
+
+  A radial gradient painted over the whole card and then masked down to a
+  ring: the mask fills the padding box and the content box both, and takes
+  one out of the other, which leaves exactly the border's width of paint.
+  That is the trick in the component as supplied, and it is the only way
+  to get a gradient that follows a pointer around a rounded rectangle.
+
+  The colours are the site's rather than the demo's. The original ramps
+  violet to pink to orange, which is a palette this page does not have;
+  one blue falling off into nothing says the same thing — here, and not
+  over there — in the accent everything else on the page already uses.
+*/
+.cardBody::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1.5px;
+  background: radial-gradient(
+    14rem circle at var(--x, 50%) var(--y, 50%),
+    var(--blue) 0%,
+    rgba(38, 0, 255, 0.5) 30%,
+    rgba(38, 0, 255, 0.14) 52%,
+    transparent 70%
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  opacity: var(--hover, 0);
+  pointer-events: none;
+  z-index: 4;
+}
+
+/*
+  And a soft light under the pointer. Soft-light rather than a plain white
+  wash: it lifts whatever is already there a little instead of fogging it,
+  so the artwork keeps its own colour.
+*/
+.cardBody::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(
+    25rem circle at var(--x, 50%) var(--y, 50%),
+    rgba(255, 255, 255, 0.3),
+    transparent 45%
+  );
+  opacity: var(--hover, 0);
+  mix-blend-mode: soft-light;
+  pointer-events: none;
+  z-index: 3;
 }
 
 .cardMedia {
@@ -326,6 +402,14 @@
   .tag,
   .blurb {
     transition-duration: 1ms;
+  }
+
+  /* The loop already holds the lean at zero here; this takes the lift and
+     the scale with it, so the card does not move at all. The lit edge and
+     the glare stay — they say where the pointer is without moving
+     anything, which is the part of this that is information. */
+  .cardInner {
+    transform: none;
   }
 }
 
@@ -529,10 +613,15 @@
   border: 0;
 }
 
-/* The lift still applies; the shadow would be cast by a box that is not
-   there. */
-.libraryCard:hover .cardBody {
+/* The lift and the lean still apply; the shadow, the lit edge and the
+   glare would all be cast by a box that is not there. */
+.libraryCard .cardBody {
   box-shadow: none;
+}
+
+.libraryCard .cardBody::before,
+.libraryCard .cardBody::after {
+  display: none;
 }
 
 .stack {

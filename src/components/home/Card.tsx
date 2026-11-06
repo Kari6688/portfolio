@@ -5,6 +5,7 @@ import { useRef, type ReactNode } from "react";
 import Pill from "@/components/ui/Pill";
 import Lock from "@/components/ui/Lock";
 import CursorFollow from "@/components/ui/CursorFollow";
+import useTilt from "./useTilt";
 import styles from "./home.module.css";
 
 type Props = {
@@ -40,6 +41,10 @@ export default function Card({
 }: Props) {
   const ref = useRef<HTMLElement | null>(null);
   const interactive = Boolean(href) || locked;
+
+  /* The card leans towards the pointer and its edge lights up under it —
+     where there is somewhere for the click to go. */
+  useTilt(ref, { enabled: interactive });
 
   const inner = (
     /* One inner box so the handles and callout move with the card on hover
