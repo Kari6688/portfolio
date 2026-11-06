@@ -178,10 +178,14 @@
   padding: 0.875rem var(--gutter);
 }
 
+/*
+  The mark only. The type properties stay: the mark is sized in `em` off
+  this font-size, so it keeps the size it was drawn to sit at beside the
+  name even though the name has gone.
+*/
 .topWordmark {
   display: inline-flex;
   align-items: center;
-  gap: 0.4375rem;
   /* Set as the identity in the margin is — the display face, sentence
      case — only at the size a utility bar can carry. */
   font-family: var(--font-display);
