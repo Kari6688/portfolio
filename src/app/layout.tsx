@@ -1,7 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { CommandMenuProvider } from "@/components/cmdk/CommandMenu";
 import DialKitRoot from "@/components/dev/DialKitRoot";
-import AnnotationToggle from "@/components/shell/AnnotationToggle";
 import { site } from "@/data/site";
 import "./globals.css";
 
@@ -42,9 +41,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body>
         <CommandMenuProvider>{children}</CommandMenuProvider>
-        {/* Outside the page, so one control serves every route and the
-            page-turn's transforms cannot take it with them. */}
-        <AnnotationToggle />
         <DialKitRoot />
       </body>
     </html>

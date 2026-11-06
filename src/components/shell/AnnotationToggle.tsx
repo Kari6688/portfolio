@@ -1,6 +1,3 @@
-"use client";
-
-import { usePathname } from "next/navigation";
 import styles from "./annotation.module.css";
 
 /**
@@ -8,48 +5,36 @@ import styles from "./annotation.module.css";
  *
  * Off, and not yet throwable. When it is, it turns on a layer of design
  * notes pinned to the page — why a thing is the way it is, said beside
- * the thing itself. Until then it is here because the site is a portfolio
- * and the reasoning is half of the work: naming the layer before it
- * exists is a promise, not a placeholder.
+ * the thing itself.
  *
- * It floats rather than living in a menu. The menus are a list of places
- * and a list of ways to reach her, and this is neither — it is a lens
- * over whatever page you are already on, so it travels with the window
- * rather than with the page.
+ * It stands at the foot of the menu rather than floating in a corner of
+ * the window. Floating, it was a thing the site kept having to find room
+ * for: every page's own bottom-left corner had to be checked against it,
+ * and the brand run's was full. In the menu it is simply the last item —
+ * under where you can go and how to reach her, which is the right place
+ * for how you would like to read the thing.
  *
- * It is drawn as the real thing rather than as a disabled control that
- * has been greyed into illegibility: the track and the label are the
- * ones it will have, in the grey the palette keeps for a label, and the
- * only sign that it will not move yet is the word that comes up beside
- * it. The two cursors say it too — nothing here takes a pointer.
+ * It is drawn as the real control rather than greyed into illegibility:
+ * the track and the label it will have, in the grey the palette already
+ * keeps for a label. The only signs it will not move yet are the word
+ * that comes up beside it and the cursor.
  */
 export default function AnnotationToggle() {
-  /*
-    One page keeps its own things in this corner. The brand run is the
-    only surface whose foot is pinned to the window rather than ending
-    with the page — "drag or scroll" above the sign-off, both at the
-    left gutter — so there the control stands above that pair instead of
-    on top of it. Everywhere else the corner is empty and it sits in it.
-  */
-  const onBrand = usePathname().startsWith("/brand");
-
   return (
-    <div className={`${styles.dock} ${onBrand ? styles.lifted : ""}`}>
-      <span
-        className={styles.switch}
-        role="switch"
-        aria-checked="false"
-        aria-disabled="true"
-        aria-label="Annotation, coming soon"
-      >
-        <span className={`${styles.label} bit`}>Annotation</span>
-        <span className={styles.track} aria-hidden="true">
-          <span className={styles.knob} />
-        </span>
-        <span className={`${styles.soon} bit`} aria-hidden="true">
-          Coming soon
-        </span>
+    <span
+      className={styles.switch}
+      role="switch"
+      aria-checked="false"
+      aria-disabled="true"
+      aria-label="Annotation, coming soon"
+    >
+      <span className={`${styles.label} bit`}>Annotation</span>
+      <span className={styles.track} aria-hidden="true">
+        <span className={styles.knob} />
       </span>
-    </div>
+      <span className={`${styles.soon} bit`} aria-hidden="true">
+        Coming soon
+      </span>
+    </span>
   );
 }

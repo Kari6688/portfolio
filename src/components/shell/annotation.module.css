@@ -1,44 +1,12 @@
 /*
-  Pinned to the window's bottom-left corner.
+  A row in the menu, in the menu's own type and its own grey.
 
-  Every other corner is spoken for: the peel takes the top right, the
-  identity the top left, the bar the bottom middle. This one is empty on
-  every page the site has, which is why the control can be the same
-  control everywhere rather than something each layout has to make room
-  for.
-
-  Fixed, and mounted outside the page-turn stage — inside it the sheet
-  carries a transform mid-turn, and a transformed ancestor becomes the
-  containing block for anything fixed, so the control would ride the
-  folding paper instead of staying on the window. Being outside also
-  means the destination page painted under the turn does not bring a
-  second copy of it with it.
+  It used to be fixed to the window's bottom-left corner, which meant
+  every page had to leave that corner alone: the brand run keeps "drag or
+  scroll" and its sign-off there, so the control had to be lifted clear
+  of them on a desktop and put back on a phone. A row in a list needs
+  none of that.
 */
-.dock {
-  position: fixed;
-  left: var(--gutter);
-  bottom: 1.25rem;
-  /* Over the page, under the nav panel (20) and the sign-off (21): this
-     is the least urgent thing on the screen and it should never be what
-     covers something else. */
-  z-index: 15;
-}
-
-/*
-  Clear of the brand run's own corner — see the note in the component.
-
-  Only on a desktop, because that is the only place the run's foot is
-  tight against the window: there its hint sits 75px off the bottom and
-  the sign-off 25px, which leaves nothing. Once the layout stacks the
-  same foot ends 78px up and the corner under it is empty again, so the
-  control stays where it stands on every other page.
-*/
-@media (min-width: 1081px) {
-  .lifted {
-    bottom: 6.25rem;
-  }
-}
-
 .switch {
   position: relative;
   display: inline-flex;
@@ -78,17 +46,14 @@
 }
 
 /*
-  The word, beside the switch.
-
-  It sits above rather than after it: the control is in the bottom-left
-  corner and the bar is in the bottom middle, so a chip that grew to the
-  right would walk into the bar on a phone. Above, there is nothing but
-  page.
+  The word, parked a fixed 12px past the switch — the same place, and the
+  same distance, that Resume and Email put theirs. The menu is a column,
+  so there is nothing to the right of a row but margin.
 */
 .soon {
   position: absolute;
-  left: 0;
-  bottom: calc(100% + 0.4375rem);
+  left: calc(100% + 0.75rem);
+  top: 50%;
   padding: 0.1875rem 0.4375rem 0.125rem;
   border: 1px solid var(--chip-line);
   border-radius: 999px;
@@ -97,29 +62,23 @@
   background: var(--paper);
   pointer-events: none;
   opacity: 0;
-  transform: translateY(4px);
+  transform: translateY(-50%) translateX(-5px);
   transition:
     opacity 200ms var(--ease-out),
     transform 280ms var(--ease-out);
 }
 
-.switch:hover .soon {
+.switch:hover .soon,
+.switch:focus-within .soon {
   opacity: 1;
-  transform: translateY(0);
+  transform: translateY(-50%) translateX(0);
 }
 
 /* No hover to ask with, so it says it standing. */
 @media (hover: none) {
   .soon {
     opacity: 1;
-    transform: none;
-  }
-}
-
-@media (max-width: 720px) {
-  .dock {
-    left: 1.25rem;
-    bottom: 1rem;
+    transform: translateY(-50%);
   }
 }
 

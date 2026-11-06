@@ -7,6 +7,7 @@ import SectionNav from "./SectionNav";
 import CoverVideo from "@/components/ui/CoverVideo";
 import TopBar from "./TopBar";
 import ReadingProgress from "./ReadingProgress";
+import BackLink from "@/components/shell/BackLink";
 import styles from "./casestudy.module.css";
 
 /**
@@ -67,6 +68,20 @@ export default function CaseStudySurface({
 
       <div className={styles.body}>
         <div className={styles.rail}>
+          {/*
+            The way out, over the way around.
+
+            A case study is the one page on the site you arrive at from
+            somewhere rather than browse into, and until now the only way
+            back to the work was the bar at the top, which gets out of the
+            way the moment you read downwards. This column is already
+            sticky and already the page's table of contents, so the way
+            back belongs at the head of it — and it is set apart from the
+            sections rather than sitting in the list, because it leaves the
+            page and they move around inside it.
+          */}
+          <BackLink href="/" className={styles.railBack} />
+
           <SectionNav items={study.sections.map((s) => ({ id: s.id, nav: s.nav }))} />
         </div>
 
