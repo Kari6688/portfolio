@@ -149,13 +149,33 @@
   transform: translateY(calc(-100% - var(--veil-fade)));
 }
 
+/*
+  The name at one end of the bar, the menu at the other.
+
+  Both of its faults were the shortcut chip's doing, and outlived it.
+  The chip held the right-hand end, so the menu was pushed up against
+  the name with `margin-right: auto` — with the chip hidden that left
+  the right two thirds of a 1512 bar empty, and the bar read as a few
+  things that had slid into a corner rather than as a bar. And the
+  padding was lopsided to make room for it: the page's own gutter on
+  the left, a clamp of its own on the right, so the name stood 25px in
+  and the bar's other edge 45.
+
+  One gutter on both sides now, and the menu takes the far end. That is
+  the arrangement the foot of every page already uses — a word on the
+  left, the links on the right — so the bar has the page's two ends
+  rather than a huddle at one of them.
+
+  The vertical padding is even too. It was 14 over 13, which is a nudge
+  with nothing left to nudge against.
+*/
 .topBarInner {
   display: flex;
   align-items: center;
   gap: clamp(1.25rem, 4vw, 3.5rem);
   max-width: var(--shell-max);
   margin-inline: auto;
-  padding: 0.875rem clamp(1.25rem, 6vw, 2.8125rem) 0.8125rem var(--gutter);
+  padding: 0.875rem var(--gutter);
 }
 
 .topWordmark {
@@ -186,11 +206,17 @@
   height: 0.8em;
 }
 
+/*
+  Pushed to the far end. The gap is the one the sign-off sets between
+  its own links, because this is the same row of links in the same
+  face — one number for both, rather than a clamp here that happened to
+  land near it at one width and nowhere near it at the others.
+*/
 .topNav {
   display: flex;
   align-items: center;
-  gap: clamp(1rem, 2.2vw, 1.875rem);
-  margin-right: auto;
+  gap: 1.25rem;
+  margin-left: auto;
 }
 
 /*
