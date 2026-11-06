@@ -559,26 +559,33 @@
   }
 
   /*
-    The heading sits closer to its list than the rows of that list sit to
-    each other, so the two read as one block rather than as four items
-    with a stray word above them. 5px, which is the 17px the design sets
-    between the top of the label and the top of the list, less the 12px
-    the label itself stands.
+    The rule sits the same distance from the list below it as the list
+    sits from the pages above — 18px either side, so it reads as the
+    step between two groups rather than as a lid on the second one. The
+    label it replaces had to sit closer to its own list than that, to
+    keep from looking like a stray word.
   */
   .railContact {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    gap: 0.3125rem;
+    /* Stretched, so the rule inside has a column to be the width of;
+       the rows keep taking their width from their own words. */
+    align-self: stretch;
+    gap: 1.125rem;
   }
 
   /*
-    Not a link and not a destination, so it is the one thing here set
-    back from ink — in the grey the palette already keeps for exactly
-    this, named "sidebar section label" long before this menu had a
-    section.
+    The step between the pages and the ways to reach her.
+
+    A hairline in the grey the menus already use for a line, the width
+    of the menu's own column — the same rule, in the same grey, that
+    stands over the sections on a case study.
   */
-  .railLabel {
-    color: var(--muted-3);
+  .railRule {
+    width: 100%;
+    max-width: 12.5rem;
+    height: 1px;
+    background: var(--chip-line);
   }
 }

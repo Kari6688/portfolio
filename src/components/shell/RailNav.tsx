@@ -81,7 +81,12 @@ export default function RailNav() {
       </div>
 
       <div className={styles.railContact}>
-        <p className={`${styles.railLabel} bit`}>Contact</p>
+        {/* A rule rather than the word "Contact". The four rows under it
+            are plainly ways to reach her, and the heading was spending a
+            line of the margin saying what they already said. What the
+            group needed was the step between it and the pages above —
+            which is a line's job, not a label's. */}
+        <span className={styles.railRule} aria-hidden="true" />
         <div className={styles.railGroup}>
           {contact.map((l) => {
             /* Two of these four do something other than go somewhere, and
