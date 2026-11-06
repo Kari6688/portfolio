@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { site } from "@/data/site";
+import AnnotationToggle from "./AnnotationToggle";
 import ContactLink from "./ContactLink";
 import styles from "./shell.module.css";
 
@@ -119,6 +120,10 @@ export default function RailNav() {
           })}
         </div>
       </div>
+
+      {/* How you would like to read the thing, under where you can go and
+          how to reach her. */}
+      <AnnotationToggle />
     </nav>
   );
 }

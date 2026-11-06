@@ -332,6 +332,28 @@
   align-self: start;
 }
 
+/*
+  The way out, standing over the way around.
+
+  A step clear of the list rather than a row in it: 28px against the 18px
+  between two sections, which is enough that it reads as its own thing and
+  not as a section called "Back". The rule under it says the same again —
+  hairline, in the grey the menus use, the width of the column.
+*/
+.railBack {
+  display: inline-flex;
+  margin-bottom: 1.75rem;
+  padding-bottom: 1.75rem;
+  border-bottom: 1px solid var(--chip-line);
+  width: 100%;
+  color: var(--muted-5);
+  transition: color 300ms var(--ease-out);
+}
+
+.railBack:hover {
+  color: var(--blue);
+}
+
 .railNav {
   display: flex;
   flex-direction: column;
