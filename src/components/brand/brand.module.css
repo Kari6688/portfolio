@@ -84,6 +84,49 @@
   display: none;
 }
 
+/*
+  The run begins where the identity's column ends.
+
+  It used to run the full width and pass behind the identity, with the
+  left wash softening whatever happened to be under the menu at the
+  time. What you got depended on where the loop had got to: sometimes a
+  gap, sometimes a picture flattened to a pale rectangle standing behind
+  the words. The column is the page's own margin and the run keeps out
+  of it now, so the menu is always read on paper and the artwork is
+  always read sharp.
+
+  It is a margin and not padding: padding on a scroller belongs to the
+  scrolled content and travels away with it, where a margin takes the
+  width off the scrollport itself, so nothing can reach that side at any
+  position in the run.
+
+  The distance is the column's own arithmetic — the page is centred
+  inside --shell-max, so the margin starts at half of whatever is left
+  over plus the gutter, and then the 15.5rem the identity is set to with
+  a gap after it.
+
+  Only above 1081. Below that the menu is not drawn and the head sits
+  over the run rather than beside it, so there is no column to clear.
+*/
+@media (min-width: 1081px) {
+  .run {
+    margin-left: calc(
+      max(0px, (100vw - var(--shell-max)) / 2) + var(--gutter) + 17rem
+    );
+    padding-left: 0;
+  }
+
+  /*
+    And nothing passes behind the identity any more, so there is nothing
+    on this side for a wash to soften. The run's left edge is the margin
+    it starts on; the right one still fades, because that is the side the
+    pictures carry on into.
+  */
+  .fadeLeft {
+    display: none;
+  }
+}
+
 .runDragging {
   cursor: grabbing;
 }
