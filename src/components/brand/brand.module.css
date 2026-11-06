@@ -40,6 +40,15 @@
 
 /* ------------------------------------------------------------- the run */
 .runWrap {
+  /*
+    How far in from the window the run begins. Zero until the layout
+    puts a menu beside it; see the note on the run below for the
+    arithmetic. It lives here because two things read it — the run's own
+    edge and the wash that softens it — and a pair of numbers that have
+    to be the same is a pair that will stop being the same.
+  */
+  --run-inset: 0px;
+
   position: relative;
   flex: 1 1 auto;
   min-height: 0;
@@ -109,21 +118,15 @@
   over the run rather than beside it, so there is no column to clear.
 */
 @media (min-width: 1081px) {
-  .run {
-    margin-left: calc(
+  .runWrap {
+    --run-inset: calc(
       max(0px, (100vw - var(--shell-max)) / 2) + var(--gutter) + 17rem
     );
-    padding-left: 0;
   }
 
-  /*
-    And nothing passes behind the identity any more, so there is nothing
-    on this side for a wash to soften. The run's left edge is the margin
-    it starts on; the right one still fades, because that is the side the
-    pictures carry on into.
-  */
-  .fadeLeft {
-    display: none;
+  .run {
+    margin-left: var(--run-inset);
+    padding-left: 0;
   }
 }
 
@@ -278,8 +281,18 @@
   soft edge; the extra stops put most of the change in the first third and
   leave a long, almost invisible tail.
 */
+/*
+  The wash sits on the run's edge, not the window's.
+
+  At the window's edge it was washing the margin the menu stands in,
+  which is why it had to be argued about twice. The run starts past
+  that margin now, so this starts there too — it softens the pictures
+  going out of the run, which is all it was ever for, and the menu
+  beside it is left on paper. `--run-inset` is zero below 1081, where
+  the run is full width and this is back on the window's edge.
+*/
 .fadeLeft {
-  left: 0;
+  left: var(--run-inset);
   mask-image: linear-gradient(
     to right,
     #000 0%,
