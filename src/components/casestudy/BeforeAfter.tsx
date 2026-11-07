@@ -60,20 +60,31 @@ export default function BeforeAfter({
   };
 
   /*
-    The handset, drawn from the render Karima supplied: a light rail
-    around a black bezel around the glass. Measured off that frame
-    rather than guessed — the device is 936px wide there, of which 17
-    is rail and 13 is bezel on each side — so the three thicknesses
-    stay in proportion to each other at whatever size the block gets.
+    The handset, which is Karima's own render rather than a drawing of
+    one. It was a shell built out of gradients and radii before, and a
+    rail that is really brushed metal with a camera in it is a thing to
+    photograph, not to approximate in CSS.
+
+    The screen sits under it and the frame is laid over the top, so the
+    glass is a hole in a picture rather than a box with a border: the
+    rounded corners, the island and the side buttons all come from the
+    render, and the only numbers here are where the hole is — 4.38% in
+    from the left, 1.55% down, 91.23% wide, 96.9% tall, measured off the
+    file's own alpha.
 
     It is decoration and says nothing a screen reader needs, so only the
     screen inside carries a label.
   */
   const phone = (children: ReactNode) => (
     <span className={styles.baPhone}>
-      <span className={styles.baBezel} aria-hidden="true">
-        <span className={styles.baScreen}>{children}</span>
-      </span>
+      <span className={styles.baScreen}>{children}</span>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        className={styles.baFrame}
+        src="/img/rebates/phone-frame.webp"
+        alt=""
+        aria-hidden="true"
+      />
     </span>
   );
 

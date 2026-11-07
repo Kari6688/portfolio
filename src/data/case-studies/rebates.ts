@@ -217,20 +217,20 @@ export const rebates: CaseStudy = {
             media: {
               label:
                 "Landing page, before — the offer, with the terms below the fold",
-              ratio: 375 / 812,
+              src: "/img/rebates/landing-before.jpg",
             },
           },
           after: {
             name: "After",
             media: {
               label:
-                "Landing page, after — the membership, the price and the renewal at the decision point, then the ratings and the press",
+                "The rebates hub, after — the membership, the price and the renewal at the decision point, then what the money is for",
             },
           },
           clip: {
-            src: "/video/landing-after.mp4",
-            webm: "/video/landing-after.webm",
-            still: "/img/rebates/landing-after-still.jpg",
+            src: "/video/rebates-hub.mp4",
+            webm: "/video/rebates-hub.webm",
+            still: "/img/rebates/rebates-hub-still.jpg",
           },
         },
         {
