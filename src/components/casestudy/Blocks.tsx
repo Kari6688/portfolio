@@ -1,5 +1,6 @@
 import type { Block } from "@/data/case-studies/types";
 import Reveal from "@/components/Reveal";
+import BeforeAfter from "./BeforeAfter";
 import Compare from "./Compare";
 import ProblemAreas from "./ProblemAreas";
 import SplitShowcase from "./SplitShowcase";
@@ -368,6 +369,18 @@ export default function Blocks({ blocks }: { blocks: Block[] }) {
                   caption={block.caption}
                 />
               </Reveal>
+            );
+
+          case "beforeAfter":
+            return (
+              <BeforeAfter
+                key={i}
+                label={block.label}
+                before={block.before}
+                after={block.after}
+                clip={block.clip}
+                caption={block.caption}
+              />
             );
 
           case "gallery":

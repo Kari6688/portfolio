@@ -113,6 +113,32 @@ export type Block =
       sides: [CompareSide, CompareSide];
       caption?: string;
     }
+  /**
+   * Two screens side by side, the after playing.
+   *
+   * `compare` is the instrument when the two states are the same shape:
+   * it stacks them in one place so the eye reads the change and not the
+   * frames. This is for when they are not — a page that answers its
+   * predecessor by being twice as long, with the answer below the fold.
+   * The after scrolls through its frame the way a screen recording
+   * would, and stops to be read when you point at it.
+   */
+  | {
+      type: "beforeAfter";
+      /** Names what is being compared — "Landing page", say. */
+      label?: string;
+      /** The one that holds still. */
+      before: { name: string; media: Media };
+      /** The one that plays. `media.label` is its alt either way. */
+      after: { name: string; media: Media };
+      /**
+       * The after as a recording. `still` carries it before hydration and
+       * for anyone who has asked for less motion, so it has to read on
+       * its own. Without this the after is a still like the before.
+       */
+      clip?: { src: string; webm?: string; still: string };
+      caption?: string;
+    }
   /** A run of screens, each with what it is. */
   | {
       type: "gallery";

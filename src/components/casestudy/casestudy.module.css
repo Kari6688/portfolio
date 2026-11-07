@@ -1808,3 +1808,155 @@
     align-items: flex-start;
   }
 }
+
+/* ------------------------------------------------- before / after, playing */
+/*
+  Two handsets on one ground, the way a slide would show them: a panel in
+  the page's placeholder grey with a phone on each half, so the pair reads
+  as one exhibit rather than as two pictures that happen to be next to
+  each other.
+*/
+.ba {
+  display: flex;
+  flex-direction: column;
+  gap: 0.875rem;
+  max-width: var(--col);
+}
+
+.baPanel {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(1.25rem, 3.5vw, 3rem);
+  padding: clamp(1.5rem, 3.5vw, 3rem);
+  border-radius: 14px;
+  background: var(--ph-soft, #f4f4f5);
+}
+
+.baCol {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  min-width: 0;
+}
+
+/* Over its own phone, not over the pair: which one is which is the
+   first thing to know and the last thing to have to work out. */
+.baName {
+  color: var(--muted-3);
+}
+
+/*
+  The handset.
+
+  Sized off its height rather than the column's width. Given the column,
+  the screens came out 930px tall — a phone printed larger than life, and
+  two of them taller than the window, so you could not see the pair at
+  once, which is the whole job of putting them side by side.
+
+  The shell is the screen's ratio plus the bezel on all four sides, so
+  the glass inside keeps the recording's own proportions exactly and
+  nothing is cropped to make the drawing work.
+*/
+.baPhone {
+  --bezel: 0.5rem;
+  --screen-h: clamp(18rem, 42vh, 26rem);
+
+  position: relative;
+  display: block;
+  height: calc(var(--screen-h) + var(--bezel) * 2);
+  /* The glass is the recording's own screen, cropped out of the handset
+     it was captured in — 714 by 1550, which is a phone. */
+  width: calc(var(--screen-h) * 714 / 1550 + var(--bezel) * 2);
+  max-width: 100%;
+  margin-inline: auto;
+  border-radius: calc(1.375rem + var(--bezel));
+  background: #16161d;
+  /* Held just off the panel, so the two handsets read as objects on it
+     rather than as shapes cut out of it. */
+  box-shadow:
+    0 1px 2px rgba(20, 18, 40, 0.1),
+    0 14px 34px -12px rgba(20, 18, 40, 0.22);
+}
+
+/*
+  The one highlight. A real handset's edge catches the light along its
+  rim, and without it the shell is a black rectangle — with it, at a
+  tenth of an em and a tenth of an alpha, it is a thing with a side.
+*/
+.baBezel {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* The earpiece. It sits on the bezel above the glass rather than over
+   the screen, so it never covers a word of what is being shown. */
+.baEar {
+  position: absolute;
+  top: calc(var(--bezel) / 2 - 1px);
+  left: 50%;
+  width: 2.25rem;
+  height: 3px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.22);
+  transform: translateX(-50%);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.baScreen {
+  position: absolute;
+  inset: var(--bezel);
+  overflow: hidden;
+  border-radius: 1.375rem;
+  background: #fff;
+}
+
+.baShot {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+}
+
+/* Waiting on its artwork: the shape it is promised, and its own name. */
+.baPh {
+  display: grid;
+  place-items: center;
+  padding: 1.25rem;
+  text-align: center;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: var(--muted-5);
+}
+
+.baFoot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.5rem 0.75rem;
+}
+
+.baLabel {
+  color: var(--muted-3);
+}
+
+.baCaption {
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--muted-5);
+}
+
+/* A phone shows them one above the other; side by side on a 350px screen
+   they would be two 120px handsets, which is a picture of a comparison
+   rather than one. */
+@media (max-width: 640px) {
+  .baPanel {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.75rem;
+  }
+}

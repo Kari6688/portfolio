@@ -202,25 +202,36 @@ export const rebates: CaseStudy = {
           ],
         },
         {
-          type: "compare",
+          /*
+            Side by side rather than a toggle, because the two screens
+            are not the same shape. The page that replaced the landing
+            page is more than twice as long, and most of what is new
+            about it — the price, the renewal, the ratings, the press —
+            is below the fold. A toggle would have shown the top of it
+            and hidden the argument, so the after plays instead.
+          */
+          type: "beforeAfter",
           label: "Landing page",
-          sides: [
-            {
-              name: "Before",
-              media: {
-                label: "Landing page, before — the offer, with the terms below the fold",
-                ratio: 375 / 812,
-              },
+          before: {
+            name: "Before",
+            media: {
+              label:
+                "Landing page, before — the offer, with the terms below the fold",
+              ratio: 375 / 812,
             },
-            {
-              name: "After",
-              media: {
-                label:
-                  "Landing page, after — the membership, the price and the renewal at the decision point",
-                ratio: 375 / 812,
-              },
+          },
+          after: {
+            name: "After",
+            media: {
+              label:
+                "Landing page, after — the membership, the price and the renewal at the decision point, then the ratings and the press",
             },
-          ],
+          },
+          clip: {
+            src: "/video/landing-after.mp4",
+            webm: "/video/landing-after.webm",
+            still: "/img/rebates/landing-after-still.jpg",
+          },
         },
         {
           type: "compare",
