@@ -19,10 +19,20 @@ import styles from "./annotation.module.css";
  * keeps for a label. The only signs it will not move yet are the word
  * that comes up beside it and the cursor.
  */
-export default function AnnotationToggle() {
+export default function AnnotationToggle({
+  /**
+   * Where the "coming soon" sits. Beside the switch by default, which is
+   * what a menu in a margin has room for. "below" is for a column with
+   * something close on its right — the case study's, which has the body
+   * of the page a few pixels past its edge.
+   */
+  note = "beside",
+}: {
+  note?: "beside" | "below";
+}) {
   return (
     <span
-      className={styles.switch}
+      className={`${styles.switch} ${note === "below" ? styles.noteBelow : ""}`}
       role="switch"
       aria-checked="false"
       aria-disabled="true"

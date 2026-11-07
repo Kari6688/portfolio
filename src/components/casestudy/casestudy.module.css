@@ -430,6 +430,19 @@
   background: var(--blue);
 }
 
+/*
+  The switch at the foot of the column, set off from the sections the
+  same way the way out is set off at the head — a hairline and the same
+  28px, so the list of sections is bracketed by the two things that are
+  not sections.
+*/
+.railSwitch {
+  display: block;
+  margin-top: 1.75rem;
+  padding-top: 1.75rem;
+  border-top: 1px solid var(--chip-line);
+}
+
 /* ------------------------------------------------------------ content */
 .content {
   grid-column: 2;

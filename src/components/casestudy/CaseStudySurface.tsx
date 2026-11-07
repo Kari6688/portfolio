@@ -7,6 +7,7 @@ import SectionNav from "./SectionNav";
 import CoverVideo from "@/components/ui/CoverVideo";
 import TopBar from "./TopBar";
 import ReadingProgress from "./ReadingProgress";
+import AnnotationToggle from "@/components/shell/AnnotationToggle";
 import BackLink from "@/components/shell/BackLink";
 import styles from "./casestudy.module.css";
 
@@ -83,6 +84,13 @@ export default function CaseStudySurface({
           <BackLink href="/" className={styles.railBack} />
 
           <SectionNav items={study.sections.map((s) => ({ id: s.id, nav: s.nav }))} />
+
+          {/* Last in this column, as it is last in the side menu: the way
+              out at the head, the sections in the middle, and how you
+              would like to read them at the foot. */}
+          <span className={styles.railSwitch}>
+            <AnnotationToggle note="below" />
+          </span>
         </div>
 
         <div className={styles.content}>

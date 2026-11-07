@@ -74,11 +74,32 @@
   transform: translateY(-50%) translateX(0);
 }
 
+/*
+  Under the switch instead of beside it, for a column that has something
+  close on its right. In the case study's rail the body of the page
+  starts a pixel past the chip's end, and a note that ends against the
+  first word of a paragraph reads as part of it.
+*/
+.noteBelow .soon {
+  left: 0;
+  top: calc(100% + 0.4375rem);
+  transform: translateY(-4px);
+}
+
+.noteBelow:hover .soon,
+.noteBelow:focus-within .soon {
+  transform: translateY(0);
+}
+
 /* No hover to ask with, so it says it standing. */
 @media (hover: none) {
   .soon {
     opacity: 1;
     transform: translateY(-50%);
+  }
+
+  .noteBelow .soon {
+    transform: none;
   }
 }
 
