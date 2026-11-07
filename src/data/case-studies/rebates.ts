@@ -224,13 +224,13 @@ export const rebates: CaseStudy = {
             name: "After",
             media: {
               label:
-                "The rebates hub, after — the membership, the price and the renewal at the decision point, then what the money is for",
+                "Landing page, after — the membership, the price and the renewal at the decision point, then the ratings and the press",
             },
           },
           clip: {
-            src: "/video/rebates-hub.mp4",
-            webm: "/video/rebates-hub.webm",
-            still: "/img/rebates/rebates-hub-still.jpg",
+            src: "/video/landing-after.mp4",
+            webm: "/video/landing-after.webm",
+            still: "/img/rebates/landing-after-still.jpg",
           },
         },
         {
