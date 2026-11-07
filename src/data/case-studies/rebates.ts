@@ -202,45 +202,64 @@ export const rebates: CaseStudy = {
           ],
         },
         {
-          type: "compare",
+          /*
+            Side by side rather than a toggle, because the two screens
+            are not the same shape. The page that replaced the landing
+            page is more than twice as long, and most of what is new
+            about it — the price, the renewal, the ratings, the press —
+            is below the fold. A toggle would have shown the top of it
+            and hidden the argument, so the after plays instead.
+          */
+          type: "beforeAfter",
           label: "Landing page",
-          sides: [
-            {
-              name: "Before",
-              media: {
-                label: "Landing page, before — the offer, with the terms below the fold",
-                ratio: 375 / 812,
-              },
+          before: {
+            name: "Before",
+            media: {
+              label:
+                "Landing page, before — the offer, with the terms below the fold",
+              src: "/img/rebates/landing-before.jpg",
             },
-            {
-              name: "After",
-              media: {
-                label:
-                  "Landing page, after — the membership, the price and the renewal at the decision point",
-                ratio: 375 / 812,
-              },
+          },
+          after: {
+            name: "After",
+            media: {
+              label:
+                "Landing page, after — the membership, the price and the renewal at the decision point, then the ratings and the press",
             },
-          ],
+            clip: {
+              src: "/video/landing-after.mp4",
+              webm: "/video/landing-after.webm",
+              still: "/img/rebates/landing-after-still.jpg",
+            },
+          },
         },
         {
-          type: "compare",
+          type: "beforeAfter",
           label: "Post-onboarding",
-          sides: [
-            {
-              name: "Before",
-              media: {
-                label: "Post-onboarding, before — one claim screen",
-                ratio: 375 / 812,
-              },
+          before: {
+            name: "Before",
+            media: {
+              label:
+                "Post-onboarding, before — one screen asking for a receipt, and a reward with no account of itself",
             },
-            {
-              name: "After",
-              media: {
-                label: "Post-onboarding, after — progress, and the next action",
-                ratio: 375 / 812,
-              },
+            clip: {
+              src: "/video/receipt-before.mp4",
+              webm: "/video/receipt-before.webm",
+              still: "/img/rebates/receipt-before-still.jpg",
             },
-          ],
+          },
+          after: {
+            name: "After",
+            media: {
+              label:
+                "Post-onboarding, after — the guided journey: what is done, what is left, and what the next step earns",
+            },
+            clip: {
+              src: "/video/guided-after.mp4",
+              webm: "/video/guided-after.webm",
+              still: "/img/rebates/guided-after-still.jpg",
+            },
+          },
         },
       ],
     },
@@ -261,22 +280,39 @@ export const rebates: CaseStudy = {
         },
         { type: "lede", body: "New solution" },
         {
-          type: "gallery",
-          caption: "Rebates 1.5 — the same transparency, with less of it in the way.",
-          items: [
-            { label: "Rebates 1.5 — the offer", title: "Offer", ratio: 375 / 812 },
-            { label: "Rebates 1.5 — signup", title: "Signup", ratio: 375 / 812 },
-            { label: "Rebates 1.5 — the first step", title: "First step", ratio: 375 / 812 },
-          ],
-        },
-        {
-          type: "gallery",
-          caption: "Rebates Hub — what is done, what is available, and what to do next.",
-          items: [
-            { label: "Hub — in progress", title: "In progress", ratio: 375 / 812 },
-            { label: "Hub — a step complete", title: "Step complete", ratio: 375 / 812 },
-            { label: "Hub — the reward claimed", title: "Claimed", ratio: 375 / 812 },
-          ],
+          /*
+            Not a before and an after — the two halves of what was built
+            next, which is why the names are the things rather than the
+            moments. The block is the right one all the same: two phones
+            of the same size on one ground, each playing, and a switch
+            between them where there is only room for one.
+          */
+          type: "beforeAfter",
+          label: "Rebates 1.5, and the hub",
+          before: {
+            name: "Rebates 1.5",
+            media: {
+              label:
+                "Rebates 1.5 — the same transparency with less of it in the way: the offer, the price, and what it is worth",
+            },
+            clip: {
+              src: "/video/landing-15.mp4",
+              webm: "/video/landing-15.webm",
+              still: "/img/rebates/landing-15-still.jpg",
+            },
+          },
+          after: {
+            name: "Rebates Hub",
+            media: {
+              label:
+                "The Rebates Hub — what is done, what is available, and what to do next",
+            },
+            clip: {
+              src: "/video/rebates-hub.mp4",
+              webm: "/video/rebates-hub.webm",
+              still: "/img/rebates/rebates-hub-still.jpg",
+            },
+          },
         },
       ],
     },

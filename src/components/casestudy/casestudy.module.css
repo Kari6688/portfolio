@@ -1808,3 +1808,192 @@
     align-items: flex-start;
   }
 }
+
+/* ------------------------------------------------- before / after, playing */
+/*
+  Two handsets on one ground, the way a slide would show them: a panel in
+  the page's placeholder grey with a phone on each half, so the pair reads
+  as one exhibit rather than as two pictures that happen to be next to
+  each other.
+*/
+.ba {
+  display: flex;
+  flex-direction: column;
+  gap: 0.875rem;
+  max-width: var(--col);
+}
+
+.baPanel {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(1.25rem, 3.5vw, 3rem);
+  padding: clamp(1.5rem, 3.5vw, 3rem);
+  border-radius: 14px;
+  background: var(--ph-soft, #f4f4f5);
+}
+
+.baCol {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  min-width: 0;
+}
+
+/* Over its own phone, not over the pair: which one is which is the
+   first thing to know and the last thing to have to work out. */
+.baName {
+  color: var(--muted-3);
+}
+
+/*
+  The handset, which is Karima's own render rather than a drawing of one.
+
+  It was a shell built out of gradients and radii, and a rail that is
+  really brushed metal with a camera in it is a thing to photograph, not
+  to approximate in CSS. So the screen sits underneath and the render is
+  laid over the top: the glass is a hole in a picture, and the corners,
+  the island, the side buttons and the way the light runs along the edge
+  all come from the file.
+
+  The only numbers are where that hole is, and they are measured off the
+  file's own alpha rather than guessed — 43 and 31 in from a 981 by 2000
+  frame, 895 by 1938 of opening — so the screen lands in it exactly at
+  every size.
+
+  Sized off the glass, not the column's width: given the column the
+  screens came out 930px tall, which is a phone printed larger than life
+  and two of them taller than the window, so you could not see the pair
+  at once, which is the whole job of putting them side by side.
+*/
+.baPhone {
+  --screen-h: clamp(18rem, 42vh, 26rem);
+  /* The frame is 96.9% screen, so the device is a little taller again. */
+  --dev-h: calc(var(--screen-h) / 0.969);
+  --dev-w: calc(var(--dev-h) * 981 / 2000);
+
+  position: relative;
+  display: block;
+  height: var(--dev-h);
+  width: var(--dev-w);
+  max-width: 100%;
+  margin-inline: auto;
+}
+
+.baScreen {
+  position: absolute;
+  left: 4.3833%;
+  top: 1.55%;
+  width: 91.2334%;
+  height: 96.9%;
+  display: block;
+  overflow: hidden;
+  /* The opening's own corner, measured off the alpha: 71px of radius on
+     a 600px-wide frame. Anything squarer shows the screen's corners
+     outside the glass, and the bezel is only 13px thick to hide them. */
+  border-radius: calc(var(--dev-w) * 0.1183);
+  background: #fff;
+}
+
+/*
+  The render, over the screen. drop-shadow rather than box-shadow: the
+  device is a shape inside a transparent rectangle, and a box shadow
+  would be cast by the rectangle.
+*/
+.baFrame {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 2;
+  filter:
+    drop-shadow(0 1px 1px rgba(20, 18, 40, 0.12))
+    drop-shadow(0 16px 30px rgba(20, 18, 40, 0.18));
+}
+
+.baShot {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+}
+
+/* Waiting on its artwork: the shape it is promised, and its own name. */
+.baPh {
+  display: grid;
+  place-items: center;
+  padding: 1.25rem;
+  text-align: center;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: var(--muted-5);
+}
+
+/*
+  The switch. Only a phone gets one — above 640 both handsets are on
+  screen, and a switch there would be asking which of two things you can
+  already see you would like to see.
+*/
+.baToggle {
+  display: none;
+}
+
+.baFoot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.5rem 0.75rem;
+}
+
+.baLabel {
+  color: var(--muted-3);
+}
+
+.baCaption {
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--muted-5);
+}
+
+@media (max-width: 640px) {
+  /*
+    One at a time, in one place.
+
+    Side by side on a 350px screen the handsets are 120px each, which is
+    a picture of a comparison rather than one; stacked, the before has
+    scrolled off the top by the time the after is on screen, so there is
+    nothing to compare either. The switch is the same one the rest of
+    the page's comparisons use.
+  */
+  .baToggle {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-self: flex-start;
+    padding: 0.25rem;
+    border: 1px solid var(--chip-line);
+    border-radius: 999px;
+  }
+
+  .baPanel {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* Named by the switch now, so not named twice. */
+  .baName {
+    display: none;
+  }
+
+  .baPanel[data-side="before"] .baAfter,
+  .baPanel[data-side="after"] .baBefore {
+    display: none;
+  }
+
+  /* The window is the measure here rather than the height: 42vh of a
+     tall phone is a handset too small to read a price on. */
+  .baPhone {
+    --screen-h: calc(min(62vw, 15rem) * 1550 / 714);
+  }
+}
