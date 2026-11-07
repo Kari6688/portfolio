@@ -1846,72 +1846,69 @@
 }
 
 /*
-  The handset.
+  The handset, from the render Karima supplied.
 
-  Sized off its height rather than the column's width. Given the column,
-  the screens came out 930px tall — a phone printed larger than life, and
-  two of them taller than the window, so you could not see the pair at
-  once, which is the whole job of putting them side by side.
+  A light rail around a black bezel around the glass. The three
+  thicknesses are measured off that frame rather than guessed — the
+  device is 936px wide there, of which 17 is rail and 13 is bezel each
+  side, leaving 876 of screen — and they are written as fractions of the
+  glass so they stay in proportion at whatever size the block is given.
 
-  The shell is the screen's ratio plus the bezel on all four sides, so
-  the glass inside keeps the recording's own proportions exactly and
-  nothing is cropped to make the drawing work.
+  Sized off its height, not the column's width: given the column the
+  screens came out 930px tall, which is a phone printed larger than life
+  and two of them taller than the window, so you could not see the pair
+  at once, which is the whole job of putting them side by side.
 */
 .baPhone {
-  --bezel: 0.5rem;
   --screen-h: clamp(18rem, 42vh, 26rem);
+  /* The glass is the recording's own screen, cropped out of the handset
+     it was captured in: 714 by 1550, which is a phone. */
+  --glass: calc(var(--screen-h) * 714 / 1550);
+  --rail: calc(var(--glass) * 17 / 876);
+  --bezel: calc(var(--glass) * 13 / 876);
+  --radius: calc(var(--glass) * 0.097);
 
   position: relative;
   display: block;
-  height: calc(var(--screen-h) + var(--bezel) * 2);
-  /* The glass is the recording's own screen, cropped out of the handset
-     it was captured in — 714 by 1550, which is a phone. */
-  width: calc(var(--screen-h) * 714 / 1550 + var(--bezel) * 2);
+  width: calc(var(--glass) + (var(--rail) + var(--bezel)) * 2);
+  height: calc(var(--screen-h) + (var(--rail) + var(--bezel)) * 2);
   max-width: 100%;
   margin-inline: auto;
-  border-radius: calc(1.375rem + var(--bezel));
-  background: #16161d;
-  /* Held just off the panel, so the two handsets read as objects on it
-     rather than as shapes cut out of it. */
+  border-radius: calc(var(--radius) + var(--rail) + var(--bezel));
+  /*
+    Brushed, not flat. The rail in the render is lighter where it turns
+    away at the edges and darker across the middle of its own curve; two
+    stops either side of a darker centre is the least that reads as a
+    metal edge rather than a grey outline.
+  */
+  background: linear-gradient(
+    100deg,
+    #f4f2f8 0%,
+    #d7d4e1 18%,
+    #eceaf2 50%,
+    #d7d4e1 82%,
+    #f4f2f8 100%
+  );
   box-shadow:
     0 1px 2px rgba(20, 18, 40, 0.1),
-    0 14px 34px -12px rgba(20, 18, 40, 0.22);
+    0 16px 38px -14px rgba(20, 18, 40, 0.26);
 }
 
-/*
-  The one highlight. A real handset's edge catches the light along its
-  rim, and without it the shell is a black rectangle — with it, at a
-  tenth of an em and a tenth of an alpha, it is a thing with a side.
-*/
+/* The black between the rail and the glass. */
 .baBezel {
   position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  pointer-events: none;
-  z-index: 2;
-}
-
-/* The earpiece. It sits on the bezel above the glass rather than over
-   the screen, so it never covers a word of what is being shown. */
-.baEar {
-  position: absolute;
-  top: calc(var(--bezel) / 2 - 1px);
-  left: 50%;
-  width: 2.25rem;
-  height: 3px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.22);
-  transform: translateX(-50%);
-  pointer-events: none;
-  z-index: 2;
+  inset: var(--rail);
+  display: block;
+  border-radius: calc(var(--radius) + var(--bezel));
+  background: #07070a;
 }
 
 .baScreen {
   position: absolute;
   inset: var(--bezel);
+  display: block;
   overflow: hidden;
-  border-radius: 1.375rem;
+  border-radius: var(--radius);
   background: #fff;
 }
 
@@ -1934,6 +1931,15 @@
   color: var(--muted-5);
 }
 
+/*
+  The switch. Only a phone gets one — above 640 both handsets are on
+  screen, and a switch there would be asking which of two things you can
+  already see you would like to see.
+*/
+.baToggle {
+  display: none;
+}
+
 .baFoot {
   display: flex;
   flex-wrap: wrap;
@@ -1951,12 +1957,43 @@
   color: var(--muted-5);
 }
 
-/* A phone shows them one above the other; side by side on a 350px screen
-   they would be two 120px handsets, which is a picture of a comparison
-   rather than one. */
 @media (max-width: 640px) {
+  /*
+    One at a time, in one place.
+
+    Side by side on a 350px screen the handsets are 120px each, which is
+    a picture of a comparison rather than one; stacked, the before has
+    scrolled off the top by the time the after is on screen, so there is
+    nothing to compare either. The switch is the same one the rest of
+    the page's comparisons use.
+  */
+  .baToggle {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-self: flex-start;
+    padding: 0.25rem;
+    border: 1px solid var(--chip-line);
+    border-radius: 999px;
+  }
+
   .baPanel {
     grid-template-columns: minmax(0, 1fr);
-    gap: 1.75rem;
+  }
+
+  /* Named by the switch now, so not named twice. */
+  .baName {
+    display: none;
+  }
+
+  .baPanel[data-side="before"] .baAfter,
+  .baPanel[data-side="after"] .baBefore {
+    display: none;
+  }
+
+  /* The window is the measure here rather than the height: 42vh of a
+     tall phone is a handset too small to read a price on. */
+  .baPhone {
+    --screen-h: calc(min(62vw, 15rem) * 1550 / 714);
   }
 }

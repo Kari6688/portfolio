@@ -1,3 +1,6 @@
+"use client";
+
+import { useId, useState, type KeyboardEvent, type ReactNode } from "react";
 import CoverVideo from "@/components/ui/CoverVideo";
 import type { Media } from "@/data/case-studies/types";
 import styles from "./casestudy.module.css";
@@ -17,14 +20,16 @@ type Clip = { src: string; webm?: string; still: string };
  * the price, the renewal, the ratings, the press — is below the fold.
  * A toggle showing the top of it would hide the argument.
  *
- * So the after runs, as a recording of someone scrolling it. The before
- * holds still beside it, because the before had nothing further down
- * worth seeing. That was the problem with it.
+ * So the after runs, as a recording of someone scrolling it, and the
+ * before holds still beside it. The before had nothing further down
+ * worth seeing; that was the problem with it.
  *
- * Both sit in the same phone. Two screens of the same shape on a page
- * are read as two pictures; two screens in two identical handsets are
- * read as one before and one after, and the device is what says the
- * length on the right is a page and not a poster.
+ * On a phone it becomes the toggle after all. Side by side on a 350px
+ * screen the two handsets are 120px each, which is a picture of a
+ * comparison rather than one — and stacked, the before has scrolled off
+ * the top by the time the after is on screen, so there is nothing to
+ * compare either. One at a time in one place is the only arrangement
+ * left that still shows a difference.
  */
 export default function BeforeAfter({
   label,
@@ -40,18 +45,35 @@ export default function BeforeAfter({
   clip?: Clip;
   caption?: string;
 }) {
+  const [i, setI] = useState(0);
+  const uid = useId();
+  const names = [before.name, after.name];
+
+  const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
+    if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+    e.preventDefault();
+    /* Either arrow goes to the other one: with two tabs there is nowhere
+       else for left and right to lead. */
+    const next = (i + 1) % 2;
+    setI(next);
+    document.getElementById(`${uid}-tab-${next}`)?.focus();
+  };
+
   /*
-    The handset. A shell in ink with the screen inset inside it and the
-    earpiece across the top — the least a phone can be drawn as and
-    still be read as one. It is decoration and says nothing a screen
-    reader needs, so the frame is hidden from it and the screen inside
-    carries the label.
+    The handset, drawn from the render Karima supplied: a light rail
+    around a black bezel around the glass. Measured off that frame
+    rather than guessed — the device is 936px wide there, of which 17
+    is rail and 13 is bezel on each side — so the three thicknesses
+    stay in proportion to each other at whatever size the block gets.
+
+    It is decoration and says nothing a screen reader needs, so only the
+    screen inside carries a label.
   */
-  const phone = (children: React.ReactNode) => (
+  const phone = (children: ReactNode) => (
     <span className={styles.baPhone}>
-      <span className={styles.baBezel} aria-hidden="true" />
-      <span className={styles.baEar} aria-hidden="true" />
-      <span className={styles.baScreen}>{children}</span>
+      <span className={styles.baBezel} aria-hidden="true">
+        <span className={styles.baScreen}>{children}</span>
+      </span>
     </span>
   );
 
@@ -65,13 +87,42 @@ export default function BeforeAfter({
 
   return (
     <figure className={styles.ba}>
-      <div className={styles.baPanel}>
-        <div className={styles.baCol}>
+      {/*
+        The switch, drawn only where it is the control: above 640 both
+        phones are on screen and a switch would be asking which of two
+        things you can already see you would like to see.
+      */}
+      <div
+        className={styles.baToggle}
+        role="tablist"
+        aria-label={label ?? "Before and after"}
+        onKeyDown={onKeyDown}
+        style={{ ["--i" as string]: String(i) }}
+      >
+        <span className={styles.toggleThumb} aria-hidden="true" />
+        {names.map((name, j) => (
+          <button
+            key={name}
+            type="button"
+            role="tab"
+            id={`${uid}-tab-${j}`}
+            aria-selected={i === j}
+            tabIndex={i === j ? 0 : -1}
+            className={`${styles.toggleBtn} bit`}
+            onClick={() => setI(j)}
+          >
+            {name}
+          </button>
+        ))}
+      </div>
+
+      <div className={styles.baPanel} data-side={i === 0 ? "before" : "after"}>
+        <div className={`${styles.baCol} ${styles.baBefore}`}>
           <p className={`${styles.baName} bit`}>{before.name}</p>
           {phone(still(before.media))}
         </div>
 
-        <div className={styles.baCol}>
+        <div className={`${styles.baCol} ${styles.baAfter}`}>
           <p className={`${styles.baName} bit`}>{after.name}</p>
           {phone(
             clip ? (
