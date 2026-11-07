@@ -87,9 +87,21 @@ a {
   border-radius: 2px;
 }
 
+/*
+  Selection in the accent rather than against it.
+
+  Solid blue behind white was the browser's own idea of a highlight
+  wearing the site's colour: it blacks out the words it is meant to be
+  picking out, and on a page of grey body copy it lands like a redaction.
+  A wash of the same blue with the text in it leaves the sentence
+  readable and still says plainly which part is held.
+
+  The wash is the accent at 14%, which is the one in the palette stepped
+  up enough to read as a selection rather than as a highlighted link.
+*/
 ::selection {
-  background: var(--blue);
-  color: #fff;
+  background: rgba(38, 0, 255, 0.14);
+  color: var(--blue);
 }
 
 /* ----------------------------------------------------------- type roles */

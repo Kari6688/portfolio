@@ -35,12 +35,21 @@ export default function CoverVideo({
   still,
   alt,
   className,
+  paused = false,
 }: {
   src: string;
   webm?: string;
   still: string;
   alt: string;
   className?: string;
+  /**
+   * Held, by something outside this component — a stop button beside the
+   * clip, say. It has to be a prop rather than a plain `v.pause()` from
+   * outside, because the retries below treat a paused video as one that
+   * never got going and start it again; a deliberate stop has to be
+   * told apart from a refused one.
+   */
+  paused?: boolean;
 }) {
   const [motion, setMotion] = useState(false);
   const [stalled, setStalled] = useState(false);
@@ -57,6 +66,15 @@ export default function CoverVideo({
   useEffect(() => {
     const v = ref.current;
     if (!motion || !v) return;
+
+    /* Stopped on purpose. Nothing to retry and nothing to wait for, so
+       none of the machinery below is attached — and the still stays
+       down, because the clip is not failing, it is holding. */
+    if (paused) {
+      v.pause();
+      setStalled(false);
+      return;
+    }
 
     /*
       Set on the element, not just in the JSX. Muted is the whole basis on
@@ -125,7 +143,7 @@ export default function CoverVideo({
       window.removeEventListener("pointerdown", retry);
       document.removeEventListener("visibilitychange", retry);
     };
-  }, [motion]);
+  }, [motion, paused]);
 
   if (!motion) {
     /* eslint-disable-next-line @next/next/no-img-element */

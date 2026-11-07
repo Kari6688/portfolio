@@ -1823,25 +1823,50 @@
   max-width: var(--col);
 }
 
+/*
+  The handset's measurements live here rather than on the phone itself,
+  because the name under it has to be the same width to line up with
+  it — see .baName.
+*/
 .baPanel {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: clamp(1.25rem, 3.5vw, 3rem);
+  --screen-h: clamp(18rem, 42vh, 26rem);
+  --dev-h: calc(var(--screen-h) / 0.969);
+  --dev-w: calc(var(--dev-h) * 981 / 2000);
+
+  display: flex;
+  flex-direction: column;
+  gap: clamp(1.25rem, 3vw, 2.25rem);
   padding: clamp(1.5rem, 3.5vw, 3rem);
   border-radius: 14px;
   background: var(--ph-soft, #f4f4f5);
 }
 
+.baGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(1.25rem, 3.5vw, 3rem);
+}
+
 .baCol {
   display: flex;
   flex-direction: column;
-  gap: 1rem;
+  align-items: center;
+  gap: 0.875rem;
   min-width: 0;
 }
 
-/* Over its own phone, not over the pair: which one is which is the
-   first thing to know and the last thing to have to work out. */
+/*
+  Under its own phone and flush with its left edge.
+
+  Over the phone and against the column it was a label on the half of
+  the panel rather than on the thing in it, and on a centred handset the
+  two did not line up on anything. Given the handset's own width it
+  starts where the device starts, which is the one edge in the column
+  worth agreeing with.
+*/
 .baName {
+  width: var(--dev-w);
+  max-width: 100%;
   color: var(--muted-3);
 }
 
@@ -1866,11 +1891,6 @@
   at once, which is the whole job of putting them side by side.
 */
 .baPhone {
-  --screen-h: clamp(18rem, 42vh, 26rem);
-  /* The frame is 96.9% screen, so the device is a little taller again. */
-  --dev-h: calc(var(--screen-h) / 0.969);
-  --dev-w: calc(var(--dev-h) * 981 / 2000);
-
   position: relative;
   display: block;
   height: var(--dev-h);
@@ -1940,6 +1960,54 @@
   display: none;
 }
 
+/*
+  The transport, for a pair that plays.
+
+  Two things, because a clip that loops has exactly two questions worth
+  answering: hold it where I am looking, and take it back to the start.
+  Anything more — a scrubber, a time — is a video player, and this is a
+  screen recording of a product.
+
+  At the foot of the panel and centred between the two handsets, since
+  it drives both: the clips are different lengths, so one restart is
+  the only way to see the two halves from the same moment.
+*/
+.baTransport {
+  display: flex;
+  justify-content: center;
+  gap: 0.625rem;
+}
+
+.baBtn {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(32, 30, 48, 0.58);
+  color: #fff;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background var(--dur-fast) var(--ease-out),
+    transform var(--dur-fast) var(--ease-out);
+}
+
+.baBtn:hover {
+  background: rgba(32, 30, 48, 0.78);
+}
+
+.baBtn:active {
+  transform: scale(0.94);
+}
+
+.baBtn svg {
+  width: 0.875rem;
+  height: 0.875rem;
+}
+
 .baFoot {
   display: flex;
   flex-wrap: wrap;
@@ -1947,8 +2015,10 @@
   gap: 0.5rem 0.75rem;
 }
 
+/* Inside the panel now, and in ink: it is the heading of the exhibit
+   rather than a caption under the picture. */
 .baLabel {
-  color: var(--muted-3);
+  color: var(--ink);
 }
 
 .baCaption {
@@ -1977,7 +2047,7 @@
     border-radius: 999px;
   }
 
-  .baPanel {
+  .baGrid {
     grid-template-columns: minmax(0, 1fr);
   }
 
@@ -1993,7 +2063,7 @@
 
   /* The window is the measure here rather than the height: 42vh of a
      tall phone is a handset too small to read a price on. */
-  .baPhone {
+  .baPanel {
     --screen-h: calc(min(62vw, 15rem) * 1550 / 714);
   }
 }
