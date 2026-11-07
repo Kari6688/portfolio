@@ -1,12 +1,16 @@
 "use client";
 
-import { useId, useState, type KeyboardEvent, type ReactNode } from "react";
+import {
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type ReactNode,
+} from "react";
 import CoverVideo from "@/components/ui/CoverVideo";
-import type { Media } from "@/data/case-studies/types";
+import type { BeforeAfterSide as Side } from "@/data/case-studies/types";
 import styles from "./casestudy.module.css";
-
-type Side = { name: string; media: Media };
-type Clip = { src: string; webm?: string; still: string };
 
 /**
  * Two phones side by side: the screen that was, and the screen that
@@ -35,19 +39,53 @@ export default function BeforeAfter({
   label,
   before,
   after,
-  clip,
   caption,
 }: {
   label?: string;
   before: Side;
   after: Side;
-  /** The after, as a recording. Without it the after is a still too. */
-  clip?: Clip;
   caption?: string;
 }) {
   const [i, setI] = useState(0);
   const uid = useId();
   const names = [before.name, after.name];
+
+  /*
+    Nothing is fetched until the block is nearly on screen.
+
+    Five of these on one page is four megabytes of H.264, and every one
+    of them starts downloading the moment it mounts — a case study whose
+    first screen is a hero image was spending the whole budget on
+    recordings three sections further down. The still is in the markup
+    from the server either way, so what this changes is when the clip
+    behind it is asked for, not what is there to look at.
+
+    400px of margin, which at a reading scroll is about a second of
+    warning — enough for the first chunk to land before the block
+    arrives, and not so much that it loads for someone who turns back.
+  */
+  const ref = useRef<HTMLElement | null>(null);
+  const [near, setNear] = useState(false);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    if (!("IntersectionObserver" in window)) {
+      setNear(true);
+      return;
+    }
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          setNear(true);
+          io.disconnect();
+        }
+      },
+      { rootMargin: "400px 0px" },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
 
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
     if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
@@ -88,16 +126,38 @@ export default function BeforeAfter({
     </span>
   );
 
-  const still = (media: Media) =>
-    media.src ? (
+  /* Either half may play; a half with no clip is a still, and a half
+     with neither is the slot waiting on its artwork. */
+  const screen = (side: Side) =>
+    side.clip ? (
+      near ? (
+        <CoverVideo
+          className={styles.baShot}
+          src={side.clip.src}
+          webm={side.clip.webm}
+          still={side.clip.still}
+          alt={side.media.label}
+        />
+      ) : (
+        /* The same still CoverVideo would show, so the swap is seamless. */
+        /* eslint-disable-next-line @next/next/no-img-element */
+        <img
+          className={styles.baShot}
+          src={side.clip.still}
+          alt={side.media.label}
+        />
+      )
+    ) : side.media.src ? (
       /* eslint-disable-next-line @next/next/no-img-element */
-      <img className={styles.baShot} src={media.src} alt={media.label} />
+      <img className={styles.baShot} src={side.media.src} alt={side.media.label} />
     ) : (
-      <span className={`${styles.baShot} ${styles.baPh} ph`}>{media.label}</span>
+      <span className={`${styles.baShot} ${styles.baPh} ph`}>
+        {side.media.label}
+      </span>
     );
 
   return (
-    <figure className={styles.ba}>
+    <figure className={styles.ba} ref={ref}>
       {/*
         The switch, drawn only where it is the control: above 640 both
         phones are on screen and a switch would be asking which of two
@@ -130,24 +190,12 @@ export default function BeforeAfter({
       <div className={styles.baPanel} data-side={i === 0 ? "before" : "after"}>
         <div className={`${styles.baCol} ${styles.baBefore}`}>
           <p className={`${styles.baName} bit`}>{before.name}</p>
-          {phone(still(before.media))}
+          {phone(screen(before))}
         </div>
 
         <div className={`${styles.baCol} ${styles.baAfter}`}>
           <p className={`${styles.baName} bit`}>{after.name}</p>
-          {phone(
-            clip ? (
-              <CoverVideo
-                className={styles.baShot}
-                src={clip.src}
-                webm={clip.webm}
-                still={clip.still}
-                alt={after.media.label}
-              />
-            ) : (
-              still(after.media)
-            ),
-          )}
+          {phone(screen(after))}
         </div>
       </div>
 

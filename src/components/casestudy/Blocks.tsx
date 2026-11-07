@@ -378,7 +378,6 @@ export default function Blocks({ blocks }: { blocks: Block[] }) {
                 label={block.label}
                 before={block.before}
                 after={block.after}
-                clip={block.clip}
                 caption={block.caption}
               />
             );
