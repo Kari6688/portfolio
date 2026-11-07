@@ -66,6 +66,30 @@ export default function BeforeAfter({
   */
   const ref = useRef<HTMLElement | null>(null);
   const [near, setNear] = useState(false);
+  const [held, setHeld] = useState(false);
+  /* Only drawn where there is something to drive: a pair of stills has
+     no transport, and under reduced motion there are no videos at all. */
+  const [motion, setMotion] = useState(false);
+  const plays = Boolean(before.clip || after.clip);
+
+  useEffect(() => {
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const sync = () => setMotion(!mq.matches);
+    sync();
+    mq.addEventListener("change", sync);
+    return () => mq.removeEventListener("change", sync);
+  }, []);
+
+  /* Back to the top of both, and running. The clips are different
+     lengths, so "restart" is the only way to see the two halves from
+     the same moment — which is the comparison the block is making. */
+  const restart = () => {
+    const el = ref.current;
+    if (el) {
+      for (const v of el.querySelectorAll("video")) v.currentTime = 0;
+    }
+    setHeld(false);
+  };
 
   useEffect(() => {
     const el = ref.current;
@@ -137,19 +161,31 @@ export default function BeforeAfter({
           webm={side.clip.webm}
           still={side.clip.still}
           alt={side.media.label}
+          paused={held}
         />
       ) : (
-        /* The same still CoverVideo would show, so the swap is seamless. */
+        /* The same still CoverVideo would show, so the swap is seamless.
+           Lazy, because this is the poster for a clip that is itself not
+           being fetched yet — five of them at once is half a megabyte of
+           JPEG for screens nobody has scrolled to. */
         /* eslint-disable-next-line @next/next/no-img-element */
         <img
           className={styles.baShot}
           src={side.clip.still}
           alt={side.media.label}
+          loading="lazy"
+          decoding="async"
         />
       )
     ) : side.media.src ? (
       /* eslint-disable-next-line @next/next/no-img-element */
-      <img className={styles.baShot} src={side.media.src} alt={side.media.label} />
+      <img
+        className={styles.baShot}
+        src={side.media.src}
+        alt={side.media.label}
+        loading="lazy"
+        decoding="async"
+      />
     ) : (
       <span className={`${styles.baShot} ${styles.baPh} ph`}>
         {side.media.label}
@@ -188,21 +224,67 @@ export default function BeforeAfter({
       </div>
 
       <div className={styles.baPanel} data-side={i === 0 ? "before" : "after"}>
-        <div className={`${styles.baCol} ${styles.baBefore}`}>
-          <p className={`${styles.baName} bit`}>{before.name}</p>
-          {phone(screen(before))}
+        {/* Named inside its own ground, in ink. Outside and in grey it
+            was a caption on the picture; in here it is the heading of
+            the exhibit, which is what it actually is. */}
+        {label ? <p className={`${styles.baLabel} bit`}>{label}</p> : null}
+
+        <div className={styles.baGrid}>
+          <div className={`${styles.baCol} ${styles.baBefore}`}>
+            {phone(screen(before))}
+            <p className={`${styles.baName} bit`}>{before.name}</p>
+          </div>
+
+          <div className={`${styles.baCol} ${styles.baAfter}`}>
+            {phone(screen(after))}
+            <p className={`${styles.baName} bit`}>{after.name}</p>
+          </div>
         </div>
 
-        <div className={`${styles.baCol} ${styles.baAfter}`}>
-          <p className={`${styles.baName} bit`}>{after.name}</p>
-          {phone(screen(after))}
-        </div>
+        {plays && motion ? (
+          <div className={styles.baTransport}>
+            <button
+              type="button"
+              className={styles.baBtn}
+              onClick={() => setHeld((v) => !v)}
+              aria-label={held ? "Play" : "Pause"}
+            >
+              {held ? (
+                <svg viewBox="0 0 16 16" aria-hidden="true">
+                  <path d="M5 3.2 12.4 8 5 12.8Z" fill="currentColor" />
+                </svg>
+              ) : (
+                <svg viewBox="0 0 16 16" aria-hidden="true">
+                  <rect x="4.6" y="3.4" width="2.4" height="9.2" rx="0.6" fill="currentColor" />
+                  <rect x="9" y="3.4" width="2.4" height="9.2" rx="0.6" fill="currentColor" />
+                </svg>
+              )}
+            </button>
+
+            <button
+              type="button"
+              className={styles.baBtn}
+              onClick={restart}
+              aria-label="Restart"
+            >
+              <svg viewBox="0 0 16 16" aria-hidden="true">
+                <path
+                  d="M8 3.4a4.6 4.6 0 1 1-4.46 5.75"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.6"
+                  strokeLinecap="round"
+                />
+                <path d="M8 1.2v4.4L4.6 3.4Z" fill="currentColor" />
+              </svg>
+            </button>
+          </div>
+        ) : null}
       </div>
 
-      {label || caption ? (
+      {caption ? (
         <figcaption className={styles.baFoot}>
-          {label ? <span className={`${styles.baLabel} bit`}>{label}</span> : null}
-          {caption ? <span className={styles.baCaption}>{caption}</span> : null}
+          <span className={styles.baCaption}>{caption}</span>
         </figcaption>
       ) : null}
     </figure>
