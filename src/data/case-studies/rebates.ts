@@ -63,16 +63,11 @@ export const rebates: CaseStudy = {
           ],
         },
         {
-          type: "image",
-          label: "Final designs — the interactive flow end to end",
-          ratio: 763 / 427,
-        },
-        {
           /* The figures are not all wins, and they are not meant to be:
              together they are the tension the rest of the page is about. */
           type: "stats",
           items: [
-            { value: "~4–5% → under 1%", label: "Disputed charges" },
+            { value: "~5% → under 1%", label: "Disputed charges" },
             { value: "~70% → ~35%", label: "Trial-to-paid conversion" },
             { value: "33% → 52%", label: "Post-signup app opens" },
           ],
@@ -191,13 +186,13 @@ export const rebates: CaseStudy = {
           type: "text",
           body: [
             "I made the membership and recurring price clearer before payment, then turned the reward into a four-step journey that showed members their progress and next action.",
-            "The changes improved trust. Disputed charges dropped from about 4–5% to under 1%, and the guided post-signup experience increased app opens from about 33% to 52%.",
+            "The changes improved trust. Disputed charges dropped from about 5% to under 1%, and the guided post-signup experience increased app opens from about 33% to 52%.",
           ],
         },
         {
           type: "stats",
           items: [
-            { value: "~4–5% → under 1%", label: "Disputed charges" },
+            { value: "~5% → under 1%", label: "Disputed charges" },
             { value: "33% → 52%", label: "Post-signup app opens" },
           ],
         },
