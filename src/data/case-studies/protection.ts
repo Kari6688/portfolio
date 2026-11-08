@@ -191,12 +191,8 @@ export const protection: CaseStudy = {
         },
         {
           type: "beforeAfter",
-          label: "The two pages",
+          label: "From the page to the claim",
           before: {
-            name: "Landing page",
-            media: { label: "The Shipment Protection landing page" },
-          },
-          after: {
             name: "Info page",
             media: { label: "The Shipment Protection info page in the app" },
             clip: {
@@ -205,13 +201,17 @@ export const protection: CaseStudy = {
               still: "/img/protection/sp-info-still.jpg",
             },
           },
+          after: {
+            name: "Claim flow",
+            media: { label: "The in-app claim flow, from the first step to the confirmation" },
+            clip: {
+              src: "/video/sp-claim.mp4",
+              webm: "/video/sp-claim.webm",
+              still: "/img/protection/sp-claim-still.jpg",
+            },
+          },
           caption:
-            "The landing page sells the benefit; the info page is where a member goes once something has gone wrong. Eligibility, the steps, the FAQs and the way in to a claim, in that order.",
-        },
-        {
-          type: "image",
-          label: "The in-house claim flow",
-          caption: "The in-house claim flow",
+            "Left, where a member arrives once something has gone wrong: eligibility, the steps, the FAQs, and the way in. Right, what that way in opens — ten steps that ask only what this claim needs, and a confirmation that says what happens next.",
         },
         {
           type: "list",
