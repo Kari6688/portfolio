@@ -74,11 +74,6 @@ export const claims: CaseStudy = {
             "The original claims process ran on a form owned by someone else. It was difficult for members to complete and difficult for our operations team to work through — a claim that arrived incomplete came back as a support conversation rather than as a decision.",
           ],
         },
-        {
-          type: "image",
-          label: "The third-party claim form members started on",
-          caption: "Where claims began.",
-        },
       ],
     },
 
@@ -96,9 +91,25 @@ export const claims: CaseStudy = {
           ],
         },
         {
-          type: "image",
-          label: "The in-app claim flow, end to end",
-          caption: "The flow as a member walks it.",
+          type: "beforeAfter",
+          label: "The claim, before and after",
+          before: {
+            name: "Third-party form",
+            media: { label: "The third-party claim form members started on" },
+          },
+          after: {
+            name: "In-app claim flow",
+            media: {
+              label: "The in-app claim flow, from the first step to the confirmation",
+            },
+            clip: {
+              src: "/video/sp-claim.mp4",
+              webm: "/video/sp-claim.webm",
+              still: "/img/protection/sp-claim-still.jpg",
+            },
+          },
+          caption:
+            "Ten steps that ask only what this claim needs, and a confirmation that says what happens next.",
         },
       ],
     },
