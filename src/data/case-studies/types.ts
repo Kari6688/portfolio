@@ -273,6 +273,14 @@ export type CaseStudy = {
   metaNotes?: { term: string; detail: string }[];
   hero: {
     label: string;
+    /**
+     * The band behind contained art, as the art's own background colour.
+     * Sampled from what the browser paints, not from the source file —
+     * limited-range bt709 lands a couple of levels off ffmpeg's value,
+     * and matching the painted one is what stops a seam showing where
+     * the art ends. Defaults to the rebates blue.
+     */
+    ground?: string;
     image?: string;
     /** A moving cover. `still` carries it before hydration and under
      *  reduced motion, so it must read on its own. */

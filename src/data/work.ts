@@ -55,6 +55,12 @@ export const work: WorkCard[] = [
     metric: "+27.8%",
     year: "2026",
     href: "/work/protection",
+    video: {
+      src: "/video/protection-cover.mp4",
+      webm: "/video/protection-cover.webm",
+      still: "/img/protection/cover-still.jpg",
+      alt: "Lost in transit, stolen and damaged all marked covered, beside the claim steps in the app",
+    },
   },
   {
     slug: "claims",
