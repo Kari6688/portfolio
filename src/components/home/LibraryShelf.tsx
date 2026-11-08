@@ -31,7 +31,7 @@ export default function LibraryShelf() {
     >
       <span className={styles.shelfStack} aria-hidden="true">
         {books.map((book, i) => {
-          const s = spine(book, 0.95);
+          const s = spine(book, 0.7);
           return (
             <span
               key={book.slug}
