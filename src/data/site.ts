@@ -18,7 +18,7 @@ export const site = {
     title: "Colophon",
     rows: [
       ["Fonts", "PP Mondwest"],
-      ["", "PP Cirka"],
+      ["", "PP Editorial Old"],
       ["", "PP Neue Montreal"],
       ["Built with", "Next.js"],
     ] as const,

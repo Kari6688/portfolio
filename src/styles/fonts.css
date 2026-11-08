@@ -41,15 +41,42 @@
   size-adjust: 104%;
 }
 
-/* --- PP Cirka — the display serif --------------------------------- */
-/* Variable across 300–700, so one file covers Light through Bold. */
+/* --- PP Editorial Old — the display serif -------------------------- */
+/*
+  size-adjust again, and for a bigger difference than the labels needed.
+  Cirka's cap height is 0.637 of its em; Editorial Old's is 0.800. Set
+  at the same font-size the new face would come out 26% larger, so every
+  heading, the wordmark and the case study titles would all jump at once
+  and the type scale they were chosen against would no longer hold.
+  0.637 / 0.800 = 0.796, so the face is declared at 79.6% and every size
+  in the stylesheets keeps meaning what it meant.
+
+  The foundry ships the weights as separate families — "PP Editorial Old
+  Ultrabold" is its own family name, not a style of the first — so they
+  are redeclared here under one name for font-weight to choose between,
+  the way Neue Montreal's are below.
+
+  Two of the six: the site asks for 400 everywhere and 700 on the case
+  study titles, and never for italic. Ultrabold is declared at its true
+  800 rather than relabelled 700, so a request for 700 resolves up to it
+  instead of the browser smearing a synthetic bold over the regular.
+*/
 @font-face {
-  font-family: "PP Cirka";
-  src: url("/fonts/PPCirka-Variable.woff2") format("woff2-variations"),
-    url("/fonts/PPCirka-Variable.woff2") format("woff2");
-  font-weight: 300 700;
+  font-family: "PP Editorial Old";
+  src: url("/fonts/PPEditorialOld-Regular.woff2") format("woff2");
+  font-weight: 400;
   font-style: normal;
   font-display: swap;
+  size-adjust: 79.6%;
+}
+
+@font-face {
+  font-family: "PP Editorial Old";
+  src: url("/fonts/PPEditorialOld-Ultrabold.woff2") format("woff2");
+  font-weight: 800;
+  font-style: normal;
+  font-display: swap;
+  size-adjust: 79.6%;
 }
 
 /* --- PP Neue Montreal — case study body copy ---------------------- */
