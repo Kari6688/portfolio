@@ -582,7 +582,30 @@
     of the menu's own column — the same rule, in the same grey, that
     stands over the sections on a case study.
   */
-  .railRule {
+  /* A page that is listed but not open yet: the label in the menu's own
+   treatment, and the fact beside it in the grey the toggle's note uses.
+   Not a link, because there is nothing to go to. */
+.railSoon {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+}
+
+.railSoon .railItem {
+  color: var(--muted-3);
+  cursor: default;
+}
+
+.railSoonTag {
+  color: var(--muted-3);
+  font-size: 0.625rem;
+  padding: 0.0625rem 0.375rem;
+  border: 1px solid var(--chip-line);
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.railRule {
     width: 100%;
     max-width: 12.5rem;
     height: 1px;

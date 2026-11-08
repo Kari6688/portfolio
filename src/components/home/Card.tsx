@@ -24,6 +24,8 @@ type Props = {
   /** Revealed on hover, over a scrim: what the work was, and what it did. */
   tags?: string[];
   blurb?: string;
+  /** The card's ground, as the art's own background colour. */
+  ground?: string;
 };
 
 export default function Card({
@@ -38,6 +40,7 @@ export default function Card({
   locked = false,
   tags,
   blurb,
+  ground,
 }: Props) {
   const ref = useRef<HTMLElement | null>(null);
   const interactive = Boolean(href) || locked;
@@ -50,7 +53,10 @@ export default function Card({
     /* One inner box so the handles and callout move with the card on hover
        instead of the art sliding out from under them. */
     <span className={styles.cardInner}>
-      <span className={styles.cardBody}>
+      <span
+        className={styles.cardBody}
+        style={ground ? { background: ground } : undefined}
+      >
         <span className={styles.cardMedia}>{children}</span>
 
         {/*

@@ -13,6 +13,10 @@ import styles from "./shell.module.css";
 const PAGES = [
   { label: "Work", href: "/" },
   { label: "About", href: "/about" },
+  /* The kitchen under the name the design gives it. Nothing in it is
+     finished enough to open yet, so it is listed and told so rather than
+     left off — a menu that hides a thing cannot say it is coming. */
+  { label: "Playground", href: "/kitchen", soon: true },
 ];
 
 /* In the order the design sets them, which is the order they are written
@@ -76,7 +80,14 @@ export default function RailNav() {
     <nav className={styles.rail} aria-label="Primary">
       <div className={styles.railGroup}>
         {PAGES.map((item) =>
-          link(item.href, item.label, current(item.href) || onWork(item.href)),
+          item.soon ? (
+            <span key={item.label} className={styles.railSoon}>
+              <span className={`${styles.railItem} bit`}>{item.label}</span>
+              <span className={`${styles.railSoonTag} bit`}>Coming soon</span>
+            </span>
+          ) : (
+            link(item.href, item.label, current(item.href) || onWork(item.href))
+          ),
         )}
       </div>
 
