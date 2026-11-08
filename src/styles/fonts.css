@@ -8,37 +8,32 @@
    them the way it should.
    ------------------------------------------------------------------ */
 
-/* --- PP Mondwest — every uppercase micro label --------------------- */
+/* --- PP NeueBit — every uppercase micro label ---------------------- */
 /*
-  size-adjust is doing real work here. Mondwest's cap height is 64% of
-  its em; Neue Montreal's is three quarters. Set at the same number the
-  two are not the same size on the page, so every label would read small
-  against the figure that set it.
+  size-adjust is doing real work here. NeueBit's cap height is half its
+  em; Neue Montreal's is three quarters. Set at the same number the two
+  are nowhere near the same size on the page — a 12px label in NeueBit
+  measures 6px from baseline to cap, where the body face measures 9px,
+  so every label on the site was reading a third smaller than the figure
+  that set it.
 
   Scaling the face here, rather than editing the forty-odd rules that
   size a label, keeps every existing size and the relationships between
   them untouched.
 
-  104% is the number that holds the label size this site was built
-  around. The face it replaces, NeueBit, has a cap of exactly half its
-  em and was scaled 133% — putting a 12px label on an 8px cap. Mondwest
-  starts at 0.6399, so 0.665 / 0.6399 = 1.04 lands the same 8px cap and
-  nothing else has to move.
-
-  Mondwest is drawn on a pixel grid like NeueBit, so the cap wants to
-  land on whole pixels: 8 at 12px, 10.6 at 16. The first is exact; the
-  rest round the way the old face did.
+  133% rather than a round number: NeueBit is drawn on a pixel grid and
+  its cap height lands on whole pixels — 6 at 12px, 8 at 16, 9 at 18. A
+  scale between those steps rounds to one of them anyway and blurs the
+  stems getting there. This one puts a 12px label on the 8px cap, one
+  step down from the 9px that matches the body face exactly.
 */
 @font-face {
-  font-family: "PP Mondwest";
-  src: url("/fonts/PPMondwest-Regular.woff2") format("woff2");
-  /* The foundry ships one weight. Declared as a range so the labels,
-     which ask for 700 throughout, match it exactly rather than having
-     the browser smear a synthetic bold over a pixel face. */
-  font-weight: 400 700;
+  font-family: "PP NeueBit";
+  src: url("/fonts/PPNeueBit-Bold.woff2") format("woff2");
+  font-weight: 700;
   font-style: normal;
   font-display: swap;
-  size-adjust: 104%;
+  size-adjust: 133%;
 }
 
 /* --- PP Editorial Old — the display serif -------------------------- */

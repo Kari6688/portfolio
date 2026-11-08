@@ -111,7 +111,7 @@ a {
   font-family: var(--font-bit);
   font-weight: 700;
   font-size: 0.75rem;
-  /* Left to the face. Mondwest carries very tight vertical metrics and
+  /* Left to the face. NeueBit carries very tight vertical metrics and
      the size-adjust in fonts.css scales them with everything else, so
      the lines stay in the proportion the face was drawn to. Anything
      explicit here loosens it. */
