@@ -51,10 +51,13 @@
   are redeclared here under one name for font-weight to choose between,
   the way Neue Montreal's are below.
 
-  Two of the six: the site asks for 400 everywhere and 700 on the case
-  study titles, and never for italic. Ultrabold is declared at its true
-  800 rather than relabelled 700, so a request for 700 resolves up to it
-  instead of the browser smearing a synthetic bold over the regular.
+  Two of the six, and never italic. The site asks for 400 and 500 now —
+  headings are medium rather than bold — and a 500 request against these
+  two resolves down to the Regular, which is the middle of the three
+  weights this family ships. Ultrabold stays declared at its true 800
+  rather than relabelled 700: nothing asks for it today, so it is never
+  fetched, and if something does it is the drawn weight rather than a
+  synthetic bold over the regular.
 */
 @font-face {
   font-family: "PP Editorial Old";
