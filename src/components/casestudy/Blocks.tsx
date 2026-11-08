@@ -1,6 +1,8 @@
+import type { ReactNode } from "react";
 import type { Block } from "@/data/case-studies/types";
 import Reveal from "@/components/Reveal";
 import BeforeAfter from "./BeforeAfter";
+import Screens from "./Screens";
 import Compare from "./Compare";
 import ProblemAreas from "./ProblemAreas";
 import SplitShowcase from "./SplitShowcase";
@@ -36,6 +38,38 @@ function Art({ label, src, ratio }: { label: string; src?: string; ratio?: numbe
     <img className={styles.figureArt} src={src} alt={label} loading="lazy" />
   );
 }
+
+/*
+  The three marks for a `coverage` row: one 24-unit grid, one 1.7 stroke,
+  round joins. Drawn here rather than imported because three outlines at
+  this size are smaller than the import that would fetch them, and
+  because they have to agree with each other exactly — a parcel at one
+  weight beside a truck at another reads as two sets.
+*/
+const COVER_ICONS: Record<string, ReactNode> = {
+  parcel: (
+    <>
+      <path d="M12 3.2 20.4 7.6v8.8L12 20.8 3.6 16.4V7.6Z" />
+      <path d="m3.6 7.6 8.4 4.4 8.4-4.4" />
+      <path d="M12 12v8.8" />
+    </>
+  ),
+  home: (
+    <>
+      <path d="M4 10.2 12 3.6l8 6.6" />
+      <path d="M5.8 11.8v8.6h12.4v-8.6" />
+      <path d="M10 20.4v-5h4v5" />
+    </>
+  ),
+  truck: (
+    <>
+      <path d="M2.8 5.8h10.4v10H2.8Z" />
+      <path d="M13.2 9.2h3.6l2.4 2.8v3.8h-6Z" />
+      <circle cx="7" cy="17.6" r="1.9" />
+      <circle cx="16.4" cy="17.6" r="1.9" />
+    </>
+  ),
+};
 
 export default function Blocks({ blocks }: { blocks: Block[] }) {
   return (
@@ -383,6 +417,19 @@ export default function Blocks({ blocks }: { blocks: Block[] }) {
             );
 
           case "gallery":
+            /* Framed, it is the before/after block's exhibit with no
+               clip in it: one ground, handsets, names underneath. */
+            if (block.framed)
+              return (
+                <Reveal key={key}>
+                  <Screens
+                    items={block.items}
+                    label={block.label}
+                    flow={block.flow}
+                    caption={block.caption}
+                  />
+                </Reveal>
+              );
             return (
               <Reveal key={key} as="figure" className={styles.figure}>
                 <div className={styles.gallery}>
@@ -400,6 +447,37 @@ export default function Blocks({ blocks }: { blocks: Block[] }) {
                 {block.caption ? (
                   <figcaption className={styles.figureCaption}>{block.caption}</figcaption>
                 ) : null}
+              </Reveal>
+            );
+
+          case "coverage":
+            return (
+              <Reveal key={key}>
+                <div className={styles.cover}>
+                  {block.label ? (
+                    <p className={`${styles.coverLabel} bit`}>{block.label}</p>
+                  ) : null}
+                  <div className={styles.coverRow}>
+                    {block.items.map((item) => (
+                      <div className={styles.coverItem} key={item.title}>
+                        <svg
+                          className={styles.coverIcon}
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="1.7"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          aria-hidden="true"
+                        >
+                          {COVER_ICONS[item.icon]}
+                        </svg>
+                        <h3 className={styles.coverTitle}>{item.title}</h3>
+                        <p className={styles.coverBody}>{item.body}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
               </Reveal>
             );
 
