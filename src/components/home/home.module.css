@@ -129,77 +129,68 @@
 
 /* ------------------------------------------------------- library shelf */
 /*
-  The shelf in the margin: a few books upright and leaning, the rest
-  flat beside them, on the rule that closes the menu.
+  The shelf in the margin: a pile of books lying flat on the rule that
+  closes the menu, drawn the way the old homepage card drew them — see
+  spine.ts for where each one's thickness and width come from.
 */
 .shelf {
   display: flex;
   flex-direction: column;
-  gap: 0;
+  align-items: flex-start;
   text-decoration: none;
   width: 100%;
   max-width: 19rem;
 }
 
-.shelfRow {
+.shelfStack {
   display: flex;
-  align-items: flex-end;
-  gap: 0.75rem;
-  height: 6rem;
-  padding-left: 1.5rem;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  width: 100%;
+  max-width: 16.5rem;
+  padding-bottom: 0.3125rem;
 }
 
 /*
-  Upright and leaning into each other. Each book is rotated about its
-  own bottom-left corner, so the lean pivots on the shelf the way a real
-  one does rather than sliding the whole spine sideways, and the
-  negative margin closes the gap the rotation opens at the top.
+  One book, seen edge-on. The inset highlight along the bottom is the
+  page block under the jacket; the drop shadow is what sets it off the
+  one below it in a pile of eight.
 */
-.shelfStanding {
-  display: flex;
-  align-items: flex-end;
-}
-
 .shelfBook {
-  display: block;
-  width: var(--w);
-  height: var(--h);
-  /* Leaning books overlap: each one rests against the last, so the row
-     closes up by about a third of a spine rather than standing in a
-     line of separate objects. */
-  margin-right: calc(var(--w) * -0.12);
-  border-radius: 1px 1px 0 0;
-  /* Pivoted on the corner that is actually touching the shelf, so the
-     book tips without its foot leaving the line. */
-  transform: rotate(var(--lean));
-  transform-origin: 0 100%;
-  transition: transform 420ms var(--ease-out);
-  box-shadow: 1px 0 0 rgba(20, 18, 40, 0.06);
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--w, 92%);
+  height: var(--h, 1rem);
+  padding: 0 0.375rem;
+  border-radius: 1.5px;
+  overflow: hidden;
+  box-shadow:
+    inset 0 -1px 0 rgba(255, 255, 255, 0.26),
+    0 1px 2px rgba(20, 18, 40, 0.18);
+  transform: translateX(0);
+  transition: transform 520ms var(--ease-out);
 }
 
-/* Under the pointer the row straightens up, which is the one thing a
-   leaning shelf can do that reads as a response rather than as motion
-   for its own sake. */
+/* Fanned with a thumb: each one goes a little further than the one above
+   it, and the lower ones start later. The step is small because the
+   margin is narrow — the pile has to stay inside its column. */
 .shelf:hover .shelfBook,
 .shelf:focus-visible .shelfBook {
-  transform: rotate(calc(var(--lean) * 0.25));
+  transform: translateX(calc(var(--i) * 0.1875rem));
+  transition-delay: calc(var(--i) * 22ms);
 }
 
-/* The ones that gave up: lying flat, widest at the bottom. */
-/* The ones that gave up, in a short pile the leaning row runs into. */
-.shelfLying {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  margin-left: 0.875rem;
-}
-
-.shelfFlat {
-  display: block;
-  width: var(--w);
-  height: var(--h);
-  border-radius: 1px;
-  box-shadow: 0 -1px 0 rgba(20, 18, 40, 0.06);
+.shelfTitle {
+  font-size: 0.5rem;
+  line-height: 1;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  opacity: 0.94;
 }
 
 .shelfLine {
@@ -207,6 +198,21 @@
   height: 1px;
   width: 100%;
   background: var(--chip-line);
+}
+
+/* What the pile is, said once, in the same small caps the rest of the
+   margin uses. */
+.shelfCaption {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  margin-top: 0.5rem;
+  font-size: 0.6875rem;
+  color: var(--muted-3);
+}
+
+.shelfCount {
+  color: var(--muted-4, var(--muted-3));
 }
 
 /* ------------------------------------------------------- internal tools */
