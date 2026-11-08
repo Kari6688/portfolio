@@ -526,7 +526,7 @@
   one long string and the row ran to two lines; stacked, each chip is as
   wide as its longest value and the four of them sit on one row.
 
-  The body face rather than NeueBit: these are names and dates, not
+  The body face rather than Mondwest: these are names and dates, not
   labels, and set in caps "Dec 2025 – Apr 2026" stops looking like a
   date.
 */
@@ -697,7 +697,7 @@
   font-family: var(--font-bit);
   font-weight: 700;
   font-size: 1.625rem;
-  /* NeueBit carries its own tight metrics; anything explicit loosens it. */
+  /* Mondwest carries its own tight metrics; anything explicit loosens it. */
   line-height: normal;
   letter-spacing: var(--bit-tracking);
   color: var(--blue);
@@ -845,7 +845,7 @@
 
 .journeyIndex {
   font-size: 1.625rem;
-  /* NeueBit carries its own tight metrics. */
+  /* Mondwest carries its own tight metrics. */
   line-height: normal;
   letter-spacing: var(--bit-tracking);
   color: var(--blue);
