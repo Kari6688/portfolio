@@ -1,10 +1,15 @@
 import type { CaseStudy } from "./types";
 import { rebates } from "./rebates";
 import { protection } from "./protection";
+import { claims } from "./claims";
 import { personalizedRewards } from "./personalized-rewards";
 
-/** Order here drives both the homepage cards and the "next study" run. */
-export const caseStudies: CaseStudy[] = [rebates, protection, personalizedRewards];
+/**
+ * Order here drives the "next study" run. The homepage's three cards are
+ * chosen in work.ts, which now picks the first three: rewards keeps its
+ * page and its place in the run, but no longer a card on the homepage.
+ */
+export const caseStudies: CaseStudy[] = [rebates, protection, claims, personalizedRewards];
 
 export function getCaseStudy(slug: string): CaseStudy | undefined {
   return caseStudies.find((c) => c.slug === slug);

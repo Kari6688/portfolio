@@ -57,12 +57,12 @@ export const work: WorkCard[] = [
     href: "/work/protection",
   },
   {
-    slug: "personalized-rewards",
-    title: "Giving members control over their monthly reward",
-    caption: "Personalized rewards",
-    metric: "3 surfaces",
+    slug: "claims",
+    title: "Turning a policy into a claim form people can finish",
+    caption: "The claim form",
+    metric: "~50%",
     year: "2026",
-    href: "/work/personalized-rewards",
+    href: "/work/claims",
   },
 ];
 
