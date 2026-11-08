@@ -36,7 +36,11 @@ export const protection: CaseStudy = {
     },
   ],
 
-  hero: { label: "Hero — protection system" },
+  hero: {
+    label: "Shipment Protection — what is covered, and how a claim is filed",
+    ground: "#f0f0f0",
+    image: "/img/protection/cover-still.jpg",
+  },
 
   sections: [
     {

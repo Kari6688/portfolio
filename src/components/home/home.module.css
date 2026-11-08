@@ -556,6 +556,12 @@
   background: #f1f9ff;
 }
 
+/* Same again for the protection card, whose cover sits on its own grey.
+   Sampled from what the browser paints, not from the source file. */
+.protection .cardBody {
+  background: #f0f0f0;
+}
+
 /* The art fills the media box; contain keeps the whole frame. */
 .featuredArt {
   display: block;

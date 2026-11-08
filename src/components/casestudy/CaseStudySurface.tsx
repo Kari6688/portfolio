@@ -42,7 +42,10 @@ export default function CaseStudySurface({
             ground is the cover's own colour, which makes the space either
             side read as the same field rather than as letterboxing.
           */
-          <div className={`${styles.heroInner} ${styles.heroArt}`}>
+          <div
+            className={`${styles.heroInner} ${styles.heroArt}`}
+            style={study.hero.ground ? { background: study.hero.ground } : undefined}
+          >
             <CoverVideo
               className={styles.heroImg}
               src={study.hero.video.src}
@@ -52,7 +55,10 @@ export default function CaseStudySurface({
             />
           </div>
         ) : study.hero.image ? (
-          <div className={`${styles.heroInner} ${styles.heroArt}`}>
+          <div
+            className={`${styles.heroInner} ${styles.heroArt}`}
+            style={study.hero.ground ? { background: study.hero.ground } : undefined}
+          >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               className={styles.heroImg}

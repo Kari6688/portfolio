@@ -79,12 +79,25 @@ export default function HomeSurface() {
           {work[0] ? (
             <Card
               key={work[0].slug}
-              variant={styles.wide}
+              variant={`${styles.wide} ${work[0].video || work[0].image ? styles.protection : ""}`}
               title={work[0].title}
               href={work[0].href}
               locked={work[0].locked}
               delay={210}
-            />
+            >
+              {/* Contained, as the featured card is: the cover is wider
+                  than the card, and filling it would crop the coverage
+                  rows off one side. */}
+              {work[0].video ? (
+                <CoverVideo
+                  className={styles.featuredArt}
+                  src={work[0].video.src}
+                  webm={work[0].video.webm}
+                  still={work[0].video.still}
+                  alt={work[0].video.alt}
+                />
+              ) : null}
+            </Card>
           ) : null}
 
           {/*
