@@ -26,7 +26,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             the two that paint first, so they are fetched up front. */}
         <link
           rel="preload"
-          href="/fonts/PPMondwest-Regular.woff2"
+          href="/fonts/PPNeueBit-Bold.woff2"
           as="font"
           type="font/woff2"
           crossOrigin="anonymous"
