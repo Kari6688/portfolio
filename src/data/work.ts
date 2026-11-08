@@ -8,8 +8,8 @@ export type WorkCard = {
   year: string;
   href?: string;
   /**
-   * Gated work. The card frosts its art on hover and asks for a password
-   * instead of offering to open — for client work still under wraps.
+   * Gated work. The card asks for a password instead of opening — for
+   * client work still under wraps.
    */
   locked?: boolean;
   /** Artwork for the card, in place of the drawn composition. */
@@ -21,6 +21,12 @@ export type WorkCard = {
    */
   video?: { src: string; webm?: string; still: string; alt: string };
   /**
+   * The card's own ground, as the art's own background colour. A cover
+   * that is contained rather than cropped sits in a band, and the band
+   * has to be the art's colour or a seam shows where the art ends.
+   */
+  ground?: string;
+  /**
    * Held back until hover: what the work was, and what it did. The card at
    * rest is the artwork and its title — this is the second look.
    */
@@ -28,25 +34,15 @@ export type WorkCard = {
   blurb?: string;
 };
 
-/** The large rectangle in the centre: the lead case study. */
-export const featured: WorkCard = {
-  slug: "rebates",
-  title: "Designing trust into a high-converting membership flow",
-  caption: "Building 0→1 in ambiguity",
-  metric: "+27%",
-  year: "2025",
-  href: "/work/rebates",
-  video: {
-    src: "/video/rebates-cover.mp4",
-    webm: "/video/rebates-cover.webm",
-    still: "/img/rebates/cover-still.jpg",
-    alt: "Three Rebates screens — the offer, the reward progress, and the Hub",
-  },
-  tags: ["0→1", "Acquisition", "Activation"],
-  blurb: "Payment disputes under 1%, without hiding the membership",
-};
-
-/** The two rectangles down the right: the other case studies. */
+/**
+ * The four cards, in the order the design sets them.
+ *
+ * The grid is two columns of two, and the columns are different heights:
+ * Shipment Protection is the tall one on the left, the claim form is the
+ * short one on the right, and the two below them take what is left. So
+ * the order here is column-major — left column, then right — rather than
+ * the reading order a single run of cards would use.
+ */
 export const work: WorkCard[] = [
   {
     slug: "protection",
@@ -55,12 +51,32 @@ export const work: WorkCard[] = [
     metric: "+27.8%",
     year: "2026",
     href: "/work/protection",
+    ground: "#f2f2f2",
     video: {
-      src: "/video/protection-cover.mp4",
-      webm: "/video/protection-cover.webm",
-      still: "/img/protection/cover-still.jpg",
-      alt: "Lost in transit, stolen and damaged all marked covered, beside the claim steps in the app",
+      src: "/video/sp-card.mp4",
+      webm: "/video/sp-card.webm",
+      still: "/img/protection/sp-card-still.jpg",
+      alt: "The Shipment Protection page, with what is covered beside it",
     },
+    tags: ["0→1", "Claims", "Protection Hub"],
+    blurb: "A new benefit, an in-house claims flow, and a system to hold them",
+  },
+  {
+    slug: "rebates",
+    title: "Designing trust into a high-converting membership flow",
+    caption: "Building 0→1 in ambiguity",
+    metric: "+27%",
+    year: "2025",
+    href: "/work/rebates",
+    ground: "#f1f9ff",
+    video: {
+      src: "/video/rebates-cover.mp4",
+      webm: "/video/rebates-cover.webm",
+      still: "/img/rebates/cover-still.jpg",
+      alt: "Three Rebates screens — the offer, the reward progress, and the Hub",
+    },
+    tags: ["0→1", "Acquisition", "Activation"],
+    blurb: "Payment disputes under 1%, without hiding the membership",
   },
   {
     slug: "claims",
@@ -69,11 +85,28 @@ export const work: WorkCard[] = [
     metric: "~50%",
     year: "2026",
     href: "/work/claims",
+    ground: "#f2f2f2",
+    video: {
+      src: "/video/claim-card.mp4",
+      webm: "/video/claim-card.webm",
+      still: "/img/protection/claim-card-still.jpg",
+      alt: "The first step of the claim form, asking the reason for the claim",
+    },
+    tags: ["Claims", "Eligibility logic"],
+    blurb: "Half as many claims reaching the support team for review",
   },
 ];
 
-/** The two squares underneath are personal projects. */
-export const personal: WorkCard[] = [
-  { slug: "hub", title: "Rewards surface studies", caption: "Rewards surface", year: "2026", href: "/kitchen" },
-  { slug: "system", title: "Tokens & primitives", caption: "Tokens & primitives", year: "2025", href: "/kitchen" },
-];
+/**
+ * The gated card. It is not in `work` because it does not behave like
+ * one: there is no page behind it, so it opens a password prompt rather
+ * than a link, and its art is a folder standing on a painting rather than
+ * a screen on a coloured ground.
+ */
+export const internal = {
+  slug: "internal-tools",
+  client: "Super.com",
+  title: "Internal tools",
+  items: ["Acquisition experiment tracker", "Super.com Playground"],
+  alt: "A folder of Super.com internal tools, closed and locked",
+};

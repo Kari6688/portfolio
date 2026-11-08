@@ -1,134 +1,104 @@
 import Identity from "@/components/shell/Identity";
 import NavBar from "@/components/shell/NavBar";
 import { site } from "@/data/site";
-import { featured, personal, work } from "@/data/work";
+import { work } from "@/data/work";
 import CoverVideo from "@/components/ui/CoverVideo";
 import Card from "./Card";
-import LibraryCard from "./LibraryCard";
-import shell from "@/components/shell/shell.module.css";
+import LibraryShelf from "./LibraryShelf";
+import InternalTools from "./InternalTools";
 import styles from "./home.module.css";
 
 /**
- * The homepage composition from Figma node 410:608 — one large featured
- * card in the centre, two wide case study cards down the right, and three
- * small cards underneath.
+ * The homepage, from Figma node 641:62311.
+ *
+ * The margin carries everything about her — name, what she does, the
+ * menu, how to reach her, the shelf — and the rest of the page is four
+ * cards in two columns.
+ *
+ * The columns are written as columns rather than as one grid of four.
+ * They do not share a row: the left runs tall-then-short and the right
+ * short-then-tall, which is the arrangement the design makes and which a
+ * single grid can only reach by being told the four heights twice. As two
+ * flex columns each card is a share of the height instead — 60/40 on the
+ * left, 43/57 on the right — so the set fills whatever window it is given
+ * and the page never has to scroll to finish a thought.
  */
 export default function HomeSurface() {
+  const [protection, rebates, claims] = work;
+
+  const cover = (item: (typeof work)[number]) =>
+    item.video ? (
+      <CoverVideo
+        className={styles.cardArt}
+        src={item.video.src}
+        webm={item.video.webm}
+        still={item.video.still}
+        alt={item.video.alt}
+      />
+    ) : null;
+
   return (
     <div className={styles.page}>
-      <div className={styles.top}>
-        {/* The nav left this column for the bar at the foot of the page,
-            so the identity is all that stands in the margin now. */}
+      <div className={styles.shell}>
         <div className={styles.rail}>
           <div className={styles.enter}>
-            <Identity>
-              {/* Where she is now, under the tagline that says what she
-                  does. One line of fact beats a row of logos — and it
-                  belongs with the words about her, above the menu. */}
-              <p className={shell.now}>{site.now}</p>
-            </Identity>
+            {/* No "currently designing at" line: the margin says what she
+                does directly above it, and the work says where. */}
+            <Identity />
           </div>
+
+          {/* Under the menu, on its own rule. */}
+          <div className={styles.enter} style={{ ["--d" as string]: "320ms" }}>
+            <LibraryShelf />
+          </div>
+
+          <p className={`${styles.credit} ${styles.enter}`} style={{ ["--d" as string]: "420ms" }}>
+            © {site.name} 2026
+          </p>
         </div>
 
-        {/*
-          Placed straight onto the grid, in reading order: the featured card
-          and the first case study fill the top row, then the three small
-          cards and the second case study fill the bottom one. No column
-          wrappers — the grid owns the arrangement, so there is nowhere for a
-          second set of spacing rules to live.
-        */}
         <div className={styles.cards}>
-          <Card
-              variant={styles.featured}
-              title={featured.title}
+          <div className={`${styles.col} ${styles.colLeft}`}>
+            <Card
+              variant={`${styles.card9} ${styles.cardArtful}`}
+              title={protection.title}
+              href={protection.href}
+              tags={protection.tags}
+              blurb={protection.blurb}
+              ground={protection.ground}
               delay={150}
-              href={featured.href}
-              locked={featured.locked}
-              tags={featured.tags}
-              blurb={featured.blurb}
             >
-              {featured.video ? (
-                /*
-                  Contained, not cropped. The art is three screens set side
-                  by side in a 4:3 frame and the card is taller than it is
-                  wide — filling it would cut the outer two in half. The
-                  card's ground is the cover's own colour, so the band above
-                  and below reads as the same field.
-                */
-                <CoverVideo
-                  className={styles.featuredArt}
-                  src={featured.video.src}
-                  webm={featured.video.webm}
-                  still={featured.video.still}
-                  alt={featured.video.alt}
-                />
-              ) : featured.image ? (
-                /* eslint-disable-next-line @next/next/no-img-element */
-                <img
-                  className={styles.featuredArt}
-                  src={featured.image.src}
-                  alt={featured.image.alt}
-                />
-              ) : (
-                <span className={`${styles.featuredLabel} bit`}>
-                  {featured.title}
-                </span>
-              )}
+              {cover(protection)}
             </Card>
 
-          {work[0] ? (
             <Card
-              key={work[0].slug}
-              variant={`${styles.wide} ${work[0].video || work[0].image ? styles.protection : ""}`}
-              title={work[0].title}
-              href={work[0].href}
-              locked={work[0].locked}
-              delay={210}
+              variant={`${styles.card6} ${styles.cardArtful}`}
+              title={rebates.title}
+              href={rebates.href}
+              tags={rebates.tags}
+              blurb={rebates.blurb}
+              ground={rebates.ground}
+              delay={240}
             >
-              {/* Contained, as the featured card is: the cover is wider
-                  than the card, and filling it would crop the coverage
-                  rows off one side. */}
-              {work[0].video ? (
-                <CoverVideo
-                  className={styles.featuredArt}
-                  src={work[0].video.src}
-                  webm={work[0].video.webm}
-                  still={work[0].video.still}
-                  alt={work[0].video.alt}
-                />
-              ) : null}
+              {cover(rebates)}
             </Card>
-          ) : null}
+          </div>
 
-          {/*
-            The case studies run first, all three of them, and the smaller
-            work follows. On a phone, where the grid is one column, that
-            order is the page — so the work you came for is not below a
-            shelf and a side project.
-          */}
-          {work.slice(1).map((item) => (
+          <div className={`${styles.col} ${styles.colRight}`}>
             <Card
-              key={item.slug}
-              variant={styles.wide}
-              title={item.title}
-              href={item.href}
-              locked={item.locked}
-              delay={300}
-            />
-          ))}
+              variant={`${styles.card7} ${styles.cardArtful}`}
+              title={claims.title}
+              href={claims.href}
+              tags={claims.tags}
+              blurb={claims.blurb}
+              ground={claims.ground}
+              delay={195}
+            >
+              {cover(claims)}
+            </Card>
 
-          {personal[0] ? (
-            <Card
-              key={personal[0].slug}
-              variant={styles.small}
-              title={personal[0].title}
-              href={personal[0].href}
-              kind="personal"
-              delay={410}
-            />
-          ) : null}
-
-          <LibraryCard delay={465} />
+            <InternalTools delay={285} />
+          </div>
         </div>
       </div>
 

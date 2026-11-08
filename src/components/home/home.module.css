@@ -48,94 +48,364 @@
 }
 
 /*
-  Rail, then the work. With the display headline gone the rail's old 412fr
-  column left a quarter of the page empty on the left and pushed the cards
-  hard against the right edge. The rail now takes only what it needs and
-  the card group is centred, with equal columns either side holding it
-  there — so the whitespace reads as a margin rather than as a gap.
+  Margin, then the work. The margin takes what it needs and the cards
+  take the rest, so the whitespace reads as a margin rather than as a gap.
 */
-.top {
+.shell {
   display: grid;
-  /* The rail's floor is in rem so it widens with the type it holds;
-     at 170px flat the identity block gained a line on a large display. */
-  /*
-    Two tracks, not three. The old middle track was capped at --cards-max
-    and a third 1fr swept up whatever was left — 213px of nothing down
-    the right-hand side at 1440, which read as the work being tucked into
-    a corner of its own page. The rail takes what it needs and the cards
-    take the rest.
-  */
-  /*
-    A wider margin, on the spacing the page already had.
-
-    At 12.5rem the column was narrower than the identity standing in it:
-    the strapline is set to a 15.5rem measure, so its box ran 27px past
-    the track and under the first card. The track is wider than the
-    measure now, which is the fix as well as the look.
-  */
   grid-template-columns: var(--margin-col) minmax(0, 1fr);
   column-gap: var(--col-gap);
-  align-items: start;
+  align-items: stretch;
   flex: 1 1 auto;
   min-height: 0;
 }
 
 /*
-  Two rows of equal height on a six-column grid, rather than the two
-  columns this used to be. Six divides cleanly into both halves of the
-  composition: the top row is two cards of three columns each, and the
-  bottom row is the three small cards at one column apiece followed by a
-  wide one at three, so the wide cards on the right stack in line with each
-  other and every card sits on the same rhythm.
+  Two columns, not one grid of four.
 
-  One gap and one row template do the spacing, so the space between the
-  rows is the space between the cards across — there is no separate number
-  that can drift out of step with the other.
+  The four cards do not share a row — the left column runs tall then
+  short and the right short then tall — so a single grid could only reach
+  this arrangement by being told the four heights twice. As two flex
+  columns each card is a share of the height instead, which is also what
+  keeps the page one screen: the shares re-divide whatever window they
+  are given, where fixed heights would have the set run past the fold.
+
+  The shares are the design's own: 581/394 on the left, 419/551 on the
+  right, rounded to ninths and sevenths so the numbers stay readable.
 */
 .cards {
   display: grid;
-  /*
-    Four columns. The top row is two cards of two columns each, and the
-    bottom row is the two small cards at one column apiece beside a wide
-    one at two — so each small is half the featured card's width and every
-    edge in the composition lines up with the one above it.
-  */
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  grid-template-rows: repeat(2, minmax(0, 1fr));
-  /* A row the template did not name — one more case study than the
-     composition was drawn for — takes a share of the height like the
-     others rather than an auto height that pushes the page past the
-     fold. The screen gets tighter; it never gets longer. */
-  grid-auto-rows: minmax(0, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--card-gap);
   height: 100%;
   min-height: 0;
-  /* Equal above and below, so the group sits on the page's middle rather
-     than hanging off the identity block. Shallower than it was: at 6vh
-     the two rows were giving up a hundred pixels of card to white space
-     they did not need. */
-  padding-block: clamp(0.75rem, 2.4vh, 1.5rem);
+  padding-block: clamp(0.5rem, 1.8vh, 1.125rem);
+}
+
+.col {
+  display: flex;
+  flex-direction: column;
+  gap: var(--card-gap);
+  min-height: 0;
+}
+
+/* The share each card takes of its column. */
+.card9 {
+  flex: 59.6 1 0;
+  min-height: 0;
+}
+
+.card6 {
+  flex: 40.4 1 0;
+  min-height: 0;
+}
+
+.card7 {
+  flex: 43.2 1 0;
+  min-height: 0;
+}
+
+.vault {
+  flex: 56.8 1 0;
+  min-height: 0;
 }
 
 .rail {
   display: flex;
   flex-direction: column;
-  gap: clamp(1.75rem, 7.2vh, 3.9375rem);
-}
-
-.featured {
-  grid-column: span 2;
+  gap: clamp(1.5rem, 6vh, 3.25rem);
   min-height: 0;
 }
 
-.wide {
-  grid-column: span 2;
-  min-height: 0;
+/* Last in the margin and against its foot, where the design sets it —
+   the one line on the page that belongs to the page rather than to the
+   work, so it sits below everything and holds the bottom corner. */
+.credit {
+  margin-top: auto;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: var(--muted-3);
 }
 
-.small {
-  grid-column: span 1;
-  min-height: 0;
+/* ------------------------------------------------------- library shelf */
+/*
+  The shelf in the margin: a pile of books lying flat on the rule that
+  closes the menu, drawn the way the old homepage card drew them — see
+  spine.ts for where each one's thickness and width come from.
+*/
+.shelf {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-decoration: none;
+  width: 100%;
+  max-width: 19rem;
+}
+
+.shelfStack {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  width: 100%;
+  max-width: 13rem;
+  padding-bottom: 0.25rem;
+}
+
+/*
+  One book, seen edge-on. The inset highlight along the bottom is the
+  page block under the jacket; the drop shadow is what sets it off the
+  one below it in a pile of eight.
+*/
+.shelfBook {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--w, 92%);
+  height: var(--h, 1rem);
+  padding: 0 0.3125rem;
+  border-radius: 1px;
+  overflow: hidden;
+  box-shadow:
+    inset 0 -1px 0 rgba(255, 255, 255, 0.26),
+    0 1px 1.5px rgba(20, 18, 40, 0.16);
+  transform: translateX(0);
+  transition: transform 520ms var(--ease-out);
+}
+
+/* Fanned with a thumb: each one goes a little further than the one above
+   it, and the lower ones start later. The step is small because the
+   margin is narrow — the pile has to stay inside its column. */
+.shelf:hover .shelfBook,
+.shelf:focus-visible .shelfBook {
+  transform: translateX(calc(var(--i) * 0.1875rem));
+  transition-delay: calc(var(--i) * 22ms);
+}
+
+.shelfTitle {
+  font-size: 0.4375rem;
+  line-height: 1;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  opacity: 0.94;
+}
+
+.shelfLine {
+  display: block;
+  height: 1px;
+  width: 100%;
+  background: var(--chip-line);
+}
+
+/* What the pile is, said once, in the same small caps the rest of the
+   margin uses. */
+.shelfCaption {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  margin-top: 0.5rem;
+  font-size: 0.6875rem;
+  color: var(--muted-3);
+}
+
+.shelfCount {
+  color: var(--muted-4, var(--muted-3));
+}
+
+/* ------------------------------------------------------- internal tools */
+/*
+  A folder standing on a painting, and the two files behind it.
+
+  Both folder states are drawn in Figma and exported whole — shut, and
+  fanned open. Swapping the source would cut, so both are in the card at
+  once and the hover crossfades between them while the group lifts. The
+  art does the fanning; this only decides which is showing.
+*/
+.vault {
+  appearance: none;
+  border: 0;
+  padding: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.vault .cardBody {
+  background: var(--ph-soft, #f1f1f1);
+}
+
+.vaultGround {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.vaultArt {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: clamp(1rem, 3%, 2rem);
+}
+
+.vaultFolder {
+  grid-area: 1 / 1;
+  display: block;
+  /* The share the design gives it — 259 of the card's 547 — which is
+     what leaves the painting reading as a surface the folder is on
+     rather than as a border around it. */
+  width: min(50%, 17rem);
+  height: auto;
+  /* Both states are the same drawing at the same scale, so the swap
+     lands exactly and only the files move. */
+  transition:
+    opacity 420ms var(--ease-out),
+    transform 520ms var(--ease-out);
+  filter: drop-shadow(0 18px 36px rgba(20, 18, 40, 0.22));
+}
+
+.vaultOpen {
+  opacity: 0;
+}
+
+.vault:hover .vaultShut,
+.vault:focus-visible .vaultShut {
+  opacity: 0;
+}
+
+.vault:hover .vaultOpen,
+.vault:focus-visible .vaultOpen {
+  opacity: 1;
+}
+
+/* The whole group lifts with the fan, which is what makes the two files
+   read as coming out of the folder rather than as a picture changing. */
+.vault:hover .vaultFolder,
+.vault:focus-visible .vaultFolder {
+  transform: translateY(-2.5%) scale(1.03);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vaultFolder {
+    transition-duration: 1ms;
+    transform: none !important;
+  }
+
+  .shelfBook {
+    transition-duration: 1ms;
+  }
+}
+
+/* ------------------------------------------------------------- the gate */
+.gate {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  padding: var(--gutter);
+  background: rgba(20, 18, 40, 0.38);
+  backdrop-filter: blur(6px);
+  animation: gateIn 220ms var(--ease-out) both;
+}
+
+@keyframes gateIn {
+  from {
+    opacity: 0;
+  }
+}
+
+.gatePanel {
+  position: relative;
+  width: min(28rem, 100%);
+  display: flex;
+  flex-direction: column;
+  gap: 1.125rem;
+  padding: clamp(1.5rem, 4vw, 2.25rem);
+  border-radius: 14px;
+  background: var(--paper);
+  box-shadow: 0 30px 80px -24px rgba(20, 18, 40, 0.4);
+  animation: gatePanelIn 320ms var(--ease-out) both;
+}
+
+@keyframes gatePanelIn {
+  from {
+    opacity: 0;
+    transform: translateY(0.75rem);
+  }
+}
+
+.gateClose {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  appearance: none;
+  border: 0;
+  background: none;
+  padding: 0;
+  color: var(--muted-3);
+  cursor: pointer;
+}
+
+.gateClose:hover {
+  color: var(--ink);
+}
+
+.gateTitle {
+  font-size: 1.0625rem;
+  line-height: 1.5;
+  padding-right: 3.5rem;
+}
+
+.gateForm {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.gateInput {
+  flex: 1 1 auto;
+  min-width: 0;
+  font: inherit;
+  font-size: 0.9375rem;
+  padding: 0.625rem 0.75rem;
+  border: 1px solid var(--chip-line);
+  border-radius: 8px;
+  background: var(--chip-alt);
+}
+
+.gateInput:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 1px;
+  border-color: transparent;
+}
+
+.gateGo {
+  appearance: none;
+  border: 0;
+  border-radius: 8px;
+  padding: 0 1rem;
+  background: var(--blue);
+  color: var(--paper);
+  cursor: pointer;
+}
+
+.gateNote {
+  font-size: 0.875rem;
+  line-height: 1.6;
+  color: var(--muted-5);
+}
+
+.gateLink {
+  color: var(--blue);
+  text-underline-offset: 2px;
 }
 
 /* ------------------------------------------------------------ footer */
@@ -552,30 +822,27 @@
   Matching the measured value is what keeps the contained frame and the
   band around it reading as one flat field instead of showing a seam.
 */
-.featured .cardBody {
-  background: #f1f9ff;
-}
+/*
+  Every card's art is contained rather than cropped.
 
-/* Same again for the protection card, whose cover sits on its own grey.
-   Sampled from what the browser paints, not from the source file. */
-.protection .cardBody {
-  background: #f0f0f0;
-}
-
-/* The art fills the media box; contain keeps the whole frame. */
-.featuredArt {
+  All four covers are a composition in their own frame — screens on a
+  ground, a folder on a painting — and the card is rarely that frame's
+  shape. Filling it would take the edge off whichever side is long. So
+  the art sits whole and the card's ground is the art's own colour,
+  which makes the band around it read as the same field instead of as
+  letterboxing.
+*/
+.cardArt {
   display: block;
   width: 100%;
   height: 100%;
-  /* A replaced element carries its own intrinsic size, which a grid or
-     flex track will otherwise adopt as a floor and refuse to shrink past. */
+  /* A replaced element carries its own intrinsic size, which a flex
+     track will otherwise adopt as a floor and refuse to shrink past. */
   min-width: 0;
   min-height: 0;
   object-fit: contain;
 }
 
-/* Fallback for a card with no art: names what belongs in the slot,
-   the way the grey boxes do. */
 .featuredLabel {
   position: absolute;
   inset: 0;
@@ -654,12 +921,12 @@
   justify-content: center;
   width: var(--w, 86%);
   height: var(--h, 1rem);
-  padding: 0 0.375rem;
-  border-radius: 1.5px;
+  padding: 0 0.3125rem;
+  border-radius: 1px;
   overflow: hidden;
   box-shadow:
     inset 0 -1px 0 rgba(255, 255, 255, 0.26),
-    0 1px 2px rgba(20, 18, 40, 0.18);
+    0 1px 1.5px rgba(20, 18, 40, 0.16);
   transform: translateX(0);
   transition: transform 520ms var(--ease-out);
 }
