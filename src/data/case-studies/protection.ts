@@ -170,6 +170,25 @@ export const protection: CaseStudy = {
           ],
         },
         {
+          type: "beforeAfter",
+          label: "The two pages",
+          before: {
+            name: "Landing page",
+            media: { label: "The Shipment Protection landing page" },
+          },
+          after: {
+            name: "Info page",
+            media: { label: "The Shipment Protection info page in the app" },
+            clip: {
+              src: "/video/sp-info.mp4",
+              webm: "/video/sp-info.webm",
+              still: "/img/protection/sp-info-still.jpg",
+            },
+          },
+          caption:
+            "The landing page sells the benefit; the info page is where a member goes once something has gone wrong. Eligibility, the steps, the FAQs and the way in to a claim, in that order.",
+        },
+        {
           type: "image",
           label: "The in-house claim flow",
           caption: "The in-house claim flow",
@@ -210,7 +229,6 @@ export const protection: CaseStudy = {
         {
           type: "compare",
           label: "Member journey",
-          wide: true,
           sides: [
             {
               name: "Before",
@@ -242,10 +260,23 @@ export const protection: CaseStudy = {
           ],
         },
         {
-          type: "image",
-          label: "The hub for two members on different plans",
+          type: "gallery",
           caption:
-            "The hub for two different members — one with Shipment Protection only, one with the full Purchase Protection plan.",
+            "The same hub for two different members. It has to look finished either way — which is the whole test of a container built to be added to.",
+          items: [
+            {
+              label:
+                "Protection Hub showing Shipment protection only, for a member whose plan includes the one benefit",
+              src: "/img/protection/hub-shipment-only.svg",
+              title: "Shipment Protection only",
+            },
+            {
+              label:
+                "Protection Hub showing Shipment protection and Price drop protection, for a member on the full Purchase Protection plan",
+              src: "/img/protection/hub-both.svg",
+              title: "The full Purchase Protection plan",
+            },
+          ],
         },
         {
           type: "lede",

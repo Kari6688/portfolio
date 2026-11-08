@@ -1480,48 +1480,6 @@
   aspect-ratio: var(--ratio, 16 / 10);
 }
 
-/*
-  Art that is far wider than it is tall.
-
-  A flow chart four times as wide as it is high has to be read, not just
-  looked at, and the measure is 864px — which puts its labels at eight
-  pixels and makes the whole thing decorative.
-
-  Above 1200 the content column is centred in the page, so the panel can
-  step out of it symmetrically and take the full width: half the
-  difference as a negative margin on each side. 1462 is the page at its
-  widest less the two gutters; past that the diagram is big enough and
-  more width would only stretch the whitespace inside it.
-*/
-@media (min-width: 1200px) {
-  .compareMedia[data-wide="true"] {
-    --wide-w: min(calc(100vw - 2 * var(--gutter)), 1462px);
-    width: var(--wide-w);
-    margin-inline: calc((100% - var(--wide-w)) / 2);
-  }
-}
-
-/*
-  Below that the rail sits beside the column rather than above it, so the
-  column is no longer centred and a symmetric breakout would hang off the
-  right edge of the page. There is no width to borrow here anyway — so
-  the panel keeps the measure and the diagram holds a minimum width and
-  scrolls under it. A sideways drag is a fair ask for a flow chart, where
-  being unable to read it is not.
-*/
-@media (max-width: 1199px) {
-  .compareMedia[data-wide="true"] {
-    justify-content: flex-start;
-    overflow-x: auto;
-    overscroll-behavior-x: contain;
-  }
-
-  .compareArt[data-wide="true"] {
-    width: auto;
-    min-width: 42rem;
-  }
-}
-
 .compareTitle {
   font-size: 1rem;
   font-weight: 500;
