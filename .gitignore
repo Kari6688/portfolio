@@ -9,3 +9,6 @@ npm-debug.log*
 .vercel
 next-env.d.ts
 *.tsbuildinfo
+
+# Personal Claude Code overrides, not for the repo.
+.claude/settings.local.json
