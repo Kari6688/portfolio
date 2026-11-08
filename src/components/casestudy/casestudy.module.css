@@ -1446,6 +1446,35 @@
   color: var(--paper);
 }
 
+/*
+  The focus ring goes round the whole switch, not round the half of it
+  that happens to be pressed.
+
+  The global ring sits 3px outside whatever has focus. On a button
+  inside a capsule with 4px of padding that lands one pixel inside the
+  track's own border, so the ring and the track draw two nearly
+  concentric pills a pixel apart, and over the black marker it reads as
+  a heavy blue outline on the selected half rather than as focus.
+
+  Ringing the capsule is also the truer statement: this is a tablist,
+  arrow keys move between the two, and what the keyboard is pointed at
+  is the control, not one of its halves.
+
+  The suppression below is scoped behind the same :has, so a browser
+  without it gets neither rule and keeps the global ring. No fallback to
+  write, and no way to end up with nothing.
+*/
+.toggle:has(.toggleBtn:focus-visible),
+.baToggle:has(.toggleBtn:focus-visible) {
+  outline: 2px solid var(--blue);
+  outline-offset: 3px;
+}
+
+.toggle:has(.toggleBtn:focus-visible) .toggleBtn:focus-visible,
+.baToggle:has(.toggleBtn:focus-visible) .toggleBtn:focus-visible {
+  outline: none;
+}
+
 .compareBody {
   display: flex;
   flex-direction: column;
@@ -1520,6 +1549,162 @@
 
 .galleryTitle {
   color: var(--muted-3);
+}
+
+/* ------------------------------------------------------------ postits */
+/*
+  Verbatim research, on sticky notes.
+
+  The site has one pull-quote treatment and it is for a single line that
+  carries a section — a rule, a colour, the page's own voice. Several
+  people saying related things set that way would read as one argument
+  repeated. On notes they read as gathered: other people's words, off a
+  wall, in the order they came up rather than in an order that was
+  composed.
+
+  The only warm colour on the site, and deliberately so: it is quoting
+  an object, and a grey sticky note is not one. Taken down a long way
+  from the real thing — a full-strength 3M yellow beside this palette
+  would be the loudest thing on the page by some distance, and the note
+  is the frame, not the point.
+*/
+.notesWall {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  max-width: var(--col);
+}
+
+.notesLead {
+  font-size: 1.0625rem;
+  line-height: 1.6;
+}
+
+/*
+  Laid out rather than stretched. Given the measure to divide between
+  them, two notes came out 420px wide and 190 tall, which is the shape
+  of a label — a sticky note is roughly square, and the shape is most of
+  what makes the thing read as one. So the note has a size and the row
+  fills from the left, which also means a third one joins the row
+  instead of resizing the two already in it.
+*/
+.postits {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  gap: clamp(1.25rem, 2.6vw, 1.875rem);
+  list-style: none;
+  padding: 0;
+  /* The rotations put the corners outside the row's own box. */
+  padding-block: 0.5rem;
+}
+
+.postit {
+  display: flex;
+  flex: 0 1 15rem;
+  padding: clamp(1.125rem, 2.2vw, 1.375rem);
+  min-height: 15rem;
+  background: #fbf2c4;
+  border-radius: 2px;
+  /* Close to the paper, and warm rather than grey — a neutral shadow
+     under a yellow note reads as a drawn rectangle rather than as a
+     square of paper resting on the page. */
+  box-shadow:
+    0 1px 1px rgba(92, 74, 12, 0.1),
+    0 8px 18px -8px rgba(92, 74, 12, 0.22);
+}
+
+/*
+  Each a little off square, and each by a different amount. One shared
+  angle is a style applied to three things; three angles is three things
+  that were put down by hand. Kept under two degrees — past that the
+  type starts to read as tilted rather than the paper.
+*/
+.postit:nth-child(3n + 1) {
+  rotate: -1.4deg;
+}
+
+.postit:nth-child(3n + 2) {
+  rotate: 0.9deg;
+}
+
+.postit:nth-child(3n + 3) {
+  rotate: -0.5deg;
+}
+
+.postitBody {
+  margin: 0;
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  color: #3f3414;
+}
+
+/* ----------------------------------------------------------- coverage */
+/*
+  Three peers under their own marks.
+
+  A list would make them sequential and a sentence would make them a
+  blur; set across, they are read as one set and the reader keeps all
+  three. The columns are even rather than hugged so the marks line up on
+  a grid — three outlines at different left edges look like an accident.
+*/
+.cover {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  max-width: var(--col);
+}
+
+.coverLabel {
+  color: var(--muted-3);
+}
+
+.coverRow {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(1.5rem, 3.5vw, 2.5rem);
+}
+
+.coverItem {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.coverIcon {
+  width: 1.75rem;
+  height: 1.75rem;
+  display: block;
+  color: var(--ink);
+  margin-bottom: 0.375rem;
+}
+
+.coverTitle {
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1.35;
+}
+
+.coverBody {
+  font-size: 0.9375rem;
+  line-height: 1.55;
+  color: var(--muted-5);
+}
+
+/* Two across then one: three columns of forty characters is a column of
+   single words long before the viewport runs out. */
+@media (max-width: 720px) {
+  .coverRow {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 460px) {
+  .coverRow {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 /* -------------------------------------------------------------- notes */
@@ -1845,6 +2030,107 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: clamp(1.25rem, 3.5vw, 3rem);
+}
+
+/*
+  A run of screens on the same ground, for `gallery` with `framed`.
+
+  The handset size comes off --screen-h, which the panel sets once for
+  everything inside it. Two across can afford the full height; three
+  cannot, and the hub pair was being drawn at the gallery's old width —
+  410px of screen, 900px tall, a phone printed larger than life. Sizing
+  by count rather than by the column keeps a run readable at any number
+  and keeps the whole exhibit inside one screenful, which is the only
+  arrangement in which a comparison is actually comparable.
+*/
+.baPanel[data-count="2"] {
+  --screen-h: clamp(17rem, 44vh, 25rem);
+}
+
+.baPanel[data-count="3"] {
+  --screen-h: clamp(14rem, 38vh, 23rem);
+}
+
+.baPanel[data-count="4"] {
+  --screen-h: clamp(11rem, 28vh, 17rem);
+}
+
+.screensRun {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: clamp(1rem, 2.6vw, 2.25rem);
+}
+
+.screensCell {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+/*
+  On the gap, vertically against the middle of the glass rather than the
+  middle of the cell — the name under the phone is part of the cell, and
+  an arrow centred on the pair of them sits visibly low against the
+  screens it is joining.
+*/
+.screensArrow {
+  position: absolute;
+  right: 100%;
+  top: calc(var(--dev-h) / 2);
+  translate: 0 -50%;
+  width: clamp(1rem, 2.6vw, 2.25rem);
+  display: grid;
+  place-items: center;
+  color: var(--muted-3);
+  pointer-events: none;
+}
+
+.screensArrow svg {
+  width: 1.375rem;
+  height: auto;
+  display: block;
+}
+
+/*
+  Art that is not a screen, at the width of one so the run keeps its
+  rhythm, and against the middle of the glass so it reads as a sibling
+  of the handsets rather than as something resting on the floor.
+*/
+.screensBare {
+  display: grid;
+  place-items: center;
+  width: var(--dev-w);
+  max-width: 100%;
+  height: var(--dev-h);
+}
+
+.screensBareArt {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 10px;
+}
+
+.screensBareArt.ph {
+  aspect-ratio: 3 / 4;
+}
+
+/*
+  Below the width where three handsets side by side are 90px each, the
+  run stops being a row. Wrapping rather than scrolling: these are
+  alternatives shown together, and unlike a flow chart they lose nothing
+  by being read down the page instead of across it.
+*/
+@media (max-width: 760px) {
+  .screensRun {
+    flex-wrap: wrap;
+  }
+
+  .screensRun[data-flow="true"] .screensArrow {
+    display: none;
+  }
 }
 
 .baCol {

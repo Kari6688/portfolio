@@ -20,6 +20,17 @@ export type Block =
       caption?: string;
     }
   | { type: "quote"; body: string }
+  /**
+   * Verbatim research, on sticky notes.
+   *
+   * A pull quote is the house treatment for one line that carries a
+   * section. These are not that: they are several people saying related
+   * things, and set as a run of pull quotes they would read as one
+   * argument made three times, in the site's own voice. On notes they
+   * read as what they are — raw material off a wall, in the words the
+   * people used, gathered rather than written.
+   */
+  | { type: "postits"; lead?: string; items: string[] }
   | { type: "callout"; icon?: string; title?: string; body: string }
   | { type: "list"; items: { title: string; body?: string }[] }
   /**
@@ -80,6 +91,20 @@ export type Block =
   | { type: "pair"; media: { label: string; src?: string; ratio?: number }; blocks: Block[] }
   /** Definition pairs — Role / Scope / Team / What I owned. */
   | { type: "facts"; items: { term: string; detail: string }[] }
+  /**
+   * A row of short definitions, each under its own mark.
+   *
+   * For a set of peers that a reader needs to hold at once — the three
+   * things a policy covers — where a bulleted list would make them
+   * sequential and a prose sentence would make them a blur. The marks
+   * carry no meaning a screen reader needs; the word under each one is
+   * the content.
+   */
+  | {
+      type: "coverage";
+      label?: string;
+      items: { icon: "parcel" | "home" | "truck"; title: string; body: string }[];
+    }
   /** A finding and the decision it produced. */
   | { type: "findings"; items: { finding: string; body: string; decision: string }[] }
   /** A small comparison table — policy vs product logic, outcome vs proof. */
@@ -135,7 +160,33 @@ export type Block =
   | {
       type: "gallery";
       caption?: string;
-      items: (Media & { title?: string })[];
+      /**
+       * Shows the run the way `beforeAfter` shows its pair: on one grey
+       * ground, each screen in the handset render, named underneath and
+       * flush with the device. Without it the items are plain boxes.
+       *
+       * The handset is what makes a screenshot read as a screen rather
+       * than as a picture of one, and a run of them on a single ground
+       * reads as one exhibit instead of three images that happen to be
+       * adjacent.
+       */
+      framed?: boolean;
+      /** Names the exhibit, inside the panel, as `beforeAfter` does. */
+      label?: string;
+      /**
+       * Arrows between the items. For a run that is a sequence — three
+       * drafts of one screen — rather than a set of alternatives shown
+       * together.
+       */
+      flow?: boolean;
+      items: (Media & {
+        title?: string;
+        /**
+         * Shown without a handset, at the width of one. For art that is
+         * not a screen: a home-screen tile, an ad unit.
+         */
+        bare?: boolean;
+      })[];
     }
   /** Standalone notes — the things carried out of the project. */
   | { type: "notes"; items: { title: string; body: string }[] };

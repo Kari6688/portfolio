@@ -8,19 +8,32 @@ export const protection: CaseStudy = {
   /* The standfirst used to carry this under the title. It says more as
      a paragraph with the client named above it, which is how the other
      studies open. */
+  /* The client and what they do, and nothing past that. The overview
+     under it opens on what Shipment Protection is, so an intro that
+     also explained the benefit said the same thing twice running. */
   intro: {
     heading: "Super.com, all in one savings app",
     body: [
-      "Super.com is a membership app that helps people save on everyday spending. Shipment Protection reimburses members when an eligible package is lost, stolen, or damaged — a new benefit inside that membership, with no established mental model for members to fall back on.",
-      "Because the product was new, the work was to figure out how to communicate its value, make claims easy to complete, and build a system that could scale as more protection products were added. It ran from acquisition, research and experimentation through to the in-app claims flow and the Protection Hub.",
+      "Super.com is a membership app that helps people save on everyday spending. Protection is one of the things that membership buys, and the product I worked on inside it.",
     ],
   },
 
   meta: [
     { label: "Role", lines: ["Product Designer"] },
     { label: "Timeline", lines: ["2025–2026"] },
-    { label: "Scope", lines: ["0→1 product design", "Claims, experimentation"] },
-    { label: "Tools", lines: ["Figma", "Maze"] },
+    { label: "Scope", lines: ["0→1 product", "Claims", "Protection Hub"] },
+    /* One per line, as every other chip in these studies is. Set as the
+       single sentence the Notion page keeps it in, the chip wrapped mid
+       phrase and read as a paragraph that had been squeezed into a box. */
+    {
+      label: "Skills",
+      lines: [
+        "Product design",
+        "Research & usability testing",
+        "Experimentation",
+        "Information architecture",
+      ],
+    },
   ],
 
   hero: { label: "Hero — protection system" },
@@ -30,34 +43,34 @@ export const protection: CaseStudy = {
       id: "overview",
       nav: "Overview",
       eyebrow: "Overview",
-      heading: "A new benefit, an in-house claims flow, and a system to hold them",
+      heading: "What is Shipment protection?",
       blocks: [
         {
-          type: "callout",
-          icon: "✦",
-          title: "The story in one line",
-          body: "I led the design of Super.com's protection products, starting with Shipment Protection and later expanding the experience to support a broader suite of benefits. I tested how to position the product, designed the in-house claims flow and its eligibility logic, and then designed the plan-aware hub that brought several protection benefits into one coherent system.",
-        },
-        {
-          type: "facts",
-          items: [
-            { term: "Role", detail: "Product Designer" },
-            { term: "Timeline", detail: "2025–2026" },
-            {
-              term: "Scope",
-              detail:
-                "0→1 product design, research, usability testing, claims, experimentation, information architecture",
-            },
+          type: "text",
+          body: [
+            "Online shopping has a familiar worry: what if the package never shows up, gets stolen, or arrives broken? Shipment Protection is a Super.com membership benefit that pays members back when that happens.",
+            "I designed it from the very first version. Over the next year it grew from one product sold through partner ads into a family of protection benefits, brought together in one place: the Protection Hub.",
           ],
         },
-        { type: "lede", body: "At a glance." },
         {
-          type: "stats",
+          type: "coverage",
+          label: "What's covered",
           items: [
-            { value: "+27.8%", label: "Relative lift in trial signup vs. control" },
-            { value: "21K", label: "New members at the claims launch" },
-            { value: "~70%", label: "M1 retention" },
-            { value: "100%", label: "US membership rollout" },
+            {
+              icon: "parcel",
+              title: "Stolen",
+              body: "For packages taken after delivery.",
+            },
+            {
+              icon: "home",
+              title: "Lost",
+              body: "For packages that never arrive.",
+            },
+            {
+              icon: "truck",
+              title: "Damaged",
+              body: "For items that arrive broken or damaged.",
+            },
           ],
         },
       ],
@@ -77,6 +90,14 @@ export const protection: CaseStudy = {
           ],
         },
         {
+          type: "postits",
+          lead: "Through customer feedback and research, three problems kept coming up:",
+          items: [
+            "\u201CWhen it says 100% reimbursement\u2026 it\u2019s only $500\u2026 If I signed up and then read that later, I would probably cancel my membership.\u201D",
+            "\u201CI don\u2019t wanna risk being a member and paying $15 a month and then not being able to use the service.\u201D",
+          ],
+        },
+        {
           type: "stats",
           items: [
             { value: "4.59% → 5.87%", label: "Trial signup" },
@@ -92,10 +113,6 @@ export const protection: CaseStudy = {
           body: [
             "That shaped how we positioned the product going forward: lead with the value, then explain how it works. The mechanics still had to be there — the usability testing was clear that finding them late felt like a bait and switch.",
           ],
-        },
-        {
-          type: "quote",
-          body: "If I signed up for it and then I read that later, I would probably cancel my membership.",
         },
       ],
     },
@@ -114,25 +131,28 @@ export const protection: CaseStudy = {
         },
         {
           type: "gallery",
+          framed: true,
+          flow: true,
+          label: "Positioning",
           caption:
-            "The positioning test. Same benefit, three promises — the worry-free version won.",
+            "Same benefit, three promises. The worry-free version won, and the mechanics moved below it rather than out of it.",
           items: [
             {
               label:
-                "Onboarding screen headed “Protect your packages for free for a limited time!”",
+                "Onboarding screen headed \u201CProtect your packages for free for a limited time!\u201D",
               src: "/img/protection/position-limited.svg",
               title: "Limited time",
             },
             {
               label:
-                "Onboarding screen headed “Free shipment protection for this package”",
+                "Onboarding screen headed \u201CFree shipment protection for this package\u201D",
               src: "/img/protection/position-package.svg",
               title: "This package",
             },
             {
-              label: "Onboarding screen headed “Unlock your worry-free protection!”",
+              label: "Onboarding screen headed \u201CUnlock your worry-free protection!\u201D",
               src: "/img/protection/position-worryfree.svg",
-              title: "Worry-free — winner",
+              title: "Worry-free \u2014 winner",
             },
           ],
         },
@@ -261,20 +281,29 @@ export const protection: CaseStudy = {
         },
         {
           type: "gallery",
+          framed: true,
+          label: "One tile, one hub",
           caption:
-            "The same hub for two different members. It has to look finished either way — which is the whole test of a container built to be added to.",
+            "The single tile replaces the separate ones, and the hub behind it shows a member only what their plan includes. It has to look finished either way \u2014 which is the whole test of a container built to be added to.",
           items: [
             {
               label:
-                "Protection Hub showing Shipment protection only, for a member whose plan includes the one benefit",
-              src: "/img/protection/hub-shipment-only.svg",
-              title: "Shipment Protection only",
+                "Home-screen tile reading \u201CProtect orders \u2014 covers up to $1,000\u201D",
+              src: "/img/protection/hub-tile.svg",
+              title: "The entry point",
+              bare: true,
             },
             {
               label:
                 "Protection Hub showing Shipment protection and Price drop protection, for a member on the full Purchase Protection plan",
               src: "/img/protection/hub-both.svg",
-              title: "The full Purchase Protection plan",
+              title: "The full plan",
+            },
+            {
+              label:
+                "Protection Hub showing Shipment protection only, for a member whose plan includes the one benefit",
+              src: "/img/protection/hub-shipment-only.svg",
+              title: "Shipment Protection only",
             },
           ],
         },
