@@ -1,17 +1,18 @@
 import type { CaseStudy } from "./types";
 
-/** Transcribed from the "Protection — Website Version" Notion page. */
+/** Transcribed from the "protection 1" Notion page. */
 export const protection: CaseStudy = {
   slug: "protection",
   client: "Super.com",
-  title: "Building a protection product from 0→1 to scale",
+  title: "Building a protection product from 0→1",
   /* The standfirst used to carry this under the title. It says more as
      a paragraph with the client named above it, which is how the other
      studies open. */
   intro: {
     heading: "Super.com, all in one savings app",
     body: [
-      "Super.com is a membership app that helps people save on everyday spending. Shipment Protection was a new benefit inside that membership, with no established mental model for members to fall back on — so the work ran from launching the benefit, through building the claims experience, and into a system that could hold more than one protection product.",
+      "Super.com is a membership app that helps people save on everyday spending. Shipment Protection reimburses members when an eligible package is lost, stolen, or damaged — a new benefit inside that membership, with no established mental model for members to fall back on.",
+      "Because the product was new, the work was to figure out how to communicate its value, make claims easy to complete, and build a system that could scale as more protection products were added. It ran from acquisition, research and experimentation through to the in-app claims flow and the Protection Hub.",
     ],
   },
 
@@ -35,7 +36,7 @@ export const protection: CaseStudy = {
           type: "callout",
           icon: "✦",
           title: "The story in one line",
-          body: "I helped build Super.com's shipment-protection experience from the ground up. I tested how to position the benefit, designed the in-house claims flow and its eligibility logic, and later designed the plan-aware experience that brought multiple protection benefits into one coherent system. The strongest acquisition experiment drove a +27.8% relative lift in trial signup vs. control.",
+          body: "I led the design of Super.com's protection products, starting with Shipment Protection and later expanding the experience to support a broader suite of benefits. I tested how to position the product, designed the in-house claims flow and its eligibility logic, and then designed the plan-aware hub that brought several protection benefits into one coherent system.",
         },
         {
           type: "facts",
@@ -45,7 +46,7 @@ export const protection: CaseStudy = {
             {
               term: "Scope",
               detail:
-                "0→1 product design, claims, experimentation, information architecture, product scaling",
+                "0→1 product design, research, usability testing, claims, experimentation, information architecture",
             },
           ],
         },
@@ -54,8 +55,8 @@ export const protection: CaseStudy = {
           type: "stats",
           items: [
             { value: "+27.8%", label: "Relative lift in trial signup vs. control" },
-            { value: "0→1", label: "In-house claims experience" },
-            { value: "~235K / group", label: "Protection Hub validation" },
+            { value: "21K", label: "New members at the claims launch" },
+            { value: "~70%", label: "M1 retention" },
             { value: "100%", label: "US membership rollout" },
           ],
         },
@@ -63,17 +64,16 @@ export const protection: CaseStudy = {
     },
 
     {
-      id: "proving",
-      nav: "Proving",
-      eyebrow: "01 — Proving the promise",
-      heading: "Peace of mind made the product easier to value",
+      id: "challenge",
+      nav: "The challenge",
+      eyebrow: "The challenge",
+      heading: "How do you make a new benefit feel valuable?",
       blocks: [
         {
           type: "text",
           body: [
-            "How do we make a brand-new protection benefit understandable and desirable?",
-            "Shipment Protection was a new product with no established mental model for members. Before refining the operational experience, we first needed to understand what made the benefit feel valuable.",
-            "I tested multiple positioning directions, including more functional reimbursement language and a more emotional “worry-free protection” framing.",
+            "Shipment Protection was a new product, so we did not yet know how people would understand it or what would make the benefit feel worth paying for.",
+            "I tested different ways of positioning it, from functional reimbursement language to a more emotional “worry-free protection” direction. The reassuring version performed best.",
           ],
         },
         {
@@ -81,191 +81,180 @@ export const protection: CaseStudy = {
           items: [
             { value: "4.59% → 5.87%", label: "Trial signup" },
             { value: "+27.8%", label: "Relative lift vs. control" },
-            {
-              value: "Significant",
-              label: "With correction for multiple comparisons",
-            },
           ],
         },
         {
           type: "quote",
-          body: "People responded more strongly to the outcome of protection — peace of mind — than to the mechanics of reimbursement.",
+          body: "People responded more to the feeling of being protected than to the mechanics of reimbursement.",
         },
         {
           type: "text",
           body: [
-            "The important learning was not just the growth result. It changed how I thought about the product: lead with the confidence protection provides, then explain the mechanics needed to support that promise.",
+            "That shaped how we positioned the product going forward: lead with the value, then explain how it works. The mechanics still had to be there — the usability testing was clear that finding them late felt like a bait and switch.",
           ],
         },
         {
-          type: "image",
-          label: "Positioning variants + winning result",
-          caption: "Positioning variants and the winning result",
+          type: "quote",
+          body: "If I signed up for it and then I read that later, I would probably cancel my membership.",
         },
       ],
     },
 
     {
-      id: "delivering",
-      nav: "Delivering",
-      eyebrow: "02 — Delivering the promise",
-      heading: "The real product started when something went wrong",
+      id: "approach",
+      nav: "Approach",
+      eyebrow: "The approach",
+      heading: "Three ways to say the same thing",
       blocks: [
         {
           type: "text",
           body: [
-            "Getting someone to choose protection was only the first half of the experience. The harder problem was making that promise work when a member actually needed help.",
-            "The existing claims process relied on a third-party form. I designed an in-house multi-step claims experience so we could control the product logic instead of forcing members through a generic form.",
-          ],
-        },
-        { type: "image", label: "In-house claim flow", caption: "The in-house claim flow" },
-        {
-          type: "lede",
-          body: "Policy complexity should live in the system, not in the member's head.",
-        },
-        {
-          type: "text",
-          body: [
-            "The hard part was not deciding what fields belonged in the form. It was deciding what the product should ask, explain, or prevent next based on the member's situation.",
-            "I mapped the eligibility logic — membership status, payout limits, filing windows, claim type, and evidence requirements — and translated it into conditional steps and validation messaging.",
+            "The three versions below offer an identical benefit and differ only in what they lead with — a limited-time free trial, the package in front of you, or the feeling of not having to worry. Each pairs its headline with the same three-row proof block, so the comparison is the promise and nothing else.",
           ],
         },
         {
-          type: "rules",
-          head: ["Policy / business rule", "Product logic", "What the member experiences"],
-          rows: [
-            [
-              "Different claim types have different filing windows",
-              "Timing validation changes based on issue type",
-              "Deadline guidance appears only when relevant",
-            ],
-            [
-              "Damage requires different evidence than loss",
-              "Claim type changes required uploads",
-              "Only relevant proof is requested",
-            ],
-            [
-              "Ineligible cases should not reach the end of the form",
-              "Eligibility is checked before later steps",
-              "Members get a clear explanation earlier instead of a late rejection",
-            ],
+          type: "gallery",
+          caption:
+            "The positioning test. Same benefit, three promises — the worry-free version won.",
+          items: [
+            {
+              label:
+                "Onboarding screen headed “Protect your packages for free for a limited time!”",
+              src: "/img/protection/position-limited.svg",
+              title: "Limited time",
+            },
+            {
+              label:
+                "Onboarding screen headed “Free shipment protection for this package”",
+              src: "/img/protection/position-package.svg",
+              title: "This package",
+            },
+            {
+              label: "Onboarding screen headed “Unlock your worry-free protection!”",
+              src: "/img/protection/position-worryfree.svg",
+              title: "Worry-free — winner",
+            },
           ],
         },
         {
           type: "text",
           body: [
-            "The judgment was to keep the policy complexity behind the interface and make the experience adapt to the claim, rather than ask members to interpret the rules themselves.",
+            "A second test asked whether to sell the benefit on its own or as part of the wider membership. We compared a page about Shipment Protection alone against pages that bundled it with everything else Super+ includes. The focused page won, so the message stayed simple and specific.",
           ],
         },
         {
-          type: "image",
-          label: "Lost / stolen vs. damaged claim branch",
-          caption: "Lost / stolen versus damaged claim branches",
+          type: "quote",
+          body: "Users like to know that Shipment Protection was there when they need it.",
         },
       ],
     },
 
     {
-      id: "scaling",
-      nav: "Scaling",
-      eyebrow: "03 — Scaling the promise",
-      heading: "The benefits could share one mental model without sharing identical rules",
+      id: "solution",
+      nav: "Solution",
+      eyebrow: "The solution",
+      heading: "Turning policy into a guided claims experience",
       blocks: [
         {
           type: "text",
           body: [
-            "As more protection benefits were added, the challenge was no longer designing each one well in isolation. The experience needed to support different products, plans, eligibility states, and claim logic without making each benefit feel like a separate system.",
-            "The product direction moved toward consolidation. My design challenge was making that strategy work across different member states and products.",
+            "Getting members to sign up was only the first part of the experience. The product also had to work when something actually went wrong.",
+            "The original claims process relied on a third-party form that was difficult for both members and our operations team to work through. I designed the full in-app claims experience, translating policy rules into a flow that adapted to the member's situation.",
           ],
+        },
+        {
+          type: "stats",
+          items: [
+            { value: "21K", label: "New members as it launched (Oct 2025)" },
+            { value: "~70%", label: "M1 retention" },
+          ],
+        },
+        {
+          type: "image",
+          label: "The in-house claim flow",
+          caption: "The in-house claim flow",
         },
         {
           type: "list",
           items: [
             {
-              title: "Before",
-              body: "Separate benefit → separate entry point → separate rules → separate claims path",
+              title: "Wider reach",
+              body: "First offered only to shoppers coming from partner ads, it was later opened to all members.",
             },
             {
-              title: "After",
-              body: "Protection → plan-aware benefits → shared interaction model → product-specific logic behind the scenes",
+              title: "A better claims experience",
+              body: "When a package goes missing, members file a claim in a guided in-app flow. It replaced a clunky third-party form and cut the claims the support team had to review by about half.",
             },
-          ],
-        },
-        {
-          type: "image",
-          label: "Before / after protection architecture",
-          caption: "Before and after the protection architecture",
-        },
-        {
-          type: "text",
-          body: [
-            "I designed the plan-aware gating and hierarchy so the same destination could work for someone with Shipment Protection only and someone with access to a broader set of benefits.",
-          ],
-        },
-        {
-          type: "quote",
-          body: "Standardize the mental model and interaction patterns; preserve flexibility in the underlying product rules.",
-        },
-        {
-          type: "images",
-          items: [
-            { label: "Consolidated homepage tile", ratio: 4 / 3 },
-            { label: "Protection Hub", ratio: 4 / 3 },
-          ],
-          caption: "The consolidated tile and the Protection Hub",
-        },
-        {
-          type: "lede",
-          body: "Success meant simplifying without breaking what already worked.",
-        },
-        {
-          type: "text",
-          body: [
-            "Unlike the acquisition experiments, the Hub was not designed to create lift. The goal was to simplify the product without harming core behavior. At roughly 235K users per group:",
-          ],
-        },
-        {
-          type: "list",
-          items: [
-            { title: "Cancellations stayed essentially flat" },
-            { title: "Payment disputes trended down" },
-            { title: "Claim-entry engagement remained healthy" },
-            { title: "FAQ visits fell significantly" },
-          ],
-        },
-        {
-          type: "text",
-          body: [
-            "The FAQ movement was not something I treated as an automatic win. Lower usage could mean improved clarity, but it could also mean reduced discoverability, so we interpreted it alongside the other guardrails rather than in isolation.",
-            "The Hub ultimately shipped to 100% of US membership traffic.",
+            {
+              title: "A second product",
+              body: "The success of Shipment Protection made room for more protection benefits.",
+            },
           ],
         },
       ],
     },
 
     {
-      id: "impact",
-      nav: "Impact",
-      eyebrow: "Impact",
-      heading: "From a new benefit to a live protection system",
+      id: "evolution",
+      nav: "Evolution",
+      eyebrow: "The evolution",
+      heading: "From one product to a protection suite",
       blocks: [
         {
-          type: "rules",
-          head: ["Outcome", "What it proved"],
-          rows: [
-            [
-              "+27.8% relative lift in trial signup vs. control",
-              "The emotional value of protection resonated more strongly than purely functional reimbursement framing.",
-            ],
-            [
-              "0→1 in-house claims experience",
-              "Policy and eligibility rules became conditional product behavior instead of user interpretation.",
-            ],
-            [
-              "~235K users per group",
-              "The consolidated architecture was tested at large scale.",
-            ],
-            ["100% US membership rollout", "The shared Protection system became the live destination."],
+          type: "text",
+          body: [
+            "I designed Price Drop Protection, which pays members back if an item's price drops after they buy it. Together with Shipment Protection it became part of a bigger Purchase Protection plan — and that is where the problem changed.",
+            "Each product had its own home-screen tile, entry point and rules, and members on different plans had different benefits. Every new product would make the app more cluttered and harder to understand.",
+          ],
+        },
+        {
+          type: "compare",
+          label: "Member journey",
+          wide: true,
+          sides: [
+            {
+              name: "Before",
+              title: "One product, one path",
+              body: "Every route — the partner ad, the home-screen tile, the signup — converged on a single info page and a single claim form. Adding a second benefit meant adding a second one of everything.",
+              media: {
+                label:
+                  "Flow diagram: partner ad and home tile lead to the Shipment Protection landing page, through signup to the info page, and out to a claim",
+                src: "/img/protection/flow-before.svg",
+                fit: "contain",
+              },
+            },
+            {
+              name: "After",
+              title: "A hub that adapts to the plan",
+              body: "The same entry points now land on the Protection Hub, which branches to whichever benefits the member's plan includes. Each keeps its own info page and claim form behind one shared door.",
+              points: [
+                "One tile instead of many: a single “Purchase protection” tile replaced the separate tiles on the home screen and the membership tab.",
+                "One hub that adapts to your plan: everyone sees Shipment Protection, and Price Drop Protection only appears for members whose plan includes it. The hub looks complete whether it shows one benefit or several.",
+                "Built to grow: new protection products slot into the hub instead of needing their own entry point.",
+              ],
+              media: {
+                label:
+                  "Flow diagram: the same entry points lead to the Protection Hub, which branches to Shipment Protection and Price Drop Protection, each with its own claim form",
+                src: "/img/protection/flow-after.svg",
+                fit: "contain",
+              },
+            },
+          ],
+        },
+        {
+          type: "image",
+          label: "The hub for two members on different plans",
+          caption:
+            "The hub for two different members — one with Shipment Protection only, one with the full Purchase Protection plan.",
+        },
+        {
+          type: "lede",
+          body: "The goal was not a jump in signups. It was to simplify without breaking anything.",
+        },
+        {
+          type: "text",
+          body: [
+            "So we ran a “do no harm” test with roughly 235,000 members per group between February and March 2026. The hub held, and rolled out to 100% of US members — the foundation the protection products that came after it are built on.",
           ],
         },
       ],
@@ -274,17 +263,24 @@ export const protection: CaseStudy = {
     {
       id: "learnings",
       nav: "Learnings",
-      eyebrow: "What I learned",
-      heading: "Selling the promise was only the beginning",
+      eyebrow: "Learnings",
+      heading: "What I learned",
       blocks: [
         {
-          type: "quote",
-          body: "A protection product is both the promise you sell and the experience that has to deliver on that promise when something goes wrong.",
-        },
-        {
-          type: "text",
-          body: [
-            "I started by asking how to make a new benefit understandable and desirable. As the product matured, my work shifted toward translating policy into product behavior and designing a system that could support multiple benefits without exposing that complexity to members.",
+          type: "notes",
+          items: [
+            {
+              title: "Launch, then let testing shape the product",
+              body: "Getting the first version into market gave us real signals about how people understood and valued protection — signals no amount of arguing about the copy beforehand would have produced.",
+            },
+            {
+              title: "People buy the feeling of protection, not the feature",
+              body: "Members may rarely need to use the product, so the two moments that matter most are understanding the value upfront and getting help when something goes wrong.",
+            },
+            {
+              title: "Designing for scale is an ongoing process",
+              body: "As new protection products continue to launch, I am still iterating on how they should fit into one clear system without adding complexity to it.",
+            },
           ],
         },
       ],

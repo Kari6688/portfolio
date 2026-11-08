@@ -20,10 +20,12 @@ export default function Compare({
   label,
   sides,
   caption,
+  wide,
 }: {
   label?: string;
   sides: [CompareSide, CompareSide];
   caption?: string;
+  wide?: boolean;
 }) {
   const [i, setI] = useState(0);
   const uid = useId();
@@ -80,12 +82,13 @@ export default function Compare({
            rather than the new copy appearing in place. */
         key={i}
       >
-        <div className={styles.compareMedia}>
+        <div className={styles.compareMedia} data-wide={wide ? "true" : undefined}>
           {side.media.src ? (
             /* eslint-disable-next-line @next/next/no-img-element */
             <img
               className={styles.compareArt}
               data-fit={side.media.fit ?? "contain"}
+              data-wide={wide ? "true" : undefined}
               src={side.media.src}
               alt={side.media.label}
               loading="lazy"

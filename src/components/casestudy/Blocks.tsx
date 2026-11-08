@@ -367,6 +367,7 @@ export default function Blocks({ blocks }: { blocks: Block[] }) {
                   label={block.label}
                   sides={block.sides}
                   caption={block.caption}
+                  wide={block.wide}
                 />
               </Reveal>
             );

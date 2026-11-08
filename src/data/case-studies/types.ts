@@ -112,6 +112,14 @@ export type Block =
       label?: string;
       sides: [CompareSide, CompareSide];
       caption?: string;
+      /**
+       * For art that is far wider than it is tall. A flow chart four
+       * times as wide as it is high, held to the 864px measure, puts its
+       * labels at eight pixels — so the panel steps out of the column to
+       * the width of the page instead, and scrolls sideways below the
+       * width where even that is not enough.
+       */
+      wide?: boolean;
     }
   /**
    * Two screens side by side, the after playing.
