@@ -450,6 +450,26 @@ export default function Blocks({ blocks }: { blocks: Block[] }) {
               </Reveal>
             );
 
+          case "postits":
+            return (
+              <Reveal key={key}>
+                <div className={styles.notesWall}>
+                  {block.lead ? (
+                    <p className={styles.notesLead}>{block.lead}</p>
+                  ) : null}
+                  <ul className={styles.postits}>
+                    {block.items.map((item) => (
+                      <li className={styles.postit} key={item}>
+                        <blockquote className={styles.postitBody}>
+                          {item}
+                        </blockquote>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </Reveal>
+            );
+
           case "coverage":
             return (
               <Reveal key={key}>

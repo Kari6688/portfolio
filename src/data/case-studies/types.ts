@@ -20,6 +20,17 @@ export type Block =
       caption?: string;
     }
   | { type: "quote"; body: string }
+  /**
+   * Verbatim research, on sticky notes.
+   *
+   * A pull quote is the house treatment for one line that carries a
+   * section. These are not that: they are several people saying related
+   * things, and set as a run of pull quotes they would read as one
+   * argument made three times, in the site's own voice. On notes they
+   * read as what they are — raw material off a wall, in the words the
+   * people used, gathered rather than written.
+   */
+  | { type: "postits"; lead?: string; items: string[] }
   | { type: "callout"; icon?: string; title?: string; body: string }
   | { type: "list"; items: { title: string; body?: string }[] }
   /**

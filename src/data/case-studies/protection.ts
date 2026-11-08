@@ -90,6 +90,14 @@ export const protection: CaseStudy = {
           ],
         },
         {
+          type: "postits",
+          lead: "Through customer feedback and research, three problems kept coming up:",
+          items: [
+            "\u201CWhen it says 100% reimbursement\u2026 it\u2019s only $500\u2026 If I signed up and then read that later, I would probably cancel my membership.\u201D",
+            "\u201CI don\u2019t wanna risk being a member and paying $15 a month and then not being able to use the service.\u201D",
+          ],
+        },
+        {
           type: "stats",
           items: [
             { value: "4.59% → 5.87%", label: "Trial signup" },
@@ -105,10 +113,6 @@ export const protection: CaseStudy = {
           body: [
             "That shaped how we positioned the product going forward: lead with the value, then explain how it works. The mechanics still had to be there — the usability testing was clear that finding them late felt like a bait and switch.",
           ],
-        },
-        {
-          type: "quote",
-          body: "If I signed up for it and then I read that later, I would probably cancel my membership.",
         },
       ],
     },
