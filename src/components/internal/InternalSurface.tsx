@@ -4,6 +4,7 @@ import TopBar from "@/components/casestudy/TopBar";
 import { internal } from "@/data/work";
 import { internalTools } from "@/data/internal-tools";
 import InternalBlocks from "./InternalBlocks";
+import InternalNav from "./InternalNav";
 import styles from "./internal.module.css";
 
 /**
@@ -17,16 +18,31 @@ import styles from "./internal.module.css";
  *
  * Both open to begin with. Someone who has just typed a password came
  * for the contents, not for two closed drawers.
+ *
+ * The column sits in the same frame a case study does: the sticky rail
+ * in the left margin with the way out at its head, because a Back link
+ * floating alone over the top of a white page is hard to find — it had
+ * nothing to sit against.
  */
+/* The page head, then one row per tool. */
+const NAV = [
+  { id: "overview", nav: "Overview" },
+  ...internalTools.map((t) => ({ id: t.slug, nav: t.name })),
+];
+
 export default function InternalSurface() {
   return (
     <article className={styles.page}>
       <TopBar />
 
       <div className={styles.body}>
-        <BackLink href="/" className={styles.back} />
+        <div className={styles.rail}>
+          <BackLink href="/" className={styles.railBack} />
+          <InternalNav items={NAV} />
+        </div>
 
-        <header className={styles.head}>
+        <div className={styles.column}>
+        <header className={styles.head} id="overview">
           <p className={`${styles.eyebrow} bit`}>{internal.client}</p>
           <h1 className={styles.title}>{internal.title}</h1>
           <p className={styles.standfirst}>
@@ -38,7 +54,7 @@ export default function InternalSurface() {
 
         <div className={styles.tools}>
           {internalTools.map((tool, i) => (
-            <details key={tool.slug} className={styles.tool} open>
+            <details key={tool.slug} id={tool.slug} className={styles.tool} open>
               <summary className={styles.summary}>
                 <span className={styles.summaryText}>
                   <span className={`${styles.index} bit`}>
@@ -73,6 +89,7 @@ export default function InternalSurface() {
               </div>
             </details>
           ))}
+        </div>
         </div>
       </div>
 

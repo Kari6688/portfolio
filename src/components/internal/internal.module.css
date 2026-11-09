@@ -6,20 +6,120 @@
   quick is that it is one measure with nothing in its margins.
 */
 .page {
-  --col: clamp(0px, 100%, 52rem);
+  --col: min(52rem, 100%);
   min-height: 100svh;
   background: var(--paper);
 }
 
+/*
+  The same frame a case study is set in: one column with the sticky rail
+  living in its left margin. The Back link used to float alone over the
+  top of a white page with nothing to sit against, which is the whole
+  reason it was hard to find.
+*/
 .body {
-  width: min(52rem, 100%);
-  margin-inline: auto;
-  padding: 2.125rem clamp(1.25rem, 4vw, 2.5rem) 6rem;
+  display: grid;
+  grid-template-columns:
+    minmax(0, 1fr)
+    minmax(0, var(--col))
+    minmax(0, 1fr);
+  /* The top clears the fixed bar, the way a case study's hero does —
+     the eyebrow was running under it. */
+  padding: clamp(4.375rem, 7vw, 6rem) clamp(1.25rem, 4vw, 2.5rem) 6rem;
+  align-items: start;
 }
 
-.back {
+/* And a row the rail scrolls to stops below the bar rather than under
+   it. */
+.head,
+.tool {
+  scroll-margin-top: 5.5rem;
+}
+
+.rail {
+  grid-column: 1;
+  justify-self: end;
+  width: min(12.5rem, 100%);
+  padding-right: clamp(1.5rem, 4vw, 4rem);
+  position: sticky;
+  top: 5.25rem;
+  align-self: start;
+}
+
+/* A step clear of the list rather than a row in it, and a rule under it
+   saying the same again. */
+.railBack {
   display: inline-flex;
-  margin-bottom: clamp(2rem, 6vh, 3.5rem);
+  margin-bottom: 1.75rem;
+  padding-bottom: 1.75rem;
+  border-bottom: 1px solid var(--chip-line);
+  width: 100%;
+  color: var(--muted-5);
+  transition: color 300ms var(--ease-out);
+}
+
+.railBack:hover {
+  color: var(--blue);
+}
+
+/* Nothing to rule off from on the locked page. */
+.gateBody .railBack {
+  margin-bottom: 0;
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.railNav {
+  display: flex;
+  flex-direction: column;
+  gap: 1.125rem;
+}
+
+.railItem {
+  position: relative;
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 0.5625rem;
+  text-align: left;
+  font-family: var(--font-text);
+  font-size: 0.9375rem;
+  line-height: 1.25;
+  color: var(--muted-5);
+  transition: color 300ms var(--ease-out);
+}
+
+.railItem:hover {
+  color: var(--blue);
+}
+
+.railDot {
+  flex: none;
+  margin-top: 0.3125rem;
+  width: 0.375rem;
+  height: 0.375rem;
+  border-radius: 1px;
+  background: currentColor;
+  opacity: 0;
+  transform: scale(0.4);
+  transition:
+    opacity 300ms var(--ease-out),
+    transform 300ms var(--ease-out);
+}
+
+.railItemActive {
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.railItemActive .railDot {
+  opacity: 1;
+  transform: none;
+  background: var(--blue);
+}
+
+.column {
+  grid-column: 2;
+  min-width: 0;
 }
 
 /* ------------------------------------------------------------- head */
@@ -298,9 +398,21 @@ details[open] .mark span:last-child {
   object-fit: contain;
 }
 
-/* A screenshot small enough that filling the column would blow it up. */
+/*
+  Stills are printed small.
+
+  A clip is the thing being shown — you are watching a tool work, so it
+  takes the column. A screenshot is evidence beside the sentence that
+  describes it, and at full width these three read as the page rather
+  than as a figure in it. `inset` is for the ones that are a fragment of
+  an interface rather than a view of one.
+*/
+.figureShot .frame {
+  width: min(100%, 24rem);
+}
+
 .figureInset .frame {
-  width: min(100%, 32rem);
+  width: min(100%, 17rem);
 }
 
 .caption {
@@ -312,18 +424,16 @@ details[open] .mark span:last-child {
 }
 
 /* ------------------------------------------------------- locked out */
+/* The same frame, minus the sections there is nothing to list. */
 .gateBody {
-  display: flex;
-  flex-direction: column;
   min-height: 70svh;
 }
 
 .gateCard {
-  margin: auto 0;
   display: flex;
   flex-direction: column;
   gap: 1.125rem;
-  width: min(28rem, 100%);
+  max-width: 28rem;
 }
 
 .gateTitle {

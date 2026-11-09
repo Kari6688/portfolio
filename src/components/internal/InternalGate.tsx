@@ -17,9 +17,11 @@ export default function InternalGate() {
       <TopBar />
 
       <div className={`${styles.body} ${styles.gateBody}`}>
-        <BackLink href="/" className={styles.back} />
+        <div className={styles.rail}>
+          <BackLink href="/" className={styles.railBack} />
+        </div>
 
-        <div className={styles.gateCard}>
+        <div className={`${styles.column} ${styles.gateCard}`}>
           <p className={`${styles.eyebrow} bit`}>{internal.client}</p>
           <h1 className={styles.gateTitle}>This project needs a password</h1>
           <GateForm reload />
