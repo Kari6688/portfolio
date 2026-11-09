@@ -26,12 +26,10 @@ import styles from "./home.module.css";
 export default function HomeSurface() {
   const [protection, rebates, claims] = work;
 
-  /* `left` is for the one cover that is a phone standing in a landscape
-     box — see .cardArtLeft. */
-  const cover = (item: (typeof work)[number], left = false) =>
+  const cover = (item: (typeof work)[number]) =>
     item.video ? (
       <CoverVideo
-        className={`${styles.cardArt} ${left ? styles.cardArtLeft : ""}`}
+        className={styles.cardArt}
         src={item.video.src}
         webm={item.video.webm}
         still={item.video.still}
@@ -70,7 +68,7 @@ export default function HomeSurface() {
               ground={protection.ground}
               delay={150}
             >
-              {cover(protection, true)}
+              {cover(protection)}
             </Card>
 
             <Card
