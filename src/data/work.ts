@@ -59,7 +59,7 @@ export const work: WorkCard[] = [
       alt: "The Shipment Protection page, with what is covered beside it",
     },
     tags: ["0→1", "Claims", "Protection Hub"],
-    blurb: "A new benefit, an in-house claims flow, and a system to hold them",
+    blurb: "Protection product at Super.com",
   },
   {
     slug: "rebates",
@@ -76,7 +76,7 @@ export const work: WorkCard[] = [
       alt: "Three Rebates screens — the offer, the reward progress, and the Hub",
     },
     tags: ["0→1", "Acquisition", "Activation"],
-    blurb: "Payment disputes under 1%, without hiding the membership",
+    blurb: "Improving acquisition product at Super.com",
   },
   {
     slug: "claims",
@@ -93,7 +93,7 @@ export const work: WorkCard[] = [
       alt: "The first step of the claim form, asking the reason for the claim",
     },
     tags: ["Claims", "Eligibility logic"],
-    blurb: "Half as many claims reaching the support team for review",
+    blurb: "Claim form for protection product at Super.com",
   },
 ];
 
@@ -107,6 +107,5 @@ export const internal = {
   slug: "internal-tools",
   client: "Super.com",
   title: "Internal tools",
-  items: ["Acquisition experiment tracker", "Super.com Playground"],
   alt: "A folder of Super.com internal tools, closed and locked",
 };

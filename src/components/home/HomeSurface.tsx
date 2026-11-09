@@ -26,10 +26,12 @@ import styles from "./home.module.css";
 export default function HomeSurface() {
   const [protection, rebates, claims] = work;
 
-  const cover = (item: (typeof work)[number]) =>
+  /* `left` is for the one cover that is a phone standing in a landscape
+     box — see .cardArtLeft. */
+  const cover = (item: (typeof work)[number], left = false) =>
     item.video ? (
       <CoverVideo
-        className={styles.cardArt}
+        className={`${styles.cardArt} ${left ? styles.cardArtLeft : ""}`}
         src={item.video.src}
         webm={item.video.webm}
         still={item.video.still}
@@ -60,7 +62,7 @@ export default function HomeSurface() {
         <div className={styles.cards}>
           <div className={`${styles.col} ${styles.colLeft}`}>
             <Card
-              variant={`${styles.card9} ${styles.cardArtful}`}
+              variant={styles.card9}
               title={protection.title}
               href={protection.href}
               tags={protection.tags}
@@ -68,11 +70,11 @@ export default function HomeSurface() {
               ground={protection.ground}
               delay={150}
             >
-              {cover(protection)}
+              {cover(protection, true)}
             </Card>
 
             <Card
-              variant={`${styles.card6} ${styles.cardArtful}`}
+              variant={styles.card6}
               title={rebates.title}
               href={rebates.href}
               tags={rebates.tags}
@@ -86,7 +88,7 @@ export default function HomeSurface() {
 
           <div className={`${styles.col} ${styles.colRight}`}>
             <Card
-              variant={`${styles.card7} ${styles.cardArtful}`}
+              variant={styles.card7}
               title={claims.title}
               href={claims.href}
               tags={claims.tags}

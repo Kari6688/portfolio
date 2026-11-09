@@ -56,6 +56,31 @@ dd {
   padding: 0;
 }
 
+/*
+  Headings are medium, not bold.
+
+  A heading with no weight on it takes the browser's own `bold`, which is
+  700 — and 700 does not land in the middle of either family here. In
+  Editorial Old it resolves up to Ultrabold, because the free family is
+  Ultralight, Regular and Ultrabold with nothing between, so every case
+  study title came out as heavy as the face goes. In Neue Montreal it
+  picks Bold over the Medium the rest of the page is set in.
+
+  500 is the middle of both: Montreal has a real Medium, and a 500
+  request against Editorial Old's two faces resolves down to Regular
+  rather than up — and resolving down is also what keeps the browser
+  from smearing a synthetic bold over it. Anything that wants another
+  weight still says so on its own rule.
+*/
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-weight: 500;
+}
+
 ul,
 ol {
   list-style: none;

@@ -50,8 +50,8 @@ export default function Card({
   useTilt(ref, { enabled: interactive });
 
   const inner = (
-    /* One inner box so the handles and callout move with the card on hover
-       instead of the art sliding out from under them. */
+    /* One inner box so the ring and the callout move with the card on
+       hover instead of the art sliding out from under them. */
     <span className={styles.cardInner}>
       <span
         className={styles.cardBody}
@@ -99,11 +99,6 @@ export default function Card({
         ) : null}
       </span>
 
-      {/* Corner handles — a hover state, not a resting one. */}
-      <span className={`${styles.handle} ${styles.handleTL}`} />
-      <span className={`${styles.handle} ${styles.handleTR}`} />
-      <span className={`${styles.handle} ${styles.handleBL}`} />
-      <span className={`${styles.handle} ${styles.handleBR}`} />
     </span>
   );
 
