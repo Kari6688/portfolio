@@ -277,14 +277,7 @@
   width: min(58cqw, 78.8cqh, 18rem);
   aspect-ratio: 573 / 567;
   container-type: size;
-  transform: translateY(0);
-  transition: transform 560ms var(--spring, cubic-bezier(0.22, 1.15, 0.36, 1));
   filter: drop-shadow(0 18px 36px rgba(20, 18, 40, 0.22));
-}
-
-.vault:hover .vaultArt,
-.vault:focus-visible .vaultArt {
-  transform: translateY(-2.5%);
 }
 
 /* Each piece where the drawing puts it, as a percentage of the stage. */
@@ -311,39 +304,26 @@
 /*
   The pocket.
 
-  Its box is the drawn sheet's — x 64…517 on the stage — and it is cut
-  off level with the top of the folder's tab, at y=210.
-
-  The tab leaves a step: the front panel's top edge is at 210 under the
-  tab and at 252 across the rest, and anything in the pocket that
-  reaches into that band shows through it. Following the step exactly is
-  what the drawing does, and it puts a white wedge in the notch. Cutting
-  straight across at the tab's own line instead leaves the folder's back
-  panel filling the step, which is the same purple that shows around the
-  rest of the folder — so the top edge reads as one shape.
+  Its box is the drawn sheet's — x 64…517 on the stage, 453 by 357 — and
+  nothing is clipped out of it. The tab leaves a step, and the sheets
+  reach into it: that is what the drawing does, and the white showing
+  through the notch is the files in the folder, not a hole in it.
 */
 .files {
   position: absolute;
   left: 11.17%;
   width: 79.06%;
   top: 11.29%;
-  height: 41.62%;
+  height: 62.963%;
   z-index: 2;
-  clip-path: inset(-30% -8% 38.1% -8%);
 }
 
-/*
-  One file. At rest they are square to the folder and 73 units apart,
-  which is the drawing. Under the pointer each rises further and turns
-  further than the one behind it, on a curve that overshoots a little
-  and settles — a fan has some give in it.
-*/
 .file {
   position: absolute;
   left: 0;
   right: 0;
-  top: calc(var(--i) * 30.9%);
-  bottom: 0;
+  top: calc(var(--i) * 20.448%);
+  height: 100%;
   display: flex;
   align-items: flex-start;
   padding: 3.6cqw 4cqw;
@@ -352,8 +332,8 @@
   box-shadow:
     0 0 0 1px rgba(20, 18, 40, 0.07),
     0 6px 14px -6px rgba(20, 18, 40, 0.22);
-  transform-origin: 50% 90%;
-  transform: rotate(0deg) translate(0, 0);
+  transform-origin: 50% 50%;
+  transform: translate(0, 0) rotate(0deg);
   transition: transform 620ms var(--spring, cubic-bezier(0.22, 1.15, 0.36, 1));
 }
 
@@ -365,21 +345,28 @@
   color: var(--ink);
 }
 
-/* Up and out: the back one leads, the front one follows a beat later and
-   goes the other way, so the two open rather than drift together. */
+/*
+  Open, the two files land exactly where the fanned drawing puts them.
+
+  Read off it rather than guessed: in the open art the first sheet's top
+  edge runs 364.602 across and 56.802 up where the shut one runs 369
+  flat, which is a turn of 8.855° and no scale, and its centre has moved
+  19.7 left and 52.2 up on the stage. The second turns 4.473° the other
+  way and moves 22.2 right and 18.9 up. The folder itself does not move
+  between the two drawings, so neither does it here.
+*/
 .vault:hover .file,
 .vault:focus-visible .file {
-  transform: rotate(-4.5deg) translate(-4%, -10%);
+  transform: translate(-4.355%, -14.611%) rotate(-8.855deg);
 }
 
 .vault:hover .file:nth-child(2),
 .vault:focus-visible .file:nth-child(2) {
-  transform: rotate(3.2deg) translate(5%, -4.5%);
+  transform: translate(4.906%, -5.288%) rotate(4.473deg);
   transition-delay: 55ms;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .vaultArt,
   .file {
     transition-duration: 1ms;
     transform: none !important;
