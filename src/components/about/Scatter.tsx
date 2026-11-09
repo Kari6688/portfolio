@@ -25,6 +25,16 @@ export type ScatterItem = {
    * the size they were and the pile closed up on itself.
    */
   w: number;
+  /**
+   * Where it lies in the pile, scattered.
+   *
+   * Order in this array is the deck's order on a phone — the first card
+   * is the one you meet — and it was doing double duty as depth, so a
+   * card could not be both the first one met and underneath the one
+   * next to it. Scattered, this wins; left unset, array order still
+   * decides, which is what every card but two wants.
+   */
+  lift?: number;
   node: ReactNode;
 };
 
@@ -227,7 +237,7 @@ export default function Scatter({ items }: { items: ScatterItem[] }) {
               width: `${item.w}%`,
               ["--tilt" as string]: `${item.tilt}deg`,
               ["--d" as string]: String(depth),
-              zIndex: deck ? items.length - depth : undefined,
+              zIndex: deck ? items.length - depth : item.lift,
             }}
             /* Past the third card there is nothing to see; the attribute
                is what the stylesheet fades out. */
