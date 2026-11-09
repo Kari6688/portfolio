@@ -224,11 +224,11 @@
   A folder standing on a painting, with the files in its pocket.
 
   It was two exported drawings crossfading into each other, which is a
-  cut however long you make it: the files never moved, they were replaced
-  by a picture of them somewhere else. Here the folder is two panels from
-  the same Figma art with the files between them as real elements, so the
-  fan is the files actually moving — and their names are text, which the
-  drawing's outlines were not.
+  cut however long you make it: the files never moved, they were
+  replaced by a picture of them somewhere else. The art comes in four
+  pieces now — back panel, two files, front panel — laid out on the
+  573×567 stage they were drawn on, so the fan is the files actually
+  moving and the drawing is still exactly the drawing.
 */
 .vault {
   appearance: none;
@@ -243,6 +243,9 @@
 
 .vault .cardBody {
   background: var(--ph-soft, #f1f1f1);
+  /* So the folder can be sized against the card's height as well as its
+     width — see .vaultArt. */
+  container-type: size;
 }
 
 .vaultGround {
@@ -255,9 +258,15 @@
 }
 
 /*
-  The folder's own box, on the drawing's 573×567. Everything inside is
-  placed as a percentage of it and sized in cqw, so the whole assembly
-  scales with the card and nothing has to be re-measured per breakpoint.
+  The folder's own box, on the drawing's 573×567.
+
+  Sized off both axes, not just the width. A share of the width alone is
+  right until the card is wider than it is tall — which this one is at
+  several window sizes — and then the folder is taller than the box it
+  is centred in and the card crops its head and its feet. 78cqh is the
+  height it may take; 78.8cqh is what that height makes the width, on
+  the stage's own ratio. The plain declaration above it is the old
+  behaviour, for a browser without container queries.
 */
 .vaultArt {
   position: absolute;
@@ -265,9 +274,9 @@
   left: 50%;
   translate: -50% -50%;
   width: min(58%, 18rem);
+  width: min(58cqw, 78.8cqh, 18rem);
   aspect-ratio: 573 / 567;
   container-type: size;
-  /* The lift under the pointer, carried by the whole group. */
   transform: translateY(0);
   transition: transform 560ms var(--spring, cubic-bezier(0.22, 1.15, 0.36, 1));
   filter: drop-shadow(0 18px 36px rgba(20, 18, 40, 0.22));
@@ -278,29 +287,36 @@
   transform: translateY(-2.5%);
 }
 
-.folderPanel {
+/* Each piece where the drawing puts it, as a percentage of the stage. */
+.folderBack,
+.folderFront {
   position: absolute;
-  inset: 0;
   display: block;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
+  left: 5.061%;
+  width: 91.274%;
+  height: 62.963%;
 }
 
-/* The front has to be over the files; the back is under them. */
+.folderBack {
+  top: 27.866%;
+  z-index: 1;
+}
+
 .folderFront {
-  z-index: 2;
+  top: 37.037%;
+  /* Over the files: they are in the pocket, not on the front of it. */
+  z-index: 4;
 }
 
 /*
   The pocket.
 
-  Its box is the drawn sheet's — x 64…517 on the 573×567 — and it is
-  clipped to the front panel's own top edge: along y=210 under the tab,
-  then stepping down to y=252 across the rest. Without that the sheets
-  showed through the step the tab leaves, which in the exported art was
-  handled by giving each sheet a matching notch. Clipping the pocket
-  does the same thing and goes on doing it while the files move.
+  Its box is the drawn sheet's — x 64…517 on the stage — and it is
+  clipped to the front panel's own top edge: y=210 under the tab, then
+  stepping down to y=252 across the rest. Without it the sheets show
+  through the step the tab leaves, which in the exported art is handled
+  by giving each sheet a matching notch. Clipping the pocket does the
+  same and goes on doing it while the files move.
 */
 .files {
   position: absolute;
@@ -308,7 +324,7 @@
   width: 79.06%;
   top: 11.29%;
   height: 41.62%;
-  z-index: 1;
+  z-index: 2;
   clip-path: polygon(
     -8% -30%,
     108% -30%,
@@ -322,8 +338,8 @@
 /*
   One file. At rest they are square to the folder and 73 units apart,
   which is the drawing. Under the pointer each rises further and turns
-  further than the one behind it, on a curve that overshoots a little and
-  settles — a fan has some give in it.
+  further than the one behind it, on a curve that overshoots a little
+  and settles — a fan has some give in it.
 */
 .file {
   position: absolute;
@@ -331,6 +347,8 @@
   right: 0;
   top: calc(var(--i) * 30.9%);
   bottom: 0;
+  display: flex;
+  align-items: flex-start;
   padding: 3.6cqw 4cqw;
   border-radius: 7.3cqw;
   background: #fdfdfd;
@@ -363,35 +381,11 @@
   transition-delay: 55ms;
 }
 
-/* The label and the lock ride on the front panel, placed where the art
-   sets them. */
-.folderLabel {
-  position: absolute;
-  left: 12.4%;
-  bottom: 6.5%;
-  z-index: 3;
-  font-family: var(--font-display);
-  font-size: 5.4cqw;
-  line-height: 1.16;
-  color: #fff;
-  pointer-events: none;
-}
-
-.folderLock {
-  position: absolute;
-  left: 82.7%;
-  top: 82.3%;
-  z-index: 3;
-  width: 7cqw;
-  height: auto;
-  color: #fff;
-  pointer-events: none;
-}
-
 @media (prefers-reduced-motion: reduce) {
   .vaultArt,
   .file {
     transition-duration: 1ms;
+    transform: none !important;
   }
 
   .shelfBook {

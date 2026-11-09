@@ -73,7 +73,9 @@ export default function InternalBlocks({ blocks }: { blocks: InternalBlock[] }) 
           case "image":
             return (
               <figure
-                className={`${styles.figure} ${block.inset ? styles.figureInset : ""}`}
+                className={`${styles.figure} ${styles.figureShot} ${
+                  block.inset ? styles.figureInset : ""
+                }`}
                 key={block.src}
               >
                 <div
