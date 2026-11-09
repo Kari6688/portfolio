@@ -43,7 +43,36 @@ export type WorkCard = {
  * the order here is column-major — left column, then right — rather than
  * the reading order a single run of cards would use.
  */
+/**
+ * The four cards, in the order the design sets them.
+ *
+ * The grid is two columns of two, and the columns are different heights:
+ * the left one runs tall then short, the right short then tall. So the
+ * order here is column-major — left column, then right — rather than the
+ * reading order a single run of cards would use.
+ *
+ * Rebates leads it. It and Shipment Protection changed places: the
+ * membership flow is the piece that opens the work now, and protection
+ * takes the short card under it.
+ */
 export const work: WorkCard[] = [
+  {
+    slug: "rebates",
+    title: "Designing trust into a high-converting membership flow",
+    caption: "Building 0→1 in ambiguity",
+    metric: "+27%",
+    year: "2025",
+    href: "/work/rebates",
+    ground: "#f2f2f2",
+    video: {
+      src: "/video/rebates-cover.mp4",
+      webm: "/video/rebates-cover.webm",
+      still: "/img/rebates/cover-still.jpg",
+      alt: "The Rebates signup, with each step of the welcome offer called out beside it",
+    },
+    tags: ["0→1", "Acquisition", "Activation"],
+    blurb: "Improving acquisition product at Super.com",
+  },
   {
     slug: "protection",
     title: "Building a protection product from 0→1 to scale",
@@ -60,23 +89,6 @@ export const work: WorkCard[] = [
     },
     tags: ["0→1", "Claims", "Protection Hub"],
     blurb: "Protection product at Super.com",
-  },
-  {
-    slug: "rebates",
-    title: "Designing trust into a high-converting membership flow",
-    caption: "Building 0→1 in ambiguity",
-    metric: "+27%",
-    year: "2025",
-    href: "/work/rebates",
-    ground: "#f1f9ff",
-    video: {
-      src: "/video/rebates-cover.mp4",
-      webm: "/video/rebates-cover.webm",
-      still: "/img/rebates/cover-still.jpg",
-      alt: "Three Rebates screens — the offer, the reward progress, and the Hub",
-    },
-    tags: ["0→1", "Acquisition", "Activation"],
-    blurb: "Improving acquisition product at Super.com",
   },
   {
     slug: "claims",

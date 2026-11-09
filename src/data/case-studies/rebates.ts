@@ -41,6 +41,11 @@ export const rebates: CaseStudy = {
 
   hero: {
     label: "The membership journey — offer, reward, handoff, Hub, complete",
+    /* The cover's own ground, so the band either side of a contained
+       clip reads as the same field rather than as letterboxing. The new
+       cut is on #f2f2f2 where the old one was on the pale blue the
+       stylesheet still defaults to. */
+    ground: "#f2f2f2",
     video: {
       src: "/video/rebates-cover.mp4",
       webm: "/video/rebates-cover.webm",

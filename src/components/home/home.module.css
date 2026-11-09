@@ -1062,14 +1062,15 @@
     max-height: 80svh;
   }
 
-  .card6,
-  .card7 {
-    aspect-ratio: 4 / 3;
+  /* Each card takes the shape of the clip in it: the two on the left
+     are the same wide cut, the claim form is nearer 4:3. */
+  .card9,
+  .card6 {
+    aspect-ratio: 16 / 9;
   }
 
-  /* The protection cover is drawn square, so its card is. */
-  .card9 {
-    aspect-ratio: 1 / 1;
+  .card7 {
+    aspect-ratio: 4 / 3;
   }
 
   .vault {

@@ -24,7 +24,8 @@ import styles from "./home.module.css";
  * and the page never has to scroll to finish a thought.
  */
 export default function HomeSurface() {
-  const [protection, rebates, claims] = work;
+  /* Column-major, and Rebates leads the left column now. */
+  const [rebates, protection, claims] = work;
 
   const cover = (item: (typeof work)[number]) =>
     item.video ? (
@@ -61,26 +62,26 @@ export default function HomeSurface() {
           <div className={`${styles.col} ${styles.colLeft}`}>
             <Card
               variant={styles.card9}
-              title={protection.title}
-              href={protection.href}
-              tags={protection.tags}
-              blurb={protection.blurb}
-              ground={protection.ground}
-              delay={150}
-            >
-              {cover(protection)}
-            </Card>
-
-            <Card
-              variant={styles.card6}
               title={rebates.title}
               href={rebates.href}
               tags={rebates.tags}
               blurb={rebates.blurb}
               ground={rebates.ground}
-              delay={240}
+              delay={150}
             >
               {cover(rebates)}
+            </Card>
+
+            <Card
+              variant={styles.card6}
+              title={protection.title}
+              href={protection.href}
+              tags={protection.tags}
+              blurb={protection.blurb}
+              ground={protection.ground}
+              delay={240}
+            >
+              {cover(protection)}
             </Card>
           </div>
 

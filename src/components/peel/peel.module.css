@@ -35,6 +35,33 @@
 }
 
 /*
+  The ground the corner is lifted off.
+
+  Over the preview rather than behind it — the page underneath paints
+  its own paper, so anything behind it is never seen. It fades out as
+  the fold opens, which is the only thing --fold is for: at rest the
+  corner shows colour, and by the time you have pulled the sheet back
+  far enough to read what is under it, what is under it is the page.
+*/
+.foldGround {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background:
+    image-set(url("/img/peel/fold-ground.webp") type("image/webp")) center / cover
+      no-repeat,
+    linear-gradient(150deg, #43b7f0 0%, #5bc0e8 38%, #58a83f 78%, #1f6b16 100%);
+  opacity: clamp(0, calc(1 - var(--fold, 0) * 2.6), 1);
+  pointer-events: none;
+}
+
+.underPage {
+  position: relative;
+  z-index: 0;
+  height: 100%;
+}
+
+/*
   It is a still preview, so nothing in it should be animating: a looping
   animation under a blur forces the filter to re-render every frame for
   something nobody can read. Snapping durations to zero lands every

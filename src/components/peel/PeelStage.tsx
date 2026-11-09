@@ -125,6 +125,7 @@ export default function PeelStage({
   const shadowRef = useRef<HTMLDivElement>(null);
   const cornerRef = useRef<HTMLDivElement>(null);
   const underRef = useRef<HTMLDivElement>(null);
+  const lastFoldRef = useRef(-1);
   const shadowStripRef = useRef<HTMLDivElement>(null);
   const shadeRef = useRef<HTMLDivElement>(null);
   const sheenRef = useRef<HTMLDivElement>(null);
@@ -367,6 +368,19 @@ export default function PeelStage({
       Written straight to style rather than through a transition, so the
       blur tracks the fold frame for frame instead of chasing it.
     */
+    /*
+      The fold's progress, for anything that wants to follow it in CSS.
+      Snapped to a fiftieth: every write is a style recalculation, and
+      nothing reading this can show a finer step than that.
+    */
+    if (stageRef.current) {
+      const step = Math.round(f.progress * 50) / 50;
+      if (step !== lastFoldRef.current) {
+        lastFoldRef.current = step;
+        stageRef.current.style.setProperty("--fold", String(step));
+      }
+    }
+
     if (!reducedRef.current) {
       const { focus: fx } = tuning.current;
       const focus = focusT(f.progress, fx.start, fx.span);
@@ -746,7 +760,17 @@ export default function PeelStage({
         accessibility tree, which `aria-hidden` alone does not do.
       */}
       <div className={`${styles.under} ${styles.underInert}`} ref={underRef} inert>
-        {under}
+        {/*
+          What the corner is lifted off.
+
+          The fold used to uncover the next page's own white, which at
+          rest is a white triangle on a white sheet — the one thing a
+          corner you are meant to want to pull should not be. The ground
+          is over the preview and fades off as the fold opens, so the
+          turn still ends on the page it is taking you to.
+        */}
+        <div className={styles.foldGround} />
+        <div className={styles.underPage}>{under}</div>
       </div>
 
       <div className={styles.castShadow} ref={shadowRef}>
