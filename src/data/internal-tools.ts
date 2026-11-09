@@ -57,7 +57,7 @@ const TOOLS = ["Claude", "Claude Code", "Vercel", "Figma", "Notion"];
 export const internalTools: InternalTool[] = [
   {
     slug: "experiment-tracker",
-    name: "Rebates Experiment Tracker",
+    name: "Experiment Tracker",
     summary:
       "A searchable library of every Rebates experiment — what was tested, what won, and where the file is.",
     tools: TOOLS,
