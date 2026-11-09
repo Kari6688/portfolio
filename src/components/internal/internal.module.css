@@ -144,20 +144,23 @@ details[open] .mark span:last-child {
 }
 
 /* --------------------------------------------------------- the rest */
+/*
+  Opened, a tool is a short write-up: the measure holds the text at 40rem
+  and the visuals run the full column, because these are screenshots of
+  dense interfaces and a reading measure is the wrong width for them.
+*/
 .content {
   display: flex;
   flex-direction: column;
-  gap: 1.125rem;
-  padding: 0 0 clamp(1.75rem, 4vh, 2.75rem)
+  gap: 1.75rem;
+  padding: 0 0 clamp(2rem, 5vh, 3.25rem)
     calc(clamp(0.875rem, 2.5vw, 1.75rem) + 1.75rem);
-  max-width: 40rem;
 }
 
 .meta {
   display: flex;
   flex-wrap: wrap;
   gap: 0.375rem 1.75rem;
-  margin-bottom: 0.375rem;
 }
 
 .metaItem {
@@ -175,6 +178,27 @@ details[open] .mark span:last-child {
   color: var(--muted-5);
 }
 
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.sectionHeading {
+  font-size: 0.9375rem;
+  color: var(--muted-3);
+  letter-spacing: -0.004em;
+}
+
+/* Everything that is words keeps the measure; everything that is a
+   picture does not. */
+.prose {
+  display: flex;
+  flex-direction: column;
+  gap: 0.875rem;
+  max-width: 38rem;
+}
+
 .para {
   font-size: 1rem;
   line-height: 1.68;
@@ -182,42 +206,107 @@ details[open] .mark span:last-child {
   text-wrap: pretty;
 }
 
-.points {
+.bullets {
   display: flex;
   flex-direction: column;
-  gap: 0.875rem;
-  margin-top: 0.375rem;
-  padding: 1.125rem 1.25rem;
-  border-radius: 12px;
-  background: var(--chip-alt);
-  list-style: none;
+  gap: 0.4375rem;
+  padding-left: 1.0625rem;
+  list-style: disc;
 }
 
-.pointTitle {
-  display: block;
-  font-size: 0.9375rem;
-  font-weight: 500;
-}
-
-.pointBody {
-  display: block;
-  margin-top: 0.1875rem;
-  font-size: 0.9375rem;
+.bullets li {
+  font-size: 1rem;
   line-height: 1.6;
   color: var(--muted-5);
   text-wrap: pretty;
 }
 
-.shot {
-  margin-top: 0.5rem;
-  border-radius: 12px;
-  overflow: hidden;
+.bullets li::marker {
+  color: var(--chip-line);
 }
 
-.shot img {
+/* The questions the tool is asked. Set off the measure behind a rule and
+   in the display face, so they read as something typed rather than as a
+   second list of features. */
+.asks {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding-left: 1.125rem;
+  border-left: 2px solid var(--chip-line);
+  list-style: none;
+}
+
+.asks li {
+  font-family: var(--font-display);
+  font-size: 1.125rem;
+  line-height: 1.4;
+  color: var(--ink);
+}
+
+.asks li::before {
+  content: "\201C";
+}
+
+.asks li::after {
+  content: "\201D";
+}
+
+/* ---------------------------------------------------------- visuals */
+.figure {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+  margin: 0.375rem 0;
+}
+
+/*
+  The ground is the screenshot's own, so the rounded corners read as the
+  frame of the picture rather than as a card it has been dropped into.
+*/
+.frame {
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--chip-alt);
+  /* Most of these screenshots are of white interfaces on a white page.
+     A hairline is what tells you where the picture ends. */
+  box-shadow: inset 0 0 0 1px rgba(20, 18, 40, 0.07);
+}
+
+.media {
   display: block;
   width: 100%;
   height: auto;
+  /* A video carries its own box from CoverVideo, which is absolute
+     inside a frame; an aspect ratio gives that frame something to be. */
+  aspect-ratio: auto;
+}
+
+/* CoverVideo lays its two layers over each other, so it needs a box with
+   a height rather than one that collapses. The ratio is the clip's own,
+   set from the data, so the frame is the shape of the thing in it and
+   nothing is cropped. */
+.figure span.media {
+  aspect-ratio: var(--ratio, 16 / 9);
+  height: auto;
+}
+
+.figure span.media video,
+.figure span.media img {
+  object-fit: contain;
+}
+
+/* A screenshot small enough that filling the column would blow it up. */
+.figureInset .frame {
+  width: min(100%, 32rem);
+}
+
+.caption {
+  max-width: 38rem;
+  font-size: 0.875rem;
+  line-height: 1.55;
+  color: var(--muted-3);
+  text-wrap: pretty;
 }
 
 /* ------------------------------------------------------- locked out */

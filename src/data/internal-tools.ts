@@ -1,81 +1,229 @@
 /**
  * The two internal tools, behind the password.
  *
- * Both are Super.com work with no public page, which is why they are
- * here rather than in `case-studies/`. The shape is deliberately small —
- * a line about what it is, then the sections that expand — because what
- * these need is a walk through two tools, not a case study each.
+ * Both are Super.com work with no public page, which is why they live
+ * here rather than in `case-studies/`. The shape is smaller than a case
+ * study on purpose — a line you can read at a glance, then the sections
+ * that open — because what these need is a walk through two tools, not
+ * two case studies.
  *
- * TODO (Karima): the `sections` copy below is a scaffold in your voice,
- * not your words. Replace the body lines with the real story and add
- * `media` once the screens can be shown.
+ * Written as blocks rather than as paragraphs with an image list beside
+ * them: the visuals land in the middle of the argument in both of these,
+ * not at the end of it, and a separate media array would have to carry
+ * its own ordering to say so.
  */
+export type InternalBlock =
+  | { type: "text"; body: string[] }
+  | { type: "list"; lead?: string; items: string[] }
+  /** The questions the tool is asked, set as the questions they are. */
+  | { type: "asks"; lead?: string; items: string[] }
+  | {
+      type: "video";
+      src: string;
+      /** The clip's own aspect ratio, as a CSS ratio — the frame takes
+       *  its shape from this so nothing is cropped to fit a guess. */
+      ratio?: string;
+      webm?: string;
+      still: string;
+      alt: string;
+      ground?: string;
+      caption?: string;
+    }
+  | {
+      type: "image";
+      src: string;
+      alt: string;
+      ground?: string;
+      caption?: string;
+      /** Set for a screenshot that is wider than it is tall by a lot, or
+       *  small enough that filling the column would blow it up. */
+      inset?: boolean;
+    };
+
+export type InternalSection = { heading: string; blocks: InternalBlock[] };
+
 export type InternalTool = {
   slug: string;
   name: string;
   /** What it is, in a line — printed under the name, always visible. */
   summary: string;
-  /** Where it lives and what it is built in. */
-  meta: { label: string; value: string }[];
-  /** The expanding half: paragraphs, then what it changed. */
-  body: string[];
-  points?: { title: string; body: string }[];
-  /** A screenshot, when one can be shown. */
-  media?: { src: string; alt: string; ground?: string };
+  /** What it was made with. */
+  tools: string[];
+  sections: InternalSection[];
 };
+
+const TOOLS = ["Claude", "Claude Code", "Vercel", "Figma", "Notion"];
 
 export const internalTools: InternalTool[] = [
   {
     slug: "experiment-tracker",
-    name: "Acquisition experiment tracker",
+    name: "Rebates Experiment Tracker",
     summary:
-      "One place to see every acquisition experiment: what is live, what it is testing, and what it did.",
-    meta: [
-      { label: "Team", value: "Acquisition" },
-      { label: "Role", value: "Design, build" },
-      { label: "Status", value: "In use" },
-    ],
-    body: [
-      "Acquisition ran more experiments than any one person could hold in their head, and the record of them lived in whichever doc, thread or deck the person running it had reached for. Asking what had already been tried was a question you asked people rather than a thing you could look up — so the same test got run twice, and the results of the first one were hard to find when it mattered.",
-      "The tracker is the single record: every experiment with its hypothesis, its surface, its dates and its outcome, filterable by the thing you actually want to know — what is live right now, and what we have already learned about this surface.",
-    ],
-    points: [
+      "A searchable library of every Rebates experiment — what was tested, what won, and where the file is.",
+    tools: TOOLS,
+    sections: [
       {
-        title: "One row per experiment",
-        body: "Hypothesis, surface, audience, dates and result in the same shape every time, so two experiments can be compared without reading two documents.",
+        heading: "The problem",
+        blocks: [
+          {
+            type: "list",
+            lead: "Rebates had more than 50 experiments spread across Notion, Figma, and Slack, which made it hard to quickly answer simple questions like:",
+            items: [
+              "What have we already tested?",
+              "Did we test this copy before?",
+              "What won?",
+              "Where is the final design?",
+            ],
+          },
+          {
+            type: "text",
+            body: [
+              "A PM on my team had already created a Notion tracker, but there was no easy way to see all the information at a glance or search it quickly during day-to-day work.",
+            ],
+          },
+        ],
       },
       {
-        title: "Written for the question being asked",
-        body: "The default view is what is live; the second is what has shipped. Both are a scan rather than a read.",
+        heading: "The solution",
+        blocks: [
+          {
+            type: "text",
+            body: [
+              "I used the existing Notion tracker as the source of truth and built a searchable visual experiment library with Claude and Claude Code.",
+              "The library makes it easier to find a past experiment, see the result and key learning, and jump directly to the related Figma file.",
+            ],
+          },
+          {
+            type: "video",
+            src: "/video/internal-tracker.mp4",
+            ratio: "1512 / 827",
+            webm: "/video/internal-tracker.webm",
+            still: "/img/internal/tracker-still.jpg",
+            alt: "The experiment library: the full list, a search for “payment page”, and an experiment opened to its result and what we learned",
+            ground: "#f4f4f5",
+            caption: "The library, and a search for what has already been tried on the payment page.",
+          },
+          {
+            type: "text",
+            body: [
+              "I also turned the same data into a Claude skill, so teammates could ask questions in plain language instead of manually searching the tracker.",
+            ],
+          },
+          {
+            type: "asks",
+            items: [
+              "What have we tested for onboarding?",
+              "Have we tested this copy before?",
+            ],
+          },
+          {
+            type: "image",
+            src: "/img/internal/skill-prompt.webp",
+            alt: "The Claude prompt box with the /rebates-test-lookup command typed into it",
+            ground: "#f4f4f5",
+            inset: true,
+          },
+          {
+            type: "image",
+            src: "/img/internal/skill-answer.webp",
+            alt: "Claude answering which payment screen copy won, with the winners, the tests where control was kept, and links to Figma, Amplitude, the PRD and the tracker",
+            ground: "#f4f4f5",
+            caption: "The skill answers out of the tracker, and links back to the file, the dashboard and the PRD.",
+          },
+          {
+            type: "text",
+            body: [
+              "To make it even easier to use, I also connected the workflow to Slack, so the team could access the information where they were already working instead of having to remember another tool.",
+            ],
+          },
+          {
+            type: "image",
+            src: "/img/internal/slack.webp",
+            alt: "The same lookup answering in Slack, with the experiment, its results, the code it touched and a note that the tracker entry is out of date",
+            ground: "#1a1d21",
+            caption: "The same answer in Slack, where the question usually gets asked.",
+          },
+        ],
       },
       {
-        title: "A record that outlives the quarter",
-        body: "Results stay searchable after the experiment closes, which is when they are most often needed and least often findable.",
+        heading: "Team feedback",
+        blocks: [
+          {
+            type: "text",
+            body: [
+              "When I shared the tool with the team, people started using it right away to look up past experiments and answers during their day-to-day work.",
+            ],
+          },
+        ],
       },
     ],
   },
+
   {
     slug: "playground",
-    name: "Super.com Playground",
+    name: "Playground for Designers",
     summary:
-      "A sandbox for trying product ideas in something closer to the real app than a Figma file.",
-    meta: [
-      { label: "Team", value: "Design" },
-      { label: "Role", value: "Design, build" },
-      { label: "Status", value: "In use" },
-    ],
-    body: [
-      "Some questions a static mock cannot answer: how a flow feels at its real pace, what a piece of copy does when it is in the place it will live, whether a step is one too many. Answering them meant asking engineering for a build, which is a big ask for a question you are not yet sure is the right one.",
-      "The Playground is where those get tried first — real components, real interaction, no release behind it. What comes out of it is either a thing worth building or a question answered cheaply.",
-    ],
-    points: [
+      "A shared hub where the design team publishes prototypes and sees what everyone else is building.",
+    tools: TOOLS,
+    sections: [
       {
-        title: "Real components, not pictures of them",
-        body: "What is tried here behaves the way the app behaves, so the thing being judged is the idea rather than the fidelity of the mock.",
+        heading: "The problem",
+        blocks: [
+          {
+            type: "text",
+            body: [
+              "I built a shared playground for the design team to make it easier to share prototypes and see what other teams were exploring.",
+              "Before this, the main way we saw each other’s work was during design crit, when someone happened to share a prototype link. As more designers started experimenting with AI and coded prototypes, I saw an opportunity to create one shared space for everything from MVPs to fun, experimental ideas.",
+            ],
+          },
+          {
+            type: "video",
+            src: "/video/internal-playground.mp4",
+            ratio: "1440 / 788",
+            webm: "/video/internal-playground.webm",
+            still: "/img/internal/playground-still.jpg",
+            alt: "The playground: a grid of prototype cards by designer, and one of them opened to a phone flow",
+            ground: "#f4f4f5",
+            caption: "The hub, and a prototype opened from it.",
+          },
+        ],
       },
       {
-        title: "Cheap to throw away",
-        body: "Nothing in it ships, which is the point: an idea can be wrong here without costing a sprint.",
+        heading: "The solution",
+        blocks: [
+          {
+            type: "text",
+            body: [
+              "I created a shared prototype hub where designers could publish their work, browse what others were building, and use the space as a source of inspiration.",
+              "The goal was to make prototyping feel more visible and collaborative instead of keeping experiments scattered across individual links and files.",
+            ],
+          },
+        ],
+      },
+      {
+        heading: "Impact",
+        blocks: [
+          {
+            type: "list",
+            items: [
+              "More prototypes started showing up in design crit and stakeholder reviews.",
+              "Designers had an easier way to see what other teams were working on.",
+              "The playground became a shared resource that everyone could contribute to, not just something owned by one person.",
+            ],
+          },
+        ],
+      },
+      {
+        heading: "Team feedback",
+        blocks: [
+          {
+            type: "text",
+            body: [
+              "When I first shared the playground, designers immediately gave feedback on what they wanted to see next and how the experience could improve.",
+              "That feedback helped shape the next version and made it feel more like a tool the team was building together.",
+            ],
+          },
+        ],
       },
     ],
   },

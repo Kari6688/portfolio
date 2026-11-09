@@ -3,6 +3,7 @@ import BackLink from "@/components/shell/BackLink";
 import TopBar from "@/components/casestudy/TopBar";
 import { internal } from "@/data/work";
 import { internalTools } from "@/data/internal-tools";
+import InternalBlocks from "./InternalBlocks";
 import styles from "./internal.module.css";
 
 /**
@@ -57,40 +58,18 @@ export default function InternalSurface() {
 
               <div className={styles.content}>
                 <dl className={styles.meta}>
-                  {tool.meta.map((m) => (
-                    <div className={styles.metaItem} key={m.label}>
-                      <dt className={`${styles.metaLabel} bit`}>{m.label}</dt>
-                      <dd className={styles.metaValue}>{m.value}</dd>
-                    </div>
-                  ))}
+                  <div className={styles.metaItem}>
+                    <dt className={`${styles.metaLabel} bit`}>Tools</dt>
+                    <dd className={styles.metaValue}>{tool.tools.join(", ")}</dd>
+                  </div>
                 </dl>
 
-                {tool.body.map((p) => (
-                  <p className={styles.para} key={p.slice(0, 32)}>
-                    {p}
-                  </p>
+                {tool.sections.map((section) => (
+                  <section className={styles.section} key={section.heading}>
+                    <h2 className={styles.sectionHeading}>{section.heading}</h2>
+                    <InternalBlocks blocks={section.blocks} />
+                  </section>
                 ))}
-
-                {tool.points?.length ? (
-                  <ul className={styles.points}>
-                    {tool.points.map((point) => (
-                      <li className={styles.point} key={point.title}>
-                        <span className={styles.pointTitle}>{point.title}</span>
-                        <span className={styles.pointBody}>{point.body}</span>
-                      </li>
-                    ))}
-                  </ul>
-                ) : null}
-
-                {tool.media ? (
-                  <div
-                    className={styles.shot}
-                    style={tool.media.ground ? { background: tool.media.ground } : undefined}
-                  >
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={tool.media.src} alt={tool.media.alt} />
-                  </div>
-                ) : null}
               </div>
             </details>
           ))}

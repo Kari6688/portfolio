@@ -107,6 +107,5 @@ export const internal = {
   slug: "internal-tools",
   client: "Super.com",
   title: "Internal tools",
-  items: ["Acquisition experiment tracker", "Super.com Playground"],
   alt: "A folder of Super.com internal tools, closed and locked",
 };
