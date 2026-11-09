@@ -56,7 +56,7 @@ export const work: WorkCard[] = [
       src: "/video/sp-card.mp4",
       webm: "/video/sp-card.webm",
       still: "/img/protection/sp-card-still.jpg",
-      alt: "The Shipment Protection page, with what is covered beside it",
+      alt: "The Shipment Protection page, with lost, stolen and damaged shown as covered beside it",
     },
     tags: ["0→1", "Claims", "Protection Hub"],
     blurb: "Protection product at Super.com",
