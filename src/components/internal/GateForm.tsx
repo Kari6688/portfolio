@@ -91,7 +91,7 @@ export default function GateForm({ reload = false }: { reload?: boolean }) {
           <>
             {" or "}
             <a className={styles.link} href={linkedin} target="_blank" rel="noreferrer">
-              LinkedIn
+              connect with me on LinkedIn
             </a>
           </>
         ) : null}
