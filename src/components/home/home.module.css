@@ -842,21 +842,6 @@
   object-fit: contain;
 }
 
-/*
-  The one card whose art is a phone standing in a landscape box.
-
-  Centred, the phone floated in the middle of a field of its own ground
-  with an equal band either side, which read as a cut-out rather than as
-  a cover. Against the left edge it reads as a page, and the ground to
-  the right of it is the card's margin. The position has to be set on the
-  media itself — this class is on the frame around it, and object-fit
-  belongs to the replaced element.
-*/
-.cardArtLeft video,
-.cardArtLeft img {
-  object-position: left center;
-}
-
 .featuredLabel {
   position: absolute;
   inset: 0;
@@ -1077,20 +1062,18 @@
     max-height: 80svh;
   }
 
-  .card9,
   .card6,
   .card7 {
     aspect-ratio: 4 / 3;
   }
 
-  .vault {
-    aspect-ratio: 3 / 2;
+  /* The protection cover is drawn square, so its card is. */
+  .card9 {
+    aspect-ratio: 1 / 1;
   }
 
-  /* Centred on a phone or a tablet: there is no second column for the
-     art to be left of. */
-  .cardArtLeft {
-    object-position: center;
+  .vault {
+    aspect-ratio: 3 / 2;
   }
 
   .rail {
@@ -1107,12 +1090,6 @@
 @media (max-width: 720px) {
   .page {
     padding: clamp(1rem, 2.6vh, 1.5rem) 1.25rem;
-  }
-
-  /* The phone video is the one piece that is taller than it is wide;
-     given a square it sits in a letterbox of its own ground. */
-  .card9 {
-    aspect-ratio: 3 / 4;
   }
 
   .footer {
