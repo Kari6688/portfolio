@@ -68,6 +68,13 @@ export default function InternalTools({ delay = 0 }: { delay?: number }) {
               aria-hidden="true"
             />
 
+            {/* The one thing the folder does not say about itself. It
+                waits for the pointer like the tags on the other cards,
+                in the same chip. */}
+            <span className={styles.tagRow} aria-hidden="true">
+              <span className={`${styles.tag} bit`}>Built with AI</span>
+            </span>
+
             {/* Bottom to top: the pocket's back, the two files in it,
                 then the front panel over them. The panels are Karima's
                 exported pieces; the files are drawn here so their names
