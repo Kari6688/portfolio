@@ -17,6 +17,7 @@ function Photo({
   src,
   alt,
   caption,
+  tag,
   ratio,
 }: {
   src: string;
@@ -24,15 +25,29 @@ function Photo({
   /* Optional: the portrait carries none. A caption tells you what you
      are looking at, and a face does not need telling. */
   caption?: string;
+  /* Pinned to the card and always on, where a caption waits under the
+     pointer. One thing in the pile needs pointing at rather than
+     labelling. */
+  tag?: string;
   ratio: number;
 }) {
-  return (
+  const card = (
     <span className={styles.photo} style={{ ["--ratio" as string]: String(ratio) }}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={src} alt={alt} draggable={false} loading="lazy" />
       {caption ? (
         <span className={`${styles.caption} bit`}>{caption}</span>
       ) : null}
+    </span>
+  );
+
+  /* The tag hangs off the corner, and the card clips to its own rounded
+     edge — so the tag cannot live inside it. */
+  if (!tag) return card;
+  return (
+    <span className={styles.tagged}>
+      {card}
+      <span className={`${styles.tag} bit`}>{tag}</span>
     </span>
   );
 }
@@ -62,34 +77,51 @@ function Soon({
   );
 }
 
+/*
+  Where everything lies, read off the arrangement Karima sent.
+
+  Measured rather than eyeballed: her screenshot is 2,245px of band at
+  that scale, so every card's unrotated top-left corner, taken out of
+  its rotated bounding box, converts straight into the percentages
+  below. The pile fills the band exactly — the gallery's right edge
+  lands on 100% — which is why the band's own ratio and its right-hand
+  margin changed with it.
+
+  The Tenryu-ji photograph is not in that arrangement, so it is not in
+  the pile. It is kept here, commented, because taking a photograph off
+  the page is her call and not mine: put the block back and it rejoins
+  the pile.
+*/
 const ITEMS: ScatterItem[] = [
   {
     /*
       First in the array and in the middle of the band — two different
       things. The deck on a phone opens on whatever comes first here, so
-      the face is the card you meet. Scattered, x is what places it, and
-      it has swapped places with the museum photo: the middle, rather
-      than the left-hand end, where it read as the start of a queue.
+      the face is the card you meet. Scattered, x is what places it.
     */
     id: "portrait",
-    x: 35,
-    y: 30,
+    x: 29.2,
+    y: 11.9,
     tilt: -1,
-    w: 16.9,
+    w: 21,
+    /* Over the run and the matcha mark it overlaps, where being first in
+       this array would otherwise put it under both. */
+    lift: 5,
     node: (
       <Photo
         src="/img/about/portrait.jpg"
         alt="Karima, in a dark jumper against a pale grey wall"
+        tag="That’s me!"
         ratio={2 / 3}
       />
     ),
   },
   {
     id: "run",
-    x: 14,
-    y: 22,
+    x: 10.5,
+    y: 1.5,
     tilt: -4,
-    w: 15.8,
+    w: 20.2,
     node: (
       <Photo
         src="/img/about/half-marathon.jpg"
@@ -99,6 +131,7 @@ const ITEMS: ScatterItem[] = [
       />
     ),
   },
+  /*
   {
     id: "kyoto",
     x: 27,
@@ -114,14 +147,15 @@ const ITEMS: ScatterItem[] = [
       />
     ),
   },
+  */
   {
     id: "matcha",
-    x: 48,
-    y: 4,
+    x: 44.5,
+    y: 0,
     tilt: 4,
     /* The smallest thing in the pile: a mark rather than a picture, and
        it has nothing in it that needs the room. */
-    w: 11.5,
+    w: 14.7,
     node: (
       <Soon
         src="/img/about/matcha.jpg"
@@ -136,9 +170,9 @@ const ITEMS: ScatterItem[] = [
   {
     id: "museum",
     x: 0,
-    y: 11,
+    y: 34.5,
     tilt: -8,
-    w: 15.8,
+    w: 20.7,
     node: (
       <Photo
         src="/img/about/museum.jpg"
@@ -148,23 +182,12 @@ const ITEMS: ScatterItem[] = [
       />
     ),
   },
-  /*
-    Square to the page: a pile of books is the one thing here that should
-    not look tipped over.
-
-    It sits ahead of the photographs again, so they lie in front of it the
-    way the rest of the pile overlaps. That was moved to the end once, to
-    stop the workshop photo covering the count — the fix now is depth
-    rather than order: the card hangs low enough that its label clears the
-    foot of every photograph around it.
-  */
-  { id: "books", x: 57, y: 38, tilt: 0, w: 16.9, node: <BookStack /> },
   {
     id: "speaker",
-    x: 72,
-    y: 1,
+    x: 61.7,
+    y: 1.7,
     tilt: 3,
-    w: 15.8,
+    w: 20.2,
     node: (
       <Photo
         src="/img/about/speaker.jpg"
@@ -176,10 +199,10 @@ const ITEMS: ScatterItem[] = [
   },
   {
     id: "gallery",
-    x: 80,
-    y: 27,
+    x: 78.4,
+    y: 39.3,
     tilt: 6,
-    w: 16.9,
+    w: 21.6,
     node: (
       <Photo
         src="/img/about/gallery.jpg"
@@ -189,6 +212,15 @@ const ITEMS: ScatterItem[] = [
       />
     ),
   },
+  /*
+    Square to the page: a pile of books is the one thing here that should
+    not look tipped over.
+
+    Last, so it lies over the gallery photograph rather than under it —
+    its count sits in the overlap and was being read through the corner
+    of a picture.
+  */
+  { id: "books", x: 55.4, y: 66.4, tilt: 0, w: 21.6, lift: 6, node: <BookStack /> },
 ];
 
 /**

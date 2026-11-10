@@ -29,12 +29,17 @@
     under the cards at 1120 and let them hang 6px past it at 1920. One
     ratio holds the arrangement at every width.
   */
-  aspect-ratio: 2.5;
+  /*
+    The pile's own ratio. It was 2.5 with the cards spread across most
+    of the width and a margin held open on the right for the last one;
+    the arrangement Karima set is squarer than that and ends exactly on
+    the band's right edge, so the band is the shape of what is in it and
+    the margin goes.
+  */
+  aspect-ratio: 2;
   height: auto;
   min-height: 15rem;
-  margin-top: clamp(1.5rem, 4vh, 3rem);
-  /* Room for the outermost card's own width, since x is its left edge. */
-  margin-right: clamp(2rem, 12vw, 11rem);
+  margin-top: clamp(1.25rem, 3vh, 2.25rem);
 }
 
 .item {
@@ -118,6 +123,38 @@
 .item:focus-visible .caption {
   opacity: 1;
   transform: none;
+}
+
+/*
+  A tag, not a caption.
+
+  The captions wait under the pointer because a pile of photographs is
+  something you look at first and read second. This one is always on and
+  hangs off the corner of the card rather than sitting inside it: it is
+  pointing at the face, which is the one thing on this page a visitor
+  might want told.
+*/
+.tagged {
+  position: relative;
+  display: block;
+}
+
+.tag {
+  position: absolute;
+  right: -0.625rem;
+  bottom: -0.75rem;
+  padding: 0.375rem 0.625rem 0.3125rem;
+  border-radius: 999px;
+  background: var(--paper);
+  box-shadow:
+    0 0 0 1px rgba(20, 18, 40, 0.07),
+    0 6px 16px -8px rgba(20, 18, 40, 0.35);
+  color: var(--ink);
+  white-space: nowrap;
+  /* Tipped the other way from the card it is on, so it reads as stuck
+     to it rather than printed on it. */
+  rotate: -3deg;
+  pointer-events: none;
 }
 
 /* ------------------------------------------------------- coming soon */
@@ -229,7 +266,10 @@
   width: 100%;
   max-width: 52ch;
   margin-inline: auto;
-  padding-top: clamp(2rem, 6vh, 4rem);
+  /* Close under the pile. The pictures are the top of this page and the
+     note is what they are introducing, so a screen's worth of air
+     between them read as two pages rather than one. */
+  padding-top: clamp(0.75rem, 2vh, 1.5rem);
 }
 
 .title {
