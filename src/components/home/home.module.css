@@ -644,6 +644,7 @@
 
 .tagRow {
   position: absolute;
+  z-index: 5;
   top: 0.625rem;
   left: 0.625rem;
   right: 0.625rem;
@@ -695,6 +696,8 @@
 
 .cardLink:hover .tag,
 .cardLink:focus-visible .tag,
+.vault:hover .tag,
+.vault:focus-visible .tag,
 .cardLink:hover .blurb,
 .cardLink:focus-visible .blurb {
   opacity: 1;
@@ -840,6 +843,22 @@
   min-width: 0;
   min-height: 0;
   object-fit: contain;
+}
+
+/*
+  A cover that fills its card instead of sitting inside it.
+
+  Contain is right for a cover drawn at the card's own shape, and wrong
+  for one drawn square and dropped into a card half again as wide: the
+  art shrinks to the card's height and floats in a field of its own
+  ground. This one crops instead, and what the crop takes is the air the
+  composition was drawn with — the toggle and its three rows sit in the
+  middle half of a 1:1 frame, and the card never gets tall enough to
+  reach them.
+*/
+.cardArtFill video,
+.cardArtFill img {
+  object-fit: cover;
 }
 
 .featuredLabel {
@@ -1062,14 +1081,15 @@
     max-height: 80svh;
   }
 
-  .card6,
-  .card7 {
-    aspect-ratio: 4 / 3;
+  /* Each card takes the shape of the clip in it: the two on the left
+     are the same wide cut, the claim form is nearer 4:3. */
+  .card9,
+  .card6 {
+    aspect-ratio: 16 / 9;
   }
 
-  /* The protection cover is drawn square, so its card is. */
-  .card9 {
-    aspect-ratio: 1 / 1;
+  .card7 {
+    aspect-ratio: 4 / 3;
   }
 
   .vault {

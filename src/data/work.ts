@@ -43,24 +43,30 @@ export type WorkCard = {
  * the order here is column-major — left column, then right — rather than
  * the reading order a single run of cards would use.
  */
+/**
+ * The four cards, in the order the design sets them.
+ *
+ * The grid is two columns of two, and the columns are different heights:
+ * the left one runs tall then short, the right short then tall. So the
+ * order here is column-major — left column, then right — rather than the
+ * reading order a single run of cards would use.
+ *
+ * Rebates leads it. It and Shipment Protection changed places: the
+ * membership flow is the piece that opens the work now, and protection
+ * takes the short card under it.
+ */
+/**
+ * The four cards, in the order the design sets them.
+ *
+ * The grid is two columns of two and the columns are different heights:
+ * the left runs tall then short, the right short then tall. So the order
+ * here is column-major — left column, then right — rather than the
+ * reading order a single run of cards would use.
+ *
+ * Rebates opens the work with the claim form under it; Shipment
+ * Protection heads the right column, over the internal tools.
+ */
 export const work: WorkCard[] = [
-  {
-    slug: "protection",
-    title: "Building a protection product from 0→1 to scale",
-    caption: "Protection, 0→1 to scale",
-    metric: "+27.8%",
-    year: "2026",
-    href: "/work/protection",
-    ground: "#f2f2f2",
-    video: {
-      src: "/video/sp-card.mp4",
-      webm: "/video/sp-card.webm",
-      still: "/img/protection/sp-card-still.jpg",
-      alt: "The Shipment Protection page, with lost, stolen and damaged shown as covered beside it",
-    },
-    tags: ["0→1", "Claims", "Protection Hub"],
-    blurb: "Protection product at Super.com",
-  },
   {
     slug: "rebates",
     title: "Designing trust into a high-converting membership flow",
@@ -68,12 +74,12 @@ export const work: WorkCard[] = [
     metric: "+27%",
     year: "2025",
     href: "/work/rebates",
-    ground: "#f1f9ff",
+    ground: "#f2f2f2",
     video: {
       src: "/video/rebates-cover.mp4",
       webm: "/video/rebates-cover.webm",
       still: "/img/rebates/cover-still.jpg",
-      alt: "Three Rebates screens — the offer, the reward progress, and the Hub",
+      alt: "The Rebates signup, with each step of the welcome offer called out beside it",
     },
     tags: ["0→1", "Acquisition", "Activation"],
     blurb: "Improving acquisition product at Super.com",
@@ -94,6 +100,23 @@ export const work: WorkCard[] = [
     },
     tags: ["Claims", "Eligibility logic"],
     blurb: "Claim form for protection product at Super.com",
+  },
+  {
+    slug: "protection",
+    title: "Building a protection product from 0→1 to scale",
+    caption: "Protection, 0→1 to scale",
+    metric: "+27.8%",
+    year: "2026",
+    href: "/work/protection",
+    ground: "#f2f2f2",
+    video: {
+      src: "/video/sp-card.mp4",
+      webm: "/video/sp-card.webm",
+      still: "/img/protection/sp-card-still.jpg",
+      alt: "The Shipment Protection page, with lost, stolen and damaged shown as covered beside it",
+    },
+    tags: ["0→1", "Claims", "Protection Hub"],
+    blurb: "Protection product at Super.com",
   },
 ];
 

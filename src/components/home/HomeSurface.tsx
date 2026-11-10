@@ -24,12 +24,16 @@ import styles from "./home.module.css";
  * and the page never has to scroll to finish a thought.
  */
 export default function HomeSurface() {
-  const [protection, rebates, claims] = work;
+  /* Column-major: Rebates and the claim form on the left, Shipment
+     Protection over the internal tools on the right. */
+  const [rebates, claims, protection] = work;
 
-  const cover = (item: (typeof work)[number]) =>
+  /* `fill` crops the cover to its card instead of containing it — see
+     .cardArtFill. */
+  const cover = (item: (typeof work)[number], fill = false) =>
     item.video ? (
       <CoverVideo
-        className={styles.cardArt}
+        className={`${styles.cardArt} ${fill ? styles.cardArtFill : ""}`}
         src={item.video.src}
         webm={item.video.webm}
         still={item.video.still}
@@ -61,40 +65,44 @@ export default function HomeSurface() {
           <div className={`${styles.col} ${styles.colLeft}`}>
             <Card
               variant={styles.card9}
-              title={protection.title}
-              href={protection.href}
-              tags={protection.tags}
-              blurb={protection.blurb}
-              ground={protection.ground}
-              delay={150}
-            >
-              {cover(protection)}
-            </Card>
-
-            <Card
-              variant={styles.card6}
               title={rebates.title}
               href={rebates.href}
               tags={rebates.tags}
               blurb={rebates.blurb}
               ground={rebates.ground}
-              delay={240}
+              delay={150}
             >
               {cover(rebates)}
+            </Card>
+
+            <Card
+              variant={styles.card6}
+              title={claims.title}
+              href={claims.href}
+              tags={claims.tags}
+              blurb={claims.blurb}
+              ground={claims.ground}
+              delay={240}
+            >
+              {cover(claims)}
             </Card>
           </div>
 
           <div className={`${styles.col} ${styles.colRight}`}>
             <Card
               variant={styles.card7}
-              title={claims.title}
-              href={claims.href}
-              tags={claims.tags}
-              blurb={claims.blurb}
-              ground={claims.ground}
+              title={protection.title}
+              href={protection.href}
+              tags={protection.tags}
+              blurb={protection.blurb}
+              ground={protection.ground}
               delay={195}
             >
-              {cover(claims)}
+              {/* The toggle and its three covered cases sit in the middle
+                  of a square frame with air above and below, so this one
+                  fills its card rather than being contained in it — the
+                  crop only ever takes that air. */}
+              {cover(protection, true)}
             </Card>
 
             <InternalTools delay={285} />
