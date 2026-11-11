@@ -64,11 +64,20 @@ export type InternalTool = {
 export const internalIntro = {
   standfirst:
     "I used AI to build tools for my teams, making it easier to find past tests, share prototypes, and get inspiration from what other designers were building.",
-  body: [
-    "As new AI tools started emerging, I began experimenting with Claude, Claude Code, and coded prototypes to see where they could actually improve my team’s workflow. Whenever I noticed a recurring problem, I looked for a faster way to solve it with AI or code.",
-    "That led me to build a few small internal tools that helped the team find past learnings, share prototypes, and review work more easily.",
-  ],
   tools: ["Claude", "Claude Code", "Vercel", "Figma", "Notion"],
+  /*
+    The same five again, as their own marks. Each one is set on a shared
+    56px canvas so the row needs a single height rather than a number per
+    logo, and the widths below are that canvas's — the aspect the browser
+    reserves before the file lands.
+  */
+  toolMarks: [
+    { name: "Claude", src: "/img/internal/logos/claude.png", w: 186 },
+    { name: "Claude Code", src: "/img/internal/logos/claude-code.png", w: 299 },
+    { name: "Vercel", src: "/img/internal/logos/vercel.png", w: 190 },
+    { name: "Figma", src: "/img/internal/logos/figma.png", w: 143 },
+    { name: "Notion", src: "/img/internal/logos/notion.png", w: 153 },
+  ],
 };
 
 /** And what it says after the last one. */
@@ -100,7 +109,7 @@ export const internalTools: InternalTool[] = [
       webm: "/video/internal-tracker.webm",
       still: "/img/internal/tracker-still.jpg",
       alt: "The experiment library: the full list, a search for “payment page”, and an experiment opened to its result and what we learned",
-      ratio: "1512 / 827",
+      ratio: "1512 / 816",
     },
     sections: [
       {
@@ -201,7 +210,7 @@ export const internalTools: InternalTool[] = [
       webm: "/video/internal-playground.webm",
       still: "/img/internal/playground-still.jpg",
       alt: "The playground: a grid of prototype cards by designer, and one of them opened to a phone flow",
-      ratio: "1440 / 788",
+      ratio: "1512 / 816",
     },
     sections: [
       {

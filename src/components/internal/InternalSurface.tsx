@@ -50,11 +50,6 @@ export default function InternalSurface() {
             <p className={styles.standfirst}>{internalIntro.standfirst}</p>
 
             <div className={styles.intro}>
-              {internalIntro.body.map((p) => (
-                <p className={styles.para} key={p.slice(0, 32)}>
-                  {p}
-                </p>
-              ))}
               <dl className={styles.meta}>
                 <div className={styles.metaItem}>
                   <dt className={`${styles.metaLabel} bit`}>Tools</dt>
@@ -63,6 +58,22 @@ export default function InternalSurface() {
                   </dd>
                 </div>
               </dl>
+
+              {/* The same five as marks, under the line that names them.
+                  Decorative: the names are already read out above. */}
+              <ul className={styles.marks} aria-hidden="true">
+                {internalIntro.toolMarks.map((mark) => (
+                  <li key={mark.name}>
+                    <img
+                      className={styles.toolMark}
+                      src={mark.src}
+                      alt=""
+                      width={mark.w}
+                      height={56}
+                    />
+                  </li>
+                ))}
+              </ul>
             </div>
           </header>
 

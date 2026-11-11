@@ -690,9 +690,21 @@
   position: absolute;
   left: 0.625rem;
   right: 0.625rem;
-  bottom: 0.625rem;
-  font-size: 0.84375rem;
-  line-height: 1.32;
+  /*
+    Set from the ink, not from the line box.
+
+    The chips at the top are pills, so their box edge is also what you
+    see — 10px of card above them. The title is bare type, and a line
+    box carries half its leading below the last baseline, so the same
+    10px measured off the box read as 13 or 14px of air underneath: the
+    card looked bottom-heavy against a top inset of ten. `bottom` is
+    pulled up by that half-leading so the letters, not the box, keep the
+    same 10px the chips keep.
+  */
+  bottom: calc(0.625rem - (1.25 - 1) * 0.75rem / 2);
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.25;
   letter-spacing: -0.006em;
   color: var(--ink);
   text-wrap: pretty;
