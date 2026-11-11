@@ -28,8 +28,9 @@ const NAV = [
  * without JavaScript, it is in the tab order and announced as expandable
  * for free, and find-in-page can reach inside a closed one.
  *
- * Both open to begin with. Someone who has just typed a password came for
- * the contents, not for two closed drawers.
+ * Shut to begin with. The page is the two rows and what they are, which
+ * is the whole of the layout — the write-up is there for whoever wants
+ * it, and the rail opens the one you ask for.
  */
 export default function InternalSurface() {
   return (
@@ -67,7 +68,7 @@ export default function InternalSurface() {
 
           <div className={styles.tools}>
             {internalTools.map((tool) => (
-              <details key={tool.slug} id={tool.slug} className={styles.tool} open>
+              <details key={tool.slug} id={tool.slug} className={styles.tool}>
                 {/*
                   The row: the name and its line on the left, the clip on
                   the right, and the marker at the end of the measure.
