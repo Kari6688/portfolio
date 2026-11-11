@@ -657,11 +657,18 @@
   display: inline-block;
   padding: 0.25rem 0.5625rem 0.1875rem;
   border-radius: 999px;
-  /* The chip grey the case studies set their meta in, with the page's
-     black on top. */
-  background: var(--chip-alt);
-  border: 1px solid var(--chip-line);
-  color: var(--ink);
+  /*
+    Inverted: ink behind, paper on top.
+
+    The chips sit on the artwork, and every cover on this page is a pale
+    composition on a #f2f2f2 ground — so a #f4f4f4 chip with black type
+    was a grey card on a grey card, and only the letters were doing any
+    work. The other way round it reads as a label laid on the picture
+    rather than a hole cut in it.
+  */
+  background: var(--ink);
+  border: 1px solid var(--ink);
+  color: var(--paper);
   opacity: 0;
   transform: translateY(-6px);
   transition:

@@ -211,7 +211,7 @@
   max-width: 34rem;
   font-size: 0.9375rem;
   line-height: 1.6;
-  color: var(--muted-5);
+  color: var(--muted);
   text-wrap: pretty;
 }
 
@@ -275,7 +275,7 @@ details[open] .mark span:last-child {
 
 .metaValue {
   font-size: 0.9375rem;
-  color: var(--muted-5);
+  color: var(--muted);
 }
 
 .section {

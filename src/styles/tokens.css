@@ -36,11 +36,16 @@
     and two others — were close enough to read as the same colour and
     far enough apart to look like a mistake where they met.
   */
-  --muted: #938d8d;
+  --muted: #938d8d; /* captions, eyebrows, the labels beside body copy */
   --muted-2: #938d8d;
-  --muted-3: #c4c4c4; /* small labels and captions */
+  --muted-3: #c4c4c4; /* the lightest labels */
   --muted-4: #938d8d;
-  --muted-5: #938d8d; /* body copy */
+  /*
+    Body copy. Darker than the labels around it by a clear step —
+    5.9:1 against the page where #938d8d was 3.2:1, which is the
+    difference between a paragraph you read and one you squint at.
+  */
+  --muted-5: #646464;
 
   --scrim: rgba(91, 89, 103, 0.05);
 
