@@ -1,35 +1,36 @@
 import SiteFooter from "@/components/shell/SiteFooter";
 import BackLink from "@/components/shell/BackLink";
 import TopBar from "@/components/casestudy/TopBar";
+import CoverVideo from "@/components/ui/CoverVideo";
 import { internal } from "@/data/work";
-import { internalTools } from "@/data/internal-tools";
+import {
+  internalIntro,
+  internalLearnings,
+  internalTools,
+} from "@/data/internal-tools";
 import InternalBlocks from "./InternalBlocks";
 import InternalNav from "./InternalNav";
 import styles from "./internal.module.css";
 
-/**
- * The page behind the password.
- *
- * Not a case study: two tools, each a line you can read at a glance and
- * a section that opens when you want the rest. `<details>` rather than a
- * state hook — it opens without JavaScript, it is in the tab order and
- * announced as expandable for free, and the browser's own find-in-page
- * can reach inside a closed one.
- *
- * Both open to begin with. Someone who has just typed a password came
- * for the contents, not for two closed drawers.
- *
- * The column sits in the same frame a case study does: the sticky rail
- * in the left margin with the way out at its head, because a Back link
- * floating alone over the top of a white page is hard to find — it had
- * nothing to sit against.
- */
-/* The page head, then one row per tool. */
+/* The page head, a row per tool, and the close. */
 const NAV = [
   { id: "overview", nav: "Overview" },
   ...internalTools.map((t) => ({ id: t.slug, nav: t.name })),
+  { id: "learnings", nav: internalLearnings.heading },
 ];
 
+/**
+ * The page behind the password, from Figma node 705:73048.
+ *
+ * Each tool is a row you can read without opening anything: its name and
+ * one line on the left, the clip of it running on the right. The write-up
+ * is underneath, in a <details> rather than a state hook — it opens
+ * without JavaScript, it is in the tab order and announced as expandable
+ * for free, and find-in-page can reach inside a closed one.
+ *
+ * Both open to begin with. Someone who has just typed a password came for
+ * the contents, not for two closed drawers.
+ */
 export default function InternalSurface() {
   return (
     <article className={styles.page}>
@@ -42,62 +43,88 @@ export default function InternalSurface() {
         </div>
 
         <div className={styles.column}>
-        <header className={styles.head} id="overview">
-          <p className={`${styles.eyebrow} bit`}>{internal.client}</p>
-          <h1 className={styles.title}>{internal.title}</h1>
-          <p className={styles.standfirst}>
-            Two things I designed and built for the people I work with rather
-            than for the people who buy. Neither has a public page, which is
-            why this one has a password.
-          </p>
-        </header>
+          <header className={styles.head} id="overview">
+            <p className={`${styles.eyebrow} bit`}>{internal.client}</p>
+            <h1 className={styles.title}>{internal.title}</h1>
+            <p className={styles.standfirst}>{internalIntro.standfirst}</p>
 
-        <div className={styles.tools}>
-          {internalTools.map((tool, i) => (
-            <details key={tool.slug} id={tool.slug} className={styles.tool} open>
-              <summary className={styles.summary}>
-                <span className={styles.summaryText}>
-                  <span className={`${styles.index} bit`}>
-                    {String(i + 1).padStart(2, "0")}
-                  </span>
-                  <span>
+            <div className={styles.intro}>
+              {internalIntro.body.map((p) => (
+                <p className={styles.para} key={p.slice(0, 32)}>
+                  {p}
+                </p>
+              ))}
+              <dl className={styles.meta}>
+                <div className={styles.metaItem}>
+                  <dt className={`${styles.metaLabel} bit`}>Tools</dt>
+                  <dd className={styles.metaValue}>
+                    {internalIntro.tools.join(", ")}
+                  </dd>
+                </div>
+              </dl>
+            </div>
+          </header>
+
+          <div className={styles.tools}>
+            {internalTools.map((tool) => (
+              <details key={tool.slug} id={tool.slug} className={styles.tool} open>
+                {/*
+                  The row: the name and its line on the left, the clip on
+                  the right, and the marker at the end of the measure.
+                */}
+                <summary className={styles.summary}>
+                  <span className={styles.summaryText}>
                     <span className={styles.name}>{tool.name}</span>
                     <span className={styles.lede}>{tool.summary}</span>
                   </span>
-                </span>
-                {/* The marker is drawn rather than listed, so it can turn. */}
-                <span className={styles.mark} aria-hidden="true">
-                  <span />
-                  <span />
-                </span>
-              </summary>
 
-              <div className={styles.content}>
-                <dl className={styles.meta}>
-                  <div className={styles.metaItem}>
-                    <dt className={`${styles.metaLabel} bit`}>Tools</dt>
-                    <dd className={styles.metaValue}>{tool.tools.join(", ")}</dd>
-                  </div>
-                </dl>
+                  <span
+                    className={styles.thumb}
+                    style={{ ["--ratio" as string]: tool.thumb.ratio }}
+                  >
+                    <CoverVideo
+                      className={styles.thumbMedia}
+                      src={tool.thumb.src}
+                      webm={tool.thumb.webm}
+                      still={tool.thumb.still}
+                      alt={tool.thumb.alt}
+                    />
+                  </span>
 
-                {tool.sections.map((section) => (
-                  <section className={styles.section} key={section.heading}>
-                    <h2 className={styles.sectionHeading}>{section.heading}</h2>
-                    <InternalBlocks blocks={section.blocks} />
-                  </section>
-                ))}
-              </div>
-            </details>
-          ))}
-        </div>
+                  {/* Drawn rather than listed, so it can turn. */}
+                  <span className={styles.mark} aria-hidden="true">
+                    <span />
+                    <span />
+                  </span>
+                </summary>
+
+                <div className={styles.content}>
+                  {tool.sections.map((section) => (
+                    <section className={styles.section} key={section.heading}>
+                      <h2 className={styles.sectionHeading}>{section.heading}</h2>
+                      <InternalBlocks blocks={section.blocks} />
+                    </section>
+                  ))}
+                </div>
+              </details>
+            ))}
+          </div>
+
+          <section className={styles.learnings} id="learnings">
+            <h2 className={styles.sectionHeading}>{internalLearnings.heading}</h2>
+            <ul className={styles.notes}>
+              {internalLearnings.items.map((note) => (
+                <li className={styles.note} key={note.title}>
+                  <span className={styles.noteTitle}>{note.title}</span>{" "}
+                  <span className={styles.noteBody}>{note.body}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
         </div>
       </div>
 
-      {/* In the measure, not across the page. It used to be a direct
-          child of the article, so it ran the full width while the piece
-          above it sat in one column — the "Say hi" ended up off the left
-          edge of the text it belongs to. The case studies put theirs in
-          the same grid; so does this. */}
+      {/* In the measure, not across the page — as a case study's is. */}
       <div className={styles.foot}>
         <div className={styles.footInner}>
           <SiteFooter />

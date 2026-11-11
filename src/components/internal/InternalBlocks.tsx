@@ -34,6 +34,20 @@ export default function InternalBlocks({ blocks }: { blocks: InternalBlock[] }) 
           /* The questions the tool gets asked, set as questions rather
              than as another bulleted list — they are the thing someone
              types, so they are quoted and indented off the measure. */
+          /* A lead-in in ink, then the rest of the line in the body
+             grey — a learning, not a bullet. */
+          case "notes":
+            return (
+              <ul className={styles.notes} key={i}>
+                {block.items.map((note) => (
+                  <li className={styles.note} key={note.title}>
+                    <span className={styles.noteTitle}>{note.title}</span>{" "}
+                    <span className={styles.noteBody}>{note.body}</span>
+                  </li>
+                ))}
+              </ul>
+            );
+
           case "asks":
             return (
               <div className={styles.prose} key={i}>
