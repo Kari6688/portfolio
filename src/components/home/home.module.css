@@ -677,11 +677,20 @@
 }
 
 /* The line sits above the caption, which keeps its place at the bottom. */
+/*
+  The title, on the same inset as the chips above it.
+
+  It sat 30px off the foot, which was room held for the caption row that
+  used to run under it — the homepage does not print one any more, so
+  the title was floating a line above where it belongs. 10px, the same
+  number the chips keep from the top and both sides, so the card is
+  inset by one measure on every edge.
+*/
 .blurb {
   position: absolute;
   left: 0.625rem;
   right: 0.625rem;
-  bottom: 1.875rem;
+  bottom: 0.625rem;
   font-size: 0.84375rem;
   line-height: 1.32;
   letter-spacing: -0.006em;

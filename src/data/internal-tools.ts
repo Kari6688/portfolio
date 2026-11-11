@@ -1,27 +1,26 @@
 /**
- * The two internal tools, behind the password.
+ * The internal tools, behind the password.
  *
  * Both are Super.com work with no public page, which is why they live
- * here rather than in `case-studies/`. The shape is smaller than a case
- * study on purpose — a line you can read at a glance, then the sections
- * that open — because what these need is a walk through two tools, not
- * two case studies.
+ * here rather than in `case-studies/`. The page is laid out from Figma
+ * node 705:73048: each tool is a row — its name and a line beside a
+ * thumbnail — that opens into the write-up below.
  *
- * Written as blocks rather than as paragraphs with an image list beside
- * them: the visuals land in the middle of the argument in both of these,
- * not at the end of it, and a separate media array would have to carry
- * its own ordering to say so.
+ * Written as blocks rather than as paragraphs with a media list beside
+ * them: the visuals land in the middle of the argument, not at the end
+ * of it, and a separate array would have to carry its own ordering to
+ * say so.
  */
 export type InternalBlock =
   | { type: "text"; body: string[] }
   | { type: "list"; lead?: string; items: string[] }
   /** The questions the tool is asked, set as the questions they are. */
   | { type: "asks"; lead?: string; items: string[] }
+  /** A lead-in in ink, then the rest of the line in the body grey. */
+  | { type: "notes"; items: { title: string; body: string }[] }
   | {
       type: "video";
       src: string;
-      /** The clip's own aspect ratio, as a CSS ratio — the frame takes
-       *  its shape from this so nothing is cropped to fit a guess. */
       ratio?: string;
       webm?: string;
       still: string;
@@ -35,78 +34,111 @@ export type InternalBlock =
       alt: string;
       ground?: string;
       caption?: string;
-      /** Set for a screenshot that is wider than it is tall by a lot, or
-       *  small enough that filling the column would blow it up. */
+      /** Set for a screenshot that is a fragment of an interface rather
+       *  than a view of one, so it is printed small. */
       inset?: boolean;
     };
 
 export type InternalSection = { heading: string; blocks: InternalBlock[] };
 
+/** The clip that stands beside a tool's name, before it is opened. */
+export type InternalThumb = {
+  src: string;
+  webm?: string;
+  still: string;
+  alt: string;
+  /** The clip's own ratio, so the frame is the shape of what is in it. */
+  ratio: string;
+};
+
 export type InternalTool = {
   slug: string;
   name: string;
-  /** What it is, in a line — printed under the name, always visible. */
+  /** The line beside the thumbnail — from the layout, not the write-up. */
   summary: string;
-  /** What it was made with. */
-  tools: string[];
+  thumb: InternalThumb;
   sections: InternalSection[];
 };
 
-const TOOLS = ["Claude", "Claude Code", "Vercel", "Figma", "Notion"];
+/** What the page says before the first tool. */
+export const internalIntro = {
+  standfirst:
+    "I used AI to build tools for my teams, making it easier to find past tests, share prototypes, and get inspiration from what other designers were building.",
+  body: [
+    "As new AI tools started emerging, I began experimenting with Claude, Claude Code, and coded prototypes to see where they could actually improve my team’s workflow. Whenever I noticed a recurring problem, I looked for a faster way to solve it with AI or code.",
+    "That led me to build a few small internal tools that helped the team find past learnings, share prototypes, and review work more easily.",
+  ],
+  tools: ["Claude", "Claude Code", "Vercel", "Figma", "Notion"],
+};
+
+/** And what it says after the last one. */
+export const internalLearnings = {
+  heading: "What I learned",
+  items: [
+    {
+      title: "AI is most useful when it solves a real problem.",
+      body: "The best tools came from recurring friction I was already seeing on the team.",
+    },
+    {
+      title: "Build around existing habits.",
+      body: "The experiment lookup became easier to use when it worked through Claude and Slack, where people were already working.",
+    },
+    {
+      title: "Internal tools still need product thinking.",
+      body: "They need a clear problem, reliable information, and a reason for people to use them.",
+    },
+  ],
+};
 
 export const internalTools: InternalTool[] = [
   {
     slug: "experiment-tracker",
     name: "Experiment Tracker",
-    summary:
-      "A searchable library of every Rebates experiment — what was tested, what won, and where the file is.",
-    tools: TOOLS,
+    summary: "A searchable library of every Rebates experiment.",
+    thumb: {
+      src: "/video/internal-tracker.mp4",
+      webm: "/video/internal-tracker.webm",
+      still: "/img/internal/tracker-still.jpg",
+      alt: "The experiment library: the full list, a search for “payment page”, and an experiment opened to its result and what we learned",
+      ratio: "1512 / 827",
+    },
     sections: [
       {
         heading: "The problem",
         blocks: [
           {
+            type: "text",
+            body: [
+              "Rebates had more than 50 experiments spread across Notion, Figma, and Slack.",
+            ],
+          },
+          {
             type: "list",
-            lead: "Rebates had more than 50 experiments spread across Notion, Figma, and Slack, which made it hard to quickly answer simple questions like:",
+            lead: "It was hard to quickly answer basic questions like:",
             items: [
-              "What have we already tested?",
-              "Did we test this copy before?",
+              "What have we tested already?",
               "What won?",
+              "Did we test this copy before?",
               "Where is the final design?",
             ],
           },
           {
             type: "text",
             body: [
-              "A PM on my team had already created a Notion tracker, but there was no easy way to see all the information at a glance or search it quickly during day-to-day work.",
+              "A PM on my team had already created a Notion tracker, but it was still difficult to search and understand everything at a glance.",
             ],
           },
         ],
       },
       {
-        heading: "The solution",
+        heading: "What I built",
         blocks: [
           {
             type: "text",
             body: [
-              "I used the existing Notion tracker as the source of truth and built a searchable visual experiment library with Claude and Claude Code.",
-              "The library makes it easier to find a past experiment, see the result and key learning, and jump directly to the related Figma file.",
-            ],
-          },
-          {
-            type: "video",
-            src: "/video/internal-tracker.mp4",
-            ratio: "1512 / 827",
-            webm: "/video/internal-tracker.webm",
-            still: "/img/internal/tracker-still.jpg",
-            alt: "The experiment library: the full list, a search for “payment page”, and an experiment opened to its result and what we learned",
-            ground: "#f4f4f5",
-            caption: "The library, and a search for what has already been tried on the payment page.",
-          },
-          {
-            type: "text",
-            body: [
-              "I also turned the same data into a Claude skill, so teammates could ask questions in plain language instead of manually searching the tracker.",
+              "I used Claude and Claude Code to turn the existing Notion tracker into a searchable visual experiment library.",
+              "The library lets the team quickly find a past test, understand the result and key learning, and jump to the related Figma file.",
+              "I also built a Claude skill on top of the same data, so teammates could ask questions in plain language:",
             ],
           },
           {
@@ -120,20 +152,19 @@ export const internalTools: InternalTool[] = [
             type: "image",
             src: "/img/internal/skill-prompt.webp",
             alt: "The Claude prompt box with the /rebates-test-lookup command typed into it",
-            ground: "#f4f4f5",
             inset: true,
           },
           {
             type: "image",
             src: "/img/internal/skill-answer.webp",
             alt: "Claude answering which payment screen copy won, with the winners, the tests where control was kept, and links to Figma, Amplitude, the PRD and the tracker",
-            ground: "#f4f4f5",
-            caption: "The skill answers out of the tracker, and links back to the file, the dashboard and the PRD.",
+            caption:
+              "The skill answers out of the tracker, and links back to the file, the dashboard and the PRD.",
           },
           {
             type: "text",
             body: [
-              "To make it even easier to use, I also connected the workflow to Slack, so the team could access the information where they were already working instead of having to remember another tool.",
+              "I then connected it to Slack so the team could access the same information where they were already working.",
             ],
           },
           {
@@ -146,12 +177,13 @@ export const internalTools: InternalTool[] = [
         ],
       },
       {
-        heading: "Team feedback",
+        heading: "Early impact",
         blocks: [
           {
             type: "text",
             body: [
-              "When I shared the tool with the team, people started using it right away to look up past experiments and answers during their day-to-day work.",
+              "When I shared the tool, teammates started using it right away to look up past experiments during their day-to-day work.",
+              "The goal was simple: make existing knowledge easier to find so we could spend less time searching and avoid repeating work.",
             ],
           },
         ],
@@ -163,8 +195,14 @@ export const internalTools: InternalTool[] = [
     slug: "playground",
     name: "Playground for Designers",
     summary:
-      "A shared hub where the design team publishes prototypes and sees what everyone else is building.",
-    tools: TOOLS,
+      "A shared playground where the design team publishes prototypes and sees what everyone else is building.",
+    thumb: {
+      src: "/video/internal-playground.mp4",
+      webm: "/video/internal-playground.webm",
+      still: "/img/internal/playground-still.jpg",
+      alt: "The playground: a grid of prototype cards by designer, and one of them opened to a phone flow",
+      ratio: "1440 / 788",
+    },
     sections: [
       {
         heading: "The problem",
@@ -172,55 +210,34 @@ export const internalTools: InternalTool[] = [
           {
             type: "text",
             body: [
-              "I built a shared playground for the design team to make it easier to share prototypes and see what other teams were exploring.",
-              "Before this, the main way we saw each other’s work was during design crit, when someone happened to share a prototype link. As more designers started experimenting with AI and coded prototypes, I saw an opportunity to create one shared space for everything from MVPs to fun, experimental ideas.",
+              "There was no shared place for designers to see the prototypes other teams were building.",
+              "Most prototypes only surfaced during design crit, and after the meeting the links were often scattered across Figma, Slack, or individual projects.",
+              "As more designers started experimenting with AI and coded prototypes, I saw an opportunity to make that work more visible.",
             ],
-          },
-          {
-            type: "video",
-            src: "/video/internal-playground.mp4",
-            ratio: "1440 / 788",
-            webm: "/video/internal-playground.webm",
-            still: "/img/internal/playground-still.jpg",
-            alt: "The playground: a grid of prototype cards by designer, and one of them opened to a phone flow",
-            ground: "#f4f4f5",
-            caption: "The hub, and a prototype opened from it.",
           },
         ],
       },
       {
-        heading: "The solution",
+        heading: "What I built",
         blocks: [
           {
             type: "text",
             body: [
-              "I created a shared prototype hub where designers could publish their work, browse what others were building, and use the space as a source of inspiration.",
-              "The goal was to make prototyping feel more visible and collaborative instead of keeping experiments scattered across individual links and files.",
+              "Using AI and code, I built a shared prototype playground where designers could publish their work and browse what other teams were exploring.",
+              "It became a place for everything from production MVPs to small experimental ideas.",
+              "I also started using coded prototypes for more complex experiments so teammates could experience full flows, switch between variants, and review the interaction rather than only looking at static screens.",
             ],
           },
         ],
       },
       {
-        heading: "Impact",
-        blocks: [
-          {
-            type: "list",
-            items: [
-              "More prototypes started showing up in design crit and stakeholder reviews.",
-              "Designers had an easier way to see what other teams were working on.",
-              "The playground became a shared resource that everyone could contribute to, not just something owned by one person.",
-            ],
-          },
-        ],
-      },
-      {
-        heading: "Team feedback",
+        heading: "Early impact",
         blocks: [
           {
             type: "text",
             body: [
-              "When I first shared the playground, designers immediately gave feedback on what they wanted to see next and how the experience could improve.",
-              "That feedback helped shape the next version and made it feel more like a tool the team was building together.",
+              "More prototypes started showing up in design crit and stakeholder reviews, and designers had an easier way to see what other teams were working on.",
+              "It also became a shared resource that other designers could contribute to rather than a tool owned by one person.",
             ],
           },
         ],
