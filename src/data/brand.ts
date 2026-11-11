@@ -52,24 +52,27 @@ export const brandProjects: BrandProject[] = [
     slug: "super",
     name: "Super.com",
     note: "Travel & fintech · 2026",
-    blurb: "Paid and organic social, and the deck the company presents from.",
+    blurb: "Deck templates, feature icons, and the graphics the brand posts.",
     facts: [
       { label: "Timeline", value: "2025 – 2026" },
-      { label: "Role", value: "Visual designer" },
-      { label: "Team", value: "Brand & growth" },
-      { label: "Scope", value: "Social, templates" },
+      { label: "Role", value: "Brand Designer" },
+      {
+        label: "Scope",
+        value: "Brand design, layout design, visual identity, photography",
+      },
+      {
+        label: "Team",
+        value:
+          "Senior brand designer, Brand manager, Content designer, Growth team, Social team",
+      },
     ],
     /* The illustration leads: it is the only piece in the set that is the
        brand's own drawing rather than a layout around a photograph, and
        it is the one that fills a portrait frame. */
     cover: "city",
     overview:
-      "A travel and savings brand whose work lives almost entirely in a feed, so every piece has to survive being seen small, fast, and next to something louder.",
-    body: [
-      "The paid units are built around one coloured phrase. Everything else is black on the brand's off-white, so at thumbnail size the eye lands on the offer rather than on the layout — and the layout can then be rebuilt every week against a different rate by whoever is shipping that week.",
-      "Organic gets to sound like a person instead of a price. The editorial serif and the illustrated character carry that half of the voice, and the pink pulls back to an edge or an offset rather than a field.",
-      "The presentation template is the same system pointed inward: the brand at full strength on the title slide, then out of the way for everything after it, so a deck built by someone who is not a designer still comes out looking like the company.",
-    ],
+      "As a brand designer at Super.com, I turned our company slide deck into a library of reusable templates. I also helped refresh the landing page for mobile, designed icons for product features, and created graphics for Instagram and YouTube.",
+    body: [],
     assets: [
       {
         slug: "city",
@@ -140,20 +143,19 @@ export const brandProjects: BrandProject[] = [
     slug: "dynamite",
     name: "Dynamite",
     note: "Fashion retail · 2022",
-    blurb: "Site banners, campaign stories and the weekly e-letter.",
+    blurb: "Animated stories, web push, and the email newsletter.",
     facts: [
       { label: "Timeline", value: "2022" },
-      { label: "Role", value: "Graphic designer" },
-      { label: "Team", value: "In-house creative" },
-      { label: "Scope", value: "Web, social, email" },
+      { label: "Role", value: "Graphic Design Intern" },
+      {
+        label: "Scope",
+        value: "Motion design, social media design, graphic design",
+      },
+      { label: "Team", value: "Marketing and social" },
     ],
     overview:
-      "A weekly retail cadence — new arrivals, a campaign, a sale — where the same photography has to work as a site banner, a story and an email in the same week.",
-    body: [
-      "The banners are set in the brand's own light sans, reversed out of the photography and left to the imagery for colour. Typography is the only element that repeats across a season; everything under it changes every drop.",
-      "The stories carry the campaign language at full size and lead with the garment. A story is seen once, at arm's length, for about a second, so the product is the frame rather than a detail inside it.",
-      "The e-letter is the same campaign compressed into a single column that has to hold up in a preview pane. Header, headline, one image, then the shop.",
-    ],
+      "As a graphic design intern at Dynamite, I worked with the marketing and social teams to design animated Instagram Stories, web push notifications, and email newsletters.",
+    body: [],
     assets: [
       {
         slug: "web-banners",
@@ -196,17 +198,16 @@ export const brandProjects: BrandProject[] = [
     blurb: "Incense packaging, from the dieline to the acrylic case.",
     facts: [
       { label: "Timeline", value: "2023" },
-      { label: "Role", value: "Brand & packaging" },
-      { label: "Scope", value: "Identity, structure, print" },
+      {
+        label: "Scope",
+        value:
+          "Brand identity, packaging design, product design, photography",
+      },
       { label: "Made in", value: "Montreal" },
     ],
     overview:
-      "Three scents in one structure, told apart by a single colour that runs down the spine of the box and reappears in the case inside it.",
-    body: [
-      "The face of every box is identical — the mark, the scent name, its three notes under a rule. What changes is the edge: a flood of colour on the spine, so a shelf of them reads as a set from the front and as three distinct things from the side.",
-      "The gradient on the inner panel is the only image in the system. It is printed where the buyer sees it after the purchase rather than before, which is the panel that usually carries nothing at all.",
-      "The case is cut acrylic in the same three colours, in frosted and solid, with the mark scored into the lid. It is the part that stays on a shelf after the sticks are gone, so it is the part that had to be an object rather than a container.",
-    ],
+      "I designed incense packaging for LŌM, a brand inspired by the memories scent can bring back. Each fragrance has its own colour, and the frosted acrylic box doubles as an incense holder. I worked with laser cutting and printing to combine different mediums.",
+    body: [],
     assets: [
       {
         slug: "boxes",
@@ -238,21 +239,20 @@ export const brandProjects: BrandProject[] = [
     slug: "catalogue",
     name: "An Anatomy of Apocalyptic Care",
     note: "Exhibition catalogue · 2023",
-    blurb: "A bilingual catalogue for a group show.",
+    blurb: "Identity and catalogue for a group show at Concordia's FOFA Gallery.",
     facts: [
       { label: "Timeline", value: "2023" },
-      { label: "Role", value: "Design, layout" },
+      { label: "Role", value: "Graphic Designer" },
+      {
+        label: "Scope",
+        value: "Art direction, layout design, visual identity, photography",
+      },
       { label: "Format", value: "88pp, bilingual" },
-      { label: "Scope", value: "Editorial, print" },
     ],
     cover: "divider",
     overview:
-      "Eighty-eight pages holding fifteen designers, two languages and three exhibition spaces, without any of them looking like an appendix to the others.",
-    body: [
-      "The index does the navigating twice: once as a list, set on a strict two-column rule with the sections named in the margin, and once as a picture — every entry's work reproduced at stamp size with its page number beside it, so a reader who is looking for something they saw rather than something they read can find it.",
-      "French and English sit on the same line rather than in separate editions, which is what sets the column width for the whole book.",
-      "The shape that runs under the thumbnails is the only drawn element in the catalogue. It belongs to the identity for the show, and it is there to give a page of loose crops an edge to sit against.",
-    ],
+      "I designed the exhibition brand identity and printed catalogue for Concordia's FOFA Gallery. Paired sci-fi visuals with organic shapes to explore what it means to care for one another in times of crisis.",
+    body: [],
     assets: [
       {
         slug: "divider",
