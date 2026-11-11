@@ -64,10 +64,6 @@ export type InternalTool = {
 export const internalIntro = {
   standfirst:
     "I used AI to build tools for my teams, making it easier to find past tests, share prototypes, and get inspiration from what other designers were building.",
-  body: [
-    "As new AI tools started emerging, I began experimenting with Claude, Claude Code, and coded prototypes to see where they could actually improve my team’s workflow. Whenever I noticed a recurring problem, I looked for a faster way to solve it with AI or code.",
-    "That led me to build a few small internal tools that helped the team find past learnings, share prototypes, and review work more easily.",
-  ],
   tools: ["Claude", "Claude Code", "Vercel", "Figma", "Notion"],
 };
 

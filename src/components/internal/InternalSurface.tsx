@@ -50,11 +50,6 @@ export default function InternalSurface() {
             <p className={styles.standfirst}>{internalIntro.standfirst}</p>
 
             <div className={styles.intro}>
-              {internalIntro.body.map((p) => (
-                <p className={styles.para} key={p.slice(0, 32)}>
-                  {p}
-                </p>
-              ))}
               <dl className={styles.meta}>
                 <div className={styles.metaItem}>
                   <dt className={`${styles.metaLabel} bit`}>Tools</dt>
