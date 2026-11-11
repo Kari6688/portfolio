@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { CommandMenuProvider } from "@/components/cmdk/CommandMenu";
 import DialKitRoot from "@/components/dev/DialKitRoot";
 import { site } from "@/data/site";
+import { shareImage, shareImageSquare } from "@/lib/meta";
 import "./globals.css";
 
 /* The one line both the tab and the share card are set from. */
@@ -32,6 +33,12 @@ export const metadata: Metadata = {
     description were right in the document the whole time; nothing was
     reading them.
   */
+  /*
+    Two cuts of the same card, each where it belongs. This one is the
+    1.91:1, which is the shape Facebook, LinkedIn, Slack and WhatsApp
+    crop toward — give them the square and they take a band out of its
+    middle.
+  */
   openGraph: {
     type: "website",
     url: "/",
@@ -39,20 +46,19 @@ export const metadata: Metadata = {
     title,
     description,
     locale: "en_US",
-    images: [
-      {
-        url: "/og.png",
-        width: 1104,
-        height: 1704,
-        alt: "A sheet of paper with its corner turned back, the blue and green of the page underneath showing through the curl.",
-      },
-    ],
+    images: [shareImage],
   },
+  /*
+    And the square, on the small card: the picture beside the words
+    rather than a banner over them, which is what a portfolio link wants
+    — the title and the line under it get the room, and the wordmark
+    still reads at thumbnail size.
+  */
   twitter: {
-    card: "summary_large_image",
+    card: "summary",
     title,
     description,
-    images: ["/og.png"],
+    images: [shareImageSquare.url],
   },
 };
 

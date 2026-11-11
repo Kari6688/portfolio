@@ -1,12 +1,24 @@
 import type { Metadata } from "next";
 import { site } from "@/data/site";
 
-/** The card every page shares, unless a page replaces it. */
-export const shareImage = {
-  url: "/og.png",
-  width: 1104,
-  height: 1704,
-  alt: "A sheet of paper with its corner turned back, the blue and green of the page underneath showing through the curl.",
+const alt =
+  "karidesign.studio, set in the display face on a sheet of paper with its corner turned back, the blue and green of the page underneath showing through the curl.";
+
+/**
+ * The wide card, at the 1.91:1 every platform crops toward.
+ *
+ * Facebook, LinkedIn, Slack and WhatsApp all lay a link preview out
+ * against that box, so a square given to them loses a band off the top
+ * and the bottom.
+ */
+export const shareImage = { url: "/og.png", width: 1200, height: 630, alt };
+
+/** The same card square, for the small preview the `summary` card draws. */
+export const shareImageSquare = {
+  url: "/og-square.png",
+  width: 1200,
+  height: 1200,
+  alt,
 };
 
 /**
@@ -30,10 +42,10 @@ export function share(title: string, description: string): Metadata {
       description,
     },
     twitter: {
-      card: "summary_large_image",
+      card: "summary",
       title: `${title} — ${site.name}`,
       description,
-      images: [shareImage.url],
+      images: [shareImageSquare.url],
     },
   };
 }
