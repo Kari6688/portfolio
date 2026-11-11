@@ -18,7 +18,7 @@ import type { CaseStudy } from "./types";
 export const claims: CaseStudy = {
   slug: "claims",
   client: "Super.com",
-  title: "Claims — Turning complex logic into a simple claims experience",
+  title: "Turning complex logic into a simple claims experience",
   intro: {
     heading: "Super.com, all in one savings app",
     body: [
@@ -30,7 +30,7 @@ export const claims: CaseStudy = {
     { label: "Role", lines: ["Product Designer"] },
     { label: "Timeline", lines: ["2025–2026"] },
     { label: "Team", lines: ["1 PM", "3 Engineers", "1 Ops lead"] },
-    { label: "Scope", lines: ["Claims", "Eligibility logic"] },
+    { label: "Scope", lines: ["Eligibility logic", "Claim flow"] },
     {
       label: "Skills",
       lines: ["Product design", "Flow & logic design", "Content design"],

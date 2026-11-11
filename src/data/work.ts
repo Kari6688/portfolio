@@ -27,8 +27,8 @@ export type WorkCard = {
    */
   ground?: string;
   /**
-   * Held back until hover: what the work was, and what it did. The card at
-   * rest is the artwork and its title — this is the second look.
+   * Held back until hover: the project's title. The card at rest is the
+   * artwork; this is what it is called, printed on the second look.
    */
   tags?: string[];
   blurb?: string;
@@ -69,7 +69,7 @@ export type WorkCard = {
 export const work: WorkCard[] = [
   {
     slug: "rebates",
-    title: "Rebates — Designing trust into a high-converting acquisition flow",
+    title: "Designing trust into a high-converting acquisition flow",
     caption: "Building 0→1 in ambiguity",
     metric: "+27%",
     year: "2025",
@@ -82,11 +82,11 @@ export const work: WorkCard[] = [
       alt: "The Rebates signup, with each step of the welcome offer called out beside it",
     },
     tags: ["0→1", "Acquisition", "Activation"],
-    blurb: "Improving acquisition product at Super.com",
+    blurb: "Designing trust into a high-converting acquisition flow",
   },
   {
     slug: "claims",
-    title: "Claims — Turning complex logic into a simple claims experience",
+    title: "Turning complex logic into a simple claims experience",
     caption: "The claim form",
     metric: "~50%",
     year: "2026",
@@ -99,11 +99,11 @@ export const work: WorkCard[] = [
       alt: "The first step of the claim form, asking the reason for the claim",
     },
     tags: ["Claims", "Eligibility logic"],
-    blurb: "Claim form for protection product at Super.com",
+    blurb: "Turning complex logic into a simple claims experience",
   },
   {
     slug: "protection",
-    title: "Protection — From one feature to a scalable protection suite",
+    title: "From one feature to a scalable protection suite",
     caption: "Protection, 0→1 to scale",
     metric: "+27.8%",
     year: "2026",
@@ -116,7 +116,7 @@ export const work: WorkCard[] = [
       alt: "The Shipment Protection page, with lost, stolen and damaged shown as covered beside it",
     },
     tags: ["0→1", "Claims", "Protection Hub"],
-    blurb: "Protection product at Super.com",
+    blurb: "From one feature to a scalable protection suite",
   },
 ];
 

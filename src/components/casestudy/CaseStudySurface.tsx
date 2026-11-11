@@ -29,7 +29,7 @@ export default function CaseStudySurface({
   const [overview, ...rest] = study.sections;
 
   return (
-    <article className={styles.page}>
+    <article className={styles.page} data-study={study.slug}>
       <ReadingProgress />
       <TopBar />
 

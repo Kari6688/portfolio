@@ -4,7 +4,7 @@ import type { CaseStudy } from "./types";
 export const protection: CaseStudy = {
   slug: "protection",
   client: "Super.com",
-  title: "Protection — From one feature to a scalable protection suite",
+  title: "From one feature to a scalable protection suite",
   /* The standfirst used to carry this under the title. It says more as
      a paragraph with the client named above it, which is how the other
      studies open. */
@@ -22,7 +22,7 @@ export const protection: CaseStudy = {
     { label: "Role", lines: ["Product Designer"] },
     { label: "Timeline", lines: ["2025–2026"] },
     { label: "Team", lines: ["1 PM", "4 Engineers", "1 Data scientist"] },
-    { label: "Scope", lines: ["0→1 product", "Claims", "Protection Hub"] },
+    { label: "Scope", lines: ["0→1 product", "Protection Hub"] },
     /* One per line, as every other chip in these studies is. Set as the
        single sentence the Notion page keeps it in, the chip wrapped mid
        phrase and read as a paragraph that had been squeezed into a box. */
