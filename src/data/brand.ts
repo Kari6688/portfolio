@@ -24,6 +24,12 @@ export type BrandProject = {
   blurb: string;
   /** Printed as label/value pairs in the order given. */
   facts: { label: string; value: string }[];
+  /**
+   * Which asset leads the project on the index, by slug. The first one
+   * unless this says otherwise — a set's best cover is not always the
+   * piece that happens to be written first.
+   */
+  cover?: string;
   /** The lead line under "Overview", set large. */
   overview: string;
   /** Everything after the lead. */
@@ -228,9 +234,15 @@ export const brandProjects: BrandProject[] = [
   },
 ];
 
-/** Every asset in run order, each carrying the project it belongs to. */
-export const brandRun = brandProjects.flatMap((project, p) =>
-  project.assets.map((asset, a) => ({ ...asset, project, p, a })),
-);
+/** The asset that leads a project on the index. */
+export function coverOf(project: BrandProject): BrandAsset {
+  return (
+    project.assets.find((a) => a.slug === project.cover) ?? project.assets[0]
+  );
+}
 
-export type BrandRunItem = (typeof brandRun)[number];
+/** Everything but the cover, in the order it was written. */
+export function restOf(project: BrandProject): BrandAsset[] {
+  const cover = coverOf(project);
+  return project.assets.filter((a) => a !== cover);
+}

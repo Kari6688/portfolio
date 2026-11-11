@@ -38,356 +38,184 @@
 
 
 
-/* ------------------------------------------------------------- the run */
-.runWrap {
-  /*
-    How far in from the window the run begins. Zero until the layout
-    puts a menu beside it; see the note on the run below for the
-    arithmetic. It lives here because two things read it — the run's own
-    edge and the wash that softens it — and a pair of numbers that have
-    to be the same is a pair that will stop being the same.
-  */
-  --run-inset: 0px;
+/* ------------------------------------------------------------ the index */
+/*
+  One cover per project, four across one screen.
 
+  The run this replaces was every asset end to end, for ever. It was the
+  most distinctive thing on the site and the least legible: nothing was
+  named, there was no sign it moved sideways, and two thirds of it was
+  slots for exports that have not landed. Four covers is the same shape
+  the homepage and the about page already are, and it is honest about how
+  much work there is.
+*/
+.galleryWrap {
   position: relative;
   flex: 1 1 auto;
   min-height: 0;
   display: flex;
-  /*
-    Clears the floating head. The head is the identity alone now, so this
-    is the depth of that block and not of a nav column under it — the run
-    used to start a third of the way down the page to miss a menu that is
-    no longer there.
-  */
-  padding-top: clamp(6.25rem, 16vh, 11rem);
+  /* Clears the floating head, which is the identity block alone. */
+  padding: clamp(6.25rem, 16vh, 11rem) var(--gutter) clamp(2rem, 6vh, 4rem);
 }
 
-/*
-  One height for the whole run, with every width coming from the artwork's
-  own ratio — a 9:16 story and a 16:9 slide then sit on the same baseline
-  at their true proportions instead of being cropped to a common box.
+.gallery {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(0.875rem, 1.6vw, 1.5rem);
+  align-content: center;
+  min-height: 0;
+}
 
-  The cap is high on purpose. The run has to overflow for there to be
-  anything to scroll, and on a tall display a height capped at laptop size
-  would let eleven pieces fit across the window with travel of zero.
-*/
-.run {
-  --run-h: clamp(11rem, 52vh, 46rem);
-
+.cover {
   display: flex;
-  align-items: flex-end;
-  /* safe: when the run does fit, it centres; when it overflows, this falls
-     back to start rather than clipping the first piece out of reach. */
-  justify-content: safe center;
-  gap: clamp(1rem, 2.2vw, 2.25rem);
-  width: 100%;
-  padding: 0 var(--gutter) clamp(3.25rem, 9vh, 6rem);
-  overflow-x: auto;
-  overflow-y: hidden;
-  overscroll-behavior-x: contain;
-  scrollbar-width: none;
-  cursor: grab;
-}
-
-.run::-webkit-scrollbar {
-  display: none;
-}
-
-/*
-  The run begins where the identity's column ends.
-
-  It used to run the full width and pass behind the identity, with the
-  left wash softening whatever happened to be under the menu at the
-  time. What you got depended on where the loop had got to: sometimes a
-  gap, sometimes a picture flattened to a pale rectangle standing behind
-  the words. The column is the page's own margin and the run keeps out
-  of it now, so the menu is always read on paper and the artwork is
-  always read sharp.
-
-  It is a margin and not padding: padding on a scroller belongs to the
-  scrolled content and travels away with it, where a margin takes the
-  width off the scrollport itself, so nothing can reach that side at any
-  position in the run.
-
-  The distance is the column's own arithmetic — the page is centred
-  inside --shell-max, so the margin starts at half of whatever is left
-  over plus the gutter, and then the 15.5rem the identity is set to with
-  a gap after it.
-
-  Only above 1081. Below that the menu is not drawn and the head sits
-  over the run rather than beside it, so there is no column to clear.
-*/
-@media (min-width: 1081px) {
-  .runWrap {
-    --run-inset: calc(
-      max(0px, (100vw - var(--shell-max)) / 2) + var(--gutter) + 17rem
-    );
-  }
-
-  .run {
-    margin-left: var(--run-inset);
-    padding-left: 0;
-  }
-}
-
-.runDragging {
-  cursor: grabbing;
-}
-
-.piece {
-  position: relative;
-  flex: none;
-  height: var(--run-h);
-  /* The width is the height through the artwork's ratio. */
-  width: calc(var(--run-h) * var(--ratio));
-  margin: 0;
-  animation: pieceIn 820ms var(--ease-out) both;
+  flex-direction: column;
+  min-width: 0;
+  animation: coverIn 620ms var(--ease-out) both;
   animation-delay: var(--d, 0ms);
 }
 
-/* Arrived from a page turn — the sheet resolves as one piece, so the per
-   element reveal is off rather than rushed. Scoped to the run so the
-   panel's own entrance still runs. */
-[data-arrived] .piece {
-  animation: none;
-}
-
-@keyframes pieceIn {
+@keyframes coverIn {
   from {
     opacity: 0;
-    transform: translate3d(0, 1.75rem, 0);
-  }
-  to {
-    opacity: 1;
+    transform: translateY(14px);
   }
 }
 
-.pieceBtn {
+.coverBtn {
   display: block;
   width: 100%;
-  height: 100%;
   padding: 0;
   border: 0;
   background: none;
   cursor: pointer;
 }
 
-.pieceArt {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  border-radius: var(--radius-img);
-  transition:
-    transform 520ms var(--ease-out),
-    box-shadow 520ms var(--ease-out);
-}
+/*
+  Portrait, and the art contained rather than cropped.
 
-.pieceBtn:hover .pieceArt,
-.pieceBtn:focus-visible .pieceArt {
-  transform: translateY(-0.5rem);
-  box-shadow: 0 1.5rem 3rem -1.375rem rgba(20, 18, 40, 0.28);
-}
-
-.run:focus-visible,
-.pieceBtn:focus-visible {
-  outline: none;
-}
-
-/* The export has not landed. The slot keeps the proportions so the run's
-   shape is the real one, and says what belongs in it. */
-.pieceSlot {
+  A project leads with whatever its strongest piece is, and across four
+  projects that is a 16:9 slide, a 1:1 ad and a 9:16 story. Cropping them
+  to a common box takes the headline off one and the product off another,
+  so the frame is a fixed shape and the artwork sits whole inside it on
+  the ground the covers share — which is what the case study heroes do.
+*/
+.coverFrame {
+  position: relative;
   display: grid;
   place-items: center;
-  padding: 1rem;
-  text-align: center;
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
+  border: 1px solid var(--chip-line);
+  border-radius: var(--radius-img);
+  background: var(--ph);
 }
 
-.pieceSlotLabel {
+.coverArt {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  transition: transform 700ms var(--ease-out);
+}
+
+.coverBtn:hover .coverArt,
+.coverBtn:focus-visible .coverArt {
+  transform: scale(1.015);
+}
+
+.coverBtn:focus-visible .coverFrame {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+
+.coverSlot {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+}
+
+.coverSlotLabel {
+  font-size: 0.6875rem;
   color: var(--muted);
 }
 
-.pieceMeta {
+/* How much is behind the cover, said on the cover. */
+.coverCount {
   position: absolute;
-  left: 0;
-  right: 0;
-  top: calc(100% + 0.625rem);
-  display: flex;
-  justify-content: space-between;
-  gap: 0.75rem;
-  margin: 0;
+  top: 0.625rem;
+  left: 0.625rem;
+  z-index: 2;
+  font-size: 0.625rem;
   color: var(--muted);
+}
+
+/*
+  The blurb, on hover, laid over the foot of the art.
+
+  Inverted, as the homepage chips are: every cover is a pale composition
+  on a pale ground, so a light card on it would be a grey panel on a grey
+  panel and only the letters would be working.
+*/
+.coverHover {
+  position: absolute;
+  right: 0.625rem;
+  bottom: 0.625rem;
+  left: 0.625rem;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.75rem 0.8125rem 0.8125rem;
+  border-radius: 6px;
+  background: var(--ink);
+  color: var(--paper);
   opacity: 0;
-  transform: translateY(-0.25rem);
+  transform: translateY(8px);
   transition:
     opacity 300ms var(--ease-out),
-    transform 300ms var(--ease-out);
-  pointer-events: none;
+    transform 420ms var(--ease-out);
 }
 
-.piece:hover .pieceMeta,
-.pieceBtn:focus-visible ~ .pieceMeta {
+.coverBtn:hover .coverHover,
+.coverBtn:focus-visible .coverHover {
   opacity: 1;
   transform: none;
 }
 
-/*
-  Blur at both ends, so the run reads as continuing past the window rather
-  than stopping at it.
-
-  Three layers a side rather than one. A single masked backdrop-filter
-  blurs everything under it by the same amount and then fades that result
-  out, which has an edge to it — you can see where the blurred band stops.
-  Stacking a heavy layer nearest the edge over a lighter one that reaches
-  much further in makes the two sum where they overlap, so the strength
-  falls off across the width instead of switching off at the end of it.
-  The wash goes on top of both, unfiltered, so the colour is not itself
-  being blurred by the layer above it.
-
-  Both ends are always on. The run loops, so there is no end to reach and
-  no moment when one of them would be fog over nothing.
-*/
-.fade {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  width: clamp(4.5rem, 14vw, 17rem);
-  z-index: 2;
-  pointer-events: none;
-  /* The far-reaching, light layer. */
-  backdrop-filter: blur(7px);
-  -webkit-backdrop-filter: blur(7px);
+.coverHoverBody {
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  text-wrap: pretty;
 }
 
-/* The heavy layer, held near the edge. It compounds with the one above. */
-.fade::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  backdrop-filter: blur(26px);
-  -webkit-backdrop-filter: blur(26px);
+.coverHoverGo {
+  font-size: 0.625rem;
+  opacity: 0.72;
 }
 
-/* The wash, on top and unfiltered. */
-.fade::after {
-  content: "";
-  position: absolute;
-  inset: 0;
+/* Name and kind on one line under the frame, as the index proper. */
+.coverMeta {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-top: 0.75rem;
 }
 
-/*
-  Every falloff below runs edge-to-centre in several stops rather than two.
-  A two-stop ramp is linear in alpha, which the eye reads as a band with a
-  soft edge; the extra stops put most of the change in the first third and
-  leave a long, almost invisible tail.
-*/
-/*
-  The wash sits on the run's edge, not the window's.
-
-  At the window's edge it was washing the margin the menu stands in,
-  which is why it had to be argued about twice. The run starts past
-  that margin now, so this starts there too — it softens the pictures
-  going out of the run, which is all it was ever for, and the menu
-  beside it is left on paper. `--run-inset` is zero below 1081, where
-  the run is full width and this is back on the window's edge.
-*/
-.fadeLeft {
-  left: var(--run-inset);
-  mask-image: linear-gradient(
-    to right,
-    #000 0%,
-    rgba(0, 0, 0, 0.86) 26%,
-    rgba(0, 0, 0, 0.55) 48%,
-    rgba(0, 0, 0, 0.24) 72%,
-    transparent 100%
-  );
-  -webkit-mask-image: linear-gradient(
-    to right,
-    #000 0%,
-    rgba(0, 0, 0, 0.86) 26%,
-    rgba(0, 0, 0, 0.55) 48%,
-    rgba(0, 0, 0, 0.24) 72%,
-    transparent 100%
-  );
+.coverName {
+  font-size: 1rem;
+  font-weight: 500;
+  letter-spacing: -0.008em;
 }
 
-.fadeLeft::before {
-  mask-image: linear-gradient(
-    to right,
-    #000 0%,
-    rgba(0, 0, 0, 0.6) 22%,
-    rgba(0, 0, 0, 0.2) 42%,
-    transparent 62%
-  );
-  -webkit-mask-image: linear-gradient(
-    to right,
-    #000 0%,
-    rgba(0, 0, 0, 0.6) 22%,
-    rgba(0, 0, 0, 0.2) 42%,
-    transparent 62%
-  );
+.coverNote {
+  flex: none;
+  font-size: 0.75rem;
+  color: var(--muted);
+  text-align: right;
 }
 
-.fadeLeft::after {
-  background: linear-gradient(
-    to right,
-    var(--paper) 0%,
-    rgba(255, 255, 255, 0.82) 22%,
-    rgba(255, 255, 255, 0.42) 46%,
-    rgba(255, 255, 255, 0.14) 70%,
-    rgba(255, 255, 255, 0) 100%
-  );
-}
-
-.fadeRight {
-  right: 0;
-  mask-image: linear-gradient(
-    to left,
-    #000 0%,
-    rgba(0, 0, 0, 0.86) 26%,
-    rgba(0, 0, 0, 0.55) 48%,
-    rgba(0, 0, 0, 0.24) 72%,
-    transparent 100%
-  );
-  -webkit-mask-image: linear-gradient(
-    to left,
-    #000 0%,
-    rgba(0, 0, 0, 0.86) 26%,
-    rgba(0, 0, 0, 0.55) 48%,
-    rgba(0, 0, 0, 0.24) 72%,
-    transparent 100%
-  );
-}
-
-.fadeRight::before {
-  mask-image: linear-gradient(
-    to left,
-    #000 0%,
-    rgba(0, 0, 0, 0.6) 22%,
-    rgba(0, 0, 0, 0.2) 42%,
-    transparent 62%
-  );
-  -webkit-mask-image: linear-gradient(
-    to left,
-    #000 0%,
-    rgba(0, 0, 0, 0.6) 22%,
-    rgba(0, 0, 0, 0.2) 42%,
-    transparent 62%
-  );
-}
-
-.fadeRight::after {
-  background: linear-gradient(
-    to left,
-    var(--paper) 0%,
-    rgba(255, 255, 255, 0.82) 22%,
-    rgba(255, 255, 255, 0.42) 46%,
-    rgba(255, 255, 255, 0.14) 70%,
-    rgba(255, 255, 255, 0) 100%
-  );
-}
-
-/* ------------------------------------------------------- opened piece */
 .scrim {
   position: fixed;
   inset: 0;
@@ -516,6 +344,13 @@
   letter-spacing: -0.015em;
 }
 
+/* What kind of work and when, under the name. */
+.panelNote {
+  margin-top: 0.4375rem;
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+
 .panelBlurb {
   margin-top: 1rem;
   max-width: 34ch;
@@ -642,14 +477,24 @@
   min-width: 0;
 }
 
+/*
+  Contained, not cropped — as the covers on the index are.
+
+  These were cover-cropped into a 4:3 tile, which took the headline off
+  the story and both ends off the slide: a set that is a 1:1, a 4:5, a
+  9:16 and a 16:9 has no common box to be cut to. The tile is one shape
+  so the row stays a row, and each piece sits whole on the ground inside
+  it.
+*/
 .moreArt {
   display: block;
   width: 100%;
   height: auto;
-  aspect-ratio: var(--ratio, 4 / 3);
-  object-fit: cover;
-  border-radius: 0.5rem;
-  background: var(--chip-menu);
+  aspect-ratio: 4 / 3;
+  object-fit: contain;
+  border: 1px solid var(--chip-line);
+  border-radius: var(--radius-img);
+  background: var(--ph);
 }
 
 .moreMeta {
@@ -716,8 +561,12 @@
   and not fine for six words of type over a moving picture.
 */
 @media (min-width: 1081px) {
-  .run {
-    padding-left: calc(var(--gutter) + 13rem);
+  /* The menu stands open down the left margin, so the index starts after
+     it rather than passing under it. */
+  .galleryWrap {
+    padding-left: calc(
+      max(0px, (100vw - var(--shell-max)) / 2) + var(--gutter) + 17rem
+    );
   }
 }
 
@@ -738,6 +587,46 @@
   }
 }
 
+/* Two across below the desktop layout, and the page gives up being one
+   screen — four portrait frames side by side on a tablet are stamps. */
+@media (max-width: 1080px) {
+  .page {
+    height: auto;
+    min-height: 100svh;
+    overflow: visible;
+  }
+
+  /*
+    The head rejoins the flow. It floats over the index on a desktop
+    because the index is inset past the menu's column and there is room
+    beside it; here the index is the full width, so a floating head lands
+    on the first cover — the identity's three lines were printed over the
+    Super.com ad.
+  */
+  .head {
+    position: static;
+    pointer-events: auto;
+  }
+
+  .gallery {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(1.25rem, 3vw, 2rem);
+    align-content: start;
+  }
+
+  .galleryWrap {
+    padding-top: clamp(2rem, 5vh, 3rem);
+    padding-bottom: clamp(2.5rem, 7vh, 4.5rem);
+  }
+
+  /* And the bar stops riding the window. Pinned, it sat across whichever
+     pair of covers the scroll happened to stop on. */
+  .footer {
+    position: static;
+    padding-top: clamp(1.5rem, 4vh, 2.5rem);
+  }
+}
+
 @media (max-width: 720px) {
   .head {
     flex-direction: column;
@@ -745,16 +634,21 @@
     padding: 1.5rem 1.25rem 0;
   }
 
-  /* The head is the identity alone, so the run clears about its height
+  /* The head is the identity alone, so the index clears about its height
      rather than a third of the screen. */
-  .runWrap {
-    padding-top: clamp(7.5rem, 22vh, 11rem);
+  .galleryWrap {
+    padding: clamp(7.5rem, 22vh, 11rem) 1.25rem clamp(2rem, 6vh, 3rem);
   }
 
-  /* The head is the identity alone now, so the run can take more of the
-     screen than it did when it had to start below a nav column. */
-  .run {
-    --run-h: clamp(10rem, 42vh, 22rem);
+  .gallery {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2rem;
+  }
+
+  /* No pointer to hover with; the caption under the frame already names
+     it, and the blurb is the first thing in the panel. */
+  .coverHover {
+    display: none;
   }
 
   .panel {
@@ -771,18 +665,17 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .piece,
+  .cover,
   .scrim,
   .panel {
     animation: none;
   }
 
   .panel,
-  .pieceArt,
+  .coverArt,
+  .coverHover,
   .iconBtn,
-  .stepBtn,
-  .fade,
-  .pieceMeta {
+  .stepBtn {
     transition: none;
   }
 }
