@@ -526,7 +526,10 @@
 .metaLabel {
   font-size: 1rem;
   line-height: 1.2;
-  font-weight: 700;
+  /* Medium, not bold: the label only has to sit a step above the chip
+     under it, and Montreal's Bold at 16px over a 15px chip read as two
+     different sizes rather than two weights. */
+  font-weight: 500;
   color: var(--ink);
 }
 
