@@ -59,6 +59,10 @@ export const brandProjects: BrandProject[] = [
       { label: "Team", value: "Brand & growth" },
       { label: "Scope", value: "Social, templates" },
     ],
+    /* The illustration leads: it is the only piece in the set that is the
+       brand's own drawing rather than a layout around a photograph, and
+       it is the one that fills a portrait frame. */
+    cover: "city",
     overview:
       "A travel and savings brand whose work lives almost entirely in a feed, so every piece has to survive being seen small, fast, and next to something louder.",
     body: [
@@ -67,6 +71,15 @@ export const brandProjects: BrandProject[] = [
       "The presentation template is the same system pointed inward: the brand at full strength on the title slide, then out of the way for everything after it, so a deck built by someone who is not a designer still comes out looking like the company.",
     ],
     assets: [
+      {
+        slug: "city",
+        src: "/img/brand/super-illustration.webp",
+        w: 502,
+        h: 674,
+        alt:
+          "An illustration of two women walking a city street in conversation, with the Super.com character leaning out of a pink circle above them.",
+        caption: "Brand illustration",
+      },
       {
         slug: "hotel-deals",
         src: "/img/brand/hotel-deals.webp",
@@ -102,6 +115,24 @@ export const brandProjects: BrandProject[] = [
         alt:
           "A Super.com title slide: white wordmark and a two-line title on a full-bleed pink field.",
         caption: "Presentation template — 16:9",
+      },
+      {
+        slug: "deck-content",
+        src: "/img/brand/deck-content.webp",
+        w: 1600,
+        h: 902,
+        alt:
+          "A Super.com content slide: a 20pt bold title over four subtitled paragraphs set in two columns.",
+        caption: "Presentation template — content slide",
+      },
+      {
+        slug: "icons",
+        src: "/img/brand/super-icons.webp",
+        w: 1800,
+        h: 466,
+        alt:
+          "Five Super.com product icons on a pale card: a boarding pass, a hand with a coin, a party popper with a coin, a protected parcel, and a pin with a dollar sign.",
+        caption: "Product icon set",
       },
     ],
   },
@@ -205,8 +236,8 @@ export const brandProjects: BrandProject[] = [
   },
   {
     slug: "catalogue",
-    name: "Exhibition catalogue",
-    note: "Print · 2023",
+    name: "An Anatomy of Apocalyptic Care",
+    note: "Exhibition catalogue · 2023",
     blurb: "A bilingual catalogue for a group show.",
     facts: [
       { label: "Timeline", value: "2023" },
@@ -214,6 +245,7 @@ export const brandProjects: BrandProject[] = [
       { label: "Format", value: "88pp, bilingual" },
       { label: "Scope", value: "Editorial, print" },
     ],
+    cover: "divider",
     overview:
       "Eighty-eight pages holding fifteen designers, two languages and three exhibition spaces, without any of them looking like an appendix to the others.",
     body: [
@@ -222,6 +254,33 @@ export const brandProjects: BrandProject[] = [
       "The shape that runs under the thumbnails is the only drawn element in the catalogue. It belongs to the identity for the show, and it is there to give a page of loose crops an edge to sit against.",
     ],
     assets: [
+      {
+        slug: "divider",
+        src: "/img/brand/cat-divider.webp",
+        w: 1700,
+        h: 1134,
+        alt:
+          "The Main Space divider spread, open: the section name set sideways out of a blue-green field, and the designers in it listed down a dusk gradient.",
+        caption: "Main Space — section divider",
+      },
+      {
+        slug: "essay",
+        src: "/img/brand/cat-essay.webp",
+        w: 1700,
+        h: 1134,
+        alt:
+          "An essay spread, open: \u201cPrecarious \u2014 a meditation on materiality\u201d over a lilac panel on the left, with the text set in two columns across both pages.",
+        caption: "Essay spread",
+      },
+      {
+        slug: "work",
+        src: "/img/brand/cat-work.webp",
+        w: 1700,
+        h: 1134,
+        alt:
+          "A work spread, open: four small sculptures on folded paper stands on the left, and one of them reproduced large on the right.",
+        caption: "Work spread",
+      },
       {
         slug: "index",
         src: null,
