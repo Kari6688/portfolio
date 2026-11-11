@@ -65,6 +65,19 @@ export const internalIntro = {
   standfirst:
     "I used AI to build tools for my teams, making it easier to find past tests, share prototypes, and get inspiration from what other designers were building.",
   tools: ["Claude", "Claude Code", "Vercel", "Figma", "Notion"],
+  /*
+    The same five again, as their own marks. Each one is set on a shared
+    56px canvas so the row needs a single height rather than a number per
+    logo, and the widths below are that canvas's — the aspect the browser
+    reserves before the file lands.
+  */
+  toolMarks: [
+    { name: "Claude", src: "/img/internal/logos/claude.png", w: 186 },
+    { name: "Claude Code", src: "/img/internal/logos/claude-code.png", w: 299 },
+    { name: "Vercel", src: "/img/internal/logos/vercel.png", w: 190 },
+    { name: "Figma", src: "/img/internal/logos/figma.png", w: 143 },
+    { name: "Notion", src: "/img/internal/logos/notion.png", w: 153 },
+  ],
 };
 
 /** And what it says after the last one. */

@@ -58,6 +58,22 @@ export default function InternalSurface() {
                   </dd>
                 </div>
               </dl>
+
+              {/* The same five as marks, under the line that names them.
+                  Decorative: the names are already read out above. */}
+              <ul className={styles.marks} aria-hidden="true">
+                {internalIntro.toolMarks.map((mark) => (
+                  <li key={mark.name}>
+                    <img
+                      className={styles.toolMark}
+                      src={mark.src}
+                      alt=""
+                      width={mark.w}
+                      height={56}
+                    />
+                  </li>
+                ))}
+              </ul>
             </div>
           </header>
 
