@@ -4,8 +4,8 @@ import { site } from "@/data/site";
 /** The card every page shares, unless a page replaces it. */
 export const shareImage = {
   url: "/og.png",
-  width: 1104,
-  height: 1704,
+  width: 1200,
+  height: 1200,
   alt: "A sheet of paper with its corner turned back, the blue and green of the page underneath showing through the curl.",
 };
 
@@ -30,7 +30,7 @@ export function share(title: string, description: string): Metadata {
       description,
     },
     twitter: {
-      card: "summary_large_image",
+      card: "summary",
       title: `${title} — ${site.name}`,
       description,
       images: [shareImage.url],

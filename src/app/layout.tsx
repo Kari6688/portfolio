@@ -42,14 +42,21 @@ export const metadata: Metadata = {
     images: [
       {
         url: "/og.png",
-        width: 1104,
-        height: 1704,
+        width: 1200,
+        height: 1200,
         alt: "A sheet of paper with its corner turned back, the blue and green of the page underneath showing through the curl.",
       },
     ],
   },
+  /*
+    `summary` rather than `summary_large_image`: the small card, with the
+    picture beside the words instead of a banner over them. A banner wants
+    1.91:1 and the artwork is a page — set in one it is either letterboxed
+    or cropped through the middle of the curl. Square, it is never cut,
+    and the title and the line under it get the room instead.
+  */
   twitter: {
-    card: "summary_large_image",
+    card: "summary",
     title,
     description,
     images: ["/og.png"],
