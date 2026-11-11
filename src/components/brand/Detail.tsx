@@ -19,32 +19,6 @@ const Close = () => (
   </svg>
 );
 
-const Expand = () => (
-  <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true">
-    <path
-      d="M9.5 2.5H13.5V6.5M6.5 13.5H2.5V9.5M13.5 2.5l-4.5 4.5M2.5 13.5L7 9"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.4"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    />
-  </svg>
-);
-
-const Collapse = () => (
-  <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true">
-    <path
-      d="M13 3.5H9.5V7M3 12.5h3.5V9M9.5 7L13.5 3M6.5 9L2.5 13"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.4"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    />
-  </svg>
-);
-
 const Arrow = ({ back = false }: { back?: boolean }) => (
   <svg
     viewBox="0 0 16 16"
@@ -92,7 +66,6 @@ export default function Detail({
 }) {
   const project = brandProjects[index];
   const cover = coverOf(project);
-  const [wide, setWide] = useState(false);
   /*
     Portalled to the body, and the portal is the point rather than tidiness.
     The page sits inside the peel's sheet, which is transformed and so opens
@@ -150,7 +123,6 @@ export default function Detail({
       <div
         ref={panelRef}
         className={styles.panel}
-        data-wide={wide ? "true" : "false"}
         role="dialog"
         aria-modal="true"
         aria-labelledby="brand-detail-title"
@@ -171,15 +143,10 @@ export default function Detail({
             {String(brandProjects.length).padStart(2, "0")}
           </p>
 
-          <button
-            type="button"
-            className={styles.iconBtn}
-            onClick={() => setWide((w) => !w)}
-            aria-label={wide ? "Shrink" : "Fill the window"}
-            aria-pressed={wide}
-          >
-            {wide ? <Collapse /> : <Expand />}
-          </button>
+          {/* The close button's width again, so the count sits on the
+              panel's centre line rather than drifting left of it now that
+              nothing balances it on the right. */}
+          <span className={styles.barSpacer} aria-hidden="true" />
         </div>
 
         <div className={styles.panelScroll} ref={scrollRef}>
@@ -190,12 +157,7 @@ export default function Detail({
               </h2>
               {/* What kind of work and when, which the index shows under
                   the cover and the panel used to drop. */}
-              <p className={styles.panelNote}>
-                {project.note}
-                <span aria-hidden="true"> · </span>
-                {project.assets.length}{" "}
-                {project.assets.length === 1 ? "piece" : "pieces"}
-              </p>
+              <p className={styles.panelNote}>{project.note}</p>
               <p className={styles.panelBlurb}>{project.blurb}</p>
 
               <dl className={styles.facts}>
@@ -228,9 +190,6 @@ export default function Detail({
                   </span>
                 </span>
               )}
-              <figcaption className={`${styles.panelArtMeta} bit`}>
-                {cover.caption}
-              </figcaption>
             </figure>
           </div>
 
@@ -246,9 +205,9 @@ export default function Detail({
 
           {rest.length ? (
             <div className={styles.panelMore}>
-              <p className={`${styles.panelKicker} bit`}>
-                The rest of the set
-              </p>
+              {/* No kicker. The pieces carry their own captions and the
+                  cover is directly above them, so a label saying they are
+                  the rest of the set was naming what the layout says. */}
               <div className={styles.moreGrid}>
                 {rest.map((asset) => (
                   <figure className={styles.more} key={asset.slug}>
@@ -274,9 +233,6 @@ export default function Detail({
                         </span>
                       </span>
                     )}
-                    <figcaption className={`${styles.moreMeta} bit`}>
-                      {asset.caption}
-                    </figcaption>
                   </figure>
                 ))}
               </div>

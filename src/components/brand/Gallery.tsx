@@ -45,10 +45,6 @@ export default function Gallery() {
                 }`}
               >
                 <span className={styles.coverFrame}>
-                  <span className={`${styles.coverCount} bit`} aria-hidden="true">
-                    {n} {n === 1 ? "piece" : "pieces"}
-                  </span>
-
                   {cover.src ? (
                     /* eslint-disable-next-line @next/next/no-img-element */
                     <img

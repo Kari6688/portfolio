@@ -140,16 +140,6 @@
   color: var(--muted);
 }
 
-/* How much is behind the cover, said on the cover. */
-.coverCount {
-  position: absolute;
-  top: 0.625rem;
-  left: 0.625rem;
-  z-index: 2;
-  font-size: 0.625rem;
-  color: var(--muted);
-}
-
 /*
   The blurb, on hover, laid over the foot of the art.
 
@@ -251,14 +241,6 @@
   box-shadow: 0 2.5rem 5.625rem -2.5rem rgba(20, 18, 40, 0.42);
   overflow: hidden;
   animation: panelIn 420ms var(--ease-out) both;
-  transition:
-    width 420ms var(--ease-out),
-    height 420ms var(--ease-out);
-}
-
-.panel[data-wide="true"] {
-  width: 100%;
-  height: 100%;
 }
 
 .panel:focus-visible {
@@ -280,6 +262,14 @@
   gap: 1rem;
   padding: 0.875rem 1rem;
   border-bottom: 1px solid var(--chip-line);
+}
+
+/* Stands where the fill-the-window button stood, so the count keeps the
+   centre line. */
+.barSpacer {
+  flex: none;
+  width: 2.125rem;
+  height: 2.125rem;
 }
 
 .panelCount {
@@ -417,17 +407,13 @@
 }
 
 /* A slot has no intrinsic size to give it one. */
+.moreArt.pieceSlot,
 .panelArt.pieceSlot {
+  display: grid;
   width: 100%;
   aspect-ratio: var(--ratio, 4 / 3);
   height: auto;
   max-height: none;
-}
-
-.panelArtMeta {
-  align-self: flex-start;
-  margin-top: 0.625rem;
-  color: var(--muted);
 }
 
 .panelBody {
@@ -478,28 +464,24 @@
 }
 
 /*
-  Contained, not cropped — as the covers on the index are.
+  Filled, not fitted.
 
-  These were cover-cropped into a 4:3 tile, which took the headline off
-  the story and both ends off the slide: a set that is a 1:1, a 4:5, a
-  9:16 and a 16:9 has no common box to be cut to. The tile is one shape
-  so the row stays a row, and each piece sits whole on the ground inside
-  it.
+  Contained, each piece sat whole on its own grey mat, so the row read as
+  four pictures floating in four boxes rather than four cards. The tile is
+  one shape and the art is cropped to it; the crop costs an edge, which
+  the piece opened full-size still has.
 */
 .moreArt {
   display: block;
+  place-content: center;
+  text-align: center;
   width: 100%;
   height: auto;
   aspect-ratio: 4 / 3;
-  object-fit: contain;
+  object-fit: cover;
   border: 1px solid var(--chip-line);
   border-radius: var(--radius-img);
   background: var(--ph);
-}
-
-.moreMeta {
-  margin-top: 0.5rem;
-  color: var(--muted);
 }
 
 .panelStep {

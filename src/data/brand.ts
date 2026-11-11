@@ -208,7 +208,6 @@ export const brandProjects: BrandProject[] = [
         value:
           "Brand identity, packaging design, product design, photography",
       },
-      { label: "Made in", value: "Montreal" },
     ],
     overview:
       "I designed incense packaging for LŌM, a brand inspired by the memories scent can bring back. Each fragrance has its own colour, and the frosted acrylic box doubles as an incense holder. I worked with laser cutting and printing to combine different mediums.",
@@ -252,7 +251,6 @@ export const brandProjects: BrandProject[] = [
         label: "Scope",
         value: "Art direction, layout design, visual identity, photography",
       },
-      { label: "Format", value: "88pp, bilingual" },
     ],
     cover: "divider",
     overview:
