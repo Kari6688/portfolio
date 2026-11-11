@@ -20,7 +20,7 @@ import type { CaseStudy } from "./types";
 export const rebates: CaseStudy = {
   slug: "rebates",
   client: "Super.com",
-  title: "Designing for trust in ambiguity",
+  title: "Rebates — Designing trust into a high-converting acquisition flow",
 
   /* Between the title and the first chapter, as the layout has it. The
      client's name is said here in a sentence, so it is not also stacked

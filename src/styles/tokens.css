@@ -5,27 +5,42 @@
 
 :root {
   /* --- Colour ------------------------------------------------------ */
-  --paper: #ffffff;
+  --paper: #fcfcfc; /* the page */
   --paper-back: #fcfcfb; /* reverse side of a sheet, for the peel */
-  --ink: #000000;
+  --ink: #000000; /* headlines, and anything that has to be read first */
 
   --blue: #2600ff; /* the one accent: dots, pills, underlines */
   --blue-soft: rgba(38, 0, 255, 0.08);
 
-  --ph: #d9d9d9; /* image placeholder */
-  --ph-soft: #eeeeee; /* lighter placeholder w/ border */
-  --ph-line: #d9d9d9;
+  /*
+    The ground every piece of artwork stands on — the cards' own
+    backgrounds on the homepage, the case study heroes, and every framed
+    visual inside them. One value, so a contained clip and the band
+    around it read as the same field instead of showing a seam.
+  */
+  --ground: #f2f2f2;
 
-  --chip: #eeeded;
+  --ph: #f2f2f2; /* image placeholder */
+  --ph-soft: #f2f2f2; /* lighter placeholder w/ border */
+  --ph-line: #e2e2e2;
+
+  --chip: #f4f4f4;
   --chip-alt: #f4f4f4;
   --chip-menu: #f6f6f6;
-  --chip-line: #e8e8e8;
+  /* Every border and hairline on the site. */
+  --chip-line: #f2f2f2;
 
-  --muted: #7a7368; /* chip + shortcut text */
-  --muted-2: #9192a1; /* colophon */
-  --muted-3: #c4c4c4; /* sidebar section label */
-  --muted-4: #9c9996; /* command menu group label */
-  --muted-5: #938d8d; /* case study body copy */
+  /*
+    One grey for body copy, and one lighter one for the labels beside
+    it. The five it replaces — a warm 7a7368, a blue 9192a1, a 9c9996
+    and two others — were close enough to read as the same colour and
+    far enough apart to look like a mistake where they met.
+  */
+  --muted: #938d8d;
+  --muted-2: #938d8d;
+  --muted-3: #c4c4c4; /* small labels and captions */
+  --muted-4: #938d8d;
+  --muted-5: #938d8d; /* body copy */
 
   --scrim: rgba(91, 89, 103, 0.05);
 

@@ -562,10 +562,7 @@
   */
   .railItem {
     display: inline-block;
-    /* 14px rather than the 12 the micro labels elsewhere are set at.
-       This is the site's menu, not a caption on something else, and at
-       12 it read as a footnote beside the name above it. */
-    font-size: 0.875rem;
+    font-size: 0.625rem;
   }
 
   /*
@@ -608,7 +605,7 @@
 
 .railSoonTag {
   color: var(--muted-3);
-  font-size: 0.75rem;
+  font-size: 0.625rem;
   padding: 0.0625rem 0.375rem;
   border: 1px solid var(--chip-line);
   border-radius: 999px;

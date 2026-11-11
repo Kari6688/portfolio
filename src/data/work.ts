@@ -69,7 +69,7 @@ export type WorkCard = {
 export const work: WorkCard[] = [
   {
     slug: "rebates",
-    title: "Designing trust into a high-converting membership flow",
+    title: "Rebates — Designing trust into a high-converting acquisition flow",
     caption: "Building 0→1 in ambiguity",
     metric: "+27%",
     year: "2025",
@@ -86,7 +86,7 @@ export const work: WorkCard[] = [
   },
   {
     slug: "claims",
-    title: "Turning a policy into a claim form people can finish",
+    title: "Claims — Turning complex logic into a simple claims experience",
     caption: "The claim form",
     metric: "~50%",
     year: "2026",
@@ -103,7 +103,7 @@ export const work: WorkCard[] = [
   },
   {
     slug: "protection",
-    title: "Building a protection product from 0→1 to scale",
+    title: "Protection — From one feature to a scalable protection suite",
     caption: "Protection, 0→1 to scale",
     metric: "+27.8%",
     year: "2026",
@@ -129,6 +129,6 @@ export const work: WorkCard[] = [
 export const internal = {
   slug: "internal-tools",
   client: "Super.com",
-  title: "Internal tools",
+  title: "Building internal tools with AI",
   alt: "A folder of Super.com internal tools, closed and locked",
 };

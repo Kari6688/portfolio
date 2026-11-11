@@ -93,7 +93,16 @@ export default function InternalSurface() {
         </div>
       </div>
 
-      <SiteFooter />
+      {/* In the measure, not across the page. It used to be a direct
+          child of the article, so it ran the full width while the piece
+          above it sat in one column — the "Say hi" ended up off the left
+          edge of the text it belongs to. The case studies put theirs in
+          the same grid; so does this. */}
+      <div className={styles.foot}>
+        <div className={styles.footInner}>
+          <SiteFooter />
+        </div>
+      </div>
     </article>
   );
 }
