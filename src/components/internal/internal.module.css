@@ -122,6 +122,14 @@
   min-width: 0;
 }
 
+/*
+  The page is set in the case studies' own colours: headings in ink,
+  body copy in --muted-5, and every label beside it — the eyebrow, the
+  section names, the figure captions, the numerals — in --muted, which
+  is the grey those pages label with. It had its own lighter scale
+  before, and the two pages did not look set by the same hand.
+*/
+
 /* ------------------------------------------------------------- head */
 .head {
   display: flex;
@@ -132,7 +140,7 @@
 }
 
 .eyebrow {
-  color: var(--muted-3);
+  color: var(--muted);
 }
 
 .title {
@@ -194,7 +202,7 @@
 .index {
   flex: none;
   padding-top: 0.3125rem;
-  color: var(--muted-3);
+  color: var(--muted);
 }
 
 .name {
@@ -211,7 +219,7 @@
   max-width: 34rem;
   font-size: 0.9375rem;
   line-height: 1.6;
-  color: var(--muted);
+  color: var(--muted-5);
   text-wrap: pretty;
 }
 
@@ -270,7 +278,7 @@ details[open] .mark span:last-child {
 }
 
 .metaLabel {
-  color: var(--muted-3);
+  color: var(--muted);
 }
 
 .metaValue {
@@ -286,7 +294,7 @@ details[open] .mark span:last-child {
 
 .sectionHeading {
   font-size: 0.9375rem;
-  color: var(--muted-3);
+  color: var(--muted);
   letter-spacing: -0.004em;
 }
 
@@ -421,7 +429,7 @@ details[open] .mark span:last-child {
   max-width: 38rem;
   font-size: 0.875rem;
   line-height: 1.55;
-  color: var(--muted-3);
+  color: var(--muted);
   text-wrap: pretty;
 }
 
