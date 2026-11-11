@@ -42,9 +42,9 @@ export const metadata: Metadata = {
     images: [
       {
         url: "/og.png",
-        width: 1200,
-        height: 630,
-        alt: `${site.name} — ${site.role[0]}`,
+        width: 1104,
+        height: 1704,
+        alt: "A sheet of paper with its corner turned back, the blue and green of the page underneath showing through the curl.",
       },
     ],
   },
