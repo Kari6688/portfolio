@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { brandRun } from "@/data/brand";
+import { brandProjects, coverOf, restOf } from "@/data/brand";
 import styles from "./brand.module.css";
 
 /* Small glyphs, drawn here rather than imported — there are four of them
@@ -65,12 +65,17 @@ const Arrow = ({ back = false }: { back?: boolean }) => (
 );
 
 /**
- * One piece, opened onto its project.
+ * One project, opened.
  *
- * The panel is a page rather than a lightbox: the artwork you clicked leads,
- * the project's facts sit beside it, and the writing and the rest of the set
- * follow underneath. It scrolls in place over a blurred page, so closing it
- * puts you back exactly where you were in the run.
+ * The panel is a page rather than a lightbox: the project's cover leads,
+ * its facts sit beside it, and the writing and the rest of the set follow
+ * underneath. It scrolls in place over a blurred page, so closing it puts
+ * you back on the index exactly where you were.
+ *
+ * It used to open onto one asset out of the whole run, which meant the
+ * same project could be reached thirteen different ways and the panel's
+ * count read "07 / 13" — a number for a position in a list the reader
+ * never saw. It is one of four now, and stepping moves between projects.
  *
  * Focus moves in on open and back to whatever opened it on close, and the
  * page behind is locked so a wheel gesture over the scrim does not move a
@@ -85,8 +90,8 @@ export default function Detail({
   onClose: () => void;
   onStep: (dir: 1 | -1) => void;
 }) {
-  const item = brandRun[index];
-  const { project } = item;
+  const project = brandProjects[index];
+  const cover = coverOf(project);
   const [wide, setWide] = useState(false);
   /*
     Portalled to the body, and the portal is the point rather than tidiness.
@@ -115,7 +120,7 @@ export default function Detail({
     };
   }, []);
 
-  /* A step is a new piece, so the reading starts at the top again. */
+  /* A step is a new project, so the reading starts at the top again. */
   useEffect(() => {
     scrollRef.current?.scrollTo({ top: 0 });
   }, [index]);
@@ -130,9 +135,8 @@ export default function Detail({
     return () => window.removeEventListener("keydown", onKey);
   }, [onClose, onStep]);
 
-  /* The set, with the piece you came in on first — the panel opens on what
-     was clicked, and the others read as the rest of it. */
-  const rest = project.assets.filter((a) => a.slug !== item.slug);
+  /* Everything the cover is not. */
+  const rest = restOf(project);
 
   if (!host) return null;
 
@@ -164,7 +168,7 @@ export default function Detail({
 
           <p className={`${styles.panelCount} bit`} aria-hidden="true">
             {String(index + 1).padStart(2, "0")} /{" "}
-            {String(brandRun.length).padStart(2, "0")}
+            {String(brandProjects.length).padStart(2, "0")}
           </p>
 
           <button
@@ -184,6 +188,14 @@ export default function Detail({
               <h2 className={styles.panelTitle} id="brand-detail-title">
                 {project.name}
               </h2>
+              {/* What kind of work and when, which the index shows under
+                  the cover and the panel used to drop. */}
+              <p className={styles.panelNote}>
+                {project.note}
+                <span aria-hidden="true"> · </span>
+                {project.assets.length}{" "}
+                {project.assets.length === 1 ? "piece" : "pieces"}
+              </p>
               <p className={styles.panelBlurb}>{project.blurb}</p>
 
               <dl className={styles.facts}>
@@ -197,27 +209,27 @@ export default function Detail({
             </div>
 
             <figure className={styles.panelArtWrap}>
-              {item.src ? (
+              {cover.src ? (
                 /* eslint-disable-next-line @next/next/no-img-element */
                 <img
                   className={styles.panelArt}
-                  src={item.src}
-                  width={item.w}
-                  height={item.h}
-                  alt={item.alt}
+                  src={cover.src}
+                  width={cover.w}
+                  height={cover.h}
+                  alt={cover.alt}
                 />
               ) : (
                 <span
                   className={`${styles.panelArt} ${styles.pieceSlot} ph`}
-                  style={{ ["--ratio" as string]: `${item.w} / ${item.h}` }}
+                  style={{ ["--ratio" as string]: `${cover.w} / ${cover.h}` }}
                 >
                   <span className={`${styles.pieceSlotLabel} bit`}>
-                    {item.caption}
+                    {cover.caption}
                   </span>
                 </span>
               )}
               <figcaption className={`${styles.panelArtMeta} bit`}>
-                {item.caption}
+                {cover.caption}
               </figcaption>
             </figure>
           </div>
@@ -235,7 +247,7 @@ export default function Detail({
           {rest.length ? (
             <div className={styles.panelMore}>
               <p className={`${styles.panelKicker} bit`}>
-                More from {project.name}
+                The rest of the set
               </p>
               <div className={styles.moreGrid}>
                 {rest.map((asset) => (
@@ -278,14 +290,22 @@ export default function Detail({
               onClick={() => onStep(-1)}
             >
               <Arrow back />
-              <span>Previous</span>
+              <span>
+                {
+                  brandProjects[
+                    (index - 1 + brandProjects.length) % brandProjects.length
+                  ].name
+                }
+              </span>
             </button>
             <button
               type="button"
               className={styles.stepBtn}
               onClick={() => onStep(1)}
             >
-              <span>Next</span>
+              <span>
+                {brandProjects[(index + 1) % brandProjects.length].name}
+              </span>
               <Arrow />
             </button>
           </div>
