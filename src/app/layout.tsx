@@ -6,7 +6,7 @@ import { shareImage, shareImageSquare } from "@/lib/meta";
 import "./globals.css";
 
 /* The one line both the tab and the share card are set from. */
-const title = `${site.name} — ${site.role[0]}`;
+const title = `${site.name} - ${site.tagline}`;
 const description = site.role[1];
 
 export const metadata: Metadata = {

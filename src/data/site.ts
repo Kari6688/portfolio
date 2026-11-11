@@ -3,6 +3,16 @@ export const site = {
   /* Where it lives. Metadata needs an absolute origin to turn the share
      card's path into a URL a scraper can fetch. */
   url: "https://karidesign.studio",
+  /*
+    How the site names itself where it is read as plain text — the tab,
+    the search result, the line under a link preview.
+
+    Not `role[0]`. That line is set on the page, where an ampersand is a
+    mark and a lowercase "interaction" sits under a name in the display
+    face. Here it is a sentence in somebody else's list, so it spells the
+    word out and takes a hyphen rather than an em dash.
+  */
+  tagline: "Product and Interaction designer",
   role: [
     "Product & interaction designer",
     "Building products from 0 to 1, with care for how they work and how they make people feel.",
