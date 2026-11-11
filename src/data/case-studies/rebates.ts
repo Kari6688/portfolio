@@ -39,6 +39,14 @@ export const rebates: CaseStudy = {
     { label: "Skills", lines: ["Product Design", "User Research", "Prototyping"] },
   ],
 
+  /* Not all wins, and not meant to be: together they are the tension
+     the rest of the page is about. */
+  outcome: [
+    { value: "~5% → under 1%", label: "Disputed charges" },
+    { value: "~70% → ~35%", label: "Trial-to-paid conversion" },
+    { value: "33% → 52%", label: "Post-signup app opens" },
+  ],
+
   hero: {
     label: "The membership journey — offer, reward, handoff, Hub, complete",
     /* The cover's own ground, so the band either side of a contained
@@ -65,16 +73,6 @@ export const rebates: CaseStudy = {
           body: [
             "The users entered the Rebates flow right after making a purchase somewhere else, many had little context about Super.com. The original flow converted well, but some users did not fully understand that they were signing up for a recurring membership. This led to quick cancellations and disputed charges.",
             "Our main goal was to reduce cancellations while still growing acquisition and conversion numbers. The challenge was making the membership clearer and more trustworthy without making the offer less appealing or adding too much friction.",
-          ],
-        },
-        {
-          /* The figures are not all wins, and they are not meant to be:
-             together they are the tension the rest of the page is about. */
-          type: "stats",
-          items: [
-            { value: "~5% → under 1%", label: "Disputed charges" },
-            { value: "~70% → ~35%", label: "Trial-to-paid conversion" },
-            { value: "33% → 52%", label: "Post-signup app opens" },
           ],
         },
       ],

@@ -36,9 +36,9 @@ export default function AnnotationToggle({
       role="switch"
       aria-checked="false"
       aria-disabled="true"
-      aria-label="Annotation, coming soon"
+      aria-label="Notes, coming soon"
     >
-      <span className={`${styles.label} bit`}>Annotation</span>
+      <span className={`${styles.label} bit`}>Notes</span>
       <span className={styles.track} aria-hidden="true">
         <span className={styles.knob} />
       </span>
