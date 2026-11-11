@@ -100,7 +100,7 @@ export const internalTools: InternalTool[] = [
       webm: "/video/internal-tracker.webm",
       still: "/img/internal/tracker-still.jpg",
       alt: "The experiment library: the full list, a search for “payment page”, and an experiment opened to its result and what we learned",
-      ratio: "1512 / 827",
+      ratio: "1512 / 816",
     },
     sections: [
       {
@@ -201,7 +201,7 @@ export const internalTools: InternalTool[] = [
       webm: "/video/internal-playground.webm",
       still: "/img/internal/playground-still.jpg",
       alt: "The playground: a grid of prototype cards by designer, and one of them opened to a phone flow",
-      ratio: "1440 / 788",
+      ratio: "1512 / 816",
     },
     sections: [
       {
