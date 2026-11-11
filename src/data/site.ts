@@ -1,5 +1,8 @@
 export const site = {
   name: "Karima Afghoul",
+  /* Where it lives. Metadata needs an absolute origin to turn the share
+     card's path into a URL a scraper can fetch. */
+  url: "https://karidesign.studio",
   role: [
     "Product & interaction designer",
     "Building products from 0 to 1, with care for how they work and how they make people feel.",

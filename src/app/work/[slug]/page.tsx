@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import CaseStudySurface from "@/components/casestudy/CaseStudySurface";
 import { caseStudies, getCaseStudy, getNextCaseStudy } from "@/data/case-studies";
+import { share } from "@/lib/meta";
 
 type Params = { params: Promise<{ slug: string }> };
 
@@ -20,14 +21,13 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
     overview heading is the last resort — "What is Rebates?" describes
     nothing to someone reading a search result.
   */
-  return {
-    title: study.title,
-    description:
-      study.standfirst ??
+  return share(
+    study.title,
+    study.standfirst ??
       study.intro?.body[0] ??
       study.sections[0]?.heading ??
       study.title,
-  };
+  );
 }
 
 export default async function CaseStudyPage({ params }: Params) {

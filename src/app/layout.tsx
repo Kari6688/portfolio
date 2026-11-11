@@ -4,12 +4,56 @@ import DialKitRoot from "@/components/dev/DialKitRoot";
 import { site } from "@/data/site";
 import "./globals.css";
 
+/* The one line both the tab and the share card are set from. */
+const title = `${site.name} — ${site.role[0]}`;
+const description = site.role[1];
+
 export const metadata: Metadata = {
+  /*
+    Everything below it can then be written as a path. Without it Next
+    cannot turn /og.png into an absolute URL, and a share card's image
+    has to be absolute — a scraper has no page to resolve it against.
+  */
+  metadataBase: new URL(site.url),
   title: {
-    default: `${site.name} — ${site.role[0]}`,
+    default: title,
     template: `%s — ${site.name}`,
   },
-  description: site.role.join(", "),
+  description,
+  alternates: { canonical: "/" },
+  /*
+    Said out loud, rather than left to be guessed at.
+
+    A link to the site came back in a message as "LinkedIn X Resume
+    Download ↗ Email Cop…" over the hotel ad. With no Open Graph tags a
+    scraper falls back to whatever it can scrape: the first run of text
+    it finds, which here is the menu, and the first image on the page,
+    which is whichever card happened to be first. The title and the
+    description were right in the document the whole time; nothing was
+    reading them.
+  */
+  openGraph: {
+    type: "website",
+    url: "/",
+    siteName: site.name,
+    title,
+    description,
+    locale: "en_US",
+    images: [
+      {
+        url: "/og.png",
+        width: 1104,
+        height: 1704,
+        alt: "A sheet of paper with its corner turned back, the blue and green of the page underneath showing through the curl.",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title,
+    description,
+    images: ["/og.png"],
+  },
 };
 
 export const viewport: Viewport = {
