@@ -490,11 +490,19 @@
   }
 }
 
+/*
+  One row.
+
+  Skills is the widest chip and was falling to a second line on its own,
+  which read as a stray rather than as the last of five. The gap and the
+  chip's own padding come in far enough that the whole set fits the
+  measure, and the row still wraps if a study ever carries more.
+*/
 .meta {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-start;
-  gap: 1.75rem 2.75rem;
+  gap: 1.5rem clamp(1rem, 2vw, 1.75rem);
 }
 
 /* The rows that do not fit on a chip, in the same two columns the facts
@@ -516,8 +524,9 @@
 }
 
 .metaLabel {
-  font-size: 1.052437rem;
+  font-size: 1rem;
   line-height: 1.2;
+  font-weight: 700;
   color: var(--ink);
 }
 
@@ -533,17 +542,30 @@
 .metaChip {
   display: flex;
   flex-direction: column;
-  padding: 0.375rem 0.875rem 0.4375rem;
+  padding: 0.375rem 0.75rem 0.4375rem;
   border-radius: 8px;
   background: var(--chip-alt);
   color: var(--muted-5);
-  font-size: 1rem;
+  font-size: 0.9375rem;
   font-weight: 500;
   line-height: 1.45;
 }
 
 .metaChip span {
   white-space: nowrap;
+}
+
+/*
+  A trial, on Rebates only.
+
+  The body face is PP Neue Montreal and the site asks for 400, which in
+  this family is Book — a step lighter than a Regular. Medium is 500 and
+  is already loaded, so this sets the study's opening paragraph in it and
+  leaves everything under it in Book: the two weights, in place, one
+  above the other. Move the selector or delete it once it has been seen.
+*/
+[data-study="rebates"] .intro .text p:first-child {
+  font-weight: 500;
 }
 
 /* ------------------------------------------------------------ section */
