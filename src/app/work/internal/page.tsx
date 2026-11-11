@@ -5,7 +5,7 @@ import InternalGate from "@/components/internal/InternalGate";
 import { GATE_COOKIE, tokenValid } from "@/lib/gate";
 
 export const metadata: Metadata = {
-  title: "Internal tools",
+  title: "Building internal tools with AI",
   description: "Password-protected.",
   /* Gated work has no business in a search result. */
   robots: { index: false, follow: false },

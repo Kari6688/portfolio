@@ -657,13 +657,11 @@
   display: inline-block;
   padding: 0.25rem 0.5625rem 0.1875rem;
   border-radius: 999px;
-  /* A grey with some weight to it, and the page's black on top. The old
-     chip was white at 90% with a hairline — against artwork that is
-     mostly white it had nothing to sit on and the label went grey on
-     grey. */
-  background: rgba(20, 18, 40, 0.13);
-  border: 1px solid rgba(20, 18, 40, 0.06);
-  color: #000;
+  /* The chip grey the case studies set their meta in, with the page's
+     black on top. */
+  background: var(--chip-alt);
+  border: 1px solid var(--chip-line);
+  color: var(--ink);
   opacity: 0;
   transform: translateY(-6px);
   transition:
