@@ -28,12 +28,12 @@ export default function HomeSurface() {
      Protection over the internal tools on the right. */
   const [rebates, claims, protection] = work;
 
-  /* `fill` crops the cover to its card instead of containing it — see
-     .cardArtFill. */
-  const cover = (item: (typeof work)[number], fill = false) =>
+  /* `inset` holds the cover inside its card with a margin all round —
+     see .cardArtInset. */
+  const cover = (item: (typeof work)[number], inset = false) =>
     item.video ? (
       <CoverVideo
-        className={`${styles.cardArt} ${fill ? styles.cardArtFill : ""}`}
+        className={`${styles.cardArt} ${inset ? styles.cardArtInset : ""}`}
         src={item.video.src}
         webm={item.video.webm}
         still={item.video.still}
@@ -98,10 +98,9 @@ export default function HomeSurface() {
               ground={protection.ground}
               delay={195}
             >
-              {/* The toggle and its three covered cases sit in the middle
-                  of a square frame with air above and below, so this one
-                  fills its card rather than being contained in it — the
-                  crop only ever takes that air. */}
+              {/* Drawn square, in a card half again as wide: it keeps a
+                  margin on every side rather than filling or touching
+                  the edges. */}
               {cover(protection, true)}
             </Card>
 

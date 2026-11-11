@@ -846,19 +846,22 @@
 }
 
 /*
-  A cover that fills its card instead of sitting inside it.
+  A cover held inside its card rather than filling it.
 
-  Contain is right for a cover drawn at the card's own shape, and wrong
-  for one drawn square and dropped into a card half again as wide: the
-  art shrinks to the card's height and floats in a field of its own
-  ground. This one crops instead, and what the crop takes is the air the
-  composition was drawn with — the toggle and its three rows sit in the
-  middle half of a 1:1 frame, and the card never gets tall enough to
-  reach them.
+  The protection cut is a toggle and three rows drawn square, and the
+  card it sits in is half again as wide. Filling the card cropped the
+  square to the card's shape; containing it ran the art to the top and
+  bottom edges. This gives it a margin on every side instead: the box
+  is a share of the card, centred in it, and the clip is contained in
+  that — so the composition sits in the card the way a photograph sits
+  in a mount.
 */
-.cardArtFill video,
-.cardArtFill img {
-  object-fit: cover;
+.cardArtInset {
+  position: absolute;
+  inset: 0;
+  width: 84%;
+  height: 84%;
+  margin: auto;
 }
 
 .featuredLabel {
