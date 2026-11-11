@@ -50,30 +50,28 @@ export default function InternalSurface() {
             <p className={styles.standfirst}>{internalIntro.standfirst}</p>
 
             <div className={styles.intro}>
+              {/* The marks carry the row now that the names are gone, so
+                  each one has to say which tool it is. */}
               <dl className={styles.meta}>
-                <div className={styles.metaItem}>
+                <div className={`${styles.metaItem} ${styles.markRow}`}>
                   <dt className={`${styles.metaLabel} bit`}>Tools</dt>
                   <dd className={styles.metaValue}>
-                    {internalIntro.tools.join(", ")}
+                    <ul className={styles.marks}>
+                      {internalIntro.toolMarks.map((mark) => (
+                        <li key={mark.name}>
+                          <img
+                            className={styles.toolMark}
+                            src={mark.src}
+                            alt={mark.name}
+                            width={mark.w}
+                            height={56}
+                          />
+                        </li>
+                      ))}
+                    </ul>
                   </dd>
                 </div>
               </dl>
-
-              {/* The same five as marks, under the line that names them.
-                  Decorative: the names are already read out above. */}
-              <ul className={styles.marks} aria-hidden="true">
-                {internalIntro.toolMarks.map((mark) => (
-                  <li key={mark.name}>
-                    <img
-                      className={styles.toolMark}
-                      src={mark.src}
-                      alt=""
-                      width={mark.w}
-                      height={56}
-                    />
-                  </li>
-                ))}
-              </ul>
             </div>
           </header>
 
@@ -123,15 +121,22 @@ export default function InternalSurface() {
           </div>
 
           <section className={styles.learnings} id="learnings">
-            <h2 className={styles.sectionHeading}>{internalLearnings.heading}</h2>
-            <ul className={styles.notes}>
-              {internalLearnings.items.map((note) => (
+            <header className={styles.learnHead}>
+              <p className={styles.learnEyebrow}>{internalLearnings.eyebrow}</p>
+              <h2 className={styles.learnHeading}>{internalLearnings.heading}</h2>
+            </header>
+            {/* Ordered, because the numerals are read as a sequence. */}
+            <ol className={styles.notes}>
+              {internalLearnings.items.map((note, i) => (
                 <li className={styles.note} key={note.title}>
-                  <span className={styles.noteTitle}>{note.title}</span>{" "}
-                  <span className={styles.noteBody}>{note.body}</span>
+                  <span className={`${styles.noteNum} bit`} aria-hidden="true">
+                    {String(i + 1).padStart(2, "0")}
+                  </span>
+                  <h3 className={styles.noteTitle}>{note.title}</h3>
+                  <p className={styles.noteBody}>{note.body}</p>
                 </li>
               ))}
-            </ul>
+            </ol>
           </section>
         </div>
       </div>

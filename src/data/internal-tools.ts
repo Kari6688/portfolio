@@ -64,9 +64,8 @@ export type InternalTool = {
 export const internalIntro = {
   standfirst:
     "I used AI to build tools for my teams, making it easier to find past tests, share prototypes, and get inspiration from what other designers were building.",
-  tools: ["Claude", "Claude Code", "Vercel", "Figma", "Notion"],
   /*
-    The same five again, as their own marks. Each one is set on a shared
+    The five tools, as their own marks. Each one is set on a shared
     56px canvas so the row needs a single height rather than a number per
     logo, and the widths below are that canvas's — the aspect the browser
     reserves before the file lands.
@@ -82,6 +81,7 @@ export const internalIntro = {
 
 /** And what it says after the last one. */
 export const internalLearnings = {
+  eyebrow: "Learnings",
   heading: "What I learned",
   items: [
     {
