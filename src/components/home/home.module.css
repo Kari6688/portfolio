@@ -703,7 +703,7 @@
   */
   bottom: calc(0.625rem - (1.25 - 1) * 0.75rem / 2);
   font-size: 0.75rem;
-  font-weight: 700;
+  font-weight: 500;
   line-height: 1.25;
   letter-spacing: -0.006em;
   color: var(--ink);
