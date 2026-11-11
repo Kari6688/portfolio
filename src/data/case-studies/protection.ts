@@ -37,6 +37,15 @@ export const protection: CaseStudy = {
     },
   ],
 
+  /* The three the piece is carried by. Each is argued for in its own
+     section further down, a screen or more apart from here, so none of
+     them reads as a repeat. */
+  outcome: [
+    { value: "+27.8%", label: "Trial signup, relative to control" },
+    { value: "21K", label: "New members as it launched (Oct 2025)" },
+    { value: "~70%", label: "M1 retention" },
+  ],
+
   hero: {
     label: "Shipment Protection — what is covered, and how a claim is filed",
     ground: "#f2f2f2",

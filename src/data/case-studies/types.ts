@@ -271,6 +271,17 @@ export type CaseStudy = {
    * belong with the rest of the framing.
    */
   metaNotes?: { term: string; detail: string }[];
+  /**
+   * The piece's headline figures, under the framing rather than down in
+   * the argument.
+   *
+   * Every one of these used to sit a screen and a half down, inside the
+   * section that earned it — which is the right place to make the case
+   * and the wrong place to make the claim. A reader who lands here from
+   * the work should see what happened before they decide whether to
+   * read why.
+   */
+  outcome?: { value: string; label: string }[];
   hero: {
     label: string;
     /**

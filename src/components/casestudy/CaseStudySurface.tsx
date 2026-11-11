@@ -129,6 +129,26 @@ export default function CaseStudySurface({
                 ))}
               </dl>
             ) : null}
+
+            {/*
+              What happened, before what it took. Same treatment as the
+              figures further down the piece — they are the same kind of
+              thing, and a second one would only be a second thing to
+              learn.
+            */}
+            {study.outcome?.length ? (
+              <dl className={`${styles.stats} ${styles.outcome}`}>
+                {study.outcome.map((stat) => (
+                  <div className={styles.stat} key={stat.label}>
+                    <dt className="visually-hidden">{stat.label}</dt>
+                    <dd className={styles.statValue}>{stat.value}</dd>
+                    <p className={styles.statLabel} aria-hidden="true">
+                      {stat.label}
+                    </p>
+                  </div>
+                ))}
+              </dl>
+            ) : null}
           </div>
 
           {/*
@@ -138,7 +158,15 @@ export default function CaseStudySurface({
             design carries.
           */}
           <section className={styles.section} id={overview.id}>
-            <Reveal>
+            {/*
+              Not a Reveal either, for the reason the meta block is not
+              one. With the figures above it the title now starts below
+              where the observer calls something seen on a 980px window,
+              so a scroll-triggered reveal left the piece untitled until
+              you moved. It is framing, like the row above it, and it
+              arrives with the page on the same curve.
+            */}
+            <div className={styles.titleBlock}>
               {/* The intro's heading names the client in a full sentence,
                   so a study that has one does not also stack the bare
                   name above the title. */}
@@ -149,7 +177,7 @@ export default function CaseStudySurface({
               {study.standfirst ? (
                 <p className={styles.standfirst}>{study.standfirst}</p>
               ) : null}
-            </Reveal>
+            </div>
 
             {study.intro ? (
               <Reveal className={styles.intro} delay={40}>

@@ -37,6 +37,11 @@ export const claims: CaseStudy = {
     },
   ],
 
+  outcome: [
+    { value: "~50%", label: "Fewer claims needing support review" },
+    { value: "Oct 2025", label: "In-app claims launch" },
+  ],
+
   hero: { label: "Hero — the in-app claim flow" },
 
   sections: [
@@ -51,13 +56,6 @@ export const claims: CaseStudy = {
           body: [
             "Signing up for protection is a promise. A claim is the moment the promise is tested — and it arrives when the member is already annoyed, because something they paid for has gone missing.",
             "I designed the in-app claims experience that replaced the third-party form Shipment Protection launched on, translating the policy's rules into a flow that adapts to the member's situation rather than asking them to work out which parts apply.",
-          ],
-        },
-        {
-          type: "stats",
-          items: [
-            { value: "~50%", label: "Fewer claims needing support review" },
-            { value: "Oct 2025", label: "In-app claims launch" },
           ],
         },
       ],
