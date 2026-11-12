@@ -153,40 +153,45 @@ export const brandProjects: BrandProject[] = [
       },
       { label: "Team", value: "Marketing and social" },
     ],
+    cover: "web-banners",
     overview:
       "As a graphic design intern at Dynamite, I worked with the marketing and social teams to design animated Instagram Stories, web push notifications, and email newsletters.",
     body: [],
     assets: [
       {
         slug: "web-banners",
-        src: null,
+        src: "/img/brand/dyn-banners.webp",
         w: 1512,
-        h: 1000,
-        alt: "Three Dynamite site banners — 'Check out now', 'All about layers' and 'The new knits'.",
+        h: 982,
+        alt:
+          "Three Dynamite site banners — \u201cCheck out now\u201d over a two-up studio shot, \u201cAll about layers\u201d reversed out of a street photograph, and \u201cThe new knits\u201d on a deep red field.",
         caption: "Site banners",
       },
       {
         slug: "campaign-stories",
-        src: null,
+        src: "/img/brand/dyn-stories.webp",
         w: 1920,
         h: 1080,
-        alt: "Three Dynamite story frames, including a 'Print Play' campaign frame and a nautical copy card.",
+        alt:
+          "Three Dynamite story frames: a \u201cCollab?\u201d message bubble on off-white, the \u201cPrint Play\u201d campaign frame, and a nautical copy card over a beach.",
         caption: "Campaign stories",
       },
       {
         slug: "eletter",
-        src: null,
+        src: "/img/brand/dyn-eletter.webp",
         w: 1512,
-        h: 1000,
-        alt: "A Dynamite e-letter: 'How to wear: summer's hottest top', with the campaign photography under it.",
+        h: 982,
+        alt:
+          "A Dynamite e-letter, \u201cHow to wear: summer\u2019s hottest top\u201d, with the campaign photograph under it and the shot it was cropped from beside it.",
         caption: "E-letter",
       },
       {
         slug: "site",
-        src: null,
+        src: "/img/brand/dyn-site.webp",
         w: 1512,
         h: 982,
-        alt: "The Dynamite homepage on a laptop, showing the October Collection across a product grid.",
+        alt:
+          "The Dynamite homepage on a laptop, the October Collection running across a product grid.",
         caption: "Homepage — The October Collection",
       },
     ],
@@ -203,7 +208,6 @@ export const brandProjects: BrandProject[] = [
         value:
           "Brand identity, packaging design, product design, photography",
       },
-      { label: "Made in", value: "Montreal" },
     ],
     overview:
       "I designed incense packaging for LŌM, a brand inspired by the memories scent can bring back. Each fragrance has its own colour, and the frosted acrylic box doubles as an incense holder. I worked with laser cutting and printing to combine different mediums.",
@@ -247,7 +251,6 @@ export const brandProjects: BrandProject[] = [
         label: "Scope",
         value: "Art direction, layout design, visual identity, photography",
       },
-      { label: "Format", value: "88pp, bilingual" },
     ],
     cover: "divider",
     overview:
