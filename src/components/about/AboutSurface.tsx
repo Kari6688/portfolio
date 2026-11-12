@@ -206,8 +206,8 @@ const ITEMS: ScatterItem[] = [
     node: (
       <Photo
         src="/img/about/gallery.jpg"
-        alt="A gallery seen from above, vitrines and handwritten pages on the wall"
-        caption="Gallery afternoon"
+        alt="The MoMA PS1 book fair seen from above: vitrines of printed matter with people around them, and handwritten pages pinned up the wall behind."
+        caption="MoMA PS1 NYC book fair"
         ratio={3 / 4}
       />
     ),

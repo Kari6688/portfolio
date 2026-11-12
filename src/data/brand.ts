@@ -292,14 +292,6 @@ export const brandProjects: BrandProject[] = [
           "A work spread, open: four small sculptures on folded paper stands on the left, and one of them reproduced large on the right.",
         caption: "Work spread",
       },
-      {
-        slug: "index",
-        src: null,
-        w: 1512,
-        h: 1000,
-        alt: "The catalogue's index spread: a picture index of thumbnails over a purple organic shape on the left, and the bilingual contents list on the right.",
-        caption: "Index spread",
-      },
     ],
   },
 ];
