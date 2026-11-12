@@ -1554,6 +1554,13 @@
   aspect-ratio: var(--ratio, 16 / 10);
 }
 
+/* A clip stacks its two layers absolutely so that neither resizes the box
+   when one gives way to the other, which leaves the frame with no height
+   of its own. The shape has to be stated here instead. */
+.compareArt.compareClip {
+  aspect-ratio: var(--ratio, 16 / 9);
+}
+
 .compareTitle {
   font-size: 1rem;
   font-weight: 500;

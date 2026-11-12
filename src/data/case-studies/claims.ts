@@ -92,12 +92,24 @@ export const claims: CaseStudy = {
         {
           type: "beforeAfter",
           label: "The claim, before and after",
+          /* Both halves run now, so the names under them say which is
+             which and nothing else: with two recordings side by side,
+             "Third-party form" and "In-app claim flow" were labelling
+             what the footage already shows. */
           before: {
-            name: "Third-party form",
-            media: { label: "The third-party claim form members started on" },
+            name: "Before",
+            media: {
+              label:
+                "The third-party claim form on a phone, scrolling: a page of conditions to read before any field is reached",
+            },
+            clip: {
+              src: "/video/claim-old-mobile.mp4",
+              webm: "/video/claim-old-mobile.webm",
+              still: "/img/protection/claim-old-mobile-still.jpg",
+            },
           },
           after: {
-            name: "In-app claim flow",
+            name: "After",
             media: {
               label: "The in-app claim flow, from the first step to the confirmation",
             },
@@ -109,6 +121,54 @@ export const claims: CaseStudy = {
           },
           caption:
             "Ten steps that ask only what this claim needs, and a confirmation that says what happens next.",
+        },
+        {
+          /*
+            The same change on a desktop, and the other way round: this
+            one opens on what was built and keeps the old form behind the
+            switch. The phones above are the argument that the flow is
+            better; by the time the reader is here that case is made, so
+            the block leads with the thing itself and offers the before
+            as the comparison rather than the premise.
+
+            A switch rather than two frames side by side, because these
+            two are the same shape — the old form is padded out to the
+            new one's 16:9 on the same ground — so swapping them in one
+            place shows the change instead of the frames.
+          */
+          type: "compare",
+          label: "The claim on a desktop",
+          start: 1,
+          sides: [
+            {
+              name: "Before",
+              title: "A form to read before it can be filled",
+              body: "The third-party form opened on its conditions: what counts as lost, how long after delivery, what evidence a given case needs — all of it the member's to read and apply before reaching the first field.",
+              media: {
+                label:
+                  "The old third-party claim form in a browser, scrolling through its conditions to the first fields",
+              },
+              clip: {
+                src: "/video/claim-old-desktop.mp4",
+                webm: "/video/claim-old-desktop.webm",
+                still: "/img/protection/claim-old-desktop-still.jpg",
+              },
+            },
+            {
+              name: "After",
+              title: "A page that answers, then a flow that asks",
+              body: "The page states the eligibility windows and what filing involves before anything is asked. The claim itself then runs as ten steps — the date the issue was noticed, the merchant, the files — each one a question on its own screen, ending on a confirmation that says when to expect an answer.",
+              media: {
+                label:
+                  "The new Shipment Protection claim on a desktop: the eligibility page and its FAQs, then the ten-step claim flow through to the confirmation",
+              },
+              clip: {
+                src: "/video/claim-new-desktop.mp4",
+                webm: "/video/claim-new-desktop.webm",
+                still: "/img/protection/claim-new-desktop-still.jpg",
+              },
+            },
+          ],
         },
       ],
     },

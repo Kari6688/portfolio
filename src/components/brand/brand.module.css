@@ -90,14 +90,17 @@
     short laptop the whole collage comes down a size rather than running
     off the bottom of the page.
   */
-  max-width: min(100%, 47rem, 74svh);
+  max-width: min(100%, 55rem, 88svh);
   margin-inline: auto;
 }
 
 .cover {
-  /* The weight set on the element is the share of its row. A basis of
-     40% is what puts two on a row and sends the next two under them. */
-  flex: var(--w, 1) 1 40%;
+  /* The weight is the share of the row, and the basis has to be zero for
+     that share to be the whole story: with a basis of their own, two
+     covers come out nearly the same width whatever their shapes, and a
+     row level in width is ragged in height. The line is broken by the
+     element below instead. */
+  flex: var(--w, 1) 1 0%;
   display: flex;
   flex-direction: column;
   min-width: 0;
@@ -180,6 +183,12 @@
 }
 
 /* Name and kind on one line under the frame, as the index proper. */
+/* Zero-height and full-width: the line break between the two rows. */
+.rowBreak {
+  flex: 0 0 100%;
+  height: 0;
+}
+
 .coverMeta {
   display: flex;
   flex-wrap: wrap;
@@ -608,8 +617,7 @@
   /* Two to a line, and no drop: a stagger that works across one row reads
      as misalignment once the row wraps. */
   .cover {
-    flex: var(--w, 1) 1 40%;
-    margin-top: 0;
+    flex: var(--w, 1) 1 0%;
   }
 
   .galleryWrap {

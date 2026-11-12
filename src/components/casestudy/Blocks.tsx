@@ -400,6 +400,7 @@ export default function Blocks({ blocks }: { blocks: Block[] }) {
                 <Compare
                   label={block.label}
                   sides={block.sides}
+                  start={block.start}
                   caption={block.caption}
                 />
               </Reveal>
