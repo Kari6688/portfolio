@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import { brandProjects, coverOf } from "@/data/brand";
 import Detail from "./Detail";
 import styles from "./brand.module.css";
@@ -31,26 +31,21 @@ export default function Gallery() {
           const cover = coverOf(project);
           const n = project.assets.length;
           return (
+            <Fragment key={project.slug}>
             <article
               className={styles.cover}
-              key={project.slug}
               style={{
                 ["--d" as string]: `${140 + i * 70}ms`,
                 /*
-                  Width from the cover's own shape, so nothing is cropped
-                  or matted — but by its square root, not the ratio
-                  itself. Straight proportion makes equal heights, and
-                  equal heights made the one portrait in the row half the
-                  width of the landscapes beside it: the lead project came
-                  out the smallest thing on the page. Taking the root
-                  halves that spread, so a portrait is a little narrower
-                  and a good deal taller than its neighbours instead of
-                  simply smaller. The lead cover then takes a sixth again
-                  on top, because it is the one the page opens on.
+                  Width straight from the cover's own proportion, which is
+                  what levels a row: two covers whose widths stand in the
+                  same ratio as their shapes come out exactly as tall as
+                  each other, with neither cropped nor matted to get
+                  there. The portrait is the narrower of its pair — that
+                  is what a portrait is — and the collage is sized so that
+                  narrower still means large.
                 */
-                ["--w" as string]: `${
-                  Math.sqrt(cover.w / cover.h) * (i === 0 ? 1.18 : 1)
-                }`,
+                ["--w" as string]: `${cover.w / cover.h}`,
               }}
             >
               <button
@@ -89,6 +84,16 @@ export default function Gallery() {
                 <span className={styles.coverNote}>{project.note}</span>
               </p>
             </article>
+
+            {/* Breaks the line after the second cover. A cover takes its
+                width from a grow factor against a zero basis, which is
+                the only way two of them come out the same height — and a
+                zero basis leaves flex-wrap nothing to wrap on. This
+                full-width, zero-height item is the wrap. */}
+            {i === 1 ? (
+              <span className={styles.rowBreak} aria-hidden="true" />
+            ) : null}
+            </Fragment>
           );
         })}
       </div>
