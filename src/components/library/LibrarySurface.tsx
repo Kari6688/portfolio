@@ -1,7 +1,6 @@
 import Identity from "@/components/shell/Identity";
 import NavBar from "@/components/shell/NavBar";
 import SiteFooter from "@/components/shell/SiteFooter";
-import { library } from "@/data/library";
 import Shelf from "./Shelf";
 import styles from "./library.module.css";
 
@@ -11,7 +10,6 @@ import styles from "./library.module.css";
  * books.
  */
 export default function LibrarySurface() {
-  const reading = library.filter((b) => b.status === "reading").length;
 
   return (
     <div className={styles.page}>
@@ -31,13 +29,8 @@ export default function LibrarySurface() {
           <header className={styles.head}>
             <h1 className={`${styles.title} display`}>Library.</h1>
             <p className={styles.blurb}>
-              An ongoing shelf of the books the work is argued out of —
-              novels mostly, and whatever else is being read at the time.
-              Open a spine to read why it is here.
-            </p>
-            <p className={`${styles.count} bit`}>
-              {library.length} on the shelf
-              {reading ? ` · reading ${reading}` : ""}
+              Some of my favorites and what I&rsquo;m currently reading. My
+              neverending TBR (to-be-read) coming soon!
             </p>
           </header>
 

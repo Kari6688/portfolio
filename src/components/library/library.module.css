@@ -582,11 +582,6 @@
   text-wrap: pretty;
 }
 
-.count {
-  margin-top: clamp(0.875rem, 2vh, 1.5rem);
-  color: var(--muted-3);
-}
-
 /* ------------------------------------------------------------- footer */
 .footer {
   display: grid;

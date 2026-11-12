@@ -34,7 +34,27 @@ export default function Gallery() {
             <article
               className={styles.cover}
               key={project.slug}
-              style={{ ["--d" as string]: `${140 + i * 70}ms` }}
+              style={{
+                ["--d" as string]: `${140 + i * 70}ms`,
+                /*
+                  Width from the cover's own shape, so nothing is cropped
+                  or matted — but by its square root, not the ratio
+                  itself. Straight proportion makes equal heights, and
+                  equal heights made the one portrait in the row half the
+                  width of the landscapes beside it: the lead project came
+                  out the smallest thing on the page. Taking the root
+                  halves that spread, so a portrait is a little narrower
+                  and a good deal taller than its neighbours instead of
+                  simply smaller. The lead cover then takes a sixth again
+                  on top, because it is the one the page opens on.
+                */
+                ["--w" as string]: `${
+                  Math.sqrt(cover.w / cover.h) * (i === 0 ? 1.18 : 1)
+                }`,
+                /* And a small drop, alternating, so the row reads as a
+                   pinboard rather than a filmstrip. */
+                ["--shift" as string]: `${[0, 2.75, 0.75, 3.5][i % 4]}rem`,
+              }}
             >
               <button
                 type="button"
@@ -64,18 +84,6 @@ export default function Gallery() {
                       </span>
                     </span>
                   )}
-
-                  {/* On hover, over the art: what the project is, and the
-                      invitation. Hidden from the reader who is not using a
-                      pointer — the caption underneath already names it. */}
-                  <span className={styles.coverHover} aria-hidden="true">
-                    <span className={styles.coverHoverBody}>
-                      {project.blurb}
-                    </span>
-                    <span className={`${styles.coverHoverGo} bit`}>
-                      Open ↗
-                    </span>
-                  </span>
                 </span>
               </button>
 
