@@ -79,8 +79,8 @@
 }
 
 .cover {
-  /* The aspect ratio is the share of the row this cover takes. */
-  flex: var(--ar, 1) 1 0%;
+  /* The weight set on the element is the share of the row it takes. */
+  flex: var(--w, 1) 1 0%;
   display: flex;
   flex-direction: column;
   min-width: 0;
@@ -592,7 +592,7 @@
   /* Two to a line, and no drop: a stagger that works across one row reads
      as misalignment once the row wraps. */
   .cover {
-    flex: var(--ar, 1) 1 40%;
+    flex: var(--w, 1) 1 40%;
     margin-top: 0;
   }
 
