@@ -51,9 +51,6 @@ export default function Gallery() {
                 ["--w" as string]: `${
                   Math.sqrt(cover.w / cover.h) * (i === 0 ? 1.18 : 1)
                 }`,
-                /* And a small drop, alternating, so the row reads as a
-                   pinboard rather than a filmstrip. */
-                ["--shift" as string]: `${[0, 2.75, 0.75, 3.5][i % 4]}rem`,
               }}
             >
               <button
