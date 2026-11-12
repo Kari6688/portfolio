@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useState, type KeyboardEvent } from "react";
+import CoverVideo from "@/components/ui/CoverVideo";
 import type { CompareSide } from "@/data/case-studies/types";
 import styles from "./casestudy.module.css";
 
@@ -19,13 +20,15 @@ import styles from "./casestudy.module.css";
 export default function Compare({
   label,
   sides,
+  start = 0,
   caption,
 }: {
   label?: string;
   sides: [CompareSide, CompareSide];
+  start?: 0 | 1;
   caption?: string;
 }) {
-  const [i, setI] = useState(0);
+  const [i, setI] = useState<number>(start);
   const uid = useId();
   const side = sides[i];
 
@@ -81,7 +84,19 @@ export default function Compare({
         key={i}
       >
         <div className={styles.compareMedia}>
-          {side.media.src ? (
+          {side.clip ? (
+            /* A recording of the thing working, rather than a frame of
+               it. Keyed with the panel, so switching sides starts the
+               other clip from its first frame instead of resuming it
+               wherever the last one happened to be. */
+            <CoverVideo
+              className={`${styles.compareArt} ${styles.compareClip}`}
+              src={side.clip.src}
+              webm={side.clip.webm}
+              still={side.clip.still}
+              alt={side.media.label}
+            />
+          ) : side.media.src ? (
             /* eslint-disable-next-line @next/next/no-img-element */
             <img
               className={styles.compareArt}

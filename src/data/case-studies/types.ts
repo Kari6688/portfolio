@@ -136,6 +136,12 @@ export type Block =
       /** Names what is being compared — "Landing page", say. */
       label?: string;
       sides: [CompareSide, CompareSide];
+      /**
+       * Which side the block opens on. Nought by default, which is the
+       * before — but a block whose argument is the thing that was built
+       * opens on the after and offers the before as the comparison.
+       */
+      start?: 0 | 1;
       caption?: string;
     }
   /**
@@ -223,6 +229,12 @@ export type CompareSide = {
   body?: string;
   points?: string[];
   media: Media;
+  /**
+   * This side as a recording. `still` carries it before hydration and
+   * for anyone who has asked for less motion, so it has to read on its
+   * own. Without it the side is whatever `media` holds.
+   */
+  clip?: { src: string; webm?: string; still: string };
 };
 
 export type Section = {
