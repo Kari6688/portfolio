@@ -34,7 +34,16 @@ export default function Gallery() {
             <article
               className={styles.cover}
               key={project.slug}
-              style={{ ["--d" as string]: `${140 + i * 70}ms` }}
+              style={{
+                ["--d" as string]: `${140 + i * 70}ms`,
+                /* Width proportional to the cover's own shape, so four
+                   pictures of four different proportions come out the same
+                   height with none of them cropped. */
+                ["--ar" as string]: `${cover.w} / ${cover.h}`,
+                /* And a small drop, alternating, so the row reads as a
+                   pinboard rather than a filmstrip. */
+                ["--shift" as string]: `${[0, 2.75, 0.75, 3.5][i % 4]}rem`,
+              }}
             >
               <button
                 type="button"
@@ -64,18 +73,6 @@ export default function Gallery() {
                       </span>
                     </span>
                   )}
-
-                  {/* On hover, over the art: what the project is, and the
-                      invitation. Hidden from the reader who is not using a
-                      pointer — the caption underneath already names it. */}
-                  <span className={styles.coverHover} aria-hidden="true">
-                    <span className={styles.coverHoverBody}>
-                      {project.blurb}
-                    </span>
-                    <span className={`${styles.coverHoverGo} bit`}>
-                      Open ↗
-                    </span>
-                  </span>
                 </span>
               </button>
 
