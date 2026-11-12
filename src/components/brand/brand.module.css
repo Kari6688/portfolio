@@ -56,8 +56,13 @@
   display: flex;
   /* The collage is shorter than the window, so it sits on its middle. */
   align-items: center;
-  /* Clears the floating head, which is the identity block alone. */
-  padding: clamp(6.25rem, 16vh, 11rem) var(--gutter) clamp(2rem, 6vh, 4rem);
+  /*
+    The head floats, but it floats in the left column and the collage is
+    centred well clear of it, so the top padding is not clearing anything
+    — and at two rows that padding was the difference between fitting the
+    window and overflowing it.
+  */
+  padding: clamp(2.5rem, 6vh, 4.5rem) var(--gutter) clamp(2rem, 6vh, 4rem);
 }
 
 /*
@@ -73,18 +78,29 @@
 .gallery {
   flex: 1;
   display: flex;
+  flex-wrap: wrap;
   align-items: flex-start;
-  gap: clamp(0.875rem, 1.6vw, 1.5rem);
+  align-content: center;
+  gap: clamp(1.25rem, 2.4vw, 2.25rem) clamp(0.875rem, 1.6vw, 1.5rem);
   min-height: 0;
+  /*
+    Two rows of two have to sit inside one screen, and the collage's
+    height follows from its width — about nine tenths of it again. So the
+    width is capped by the window's height as well as by a maximum: on a
+    short laptop the whole collage comes down a size rather than running
+    off the bottom of the page.
+  */
+  max-width: min(100%, 47rem, 74svh);
+  margin-inline: auto;
 }
 
 .cover {
-  /* The weight set on the element is the share of the row it takes. */
-  flex: var(--w, 1) 1 0%;
+  /* The weight set on the element is the share of its row. A basis of
+     40% is what puts two on a row and sends the next two under them. */
+  flex: var(--w, 1) 1 40%;
   display: flex;
   flex-direction: column;
   min-width: 0;
-  margin-top: var(--shift, 0);
   animation: coverIn 620ms var(--ease-out) both;
   animation-delay: var(--d, 0ms);
 }
