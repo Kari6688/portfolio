@@ -411,6 +411,7 @@
 .panelArt.pieceSlot {
   display: grid;
   width: 100%;
+  background: var(--ph);
   aspect-ratio: var(--ratio, 4 / 3);
   height: auto;
   max-height: none;
@@ -451,25 +452,41 @@
   border-top: 1px solid var(--chip-line);
 }
 
+/*
+  Columns, not a row grid.
+
+  Once each frame took its own art's shape the grid's rows went ragged: a
+  16:9 slide in a row with a 9:16 story left a hole three times its own
+  height underneath it. Columns pack instead — each piece falls into the
+  shortest column, so the set reads as a wall with no holes in it. The
+  order goes down a column and then across, which for a set of pieces
+  shown together is a price worth paying for the packing.
+*/
 .moreGrid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
-  gap: clamp(1rem, 2vw, 1.75rem);
+  columns: 3 15rem;
+  column-gap: clamp(1rem, 2vw, 1.75rem);
   margin-top: 1.25rem;
 }
 
 .more {
-  margin: 0;
-  min-width: 0;
+  /* A piece never breaks across a column. */
+  break-inside: avoid;
+  margin: 0 0 clamp(1rem, 2vw, 1.75rem);
 }
 
 /*
-  Filled, not fitted.
+  No common box: the frame is whatever shape the piece is.
 
-  Contained, each piece sat whole on its own grey mat, so the row read as
-  four pictures floating in four boxes rather than four cards. The tile is
-  one shape and the art is cropped to it; the crop costs an edge, which
-  the piece opened full-size still has.
+  Cropped to one tile, a 16:9 title slide lost its title and a 9:16 story
+  lost its foot — a set that runs 1:1, 4:5, 9:16, 16:9 and a 1800x466
+  strip has no box they can all be cut to. Contained inside that tile they
+  were whole but each sat on a grey mat, which read as a picture floating
+  in a box rather than a card. So the tile goes: the image sizes itself
+  and the border and radius land on its own edge.
+
+  An animated piece keeps animating — this is a plain <img>, so a GIF or
+  an animated WebP plays and loops on its own. (next/image would re-encode
+  it to a still, which is one reason this is not next/image.)
 */
 .moreArt {
   display: block;
@@ -477,11 +494,8 @@
   text-align: center;
   width: 100%;
   height: auto;
-  aspect-ratio: 4 / 3;
-  object-fit: cover;
   border: 1px solid var(--chip-line);
   border-radius: var(--radius-img);
-  background: var(--ph);
 }
 
 .panelStep {
