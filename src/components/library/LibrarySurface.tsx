@@ -29,8 +29,11 @@ export default function LibrarySurface() {
           <header className={styles.head}>
             <h1 className={`${styles.title} display`}>Library.</h1>
             <p className={styles.blurb}>
-              Some of my favorites and what I&rsquo;m currently reading. My
-              neverending TBR (to-be-read) coming soon!
+              Some of my favorites and what I&rsquo;m currently reading.
+              {/* The second sentence starts its own line rather than
+                  running on from the first. */}
+              <br />
+              My neverending TBR (to-be-read) coming soon!
             </p>
           </header>
 

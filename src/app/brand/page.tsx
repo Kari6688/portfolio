@@ -9,8 +9,8 @@ export default function BrandPage() {
   return (
     <PeelStage
       href="/"
-      pillLabel="Back to the present"
-      handleLabel="Peel back the corner to return to the homepage"
+      pillLabel="Back to product"
+      handleLabel="Peel back the corner to return to the product work"
 
 
       under={<HomeSurface />}
