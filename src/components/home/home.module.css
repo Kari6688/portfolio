@@ -1129,9 +1129,30 @@
     gap: clamp(1.25rem, 3.5vh, 2rem);
   }
 
-  /* It is the last thing in a column that scrolls now, not the foot of a
-     fixed page, so it does not need to be pinned there. */
+  /*
+    And it closes the page rather than the margin.
+
+    In one column the margin is simply the top of the page, so a line
+    pinned to the foot of it landed between the shelf and the first card
+    — a sign-off a third of the way down. The rail stops being a box of
+    its own so that its three children become children of the column,
+    and the line takes the last place in it, under the work.
+  */
+  .shell {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .rail {
+    display: contents;
+  }
+
+  .cards {
+    order: 2;
+  }
+
   .credit {
+    order: 3;
     margin-top: 0;
   }
 }

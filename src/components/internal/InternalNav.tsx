@@ -21,6 +21,16 @@ type Item = { id: string; nav: string };
  */
 export default function InternalNav({ items }: { items: Item[] }) {
   const [active, setActive] = useState(items[0]?.id ?? "");
+  /*
+    Shut on a phone, where the rail is not a rail.
+
+    There is no margin to stand a list of sections in at that size, so it
+    rejoins the column — and four rows of contents between the top bar
+    and the first word of the page is a table of contents nobody asked
+    for. Closed, it is one line saying where you are, which opens into
+    the list and shuts again behind whichever row you pick.
+  */
+  const [open, setOpen] = useState(false);
 
   useEffect(() => {
     let frame = 0;
@@ -62,22 +72,46 @@ export default function InternalNav({ items }: { items: Item[] }) {
     });
   };
 
+  const here = items.find((item) => item.id === active)?.nav ?? "Sections";
+
   return (
     <nav className={styles.railNav} aria-label="Sections">
-      {items.map((item) => (
-        <button
-          key={item.id}
-          type="button"
-          onClick={() => go(item.id)}
-          className={`${styles.railItem} ${
-            active === item.id ? styles.railItemActive : ""
-          }`}
-          aria-current={active === item.id ? "true" : undefined}
-        >
-          <span className={styles.railDot} aria-hidden="true" />
-          {item.nav}
-        </button>
-      ))}
+      {/* Drawn only where the list is folded away; the stylesheet keeps
+          it off the rail at the sizes that have one. */}
+      <button
+        type="button"
+        className={styles.railToggle}
+        aria-expanded={open}
+        aria-controls="internal-sections"
+        onClick={() => setOpen((v) => !v)}
+      >
+        <span className={styles.railToggleText}>{here}</span>
+        <span className={styles.railCaret} aria-hidden="true" />
+      </button>
+
+      <div
+        className={styles.railList}
+        id="internal-sections"
+        data-open={open ? "true" : "false"}
+      >
+        {items.map((item) => (
+          <button
+            key={item.id}
+            type="button"
+            onClick={() => {
+              setOpen(false);
+              go(item.id);
+            }}
+            className={`${styles.railItem} ${
+              active === item.id ? styles.railItemActive : ""
+            }`}
+            aria-current={active === item.id ? "true" : undefined}
+          >
+            <span className={styles.railDot} aria-hidden="true" />
+            {item.nav}
+          </button>
+        ))}
+      </div>
     </nav>
   );
 }
