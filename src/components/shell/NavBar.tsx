@@ -141,6 +141,21 @@ export default function NavBar({ active }: { active?: NavKey }) {
     else shut();
   };
 
+  /*
+    On a phone the menu is not a menu you open: it is a row of pills at
+    the foot of the page, always on screen. A grip that has to be found
+    and tapped before the site will say where else it goes is a puzzle
+    at the size where it matters most, and the row fits across 390px.
+  */
+  const [pills, setPills] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 720px)");
+    const sync = () => setPills(mq.matches);
+    sync();
+    mq.addEventListener("change", sync);
+    return () => mq.removeEventListener("change", sync);
+  }, []);
+
   const hold = () => {
     window.clearTimeout(shutRef.current);
     raise();
@@ -173,7 +188,7 @@ export default function NavBar({ active }: { active?: NavKey }) {
         ref={ref}
         className={`${styles.bar} ${open ? styles.barOpen : ""} ${
           landing ? styles.barLanding : ""
-        } bit bit-14`}
+        } ${pills ? styles.barPills : ""} bit bit-14`}
         aria-label="Primary"
         onPointerEnter={hold}
         onPointerLeave={release}
@@ -190,7 +205,7 @@ export default function NavBar({ active }: { active?: NavKey }) {
           aria-expanded={open}
           aria-controls="site-nav-items"
           aria-label={open ? "Close menu" : "Open menu"}
-          tabIndex={open ? -1 : undefined}
+          tabIndex={open || pills ? -1 : undefined}
           onPointerUp={(e) => {
             if (e.pointerType === "mouse") return;
             touchedRef.current = true;
@@ -224,7 +239,7 @@ export default function NavBar({ active }: { active?: NavKey }) {
                   className={`${styles.seg} ${
                     active === item.key ? styles.segActive : ""
                   }`}
-                  tabIndex={open ? undefined : -1}
+                  tabIndex={open || pills ? undefined : -1}
                 >
                   {item.label}
                 </Link>
@@ -235,7 +250,7 @@ export default function NavBar({ active }: { active?: NavKey }) {
               className={styles.seg}
               href="/resume.pdf"
               download
-              tabIndex={open ? undefined : -1}
+              tabIndex={open || pills ? undefined : -1}
             >
               Resume
             </a>
@@ -272,7 +287,7 @@ export default function NavBar({ active }: { active?: NavKey }) {
               className={styles.cmd}
               onClick={menu.open}
               aria-haspopup="dialog"
-              tabIndex={open ? undefined : -1}
+              tabIndex={open || pills ? undefined : -1}
             >
               [CMD + K]
             </button>

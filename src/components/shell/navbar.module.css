@@ -554,6 +554,70 @@ a.segActive:hover {
   }
 }
 
+/*
+  The menu as a row of pills, at the foot of the page and already open.
+
+  The grip is a good handle on a desktop, where the bar is one object
+  among many and the pointer is already near it. On a phone it is the
+  only navigation on the page, and it was a 44px line with nothing on it
+  — a visitor had to guess the site had other pages at all. Here the
+  places are simply there, in the bar's own capsules.
+
+  What comes off: the divider, the annotation switch, which is not ready,
+  and the command menu, which wants a keyboard. The resume stays, since a
+  phone is where someone reads it.
+*/
+@media (max-width: 720px) {
+  .barPills {
+    padding: 0.3125rem;
+    border-color: var(--chip-line);
+    background: var(--paper);
+    box-shadow: 0 1px 2px rgb(22 20 16 / 0.04);
+  }
+
+  .barPills .grip {
+    display: none;
+  }
+
+  /* Out of the panel it was and back into the line: static, its own
+     width, and nothing clipping it. */
+  .barPills .wrap {
+    position: static;
+    display: block;
+    width: auto;
+    max-height: none;
+    overflow: visible;
+    transform: none;
+    transition: none;
+  }
+
+  .barPills .items {
+    flex-direction: row;
+    align-items: center;
+    gap: 0.125rem;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    opacity: 1;
+    white-space: nowrap;
+    animation: none;
+  }
+
+  .barPills .seg {
+    justify-content: center;
+    height: 2.25rem;
+    padding-inline: 0.75rem;
+    border-radius: 999px;
+  }
+
+  .barPills .sep,
+  .barPills .segSwitch,
+  .barPills .cmd {
+    display: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .bar,
   .wrap,

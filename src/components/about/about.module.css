@@ -429,7 +429,17 @@
   .bandDeck {
     display: grid;
     place-items: center;
-    height: clamp(17rem, 62vw, 22rem);
+    /*
+      Tall enough to hold the card that is in it.
+
+      A card here is `min(62vw, 14rem)` wide and half again as tall, so
+      at 390px it stood 340px inside a box of 272 and hung 34px out of
+      each end — which is why the marks underneath were landing on its
+      bottom corner whatever margin they were given. The height is taken
+      from the same width the cards are, so the box fits them at every
+      size rather than at one.
+    */
+    height: calc(min(62vw, 14rem) * 1.52 + 1rem);
     margin-right: 0;
     /* The sideways gesture is the deck's; up and down still belong to
        the page. */
@@ -455,10 +465,9 @@
     justify-content: center;
     align-items: center;
     gap: 0.3125rem;
-    /* The deck's cards stand a little proud of the band — they are
-       tilted and lifted — so the marks clear the lowest of them rather
-       than sitting on its corner. */
-    margin-top: 1.75rem;
+    /* Clear of the lowest card in the deck, which is tilted and sits a
+       little lower than the one on top of it. */
+    margin-top: 2.25rem;
   }
 
   .bandDeck .item {

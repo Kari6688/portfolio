@@ -70,9 +70,19 @@
 }
 
 .railNav {
+  display: block;
+}
+
+.railList {
   display: flex;
   flex-direction: column;
   gap: 1.125rem;
+}
+
+/* The one line the folded list shows. Off the rail at the sizes that
+   have one — see the phone rules at the end of this sheet. */
+.railToggle {
+  display: none;
 }
 
 .railItem {
@@ -583,6 +593,123 @@ details[open] .mark span:last-child {
   font-size: clamp(1.75rem, 4vw, 2.25rem);
   line-height: 1.12;
   letter-spacing: -0.012em;
+}
+
+/*
+  The page on a phone, which it had no rules for at all.
+
+  Three columns at 390px put the rail's sticky list in the same cell as
+  the column it points at: the contents printed straight over the title,
+  the standfirst and the tool marks. The grid becomes one column, the
+  rail rejoins the flow above the page, and the list inside it folds into
+  the line that says where you are.
+*/
+@media (max-width: 900px) {
+  .body {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 1.5rem;
+    padding-top: clamp(3.75rem, 11vw, 5rem);
+  }
+
+  .rail,
+  .column {
+    grid-column: 1;
+  }
+
+  .rail {
+    position: static;
+    justify-self: stretch;
+    width: 100%;
+    padding-right: 0;
+  }
+
+  .railBack {
+    margin-bottom: 1rem;
+    padding-bottom: 1rem;
+  }
+
+  /* The line the folded list shows: where you are, and the way in. */
+  .railToggle {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    width: 100%;
+    padding: 0.6875rem 0.875rem;
+    border: 1px solid var(--chip-line);
+    border-radius: 999px;
+    font-family: var(--font-text);
+    font-size: 0.9375rem;
+    line-height: 1.25;
+    color: var(--ink);
+    text-align: left;
+  }
+
+  .railToggleText {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* A chevron, drawn rather than set, so it can turn with the list. */
+  .railCaret {
+    flex: none;
+    width: 0.5rem;
+    height: 0.5rem;
+    margin-top: -0.1875rem;
+    border-right: 1.5px solid var(--muted-5);
+    border-bottom: 1.5px solid var(--muted-5);
+    transform: rotate(45deg);
+    transition: transform 280ms var(--ease-out);
+  }
+
+  .railToggle[aria-expanded="true"] .railCaret {
+    margin-top: 0.1875rem;
+    transform: rotate(225deg);
+  }
+
+  .railList {
+    display: none;
+    gap: 0.875rem;
+    margin-top: 0.875rem;
+    padding: 0 0.875rem;
+  }
+
+  .railList[data-open="true"] {
+    display: flex;
+  }
+
+  /*
+    The clip leads the row and the words sit under it.
+
+    Beside them it was a 17rem text column against whatever was left,
+    which at this width is a thumbnail the size of a postage stamp for
+    a recording that is the whole point of the row. Full width, it is
+    four times the size; the name and its line read underneath, where
+    a caption goes.
+  */
+  .summary {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "thumb thumb"
+      "text  mark";
+    row-gap: 1.125rem;
+    align-items: center;
+  }
+
+  .thumb {
+    grid-area: thumb;
+  }
+
+  .summaryText {
+    grid-area: text;
+  }
+
+  .mark {
+    grid-area: mark;
+    margin-top: 0;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
