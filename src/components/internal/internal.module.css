@@ -470,7 +470,9 @@ details[open] .mark span:last-child {
   display: flex;
   flex-direction: column;
   gap: 0.875rem;
-  margin-top: 1.5rem;
+  /* Room over the marks: they are artwork rather than another paragraph,
+     so they want the standfirst to have ended before they start. */
+  margin-top: clamp(2.25rem, 5vh, 3.25rem);
   max-width: 38rem;
 }
 
@@ -738,12 +740,18 @@ details[open] .mark span:last-child {
 }
 
 /*
-  The row of marks is a block of pictures, not a line of type, so the
-  label cannot sit on a shared baseline with it — it centres against the
-  row instead.
+  The label goes above the marks rather than beside them.
+
+  The row of marks is a block of pictures, not a line of type, so there
+  was no baseline for the label to share: it centred against the block,
+  and once the block wrapped to two lines the word sat in the gutter
+  between them, pointing at neither. Above, it heads the block the way
+  every other label on this page heads its value.
 */
 .markRow {
-  align-items: center;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.875rem;
 }
 
 .toolMark {
