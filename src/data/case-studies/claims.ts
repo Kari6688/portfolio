@@ -42,7 +42,14 @@ export const claims: CaseStudy = {
     { value: "Oct 2025", label: "In-app claims launch" },
   ],
 
-  hero: { label: "Hero — the in-app claim flow" },
+  hero: {
+    label:
+      "Five steps of the in-app claim, left to right: the reason for the claim, the issue discovery date on a calendar, the description of what went wrong, the supporting files uploaded, and the confirmation that the claim has been sent",
+    /* The lineup's own ground, so the band above and below the contained
+       art reads as the same field rather than as letterboxing. */
+    ground: "#f2f2f2",
+    image: "/img/protection/claims-cover.webp",
+  },
 
   sections: [
     {
