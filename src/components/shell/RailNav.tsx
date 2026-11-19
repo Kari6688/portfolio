@@ -3,20 +3,16 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { site } from "@/data/site";
-import AnnotationToggle from "./AnnotationToggle";
 import ContactLink from "./ContactLink";
 import styles from "./shell.module.css";
 
-/* Two places, not three. The kitchen is still a page and the command
-   menu and the bar still go there — it is only off this list, because
-   what it holds is not finished enough to be offered beside the work. */
+/* Two places. The kitchen is still a page and the command menu still
+   goes there — it is only off this list, because a menu of two live
+   rows and one that cannot be clicked spends a third of itself on a
+   promise. It comes back when there is something behind it. */
 const PAGES = [
   { label: "Work", href: "/" },
   { label: "About", href: "/about" },
-  /* The kitchen under the name the design gives it. Nothing in it is
-     finished enough to open yet, so it is listed and told so rather than
-     left off — a menu that hides a thing cannot say it is coming. */
-  { label: "Playground", href: "/kitchen", soon: true },
 ];
 
 /* In the order the design sets them, which is the order they are written
@@ -80,14 +76,7 @@ export default function RailNav() {
     <nav className={styles.rail} aria-label="Primary">
       <div className={styles.railGroup}>
         {PAGES.map((item) =>
-          item.soon ? (
-            <span key={item.label} className={styles.railSoon}>
-              <span className={`${styles.railItem} bit`}>{item.label}</span>
-              <span className={`${styles.railSoonTag} bit`}>Coming soon</span>
-            </span>
-          ) : (
-            link(item.href, item.label, current(item.href) || onWork(item.href))
-          ),
+          link(item.href, item.label, current(item.href) || onWork(item.href)),
         )}
       </div>
 
@@ -136,10 +125,6 @@ export default function RailNav() {
           })}
         </div>
       </div>
-
-      {/* How you would like to read the thing, under where you can go and
-          how to reach her. */}
-      <AnnotationToggle />
     </nav>
   );
 }

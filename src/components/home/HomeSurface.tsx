@@ -4,7 +4,6 @@ import { site } from "@/data/site";
 import { work } from "@/data/work";
 import CoverVideo from "@/components/ui/CoverVideo";
 import Card from "./Card";
-import LibraryShelf from "./LibraryShelf";
 import InternalTools from "./InternalTools";
 import styles from "./home.module.css";
 
@@ -12,8 +11,8 @@ import styles from "./home.module.css";
  * The homepage, from Figma node 641:62311.
  *
  * The margin carries everything about her — name, what she does, the
- * menu, how to reach her, the shelf — and the rest of the page is four
- * cards in two columns.
+ * menu, how to reach her — and the rest of the page is four cards in two
+ * columns.
  *
  * The columns are written as columns rather than as one grid of four.
  * They do not share a row: the left runs tall-then-short and the right
@@ -49,11 +48,6 @@ export default function HomeSurface() {
             {/* No "currently designing at" line: the margin says what she
                 does directly above it, and the work says where. */}
             <Identity />
-          </div>
-
-          {/* Under the menu, on its own rule. */}
-          <div className={styles.enter} style={{ ["--d" as string]: "320ms" }}>
-            <LibraryShelf />
           </div>
 
           <p className={`${styles.credit} ${styles.enter}`} style={{ ["--d" as string]: "420ms" }}>
