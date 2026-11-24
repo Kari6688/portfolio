@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { useRef, type ReactNode } from "react";
 import Pill from "@/components/ui/Pill";
-import Lock from "@/components/ui/Lock";
 import CursorFollow from "@/components/ui/CursorFollow";
 import useTilt from "./useTilt";
 import styles from "./home.module.css";
@@ -19,8 +18,6 @@ type Props = {
   delay?: number;
   /** Case studies get "View case study"; personal work gets "View project". */
   kind?: "case-study" | "personal";
-  /** Gated work: the art is frosted and the callout asks for a password. */
-  locked?: boolean;
   /** Revealed on hover, over a scrim: what the work was, and what it did. */
   tags?: string[];
   blurb?: string;
@@ -37,13 +34,12 @@ export default function Card({
   children,
   delay = 0,
   kind = "case-study",
-  locked = false,
   tags,
   blurb,
   ground,
 }: Props) {
   const ref = useRef<HTMLElement | null>(null);
-  const interactive = Boolean(href) || locked;
+  const interactive = Boolean(href);
 
   /* The card leans towards the pointer and its edge lights up under it —
      where there is somewhere for the click to go. */
@@ -80,17 +76,6 @@ export default function Card({
           </span>
         ) : null}
 
-        {locked ? (
-          <span className={styles.lockVeil}>
-            <span className={styles.lockMark}>
-              <Lock />
-            </span>
-            <span className={`${styles.lockCopy} bit bit-14`}>
-              Enter password to view
-            </span>
-          </span>
-        ) : null}
-
         {caption ? (
           <span className={`${styles.cardCaption} bit`}>
             <span>{caption}</span>
@@ -104,11 +89,11 @@ export default function Card({
 
   const className = `${styles.card} ${variant} ${styles.enter} ${
     interactive ? styles.cardLink : ""
-  } ${locked ? styles.cardLocked : ""}`;
+  }`;
   const style = { ["--d" as string]: `${delay}ms` };
 
   const callout =
-    !locked && interactive ? (
+    interactive ? (
       <CursorFollow containerRef={ref} className={styles.callout}>
         <Pill>{kind === "personal" ? "View project" : "View case study"}</Pill>
       </CursorFollow>
@@ -123,10 +108,7 @@ export default function Card({
       >
         {inner}
         {callout}
-        <span className="visually-hidden">
-          {title}
-          {locked ? " — password protected" : ""}
-        </span>
+        <span className="visually-hidden">{title}</span>
       </div>
     );
   }

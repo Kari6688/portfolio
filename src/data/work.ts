@@ -7,11 +7,6 @@ export type WorkCard = {
   metric?: string;
   year: string;
   href?: string;
-  /**
-   * Gated work. The card asks for a password instead of opening — for
-   * client work still under wraps.
-   */
-  locked?: boolean;
   /** Artwork for the card, in place of the drawn composition. */
   image?: { src: string; alt: string };
   /**
@@ -121,14 +116,15 @@ export const work: WorkCard[] = [
 ];
 
 /**
- * The gated card. It is not in `work` because it does not behave like
- * one: there is no page behind it, so it opens a password prompt rather
- * than a link, and its art is a folder standing on a painting rather than
- * a screen on a coloured ground.
+ * The folder card. It is not in `work` because it does not look like
+ * one: its art is a folder standing on a painting rather than a screen
+ * on a coloured ground, and it carries no caption or metric. It is a
+ * link to a page like any other, which it was not while that page was
+ * behind a password.
  */
 export const internal = {
   slug: "internal-tools",
   client: "Super.com",
   title: "Building internal tools with AI",
-  alt: "A folder of Super.com internal tools, closed and locked",
+  alt: "A folder of Super.com internal tools",
 };

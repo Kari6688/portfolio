@@ -1,5 +1,5 @@
 /*
-  The page behind the password.
+  The internal tools page.
 
   One column, narrower than a case study's: this is a walk through two
   tools rather than a long read, and the thing that makes it read as
@@ -60,13 +60,6 @@
 
 .railBack:hover {
   color: var(--blue);
-}
-
-/* Nothing to rule off from on the locked page. */
-.gateBody .railBack {
-  margin-bottom: 0;
-  padding-bottom: 0;
-  border-bottom: 0;
 }
 
 .railNav {
@@ -575,26 +568,6 @@ details[open] .mark span:last-child {
 .footInner > footer {
   width: 100%;
   margin-top: 0;
-}
-
-/* ------------------------------------------------------- locked out */
-/* The same frame, minus the sections there is nothing to list. */
-.gateBody {
-  min-height: 70svh;
-}
-
-.gateCard {
-  display: flex;
-  flex-direction: column;
-  gap: 1.125rem;
-  max-width: 28rem;
-}
-
-.gateTitle {
-  font-family: var(--font-display);
-  font-size: clamp(1.75rem, 4vw, 2.25rem);
-  line-height: 1.12;
-  letter-spacing: -0.012em;
 }
 
 /*
