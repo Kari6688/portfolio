@@ -45,8 +45,17 @@ type Props = {
   handle after any press-drag-release, wherever the pointer actually went.
   Without this, pulling the corner a little and letting go turned the page
   anyway, against the decision endDrag had just made.
+
+  A finger is not a mouse about this. A mouse that means to click moves a
+  pixel or two; a thumb on glass rolls as it presses and lands anywhere
+  inside about a centimetre, which at this density is fifteen pixels or
+  so. Judged by the mouse's eight, a perfectly ordinary tap read as a
+  drag of nothing, sprang the corner back, and left the page where it
+  was — which is what "it does not work that well" was.
 */
 const CLICK_SLOP = 8;
+const TOUCH_SLOP = 16;
+const slopFor = (type: string) => (type === "mouse" ? CLICK_SLOP : TOUCH_SLOP);
 
 /*
   Leans in, carries through the middle and sets down. Softer on the way out
@@ -156,7 +165,7 @@ export default function PeelStage({
   const pendingMoveRef = useRef<{ x: number; y: number } | null>(null);
   const moveRafRef = useRef(0);
   /* Where the press started, and how far it has been from there since. */
-  const pressRef = useRef({ x: 0, y: 0, moved: 0 });
+  const pressRef = useRef({ x: 0, y: 0, moved: 0, type: "mouse" });
   const committedRef = useRef(false);
   const lastPaintedRef = useRef({ x: NaN, y: NaN });
   /*
@@ -663,7 +672,7 @@ export default function PeelStage({
     if (reduced || committedRef.current) return;
     e.currentTarget.setPointerCapture(e.pointerId);
     draggingRef.current = true;
-    pressRef.current = { x: e.clientX, y: e.clientY, moved: 0 };
+    pressRef.current = { x: e.clientX, y: e.clientY, moved: 0, type: e.pointerType };
     stop();
     const p = cornerFromEvent(e.clientX, e.clientY);
     foldX.set(p.x);
@@ -725,6 +734,23 @@ export default function PeelStage({
     if (e.currentTarget.hasPointerCapture(e.pointerId)) {
       e.currentTarget.releasePointerCapture(e.pointerId);
     }
+    /*
+      A press that went nowhere is a tap, and a tap turns the page.
+
+      This used to be left to the click that follows, which is the right
+      place for a mouse and the wrong one for a finger: a touch that the
+      browser decides was a scroll, or a gesture it cancels, fires
+      pointercancel and no click at all, so the tap did nothing. Deciding
+      it here means the same press commits whatever the browser does
+      afterwards — and commit() only runs once, so the click that may
+      still arrive is free.
+    */
+    const press = pressRef.current;
+    if (press.moved <= slopFor(press.type)) {
+      commit();
+      return;
+    }
+
     const { w, h } = sizeRef.current;
     /*
       Judged on how much paper has gone over, not on how far the corner
@@ -812,9 +838,10 @@ export default function PeelStage({
           onFocus={onEnter}
           onBlur={onLeave}
           onClick={() => {
-            /* A press that went nowhere: commit. A drag has already been
-               judged on where it ended, by endDrag. */
-            if (pressRef.current.moved > CLICK_SLOP) return;
+            /* The keyboard's path, and a mouse's belt and braces: a tap
+               has already been judged by endDrag, and a drag was judged
+               there on where it ended. */
+            if (pressRef.current.moved > slopFor(pressRef.current.type)) return;
             commit();
           }}
           aria-label={handleLabel}

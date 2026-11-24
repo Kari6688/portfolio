@@ -167,6 +167,14 @@ export default function NavBar({ active }: { active?: NavKey }) {
   };
 
   return (
+    <>
+    {/*
+      The dock is lifted out of the flow on a phone so it rides the
+      window; this stands where it stood, so the page still ends above
+      the bar rather than behind it. Nothing above that width.
+    */}
+    <div className={styles.dockSpace} aria-hidden="true" />
+
     <div
       className={`${styles.dock} ${open ? styles.dockOpen : ""}`}
       /* The stacked menu's measured height. It sits on the dock rather
@@ -270,5 +278,6 @@ export default function NavBar({ active }: { active?: NavKey }) {
         </div>
       </nav>
     </div>
+    </>
   );
 }
