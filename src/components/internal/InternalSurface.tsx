@@ -20,7 +20,7 @@ const NAV = [
 ];
 
 /**
- * The page behind the password, from Figma node 705:73048.
+ * The internal tools page, from Figma node 705:73048.
  *
  * Each tool is a row you can read without opening anything: its name and
  * one line on the left, the clip of it running on the right. The write-up

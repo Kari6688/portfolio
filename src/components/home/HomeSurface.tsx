@@ -69,17 +69,7 @@ export default function HomeSurface() {
               {cover(rebates)}
             </Card>
 
-            <Card
-              variant={styles.card6}
-              title={claims.title}
-              href={claims.href}
-              tags={claims.tags}
-              blurb={claims.blurb}
-              ground={claims.ground}
-              delay={240}
-            >
-              {cover(claims)}
-            </Card>
+            <InternalTools delay={240} />
           </div>
 
           <div className={`${styles.col} ${styles.colRight}`}>
@@ -98,7 +88,17 @@ export default function HomeSurface() {
               {cover(protection, true)}
             </Card>
 
-            <InternalTools delay={285} />
+            <Card
+              variant={styles.card6}
+              title={claims.title}
+              href={claims.href}
+              tags={claims.tags}
+              blurb={claims.blurb}
+              ground={claims.ground}
+              delay={285}
+            >
+              {cover(claims)}
+            </Card>
           </div>
         </div>
       </div>

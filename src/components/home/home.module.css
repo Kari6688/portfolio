@@ -93,14 +93,23 @@
   min-height: 0;
 }
 
-/* The share each card takes of its column. */
+/*
+  The share each card takes of its column.
+
+  The folder and the claim form changed places, and their shares went
+  with them rather than staying with the slots: every other rule here is
+  written against the art — the folder's own ground and fan, the ratio
+  each card takes on a phone — so a share that stayed behind would have
+  been the one thing in the file that meant a position instead of a
+  picture. The columns still read 59.6/40.4 and 43.2/56.8.
+*/
 .card9 {
   flex: 59.6 1 0;
   min-height: 0;
 }
 
 .card6 {
-  flex: 40.4 1 0;
+  flex: 56.8 1 0;
   min-height: 0;
 }
 
@@ -110,7 +119,7 @@
 }
 
 .vault {
-  flex: 56.8 1 0;
+  flex: 40.4 1 0;
   min-height: 0;
 }
 
@@ -375,110 +384,6 @@
   .shelfBook {
     transition-duration: 1ms;
   }
-}
-
-/* ------------------------------------------------------------- the gate */
-.gate {
-  position: fixed;
-  inset: 0;
-  z-index: 60;
-  display: grid;
-  place-items: center;
-  padding: var(--gutter);
-  background: rgba(20, 18, 40, 0.38);
-  backdrop-filter: blur(6px);
-  animation: gateIn 220ms var(--ease-out) both;
-}
-
-@keyframes gateIn {
-  from {
-    opacity: 0;
-  }
-}
-
-.gatePanel {
-  position: relative;
-  width: min(28rem, 100%);
-  display: flex;
-  flex-direction: column;
-  gap: 1.125rem;
-  padding: clamp(1.5rem, 4vw, 2.25rem);
-  border-radius: 14px;
-  background: var(--paper);
-  box-shadow: 0 30px 80px -24px rgba(20, 18, 40, 0.4);
-  animation: gatePanelIn 320ms var(--ease-out) both;
-}
-
-@keyframes gatePanelIn {
-  from {
-    opacity: 0;
-    transform: translateY(0.75rem);
-  }
-}
-
-.gateClose {
-  position: absolute;
-  top: 1rem;
-  right: 1rem;
-  appearance: none;
-  border: 0;
-  background: none;
-  padding: 0;
-  color: var(--muted-3);
-  cursor: pointer;
-}
-
-.gateClose:hover {
-  color: var(--ink);
-}
-
-.gateTitle {
-  font-size: 1.0625rem;
-  line-height: 1.5;
-  padding-right: 3.5rem;
-}
-
-.gateForm {
-  display: flex;
-  gap: 0.5rem;
-}
-
-.gateInput {
-  flex: 1 1 auto;
-  min-width: 0;
-  font: inherit;
-  font-size: 0.9375rem;
-  padding: 0.625rem 0.75rem;
-  border: 1px solid var(--chip-line);
-  border-radius: 8px;
-  background: var(--chip-alt);
-}
-
-.gateInput:focus-visible {
-  outline: 2px solid var(--blue);
-  outline-offset: 1px;
-  border-color: transparent;
-}
-
-.gateGo {
-  appearance: none;
-  border: 0;
-  border-radius: 8px;
-  padding: 0 1rem;
-  background: var(--blue);
-  color: var(--paper);
-  cursor: pointer;
-}
-
-.gateNote {
-  font-size: 0.875rem;
-  line-height: 1.6;
-  color: var(--muted-5);
-}
-
-.gateLink {
-  color: var(--blue);
-  text-underline-offset: 2px;
 }
 
 /* ------------------------------------------------------------ footer */
@@ -763,51 +668,6 @@
   z-index: 4;
 }
 
-/* --- password-gated work ---------------------------------------------- */
-.cardLocked {
-  cursor: default;
-}
-
-/*
-  Frosted rather than tinted: the veil blurs what is behind it instead of
-  painting over it, so the work stays legible as shape and colour while
-  staying unreadable as detail. Doing it with backdrop-filter rather than
-  blurring the art itself also avoids the edge artefact a filtered child
-  gets from sampling past its own box.
-*/
-.lockVeil {
-  position: absolute;
-  inset: 0;
-  z-index: 4;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 0.625rem;
-  padding: 1rem;
-  text-align: center;
-  color: var(--ink);
-  background: rgba(255, 255, 255, 0.62);
-  backdrop-filter: blur(13px) saturate(0.85);
-  -webkit-backdrop-filter: blur(13px) saturate(0.85);
-  opacity: 0;
-  transition: opacity 300ms var(--ease-out);
-  pointer-events: none;
-}
-
-.cardLocked:hover .lockVeil,
-.cardLocked:focus-within .lockVeil {
-  opacity: 1;
-}
-
-.lockMark {
-  color: var(--ink);
-}
-
-.lockCopy {
-  line-height: 1.25;
-}
-
 /* Caption printed on the card, bottom edge. */
 .cardCaption {
   position: absolute;
@@ -821,10 +681,6 @@
   color: var(--ink);
   pointer-events: none;
   transition: opacity 240ms var(--ease-out);
-}
-
-.cardLocked:hover .cardCaption {
-  opacity: 0;
 }
 
 .cardMetric {

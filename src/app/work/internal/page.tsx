@@ -1,22 +1,20 @@
 import type { Metadata } from "next";
-import { cookies } from "next/headers";
 import InternalSurface from "@/components/internal/InternalSurface";
-import InternalGate from "@/components/internal/InternalGate";
-import { GATE_COOKIE, tokenValid } from "@/lib/gate";
+import { share } from "@/lib/meta";
 
-export const metadata: Metadata = {
-  title: "Building internal tools with AI",
-  description: "Password-protected.",
-  /* Gated work has no business in a search result. */
-  robots: { index: false, follow: false },
-};
+/*
+  The password is gone.
 
-/* The cookie is read per request, so this page can never be prerendered
-   as the unlocked version and served to someone who has not answered. */
-export const dynamic = "force-dynamic";
+  It was there because the work is a client's and the write-up names
+  things that had not shipped. It is a portfolio page now like the other
+  three: a link rather than a prompt, in a search result rather than
+  hidden from one, and no cookie to hold.
+*/
+export const metadata: Metadata = share(
+  "Building internal tools with AI",
+  "Tools built for the Super.com design team with Claude and Claude Code: a searchable library of every Rebates experiment, and a shared prototype playground.",
+);
 
-export default async function InternalToolsPage() {
-  const jar = await cookies();
-  const open = tokenValid(jar.get(GATE_COOKIE)?.value);
-  return open ? <InternalSurface /> : <InternalGate />;
+export default function InternalToolsPage() {
+  return <InternalSurface />;
 }

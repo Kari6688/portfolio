@@ -1,5 +1,5 @@
 /**
- * The internal tools, behind the password.
+ * The internal tools.
  *
  * Both are Super.com work with no public page, which is why they live
  * here rather than in `case-studies/`. The page is laid out from Figma
