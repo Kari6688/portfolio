@@ -205,7 +205,10 @@ export default function Scatter({ items }: { items: ScatterItem[] }) {
   return (
     <>
     <div
-      className={`${styles.band} ${deck ? styles.bandDeck : ""}`}
+      /* One class at every width now. The phone's layout is the
+         stylesheet's business, not a class JavaScript has to arrive and
+         add — see the note in about.module.css. */
+      className={styles.band}
       role={deck ? "group" : undefined}
       aria-label={deck ? "Photographs" : undefined}
       tabIndex={deck ? 0 : undefined}
@@ -222,11 +225,19 @@ export default function Scatter({ items }: { items: ScatterItem[] }) {
       }
     >
       {items.map((item) => {
-        /* In the deck, depth is everything: it sets the scale, the lift
-           and what is still visible. The cards keep their place in the
-           DOM and only their depth changes, so the browser eases them
-           between slots instead of re-mounting a new top card. */
-        const depth = deck ? Math.max(0, order.indexOf(item.id)) : 0;
+        /*
+          Depth is everything in the deck: it sets the scale, the lift and
+          what is still visible. The cards keep their place in the DOM and
+          only their depth changes, so the browser eases them between
+          slots instead of re-mounting a new top card.
+
+          Written whether or not the deck is on, because the deck is not
+          on until JavaScript says so. `order` starts as the DOM order, so
+          before hydration this is simply each card's place in the list —
+          which is what the phone's stylesheet needs to stack them, and
+          what the scatter ignores.
+        */
+        const depth = Math.max(0, order.indexOf(item.id));
         return (
           <div
             key={item.id}
@@ -237,14 +248,19 @@ export default function Scatter({ items }: { items: ScatterItem[] }) {
               width: `${item.w}%`,
               ["--tilt" as string]: `${item.tilt}deg`,
               ["--d" as string]: String(depth),
-              zIndex: deck ? items.length - depth : item.lift,
+              /* Two orders, and the stylesheet picks. Scattered, a card
+                 sits where its own lift puts it; stacked, the one on top
+                 of the deck is the one in front. */
+              ["--z-lift" as string]: String(item.lift ?? 1),
+              ["--z-deck" as string]: String(items.length - depth),
             }}
             /* Past the third card there is nothing to see; the attribute
-               is what the stylesheet fades out. */
-            data-deep={deck && depth > 2 ? "" : undefined}
+               is what the phone's stylesheet fades out, and the scatter
+               has no rule for it. */
+            data-deep={depth > 2 ? "" : undefined}
             /* And the one that is up carries its caption, since a deck
                has no pointer to wait under. */
-            data-top={deck && depth === 0 ? "" : undefined}
+            data-top={depth === 0 ? "" : undefined}
             onPointerDown={deck ? undefined : (e) => onPointerDown(e, item.id)}
             onPointerMove={deck ? undefined : onPointerMove}
             onPointerUp={deck ? undefined : end}
@@ -258,7 +274,10 @@ export default function Scatter({ items }: { items: ScatterItem[] }) {
 
     {/* Which one you are on, and a way to any of them. Off the page
         entirely where the cards are scattered and all on show. */}
-    {deck && (
+    {/* Drawn at every width and hidden by the stylesheet where the cards
+        are scattered — rendered on the server either way, so the page
+        does not jump by the height of a row when JavaScript lands. */}
+    {(
       <div className={styles.dots}>
         {items.map((item) => (
           <button

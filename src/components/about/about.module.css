@@ -44,6 +44,7 @@
 
 .item {
   position: absolute;
+  z-index: var(--z-lift, 1);
   transform: translate(var(--dx, 0px), var(--dy, 0px)) rotate(var(--tilt, 0deg));
   /* The gesture belongs to the card, not to the page under it — and not
      to the browser's own link-and-image dragging, which otherwise takes
@@ -425,8 +426,22 @@
     and a row you scroll sideways leaves most of the pictures off the
     edge of the screen — so they square up on one another and flip
     through on their own.
+
+    These rules hang off `.band`, which the server writes, and not off a
+    class the deck's own JavaScript adds after it mounts. They used to
+    hang off the latter, which meant that until JavaScript landed a
+    phone was served the scatter: seven pictures at their desktop
+    percentages, overlapping each other, the heading and the first
+    paragraph. That is what "not centred at all" was — not a centring
+    bug but the wrong layout, standing there for as long as the page
+    took to hydrate.
+
+    Everything the stacking needs is now in the markup from the start:
+    each card's place in the pile as `--d`, its stacking order as
+    `--z-deck`, and `data-top` / `data-deep` for the caption and the
+    cards too far back to see.
   */
-  .bandDeck {
+  .band {
     display: grid;
     place-items: center;
     /*
@@ -447,7 +462,7 @@
     cursor: pointer;
   }
 
-  .bandDeck:focus-visible {
+  .band:focus-visible {
     outline: 2px solid var(--ink);
     outline-offset: 0.75rem;
     border-radius: 0.5rem;
@@ -455,7 +470,7 @@
 
   /* No pointer here to wait for, so the card that is up says what it
      is. */
-  .bandDeck .item[data-top] .caption {
+  .band .item[data-top] .caption {
     opacity: 1;
     transform: none;
   }
@@ -470,8 +485,9 @@
     margin-top: 2.25rem;
   }
 
-  .bandDeck .item {
+  .band .item {
     position: absolute;
+    z-index: var(--z-deck, 1);
     left: auto !important;
     top: auto !important;
     width: min(62vw, 14rem) !important;
@@ -493,7 +509,7 @@
   }
 
   /* Three deep is all that reads; the rest wait their turn underneath. */
-  .bandDeck .item[data-deep] {
+  .band .item[data-deep] {
     opacity: 0;
   }
 
