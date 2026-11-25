@@ -336,8 +336,18 @@
 }
 
 @media (max-width: 860px) {
+  /*
+    Bigger, not smaller, where the pointer is a thumb.
+
+    It was 64px tall and 42vw wide — 164 by 64 on a 390px screen, which
+    is a target you have to aim at with the one input that cannot aim.
+    A thumb's contact patch is about 45px across and it lands low and
+    left of where its owner thinks it did, so the zone wants the room
+    above and beside the corner, not less of it.
+  */
   .corner {
-    height: 64px;
+    width: min(320px, 56vw);
+    height: 88px;
   }
 
   /* No pointer to ride — pin the label into the corner instead. */

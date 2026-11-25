@@ -7,6 +7,11 @@
   run sits in a grid column eased from 0fr to 1fr, which is the one way
   to animate a width from nothing without measuring it first.
 */
+/* Nothing at all above the phone breakpoint — see the rules there. */
+.dockSpace {
+  display: none;
+}
+
 .dock {
   position: sticky;
   bottom: clamp(0.75rem, 2.4vh, 1.25rem);
@@ -568,6 +573,35 @@ a.segActive:hover {
   phone is where someone reads it.
 */
 @media (max-width: 720px) {
+  /*
+    Pinned to the window, not to the page.
+
+    Sticky only travels inside its own parent, and the parent here is the
+    page's footer — a box the height of the bar. On About, whose footer
+    is itself sticky, that happened to work; on the homepage, the brand
+    page and the library, whose footers sit in the flow, the bar simply
+    scrolled away with the rest of the page, and on a phone it opened
+    below the fold besides. Fixed, it is on screen from the first paint
+    of every page and stays there.
+
+    `env(safe-area-inset-bottom)` keeps it off the home indicator on a
+    phone that has one; `max` leaves the ordinary gap on one that does
+    not.
+  */
+  .dock {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: max(0.75rem, env(safe-area-inset-bottom, 0px));
+  }
+
+  /* The room the bar no longer takes in the flow, so a page still ends
+     above it rather than underneath it. */
+  .dockSpace {
+    display: block;
+    height: 4.25rem;
+  }
+
   .barPills {
     padding: 0.3125rem;
     border-color: var(--chip-line);
