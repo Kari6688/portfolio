@@ -81,10 +81,18 @@ export function CommandMenuProvider({ children }: { children: ReactNode }) {
     };
     return [
       { id: "work", label: "Work", hint: "[W]", key: "w", group: "Pages", run: go("/") },
-      { id: "kitchen", label: "Kitchen", hint: "[K]", key: "k", group: "Pages", run: go("/kitchen") },
+
       { id: "about", label: "About", hint: "[A]", key: "a", group: "Pages", run: go("/about") },
       { id: "brand", label: "Brand", hint: "[B]", key: "b", group: "Pages", run: go("/brand") },
       { id: "library", label: "Library", hint: "[L]", key: "l", group: "Pages", run: go("/library") },
+      {
+        id: "playground",
+        label: "Playground",
+        hint: "[P]",
+        key: "p",
+        group: "Pages",
+        run: go("/25"),
+      },
       {
         id: "resume",
         label: "Download resume",

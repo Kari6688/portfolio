@@ -1,0 +1,808 @@
+/*
+  Twenty-five interactions — the board and one day of it.
+
+  The page borrows the library's two-column shell, because every content
+  page on this site starts where the identity ends rather than at a
+  number written down somewhere.
+*/
+.page {
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
+}
+
+.body {
+  display: flex;
+  align-items: flex-start;
+  gap: clamp(1.75rem, 6vw, 5.5625rem);
+  max-width: var(--shell-max);
+  width: 100%;
+  margin-inline: auto;
+  padding: 2rem clamp(1.25rem, 6.4vw, 6.0625rem) 0 var(--gutter);
+  flex: 1 1 auto;
+}
+
+.bodyLeft {
+  display: flex;
+  flex-direction: column;
+  flex: none;
+}
+
+.bodyMain {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-width: 0;
+  align-self: stretch;
+}
+
+/* ---------------------------------------------------------------- head */
+.head {
+  max-width: 46rem;
+  padding-top: clamp(1rem, 4vh, 3rem);
+}
+
+.eyebrow {
+  color: var(--muted);
+}
+
+.title {
+  margin-top: 0.5rem;
+  font-size: clamp(2.5rem, 5.2vw, 4.75rem);
+}
+
+.blurb {
+  margin-top: clamp(1rem, 2.4vh, 1.75rem);
+  max-width: 48ch;
+  font-size: clamp(0.9375rem, 1.05vw, 1.0625rem);
+  line-height: 1.58;
+  color: var(--muted-5);
+  text-wrap: pretty;
+}
+
+/* What is open, what is coming, and how much of it exists. */
+.state {
+  margin-top: clamp(0.875rem, 2vh, 1.25rem);
+  color: var(--muted-3);
+}
+
+.stateOn {
+  color: var(--ink);
+}
+
+/* --------------------------------------------------------------- board */
+/*
+  A calendar, not a table.
+
+  Six columns at full width, and the doors take one or two of them each
+  — the irregular ones are what make the board read as something you
+  open. `dense` is what keeps it tiling: a two-wide door late in the
+  month would otherwise push a hole in front of itself rather than let a
+  one-wide door behind it fill the gap.
+*/
+.board {
+  --cols: 6;
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  grid-auto-rows: minmax(8.5rem, auto);
+  grid-auto-flow: row dense;
+  gap: clamp(0.5rem, 0.9vw, 0.875rem);
+  margin: clamp(2rem, 5vh, 3.25rem) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cell {
+  grid-column: span var(--w, 1);
+  grid-row: span var(--h, 1);
+  min-width: 0;
+}
+
+.door {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  height: 100%;
+  padding: 0.875rem 0.9375rem;
+  overflow: hidden;
+  border: 1px solid var(--chip-line);
+  border-radius: var(--radius-img);
+  background: var(--ph-soft);
+  color: var(--ink);
+  transition:
+    border-color var(--dur) var(--ease-out),
+    background var(--dur) var(--ease-out),
+    transform var(--dur) var(--ease-out);
+}
+
+/* A shut door is a number on a ground and nothing else: there is nothing
+   to read yet, and a title under a locked box is the spoiler. */
+.door:not([data-open]) {
+  cursor: default;
+}
+
+.door:not([data-open]) .doorNum {
+  color: var(--muted-3);
+}
+
+a.door:hover,
+a.door:focus-visible {
+  border-color: var(--ph-line);
+  background: var(--chip);
+  transform: translateY(-2px);
+}
+
+/* The one whose day it is. */
+.door[data-today] {
+  border-color: var(--blue);
+}
+
+.doorNum {
+  font-size: clamp(1rem, 1.5vw, 1.375rem);
+  line-height: 1;
+  color: var(--muted);
+}
+
+.door[data-today] .doorNum {
+  color: var(--blue);
+}
+
+.doorBody {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3125rem;
+  min-width: 0;
+}
+
+.doorTitle {
+  font-size: clamp(0.8125rem, 0.95vw, 0.9375rem);
+  line-height: 1.3;
+  letter-spacing: -0.004em;
+  text-wrap: pretty;
+}
+
+.doorPremise {
+  max-width: 34ch;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: var(--muted-5);
+  text-wrap: pretty;
+}
+
+.doorSoon {
+  color: var(--muted-3);
+}
+
+/*
+  The shut door's own mark: a seam across the middle, which is where a
+  paper one opens. Nothing that reads as a lock — the door is not
+  withholding anything, it is simply not the day yet.
+*/
+.doorShut {
+  display: block;
+  margin-top: auto;
+  height: 1px;
+  background: var(--ph-line);
+}
+
+/*
+  The thing itself, behind the words, on the doors big enough to hold
+  it. Scaled down and inert — it is a glimpse, and the page it opens is
+  where you actually use it.
+*/
+.doorPeek {
+  position: absolute;
+  right: 0.9375rem;
+  bottom: 0.9375rem;
+  display: flex;
+  justify-content: flex-end;
+  width: auto;
+  opacity: 0.55;
+  pointer-events: none;
+  transition: opacity var(--dur) var(--ease-out);
+}
+
+/*
+  The glimpse is the control and nothing else.
+
+  A demo carries its own copy — what the switch now means, what the
+  figure is of, the line in the bit face saying what to notice — and all
+  of it is written for a stage the width of the column. Dropped into a
+  door it ran off the edge and was clipped mid-word, which reads as a
+  bug rather than as a preview. The door has the title; this has the
+  thing.
+*/
+.doorPeek .demoNote,
+.doorPeek .switchSays,
+.doorPeek .switchLabel,
+.doorPeek .bigNumLabel,
+.doorPeek .copyValue {
+  display: none;
+}
+
+.doorPeek .demo {
+  width: auto;
+  max-width: none;
+}
+
+a.door:hover .doorPeek,
+a.door:focus-visible .doorPeek {
+  opacity: 0.85;
+}
+
+/* ----------------------------------------------------------- a day */
+.crumb {
+  padding-top: clamp(1rem, 4vh, 3rem);
+}
+
+.crumbLink {
+  color: var(--muted);
+  transition: color var(--dur-fast) var(--ease-out);
+}
+
+.crumbLink:hover {
+  color: var(--blue);
+}
+
+.dayHead {
+  margin-top: clamp(1.5rem, 4vh, 2.5rem);
+  max-width: 38rem;
+}
+
+.dayNum {
+  font-size: clamp(1rem, 1.6vw, 1.375rem);
+  color: var(--blue);
+}
+
+.dayOf {
+  color: var(--muted-3);
+}
+
+.dayTitle {
+  margin-top: 0.625rem;
+  font-size: clamp(2rem, 4.4vw, 3.75rem);
+  line-height: 1.06;
+  letter-spacing: -0.014em;
+  text-wrap: balance;
+}
+
+/*
+  The stage. The same frame the case studies put a screen in, so a
+  control standing in it reads as an exhibit rather than as a stray
+  widget in the prose.
+*/
+.stage {
+  display: grid;
+  place-items: center;
+  margin-top: clamp(1.75rem, 4vh, 2.75rem);
+  padding: clamp(2rem, 6vw, 4rem) clamp(1.25rem, 4vw, 2.5rem);
+  min-height: clamp(14rem, 34vh, 20rem);
+  border: 1px solid var(--chip-line);
+  border-radius: var(--radius-img);
+  background: var(--ground);
+}
+
+.stageEmpty {
+  background: var(--ph-soft);
+}
+
+.stageSoon {
+  color: var(--muted-3);
+}
+
+.why {
+  margin-top: clamp(1.75rem, 4vh, 2.5rem);
+  max-width: 44rem;
+}
+
+.whyLabel {
+  color: var(--muted);
+}
+
+.whyBody {
+  margin-top: 0.625rem;
+  font-size: clamp(1rem, 1.3vw, 1.25rem);
+  line-height: 1.5;
+  color: var(--muted-5);
+  text-wrap: pretty;
+}
+
+.step {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: clamp(2.5rem, 6vh, 4rem);
+  padding-top: clamp(1.25rem, 2.4vw, 1.75rem);
+  border-top: 1px solid var(--chip-line);
+}
+
+.stepBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  max-width: 18rem;
+  font-size: 0.9375rem;
+  color: var(--muted-5);
+  transition: color var(--dur-fast) var(--ease-out);
+}
+
+.stepBtn:hover {
+  color: var(--blue);
+}
+
+.stepNext {
+  text-align: right;
+}
+
+.stepName {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* -------------------------------------------------------------- demos */
+.demo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.875rem;
+  width: 100%;
+  max-width: 24rem;
+  text-align: center;
+}
+
+/* The line under each one, in the bit face: what to notice. */
+.demoNote {
+  color: var(--muted-3);
+}
+
+/* --- day 1: the switch ---------------------------------------------- */
+.switchRow {
+  display: flex;
+  justify-content: center;
+}
+
+.switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.375rem;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.switchTrack {
+  position: relative;
+  display: block;
+  flex: none;
+  width: 3.25rem;
+  height: 1.875rem;
+  border-radius: 999px;
+  background: var(--ph-line);
+  transition: background 260ms var(--ease-out);
+}
+
+.switch[data-on] .switchTrack {
+  background: var(--blue);
+}
+
+.switchKnob {
+  position: absolute;
+  top: 0.1875rem;
+  left: 0.1875rem;
+  display: block;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 999px;
+  background: var(--paper);
+  box-shadow: 0 1px 3px rgb(22 20 16 / 0.22);
+  /* A little past where it stops and back: the knob has weight. */
+  transition: transform 320ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.switch[data-on] .switchKnob {
+  transform: translateX(1.375rem);
+}
+
+.switchLabel {
+  font-size: 1rem;
+  color: var(--ink);
+}
+
+/* The half that matters: what is now true, said on the same frame. */
+.switchSays {
+  min-height: 1.5rem;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  color: var(--muted-5);
+}
+
+.switchSays[data-on] {
+  color: var(--ink);
+}
+
+/* --- day 2: the number ---------------------------------------------- */
+.bigNum {
+  font-family: var(--font-display);
+  font-size: clamp(3rem, 8vw, 5rem);
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: var(--blue);
+  /* So the width does not jitter as the digits climb. */
+  font-variant-numeric: tabular-nums;
+}
+
+.bigNumUnit {
+  font-size: 0.55em;
+}
+
+.bigNumLabel {
+  font-size: 0.9375rem;
+  color: var(--muted-5);
+}
+
+/* --- day 3: copy ------------------------------------------------------ */
+.copyRow {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.375rem 0.375rem 0.375rem 0.875rem;
+  border: 1px solid var(--chip-line);
+  border-radius: 999px;
+  background: var(--paper);
+}
+
+.copyValue {
+  font-family: var(--font-text);
+  font-size: 0.875rem;
+  color: var(--muted-5);
+  white-space: nowrap;
+}
+
+/*
+  Both labels sit in the box at once, one of them hidden, so the button
+  is as wide as the longer of them from the first paint and the row
+  never reflows when the word changes.
+*/
+.copyBtn {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  height: 2rem;
+  padding-inline: 0.875rem;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 0.8125rem;
+  cursor: pointer;
+}
+
+.copyFace {
+  grid-area: 1 / 1;
+  opacity: 0;
+  transition: opacity 180ms var(--ease-out);
+}
+
+.copyBtn[data-state="idle"] .copyFace[data-face="idle"],
+.copyBtn[data-state="done"] .copyFace[data-face="done"],
+.copyBtn[data-state="failed"] .copyFace[data-face="failed"] {
+  opacity: 1;
+}
+
+.copyBtn[data-state="done"] {
+  background: var(--blue);
+}
+
+/* ------------------------------------------------------------- footer */
+.footer {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: end;
+  gap: 1.5rem;
+  max-width: var(--shell-max);
+  width: 100%;
+  margin-inline: auto;
+  padding: clamp(2rem, 6vh, 3.5rem) clamp(1.25rem, 6.4vw, 6.0625rem) 1.75rem
+    var(--gutter);
+  position: sticky;
+  bottom: 0;
+  z-index: 20;
+}
+
+.footerMid {
+  justify-self: center;
+}
+
+/* ---------------------------------------------------------- responsive */
+@media (max-width: 1080px) {
+  .board {
+    --cols: 4;
+  }
+}
+
+@media (max-width: 820px) {
+  .body {
+    flex-direction: column;
+    gap: 1.75rem;
+    padding: 1.5rem 1.25rem 0;
+  }
+
+  .footer {
+    padding: 1.5rem 1.25rem 0;
+  }
+}
+
+@media (max-width: 600px) {
+  /*
+    Two across, and nothing spans.
+
+    A two-wide door on a two-column board is the whole row, which turns
+    the calendar back into a list — and the peek behind the words has
+    nowhere to sit at that width anyway.
+  */
+  .board {
+    --cols: 2;
+    grid-auto-rows: minmax(7rem, auto);
+  }
+
+  .cell {
+    grid-column: span 1;
+    grid-row: span 1;
+  }
+
+  .doorPeek {
+    display: none;
+  }
+
+  .stepName {
+    max-width: 9rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .door,
+  .doorPeek,
+  .switchTrack,
+  .switchKnob,
+  .copyFace,
+  .crumbLink,
+  .stepBtn {
+    transition: none;
+  }
+
+  a.door:hover,
+  a.door:focus-visible {
+    transform: none;
+  }
+}
+
+/* ===================================================================
+   Explorations — three shapes for one link. Everything below this line
+   belongs to /25-explore and goes when one of them is chosen.
+   =================================================================== */
+
+.switcher {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+  margin-top: clamp(1.5rem, 4vh, 2.5rem);
+}
+
+.switchBtn {
+  padding: 0.4375rem 0.875rem;
+  border: 1px solid var(--chip-line);
+  border-radius: 999px;
+  color: var(--muted-5);
+  cursor: pointer;
+  transition:
+    background var(--dur-fast) var(--ease-out),
+    color var(--dur-fast) var(--ease-out);
+}
+
+.switchBtn[data-on] {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--paper);
+}
+
+.switchLine {
+  margin-top: 0.875rem;
+  font-size: 0.9375rem;
+  color: var(--muted-5);
+}
+
+.viewport {
+  margin-top: clamp(1.5rem, 4vh, 2.25rem);
+}
+
+/* --- A: the wall ---------------------------------------------------- */
+.wall {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(15rem, 100%), 1fr));
+  gap: clamp(0.75rem, 1.4vw, 1.25rem);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.wallCell {
+  min-width: 0;
+}
+
+/*
+  Every tile the same shape, so the wall is a wall. The thing inside
+  takes the room it is given rather than the room it wants — which is
+  the trade this layout is making.
+*/
+.wallArt {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 4 / 3;
+  padding: 1rem;
+  overflow: hidden;
+  border: 1px solid var(--chip-line);
+  border-radius: var(--radius-img);
+  background: var(--ground);
+}
+
+.wallSoon {
+  color: var(--muted-3);
+}
+
+.wallMeta {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  margin-top: 0.625rem;
+}
+
+.wallNum {
+  flex: none;
+  color: var(--muted-3);
+}
+
+.wallTitle {
+  font-size: 0.8125rem;
+  line-height: 1.35;
+  color: var(--muted-5);
+  text-wrap: pretty;
+}
+
+/* --- B: the stage --------------------------------------------------- */
+.playerWrap {
+  max-width: 52rem;
+}
+
+.player {
+  display: grid;
+  place-items: center;
+  min-height: clamp(15rem, 38vh, 22rem);
+  padding: clamp(2rem, 6vw, 4rem);
+  border: 1px solid var(--chip-line);
+  border-radius: var(--radius-img);
+  background: var(--ground);
+}
+
+.playerMeta {
+  margin-top: clamp(1.25rem, 3vh, 1.75rem);
+  max-width: 40rem;
+}
+
+.playerNum {
+  color: var(--blue);
+}
+
+.playerTitle {
+  margin-top: 0.375rem;
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 3vw, 2.25rem);
+  line-height: 1.1;
+  letter-spacing: -0.012em;
+}
+
+.playerPremise {
+  margin-top: 0.625rem;
+  font-size: 0.9375rem;
+  line-height: 1.58;
+  color: var(--muted-5);
+  text-wrap: pretty;
+}
+
+/* The whole set, as a row of numbers you can land on. */
+.rail {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  margin: clamp(1.5rem, 4vh, 2.25rem) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.railDot {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border: 1px solid var(--chip-line);
+  border-radius: 8px;
+  color: var(--muted-3);
+  cursor: pointer;
+  transition:
+    border-color var(--dur-fast) var(--ease-out),
+    color var(--dur-fast) var(--ease-out),
+    background var(--dur-fast) var(--ease-out);
+}
+
+/* A number with something behind it reads in ink; one without is a
+   placeholder and says so by staying grey. */
+.railDot[data-ready] {
+  color: var(--ink);
+}
+
+.railDot:hover {
+  border-color: var(--ph-line);
+  background: var(--chip);
+}
+
+.railDot[data-on] {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--paper);
+}
+
+/* --- C: the reel ---------------------------------------------------- */
+.reel {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(2.5rem, 7vh, 4.5rem);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.reelItem {
+  display: grid;
+  grid-template-columns: minmax(0, 18rem) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(1.5rem, 4vw, 3rem);
+}
+
+.reelNum {
+  color: var(--blue);
+}
+
+.reelTitle {
+  margin-top: 0.5rem;
+  font-family: var(--font-display);
+  font-size: clamp(1.375rem, 2.4vw, 1.875rem);
+  line-height: 1.12;
+  letter-spacing: -0.012em;
+  text-wrap: balance;
+}
+
+.reelPremise {
+  margin-top: 0.625rem;
+  font-size: 0.9375rem;
+  line-height: 1.58;
+  color: var(--muted-5);
+  text-wrap: pretty;
+}
+
+.reelArt {
+  display: grid;
+  place-items: center;
+  min-height: clamp(11rem, 26vh, 16rem);
+  padding: clamp(1.5rem, 4vw, 2.5rem);
+  border: 1px solid var(--chip-line);
+  border-radius: var(--radius-img);
+  background: var(--ground);
+}
+
+@media (max-width: 820px) {
+  .reelItem {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+  }
+}
