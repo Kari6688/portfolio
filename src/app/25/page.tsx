@@ -8,10 +8,6 @@ export const metadata: Metadata = share(
   "An advent calendar of interaction design: one small, well-made part of an interface a day through December.",
 );
 
-/* The board reads today's date, so it cannot be built once at deploy and
-   served in December still saying nothing is open. */
-export const dynamic = "force-dynamic";
-
 export default function AdventPage() {
   return <AdventSurface />;
 }

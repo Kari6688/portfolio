@@ -11,7 +11,11 @@ import CopyInPlace from "./CopyInPlace";
  * one place where "it exists" is decided and it cannot disagree with
  * itself.
  */
-export const demos: Record<number, () => ReactNode> = {
+/* Partial, because most days do not have one yet — and an index into a
+   plain Record is typed as always present, which would make every
+   `demoFor(day) ? …` read to the compiler as a condition that cannot
+   fail. */
+export const demos: Partial<Record<number, () => ReactNode>> = {
   1: SaidSwitch,
   2: ArrivingNumber,
   3: CopyInPlace,

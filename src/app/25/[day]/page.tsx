@@ -19,8 +19,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return share(`${door.day}/25 — ${door.title}`, door.premise);
 }
 
-export const dynamic = "force-dynamic";
-
 export default async function AdventDayPage({ params }: Props) {
   const { day } = await params;
   const n = Number(day);

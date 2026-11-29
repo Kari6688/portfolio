@@ -2,7 +2,7 @@ import Link from "next/link";
 import Identity from "@/components/shell/Identity";
 import NavBar from "@/components/shell/NavBar";
 import SiteFooter from "@/components/shell/SiteFooter";
-import { doors, doorFor, openCount } from "@/data/advent";
+import { doors, doorFor } from "@/data/advent";
 import { demoFor } from "./demos";
 import styles from "./advent.module.css";
 
@@ -23,9 +23,10 @@ export default function DaySurface({ day }: { day: number }) {
   if (!door) return null;
 
   const Demo = demoFor(day);
-  const open = openCount();
-  const prev = doors.find((d) => d.day === day - 1 && d.day <= open);
-  const next = doors.find((d) => d.day === day + 1 && d.day <= open);
+  /* Every day is reachable: the wall shows all twenty-five, so the pages
+     behind it cannot be the ones that gate. */
+  const prev = doors.find((d) => d.day === day - 1);
+  const next = doors.find((d) => d.day === day + 1);
 
   return (
     <div className={styles.page}>
