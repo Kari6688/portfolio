@@ -6,23 +6,20 @@ import { site } from "@/data/site";
 import ContactLink from "./ContactLink";
 import styles from "./shell.module.css";
 
-/* Two places, and then the playground. */
+/*
+  Three places.
+
+  Playground came off this menu when it was a row that could not be
+  clicked, and is back now that there is something behind it. It is one
+  row and not a heading over its own list: there is one thing in the
+  playground, and a label with a single item under it is a label naming
+  that item twice.
+*/
 const PAGES = [
   { label: "Work", href: "/" },
   { label: "About", href: "/about" },
+  { label: "Playground", href: "/25" },
 ];
-
-/*
-  The playground, which came off this menu when it was a row that could
-  not be clicked, and is back now that there is something behind it.
-
-  It is a heading rather than a link, because the playground is not a
-  page — it is where the things that are not case studies go, and at the
-  moment there is one of them. The menu has no other section label and
-  does not want one; this is a group with its own contents, which the
-  pages above it are not.
-*/
-const PLAYGROUND = [{ label: "25 interactions", href: "/25" }];
 
 /* In the order the design sets them, which is the order they are written
    in the site's own data — so this is the list itself, not a copy of it. */
@@ -87,15 +84,6 @@ export default function RailNav() {
         {PAGES.map((item) =>
           link(item.href, item.label, current(item.href) || onWork(item.href)),
         )}
-      </div>
-
-      <div className={styles.railPlay}>
-        <span className={`${styles.railPlayLabel} bit`}>Playground</span>
-        <div className={styles.railGroup}>
-          {PLAYGROUND.map((item) =>
-            link(item.href, item.label, current(item.href)),
-          )}
-        </div>
       </div>
 
       <div className={styles.railContact}>

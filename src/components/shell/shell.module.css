@@ -572,33 +572,6 @@
     label it replaces had to sit closer to its own list than that, to
     keep from looking like a stray word.
   */
-  /*
-    The playground and what is in it.
-
-    A heading over its own short list, which is the one place in this
-    menu that has a label — the pages above are each a place and need
-    none, and the ways to reach her are plainly that, which is why a
-    rule does their work instead of a word. This group is neither: it is
-    a named shelf with things on it.
-  */
-  .railPlay {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 0.5rem;
-  }
-
-  .railPlayLabel {
-    color: var(--muted-3);
-  }
-
-  .railPlay .railGroup {
-    /* The step the label buys itself, so its rows read as under it
-       rather than beside the pages above. */
-    padding-left: 0.625rem;
-    border-left: 1px solid var(--chip-line);
-  }
-
   .railContact {
     display: flex;
     flex-direction: column;
