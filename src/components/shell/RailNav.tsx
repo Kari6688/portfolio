@@ -6,13 +6,19 @@ import { site } from "@/data/site";
 import ContactLink from "./ContactLink";
 import styles from "./shell.module.css";
 
-/* Two places. The kitchen is still a page and the command menu still
-   goes there — it is only off this list, because a menu of two live
-   rows and one that cannot be clicked spends a third of itself on a
-   promise. It comes back when there is something behind it. */
+/*
+  Three places.
+
+  Playground came off this menu when it was a row that could not be
+  clicked, and is back now that there is something behind it. It is one
+  row and not a heading over its own list: there is one thing in the
+  playground, and a label with a single item under it is a label naming
+  that item twice.
+*/
 const PAGES = [
   { label: "Work", href: "/" },
   { label: "About", href: "/about" },
+  { label: "Playground", href: "/25" },
 ];
 
 /* In the order the design sets them, which is the order they are written
