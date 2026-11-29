@@ -806,3 +806,133 @@ a.door:focus-visible .doorPeek {
     gap: 1rem;
   }
 }
+
+/* --- D: the filtered wall ------------------------------------------- */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+}
+
+.chip {
+  padding: 0.375rem 0.75rem;
+  border-radius: var(--radius-chip);
+  color: var(--muted-3);
+  cursor: pointer;
+  transition:
+    background var(--dur-fast) var(--ease-out),
+    color var(--dur-fast) var(--ease-out);
+}
+
+.chip:hover {
+  color: var(--muted-5);
+}
+
+.chip[data-on] {
+  background: var(--blue);
+  color: var(--paper);
+}
+
+.chipCount {
+  margin-top: 0.75rem;
+  color: var(--muted-3);
+}
+
+/*
+  Masonry by columns rather than a grid of equal boxes.
+
+  The set runs from a switch to a scrubber, so a common tile height is a
+  lie about half of them. Columns let each one be as tall as what is in
+  it; the order goes down a column and then across, which for a set
+  shown all at once is worth the packing.
+*/
+.masonry {
+  columns: 4 15rem;
+  column-gap: clamp(0.75rem, 1.4vw, 1.25rem);
+  margin-top: clamp(1.25rem, 3vh, 1.75rem);
+}
+
+.tile {
+  break-inside: avoid;
+  margin-bottom: clamp(1.25rem, 2.6vw, 2rem);
+}
+
+.tileArt {
+  position: relative;
+  display: grid;
+  place-items: center;
+  /* A tile with nothing in it keeps the shape it is promised, and the
+     three cycle so a wall of them still has a rhythm. */
+  aspect-ratio: var(--ratio, auto);
+  padding: 1.25rem;
+  overflow: hidden;
+  border-radius: var(--radius-img);
+  background: var(--ground);
+  transition: outline-color var(--dur-fast) var(--ease-out);
+  outline: 2px solid transparent;
+  outline-offset: 0;
+}
+
+.tileArt[data-ready] {
+  min-height: 11rem;
+}
+
+.tile:hover .tileArt {
+  outline-color: var(--blue);
+}
+
+/*
+  Over the foot of the tile, on hover. Inverted, as the homepage chips
+  are: every one of these stands on the same pale ground, so a light
+  label on it would be a grey panel on a grey panel.
+*/
+.tileHover {
+  position: absolute;
+  right: 0.625rem;
+  bottom: 0.625rem;
+  left: 0.625rem;
+  display: flex;
+  justify-content: flex-end;
+  opacity: 0;
+  transform: translateY(6px);
+  transition:
+    opacity var(--dur) var(--ease-out),
+    transform var(--dur) var(--ease-out);
+}
+
+.tile:hover .tileHover {
+  opacity: 1;
+  transform: none;
+}
+
+.tileGo {
+  padding: 0.25rem 0.5rem;
+  border-radius: var(--radius-chip);
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.tileTitle {
+  margin-top: 0.75rem;
+  font-size: 0.9375rem;
+  line-height: 1.35;
+  color: var(--ink);
+  text-wrap: pretty;
+}
+
+.tileKind {
+  margin-top: 0.125rem;
+  font-size: 0.875rem;
+  color: var(--muted-3);
+}
+
+.tileDay {
+  color: var(--muted-3);
+}
+
+@media (hover: none) {
+  /* No pointer to wait under, and the caption already names it. */
+  .tileHover {
+    display: none;
+  }
+}

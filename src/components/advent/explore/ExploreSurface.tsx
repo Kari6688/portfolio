@@ -5,6 +5,7 @@ import Identity from "@/components/shell/Identity";
 import Wall from "./Wall";
 import Stage from "./Stage";
 import Reel from "./Reel";
+import Grid from "./Grid";
 import styles from "../advent.module.css";
 
 const VIEWS = [
@@ -26,13 +27,19 @@ const VIEWS = [
     line: "One scroll, each interaction next to the problem it is about.",
     node: <Reel />,
   },
+  {
+    key: "grid",
+    name: "D — The filtered wall",
+    line: "A masonry of their own shapes, with four chips to ask it a question.",
+    node: <Grid />,
+  },
 ] as const;
 
 /**
- * Three layouts for one link, side by side to choose between.
+ * Four layouts for one link, side by side to choose between.
  *
  * Not a page of the site — it is noindex and off every menu. It exists
- * to be looked at once and then for two thirds of it to be deleted.
+ * to be looked at once and then for three quarters of it to be deleted.
  */
 export default function ExploreSurface() {
   const [view, setView] = useState<(typeof VIEWS)[number]["key"]>("wall");
@@ -48,7 +55,7 @@ export default function ExploreSurface() {
         <div className={styles.bodyMain}>
           <header className={styles.head}>
             <p className={`${styles.eyebrow} bit`}>Pick one</p>
-            <h1 className={`${styles.title} display`}>One link, three shapes.</h1>
+            <h1 className={`${styles.title} display`}>One link, four shapes.</h1>
             <p className={styles.blurb}>
               The same twenty-five behind the same single URL. Three of them
               are built, so twenty-two of the slots say so — what is being
