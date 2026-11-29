@@ -5,7 +5,13 @@ import { useEffect, useRef, useState } from "react";
 import { useCommandMenu } from "@/components/cmdk/CommandMenu";
 import styles from "./navbar.module.css";
 
-export type NavKey = "product" | "brand" | "about" | "kitchen" | "library";
+export type NavKey =
+  | "product"
+  | "brand"
+  | "about"
+  | "kitchen"
+  | "library"
+  | "advent";
 
 type Item = {
   label: string;
@@ -29,6 +35,10 @@ const ITEMS: Item[] = [
   { label: "Brand", key: "brand", href: "/brand" },
   /* The library lives on About, so it is not a stop of its own. */
   { label: "About", key: "about", href: "/about" },
+  /* The playground's one thing, under its own number rather than under
+     the word — "25" is what the link in a post says, and it is the
+     shortest row on a bar that has to fit a 320px phone. */
+  { label: "25", key: "advent", href: "/25" },
 ];
 
 /**

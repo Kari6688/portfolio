@@ -95,7 +95,7 @@ export default function DaySurface({ day }: { day: number }) {
       <div className={styles.footer}>
         <span />
         <div className={styles.footerMid}>
-          <NavBar />
+          <NavBar active="advent" />
         </div>
       </div>
     </div>

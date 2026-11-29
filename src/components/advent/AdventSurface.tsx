@@ -155,7 +155,7 @@ export default function AdventSurface() {
       <div className={styles.footer}>
         <span />
         <div className={styles.footerMid}>
-          <NavBar />
+          <NavBar active="advent" />
         </div>
       </div>
     </div>

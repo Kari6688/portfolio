@@ -86,6 +86,14 @@ export function CommandMenuProvider({ children }: { children: ReactNode }) {
       { id: "brand", label: "Brand", hint: "[B]", key: "b", group: "Pages", run: go("/brand") },
       { id: "library", label: "Library", hint: "[L]", key: "l", group: "Pages", run: go("/library") },
       {
+        id: "advent",
+        label: "25 interactions",
+        hint: "[2]",
+        key: "2",
+        group: "Pages",
+        run: go("/25"),
+      },
+      {
         id: "resume",
         label: "Download resume",
         hint: "[R]",

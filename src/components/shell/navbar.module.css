@@ -652,6 +652,29 @@ a.segActive:hover {
   }
 }
 
+/*
+  Five rows on the narrowest phones.
+
+  The bar is capped at the window less its two gutters — 270px at 320 —
+  and the run inside it is clipped rather than wrapped, so the fifth pill
+  simply went over the edge and "Resume" was cut in half. The pills give
+  up five pixels of padding each either side, which is fifty across the
+  row and more than the fifty-two they were over by. The targets stay
+  36px tall, which is what the thumb is actually aiming at.
+*/
+@media (max-width: 420px) {
+  .barPills .seg {
+    padding-inline: 0.4375rem;
+  }
+
+  /* And the two pixels between them, which at five rows is eight. The
+     pills are capsules with their own fill on the current one, so they
+     do not need a gap to read as separate. */
+  .barPills .items {
+    gap: 0;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .bar,
   .wrap,
