@@ -1,36 +1,48 @@
+"use client";
+
 import Link from "next/link";
+import { useState } from "react";
 import Identity from "@/components/shell/Identity";
 import NavBar from "@/components/shell/NavBar";
 import SiteFooter from "@/components/shell/SiteFooter";
-import { doors, builtCount, hasStarted, openCount } from "@/data/advent";
+import { doors, kinds, builtCount, type Kind } from "@/data/advent";
 import { demoFor } from "./demos";
 import styles from "./advent.module.css";
 
+/* Three shapes, cycling, so a wall of placeholders still has a rhythm.
+   A tile with something in it takes the height that thing needs. */
+const RATIOS = ["4 / 3", "1 / 1", "3 / 4"];
+
 /**
- * The board: twenty-five doors, one a day through December.
+ * Twenty-five interactions, on one page.
  *
- * The page has three jobs, in this order. Say what the thing is, to
- * someone who has arrived from a link and has about four seconds. Show
- * the whole of it at once, because twenty-five is the pitch — one
- * interaction is a tweet, twenty-five is a body of work. And let any one
- * of them be opened on its own, because that is what the link from each
- * day will point at.
+ * It started as an advent calendar — a board of shut doors, one page
+ * behind each, one link a day. One link wants the opposite: everything
+ * the post is about on the page the post points at. So the doors are
+ * gone and the things themselves are here, running, all twenty-five at
+ * once.
  *
- * The doors are not all the same size. A calendar whose boxes are
- * identical is a table; the irregular ones are what make it read as a
- * thing you open rather than a list you scan. The sizes come off the
- * data so the rhythm is designed rather than emergent, and the grid is
- * dense, so a wide door late in the month cannot leave a hole behind it.
+ * Masonry rather than a grid of identical boxes. The set runs from a
+ * switch to a scrubber, so a common tile height is a lie about half of
+ * them; columns let each one be as tall as what is in it. The order goes
+ * down a column and then across, which for a set shown all at once is
+ * worth the packing.
+ *
+ * The chips are the part a plain wall cannot do. Twenty-five is a lot to
+ * arrive at, and four kinds is the difference between a wall you scroll
+ * past and one you can ask a question of. The wall re-lays rather than
+ * paginating, so the count under them is always the whole truth about
+ * what is on screen.
+ *
+ * Each tile is live — the switch flips, the number counts, the button
+ * copies — so nothing has to be clicked into. The link out is in the
+ * label that comes up on hover, and only there: a tile that was itself
+ * a link would navigate the first time anyone tried to use what is
+ * inside it.
  */
 export default function AdventSurface() {
-  /*
-    Read once, on the server, so every door on the page agrees about what
-    day it is. Reading it per door would let a render that straddles
-    midnight open one and not the next.
-  */
-  const now = new Date();
-  const open = openCount(now);
-  const started = hasStarted(now);
+  const [kind, setKind] = useState<Kind | "All">("All");
+  const shown = kind === "All" ? doors : doors.filter((d) => d.kind === kind);
 
   return (
     <div className={styles.page}>
@@ -51,102 +63,72 @@ export default function AdventSurface() {
               and nobody has had to think about, each one built properly and
               with the thinking shown.
             </p>
-
             <p className={`${styles.state} bit`}>
-              {started ? (
-                <>
-                  <span className={styles.stateOn}>{open} open</span>
-                  <span aria-hidden="true"> · </span>
-                  {25 - open} to come
-                </>
-              ) : (
-                <>
-                  <span className={styles.stateOn}>Opens 1 December</span>
-                  <span aria-hidden="true"> · </span>
-                  all twenty-five previewed below
-                </>
-              )}
+              <span className={styles.stateOn}>{builtCount} built</span>
               <span aria-hidden="true"> · </span>
-              {builtCount} built
+              {25 - builtCount} to come
             </p>
           </header>
 
-          <ol className={styles.board}>
-            {doors.map((door) => {
-              const isOpen = door.day <= open;
-              const isToday = started && door.day === open;
-              const ready = Boolean(demoFor(door.day));
-              const Demo = ready ? demoFor(door.day) : null;
+          <div className={styles.chips} role="tablist" aria-label="Kinds">
+            {(["All", ...kinds] as const).map((k) => (
+              <button
+                key={k}
+                type="button"
+                role="tab"
+                aria-selected={k === kind}
+                className={`${styles.chip} bit`}
+                data-on={k === kind ? "" : undefined}
+                onClick={() => setKind(k)}
+              >
+                {k}
+              </button>
+            ))}
+          </div>
 
-              const inner = (
-                <>
-                  <span className={`${styles.doorNum} bit`}>
-                    {String(door.day).padStart(2, "0")}
-                  </span>
+          <p className={`${styles.chipCount} bit`} aria-live="polite">
+            {shown.length} {shown.length === 1 ? "interaction" : "interactions"}
+          </p>
 
-                  {isOpen ? (
-                    <span className={styles.doorBody}>
-                      <span className={styles.doorTitle}>{door.title}</span>
-                      {/* The two square doors have the room for the line
-                          under the title, and look empty without it. */}
-                      {door.w === 2 && door.h === 2 ? (
-                        <span className={styles.doorPremise}>{door.premise}</span>
-                      ) : null}
-                      {/* A door that is dated but not built says so. The
-                          alternative is a link onto an empty page, which
-                          is worse than a date. */}
-                      {!ready ? (
-                        <span className={`${styles.doorSoon} bit`}>
-                          Not built yet
-                        </span>
-                      ) : null}
-                    </span>
-                  ) : (
-                    <span className={styles.doorShut} aria-hidden="true" />
-                  )}
-
-                  {/* The first three carry the thing itself, small, behind
-                      the words — the board shows what it is rather than
-                      describing it. */}
-                  {isOpen && Demo && (door.w === 2 || door.h === 2) ? (
-                    <span className={styles.doorPeek} aria-hidden="true">
-                      <Demo />
-                    </span>
-                  ) : null}
-                </>
-              );
-
+          <div className={styles.masonry}>
+            {shown.map((door) => {
+              const Demo = demoFor(door.day);
               return (
-                <li
-                  key={door.day}
-                  className={styles.cell}
-                  style={{
-                    ["--w" as string]: String(door.w ?? 1),
-                    ["--h" as string]: String(door.h ?? 1),
-                  }}
-                >
-                  {isOpen ? (
-                    <Link
-                      href={`/25/${door.day}`}
-                      className={styles.door}
-                      data-open=""
-                      data-today={isToday ? "" : undefined}
-                      data-ready={ready ? "" : undefined}
-                    >
-                      {inner}
-                    </Link>
-                  ) : (
-                    <span
-                      className={styles.door}
-                      aria-label={`Day ${door.day} — opens ${door.day} December`}
-                    >
-                      {inner}
+                <article className={styles.tile} key={door.day}>
+                  <div
+                    className={styles.tileArt}
+                    data-ready={Demo ? "" : undefined}
+                    style={
+                      Demo
+                        ? undefined
+                        : ({ ["--ratio" as string]: RATIOS[door.day % 3] } as object)
+                    }
+                  >
+                    {Demo ? <Demo /> : null}
+
+                    {/* The way to the one page this has of its own, which
+                        is what a post about a single day links to. Only
+                        the label is the link: the tile around it is the
+                        interaction, and has to stay usable. */}
+                    <span className={styles.tileHover}>
+                      <Link href={`/25/${door.day}`} className={`${styles.tileGo} bit`}>
+                        {Demo ? "Open ↗" : "Not built yet"}
+                      </Link>
                     </span>
-                  )}
-                </li>
+                  </div>
+
+                  <p className={styles.tileTitle}>{door.title}</p>
+                  <p className={styles.tileKind}>
+                    {door.kind}
+                    <span className={styles.tileDay}>
+                      {" "}
+                      · {String(door.day).padStart(2, "0")} Dec
+                    </span>
+                  </p>
+                </article>
               );
             })}
-          </ol>
+          </div>
 
           <SiteFooter />
         </div>

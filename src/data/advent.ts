@@ -5,11 +5,15 @@
  * parts of an interface everyone has used a hundred times and nobody has
  * had to think about, built once each, properly, with the thinking shown.
  *
- * Each entry is a door on the board. `title` is what is behind it and
- * `premise` is the problem it is about, which is the part worth reading
- * before the thing itself. `built` says whether there is anything to open
- * yet; a door whose day has come but whose interaction has not says so
- * rather than opening onto nothing.
+ * Each entry is a tile on the wall. `title` is what it is and `premise`
+ * is the problem it is about, which is the part worth reading before the
+ * thing itself. `built` says whether the interaction exists yet; one
+ * that does not says so on its tile rather than pretending.
+ *
+ * The dates are still here, because the thing is still a day at a time —
+ * but they are a label now rather than a gate. Everything is on the page
+ * from the first visit, because the page is one link and a link that
+ * shows a visitor twenty-two shut boxes has wasted the click.
  *
  * `w` and `h` are the door's share of the board — most are one square,
  * and a handful are wider or taller so the grid reads as a calendar
@@ -33,11 +37,9 @@ export type Door = {
    * falls into one of them without being pushed.
    */
   kind: Kind;
-  w?: 1 | 2;
-  h?: 1 | 2;
 };
 
-/** December 2026: the month the doors are dated to. */
+/** December 2026: the month they are dated to. */
 export const ADVENT_YEAR = 2026;
 export const ADVENT_MONTH = 12;
 
@@ -49,8 +51,6 @@ export const doors: Door[] = [
     premise:
       "A toggle flips and something, somewhere, is now different. Most of them leave you to guess what. This one answers in the same breath, in the place you are already looking.",
     built: true,
-    w: 2,
-    h: 2,
   },
   {
     day: 2,
@@ -95,7 +95,6 @@ export const doors: Door[] = [
     title: "Password strength that teaches",
     premise:
       "A bar that goes from red to green grades you. The useful version says which rule is still unmet, and stops saying it the moment it is.",
-    w: 2,
   },
   {
     day: 8,
@@ -131,7 +130,6 @@ export const doors: Door[] = [
     title: "A date picker that reads as a sentence",
     premise:
       "Nobody thinks in a grid of numbered squares. They think \"Friday next week\" — so the field says that back, and the grid is there for when it is wrong.",
-    h: 2,
   },
   {
     day: 13,
@@ -174,7 +172,6 @@ export const doors: Door[] = [
     title: "Progress that admits it is stuck",
     premise:
       "A bar that creeps to 90% and sits there is lying. A bar that says what it is waiting for is doing its job.",
-    w: 2,
   },
   {
     day: 19,
@@ -224,32 +221,8 @@ export const doors: Door[] = [
     title: "A thank-you that takes a bow",
     premise:
       "The last door. Everything above it was a part of an interface; this one is just a small well-made moment, which is the whole argument.",
-    w: 2,
-    h: 2,
   },
 ];
-
-/**
- * How many doors are open.
- *
- * In December it is the date. Before it, every door is open — the board
- * is the pitch until it is the calendar, and a page of twenty-five shut
- * boxes says nothing to anyone arriving early. After it, all of them.
- */
-export function openCount(now: Date = new Date()): number {
-  const y = now.getFullYear();
-  const m = now.getMonth() + 1;
-  if (y > ADVENT_YEAR || (y === ADVENT_YEAR && m > ADVENT_MONTH)) return 25;
-  if (y === ADVENT_YEAR && m === ADVENT_MONTH) return Math.min(25, now.getDate());
-  return 25;
-}
-
-/** Whether the calendar has started, which is what the board says above itself. */
-export function hasStarted(now: Date = new Date()): boolean {
-  const y = now.getFullYear();
-  const m = now.getMonth() + 1;
-  return y > ADVENT_YEAR || (y === ADVENT_YEAR && m >= ADVENT_MONTH);
-}
 
 export const doorFor = (day: number) => doors.find((d) => d.day === day);
 
