@@ -7,18 +7,16 @@ import ContactLink from "./ContactLink";
 import styles from "./shell.module.css";
 
 /*
-  Three places.
+  Two places.
 
-  Playground came off this menu when it was a row that could not be
-  clicked, and is back now that there is something behind it. It is one
-  row and not a heading over its own list: there is one thing in the
-  playground, and a label with a single item under it is a label naming
-  that item twice.
+  Playground is off the list again — not because there is nothing behind
+  it this time, but because the calendar it opens is not ready to be
+  found by someone wandering the menu. /25 is still a page and still the
+  link to post; it is simply not advertised here until it is.
 */
 const PAGES = [
   { label: "Work", href: "/" },
   { label: "About", href: "/about" },
-  { label: "Playground", href: "/25" },
 ];
 
 /* In the order the design sets them, which is the order they are written

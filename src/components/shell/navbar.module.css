@@ -653,51 +653,18 @@ a.segActive:hover {
 }
 
 /*
-  Five rows on the narrowest phones.
+  Room for the whole run on the narrowest phones.
 
   The bar is capped at the window less its two gutters — 270px at 320 —
-  and the run inside it is clipped rather than wrapped, so the fifth pill
-  simply went over the edge and "Resume" was cut in half. The pills give
-  up five pixels of padding each either side, which is fifty across the
-  row and more than the fifty-two they were over by. The targets stay
-  36px tall, which is what the thumb is actually aiming at.
-*/
-/*
-  Five rows on the narrowest phones.
-
-  The bar is capped at the window less its two gutters — 270px at 320 —
-  and the run inside it is clipped rather than wrapped, so a fifth pill
-  went over the edge and "Resume" was cut in half. Three things give, in
-  the order that costs the least: the bar takes a smaller inset than the
-  page's gutter, since it is a floating object and not a column; the
-  pills give up padding; and the gap between them goes, which they can
-  afford because the current one is a filled capsule and reads as
-  separate without it.
+  and the run inside it is clipped rather than wrapped, so the last pill
+  went eleven pixels over the edge and "Resume" lost its end. The bar is
+  a floating object rather than a column, so it does not owe the page
+  its gutter: a smaller inset buys thirty-four pixels and the row fits
+  with room over.
 */
 @media (max-width: 420px) {
   .barPills {
     max-width: calc(100vw - 1rem);
-  }
-
-  .barPills .seg {
-    padding-inline: 0.375rem;
-  }
-
-  .barPills .items {
-    gap: 0;
-  }
-}
-
-/*
-  And below 360 the type comes down a step as well. Twelve pixels in
-  NeueBit at this size is still a clear row — it is the face the whole
-  site labels in — and it is the last thing left to give before the bar
-  would have to start hiding places it can go.
-*/
-@media (max-width: 360px) {
-  .barPills .seg {
-    font-size: 0.75rem;
-    padding-inline: 0.3125rem;
   }
 }
 
