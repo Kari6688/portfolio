@@ -333,7 +333,7 @@
 }
 
 .panelTitle {
-  font-family: var(--font-display);
+  font-family: var(--font-text);
   font-size: clamp(1.75rem, 2.6vw, 2.5rem);
   line-height: 1.04;
   letter-spacing: -0.015em;

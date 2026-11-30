@@ -182,6 +182,10 @@
 
 /* -------------------------------------------------------------- demos */
 .demo {
+  /* Each demo is sized against the box it is standing in rather than
+     against the window: the same one has to work on a 220px tile and on
+     a 600px stage, and a vw term knows nothing about either. */
+  container-type: inline-size;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -263,8 +267,13 @@
 
 /* --- day 2: the number ---------------------------------------------- */
 .bigNum {
-  font-family: var(--font-display);
-  font-size: clamp(3rem, 8vw, 5rem);
+  font-family: var(--font-text);
+  font-weight: 500;
+  /* The grotesk sets wider than the serif did at the same size, and the
+     figure is the widest thing in the demo — at 8vw it ran off the side
+     of a tile and lost its per cent sign. Off the container it fits
+     both. */
+  font-size: clamp(1.75rem, 24cqw, 5rem);
   line-height: 1;
   letter-spacing: -0.02em;
   color: var(--blue);
