@@ -157,8 +157,21 @@ a {
   font-size: 1.125rem;
 }
 
+/*
+  The display treatment, now set in the text face.
+
+  PP Editorial Old is down to one job on this site: her name. It was on
+  every heading, every case study title, every big figure — which made it
+  the site's voice rather than her signature, and a signature that is
+  everywhere is not one. Everything else is the grotesk the body copy is
+  set in, at display size and display tracking.
+
+  The leading and the tracking stay as they were: they were drawn for a
+  serif at this size but they are the right numbers for a grotesk at it
+  too — a headline wants to be tighter than a paragraph in both.
+*/
 .display {
-  font-family: var(--font-display);
+  font-family: var(--font-text);
   font-weight: 400;
   line-height: 0.98;
   letter-spacing: -0.015em;
