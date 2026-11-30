@@ -93,6 +93,7 @@ export function CommandMenuProvider({ children }: { children: ReactNode }) {
         group: "Pages",
         run: go("/25"),
       },
+      { id: "coffee", label: "Coffee", hint: "[C]", key: "c", group: "Pages", run: go("/coffee") },
       {
         id: "resume",
         label: "Download resume",
