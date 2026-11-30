@@ -15,8 +15,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const door = doorFor(Number(day));
   if (!door) return {};
   /* The card for a day is the day: the number names which one it is and
-     the premise is the line worth reading before the thing itself. */
-  return share(`${door.day}/25 — ${door.title}`, door.premise);
+     the premise is the line worth reading before the thing itself.
+
+     Out of search with the wall it belongs to — see the note there. */
+  return {
+    ...share(`${door.day}/25 — ${door.title}`, door.premise),
+    robots: { index: false, follow: false },
+  };
 }
 
 export default async function AdventDayPage({ params }: Props) {
