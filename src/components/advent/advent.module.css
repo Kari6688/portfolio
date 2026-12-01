@@ -22,10 +22,22 @@
   flex: 1 1 auto;
 }
 
+/*
+  The margin, and only on screens that have one. The rail inside it is
+  not drawn below 1081px, so the column would otherwise be a zero-width
+  flex item still claiming the row's gap — up to 89px of nothing down
+  the left of a wall that was cleared to have the page.
+*/
 .bodyLeft {
-  display: flex;
-  flex-direction: column;
-  flex: none;
+  display: none;
+}
+
+@media (min-width: 1081px) {
+  .bodyLeft {
+    display: flex;
+    flex-direction: column;
+    flex: none;
+  }
 }
 
 .bodyMain {

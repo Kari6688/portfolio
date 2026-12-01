@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import NavBar from "@/components/shell/NavBar";
+import RailNav from "@/components/shell/RailNav";
 import SiteFooter from "@/components/shell/SiteFooter";
 import { doors, doorFor, kinds, openDate, opensAt, type Kind } from "@/data/advent";
 import { builtCount, demoFor } from "./demos";
@@ -122,17 +123,25 @@ export default function AdventSurface({ open: from }: { open?: number }) {
   return (
     <div className={styles.page} data-lit={open !== null ? "" : undefined}>
       {/*
-        No identity column and no heading. Every other page on this site
-        starts where the identity ends, and this one does not, because
-        this one is twenty-five things to look at rather than something
-        to read: a name, a title and a paragraph were a screen of type
-        standing between a visitor and the only thing on the page. The
-        wall takes the whole measure instead, and the one line left over
-        it says what is open and what to show — a caption on the wall,
-        not a header over it. The way back is the bar at the foot, which
-        is where it is on every other page.
+        The menu, but not the identity above it. Every other page on this
+        site starts where the identity ends, and this one does not: it is
+        twenty-five things to look at rather than something to read, and
+        a name, a title and a paragraph were a screen of type standing
+        between a visitor and the only thing on the page. The one line
+        left over the wall says what is open and what to show, which is a
+        caption on it rather than a header over it.
+
+        The menu stays, because taking the heading off a page is not the
+        same as taking the way out of it. It costs nothing below 1081px —
+        the rail is not drawn there at all and the column goes with it —
+        so the wall still has the whole page on a laptop and a phone, and
+        gives up the margin only where there is margin to give.
       */}
       <div className={styles.body}>
+        <div className={styles.bodyLeft}>
+          <RailNav />
+        </div>
+
         <div className={styles.bodyMain}>
           <div className={styles.controls}>
             <p className={`${styles.state} bit`} aria-live="polite">
