@@ -276,6 +276,18 @@
   justify-self: center;
 }
 
+/*
+  Above the desktop breakpoint the bar inside this is not drawn — the
+  menu in the margin is the nav there — so the room it was keeping is
+  not being kept for anything. The canvas takes it, which is eighty-odd
+  pixels of a page whose whole argument is that it is one screen.
+*/
+@media (min-width: 1081px) {
+  .footer {
+    padding-block: 0;
+  }
+}
+
 /* ---------------------------------------------------------- the wall */
 /*
   The row over the wall: what is open on the left, what to show on the
@@ -286,7 +298,6 @@
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  justify-content: space-between;
   gap: 0.625rem 1.5rem;
   /* The first thing on the page now, so it is spaced off the top of the
      window rather than off a heading that is no longer there. */
@@ -299,51 +310,6 @@
   margin-top: 0;
 }
 
-/*
-  Two ways of looking at the wall, drawn rather than named. The scatter
-  is what the page is; squaring it up is the one thing anyone wants from
-  a scatter. A word for either would be longer than the picture of it.
-*/
-.modes {
-  display: flex;
-  gap: 0.125rem;
-}
-
-.mode {
-  display: grid;
-  place-items: center;
-  width: 1.75rem;
-  height: 1.75rem;
-  padding: 0;
-  border: 0;
-  border-radius: var(--radius-chip);
-  background: none;
-  color: var(--muted-2);
-  cursor: pointer;
-  transition:
-    color 220ms var(--ease-out),
-    background 220ms var(--ease-out);
-}
-
-.mode svg {
-  width: 1rem;
-  height: 1rem;
-  fill: currentColor;
-}
-
-.mode:hover {
-  color: var(--muted-5);
-}
-
-.mode[data-on] {
-  color: var(--ink);
-  background: color-mix(in srgb, var(--ink) 6%, transparent);
-}
-
-.mode:focus-visible {
-  outline: 2px solid var(--blue);
-  outline-offset: 1px;
-}
 
 
 /*
@@ -367,7 +333,7 @@
      element from scatter.ts, which is where the grid is decided; these
      are the fallbacks, not the numbers. */
   --colw: 14.2857;
-  --rowh: 23.375;
+  --rowh: 25;
   --jam: 0.82;
   /* What a caption takes under the art: two short lines and the step.
      These, and the type sizes below, are the wall's tunable numbers —
@@ -377,7 +343,6 @@
   --capgap: 0.3125rem;
   --top: 1rem;
   --corner: 5px;
-  --day-size: 0.6875rem;
   --say-size: 0.625rem;
   --num-size: 26cqw;
 
@@ -425,7 +390,7 @@
   */
   --maxw: calc(var(--colw) * 1cqw * var(--jam));
   --maxh: calc((var(--rowh) * 1cqh - var(--cap)) * var(--jam));
-  --arth: min(calc(var(--maxh) * var(--h)), calc(var(--maxw) / var(--r)));
+  --arth: min(var(--maxh), calc(var(--maxw) / var(--r)));
 
   position: absolute;
   top: 0;
@@ -565,13 +530,6 @@
   margin-top: var(--capgap);
   /* Never wider than the thing it is a caption for. */
   max-width: 100%;
-}
-
-.tileDay {
-  display: block;
-  font-size: var(--day-size);
-  color: var(--muted-3);
-  font-variant-numeric: tabular-nums;
 }
 
 .tileSay {
@@ -730,9 +688,16 @@
   gap: 0.75rem;
 }
 
+/*
+  The one line on a shut pane. Centred on the glass rather than set
+  under it: there is nothing else on the card for it to sit in relation
+  to, so the middle is the only place that is not an edge.
+*/
 .lampWhen {
+  position: relative;
   color: var(--muted);
   font-variant-numeric: tabular-nums;
+  text-align: center;
 }
 
 .lampSay {
@@ -1124,11 +1089,6 @@
 
   .tile {
     text-align: left;
-  }
-
-  /* Nothing to switch between: the flow is already in order. */
-  .modes {
-    display: none;
   }
 
   .controls {
