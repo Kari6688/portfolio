@@ -12,7 +12,7 @@ import {
   openDate,
   opensAt,
 } from "@/data/advent";
-import { demoFor } from "./demos";
+import { demoFor, previewFor } from "./demos";
 import styles from "./advent.module.css";
 
 const DAY = 86_400_000;
@@ -267,7 +267,11 @@ export default function AdventSurface({ open: from }: { open?: number }) {
     const date = shortDate(day);
     if (now === null) return { open: false, label: date };
     const left = opensAt(day) - now;
-    if (left <= 0) return { open: true, label: "" };
+    /* Still the date once it is open. The caption under a tile says
+       which day it is, and that does not stop being true the moment
+       the day arrives — an open tile wearing its title instead was the
+       one caption on the wall that did not match the others. */
+    if (left <= 0) return { open: true, label: date };
     if (left < DAY) return { open: false, label: clockTo(left), ticking: true };
     return { open: false, label: date };
   };
@@ -333,7 +337,7 @@ export default function AdventSurface({ open: from }: { open?: number }) {
                  carried, as a share of the wall's width. */
               const put = placed[door.day];
               const st = standing(door.day);
-              const Demo = demoFor(door.day);
+              const Demo = previewFor(door.day);
               return (
                 <div
                   className={styles.cell}
@@ -411,7 +415,7 @@ export default function AdventSurface({ open: from }: { open?: number }) {
                         className={styles.tileSay}
                         data-tick={st.ticking ? "" : undefined}
                       >
-                        {st.open ? door.title : st.label}
+                        {st.label}
                       </span>
                     </span>
                   </div>
@@ -502,15 +506,6 @@ export default function AdventSurface({ open: from }: { open?: number }) {
               )}
             </div>
 
-            {litOpen ? (
-              <div className={styles.lampSay}>
-                <p className={`${styles.lampNum} bit`}>
-                  {String(lit.day).padStart(2, "0")} / 25 · {lit.kind}
-                </p>
-                <p className={styles.lampTitle}>{lit.title}</p>
-                <p className={styles.lampNote}>{lit.premise}</p>
-              </div>
-            ) : null}
             </div>
           </div>
 

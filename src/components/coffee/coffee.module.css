@@ -5,12 +5,7 @@
 */
 .page {
   /* The site blue, let down to a wash: the ground the maps sit on. */
-  /* The page's own paper. The map used to stand on a wash of the site
-     blue, which read as a tinted sheet laid over the site rather than
-     part of it — and the glyphs it is drawn in are the page's ink, so
-     the ground under them should be the page's ground. */
-  --sky: var(--paper);
-  --pin: var(--blue);
+
   display: flex;
   flex-direction: column;
   min-height: 100svh;
@@ -18,7 +13,11 @@
      phone that is past the window too — 12px of sideways scroll for a
      label that is only drawn under a pointer. */
   overflow-x: clip;
-  background: var(--sky);
+  /* The page's own paper. The map used to stand on a wash of the site
+     blue, which read as a tinted sheet laid over the site rather than
+     part of it — and the glyphs it is drawn in are the page's ink, so
+     the ground under them should be the page's ground. */
+  background: var(--paper);
 }
 
 .body {
@@ -45,6 +44,18 @@
 }
 
 /* --------------------------------------------------------------- cities */
+/*
+  The board's own colours, on the board rather than on the page around
+  it. The page is one of two places it is shown — day one of the
+  calendar puts it in a panel, where there is no .page above it — and a
+  pin whose blue is declared on a wrapper it does not have is a pin with
+  no fill at all.
+*/
+.board {
+  --sky: var(--paper);
+  --pin: var(--blue);
+}
+
 .cities {
   display: flex;
   flex-wrap: wrap;

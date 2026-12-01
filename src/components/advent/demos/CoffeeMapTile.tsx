@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useState } from "react";
 import MapAscii from "@/components/coffee/MapAscii";
 import WaterRipples from "@/components/coffee/WaterRipples";
@@ -12,26 +11,23 @@ import styles from "../advent.module.css";
 const INSET = 0.045;
 
 /**
- * Day one — the coffee map, at the size of whatever box it stands in.
+ * Day one, on the wall: the map and nothing else.
  *
- * Drawn in glyphs rather than printed: the water moving underneath, the
- * streets and the shore over it, both only drawing where they belong so
- * neither hides the other. It stands on the page's own paper, because
- * the ink it is drawn in is the page's ink.
+ * The panel shows the whole board — the three cities across the top, the
+ * map, the shop open beside it. A tile is a quarter of a column and
+ * cannot hold that, and the board's own layout is set by the width of
+ * the window rather than the width of its box, so dropping it in here
+ * would lay the wide version out in a 260px hole.
  *
- * One city of the three, because a tile has no room for a row of them
- * and the argument does not need three to make it: a pin names itself
- * where it is, and the reading happens under the map rather than over
- * it. A shop past the edge is not dropped — it sits on the nearest
- * border with an arrow pointing the way, the way a paper map says the
- * good place is further up the road.
+ * So the tile is the thing recognised rather than the thing used: one
+ * city, drawn in glyphs on the page's own paper, with the pins on it.
+ * Nothing in a tile can be pointed at in any case.
  */
-export default function CoffeeMap() {
+export default function CoffeeMapTile() {
   const city = cities[0];
   const map = mapFor(city.key);
   const layers = useMapLayers(city.key);
-  const [picked, setPicked] = useState(0);
-  const shop = city.shops[picked];
+  const [picked] = useState(0);
 
   const pins = city.shops.map((s) => {
     const p = project(city.key, s.lat, s.lng);
@@ -63,9 +59,6 @@ export default function CoffeeMap() {
             data-on={picked === i ? "" : undefined}
             aria-label={`${s.name}, ${s.area}${off ? " (off the map)" : ""}`}
             aria-pressed={picked === i}
-            onPointerEnter={() => setPicked(i)}
-            onFocus={() => setPicked(i)}
-            onClick={() => setPicked(i)}
           >
             {off ? (
               <svg
@@ -87,19 +80,6 @@ export default function CoffeeMap() {
         ))}
       </div>
 
-      {/* Keyed, so each shop's line arrives on its own rather than the
-          text changing under the eye. */}
-      <p className={styles.mapSay} key={shop.name} aria-live="polite">
-        <span className={styles.mapName}>{shop.name}</span>
-        <span className={`${styles.mapArea} bit`}>{shop.area}</span>
-      </p>
-
-      <p className={`${styles.demoNote} bit`}>
-        Point at a pin ·{" "}
-        <Link href="/coffee" className={styles.demoLink}>
-          all three cities
-        </Link>
-      </p>
     </div>
   );
 }
