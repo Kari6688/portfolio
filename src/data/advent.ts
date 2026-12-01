@@ -7,17 +7,15 @@
  *
  * Each entry is a tile on the wall. `title` is what it is and `premise`
  * is the problem it is about, which is the part worth reading before the
- * thing itself. `built` says whether the interaction exists yet; one
- * that does not says so on its tile rather than pretending.
+ * thing itself. Whether one exists yet is not written here: it is
+ * whether a demo is registered for that day, which is one fact in one
+ * place rather than two that can disagree.
  *
- * The dates are still here, because the thing is still a day at a time —
- * but they are a label now rather than a gate. Everything is on the page
- * from the first visit, because the page is one link and a link that
- * shows a visitor twenty-two shut boxes has wasted the click.
- *
- * `w` and `h` are the door's share of the board — most are one square,
- * and a handful are wider or taller so the grid reads as a calendar
- * rather than as a spreadsheet of twenty-five identical boxes.
+ * The dates are a gate again. A day is shut until midnight on it, and a
+ * shut tile says when it opens rather than pretending to be nothing —
+ * past a day away as a date, inside a day as a clock running down. That
+ * is the whole of what an advent calendar is, and the page is still one
+ * link: everything is on it, and what is shut is shut in public.
  */
 export type Kind = "Controls" | "Feedback" | "Gesture" | "Layout";
 
@@ -27,8 +25,6 @@ export type Door = {
   day: number;
   title: string;
   premise: string;
-  /** Whether the interaction behind the door exists yet. */
-  built?: boolean;
   /**
    * What kind of problem it is, which is what the wall filters on.
    *
@@ -46,11 +42,10 @@ export const ADVENT_MONTH = 12;
 export const doors: Door[] = [
   {
     day: 1,
-    kind: "Controls",
-    title: "A switch that says what it did",
+    kind: "Gesture",
+    title: "A pile you can deal through",
     premise:
-      "A toggle flips and something, somewhere, is now different. Most of them leave you to guess what. This one answers in the same breath, in the place you are already looking.",
-    built: true,
+      "Six books will not stand up as spines on a phone. So they come off the shelf and lie in a pile: tap a strip and that book comes up, swipe the top one and it goes under the rest. Across and not down, because the pile is most of the screen and a downward gesture would spend every touch arguing with the page.",
   },
   {
     day: 2,
@@ -58,7 +53,6 @@ export const doors: Door[] = [
     title: "A number that arrives",
     premise:
       "A figure worth reading is worth a moment of attention. Counting up to it buys that moment — but only once, only on screen, and never for someone who has asked for less motion.",
-    built: true,
   },
   {
     day: 3,
@@ -66,7 +60,6 @@ export const doors: Door[] = [
     title: "Copy, confirmed in place",
     premise:
       "The clipboard is silent. A button that copies has to say so itself, and it should say it where the click landed rather than in a toast in the corner of the screen.",
-    built: true,
   },
   {
     day: 4,
@@ -105,10 +98,10 @@ export const doors: Door[] = [
   },
   {
     day: 9,
-    kind: "Gesture",
-    title: "Swipe, with a point of no return",
+    kind: "Controls",
+    title: "A switch that says what it did",
     premise:
-      "A destructive swipe needs a moment where you can still change your mind, and a moment where it is clear you no longer can.",
+      "A toggle flips and something, somewhere, is now different. Most of them leave you to guess what. This one answers in the same breath, in the place you are already looking.",
   },
   {
     day: 10,
@@ -226,5 +219,19 @@ export const doors: Door[] = [
 
 export const doorFor = (day: number) => doors.find((d) => d.day === day);
 
-/** How many are actually built, which the board is honest about. */
-export const builtCount = doors.filter((d) => d.built).length;
+/**
+ * Midnight on the day it opens, in whoever is reading's own time.
+ *
+ * Local and not UTC, deliberately: an advent calendar opens when it is
+ * that day where you are, and a reader in Auckland being shown a shut
+ * door on the morning of the second would be right to think it broken.
+ */
+export const opensAt = (day: number) =>
+  new Date(ADVENT_YEAR, ADVENT_MONTH - 1, day).getTime();
+
+/** The date on a shut tile, for anything more than a day out. */
+export const openDate = (day: number) =>
+  new Date(ADVENT_YEAR, ADVENT_MONTH - 1, day).toLocaleDateString(undefined, {
+    day: "numeric",
+    month: "long",
+  });

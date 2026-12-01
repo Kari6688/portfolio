@@ -274,6 +274,18 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
+  /* Top-anchored. In the pile all that shows of a buried book is its
+     first couple of centimetres, and that has to be the top of the
+     cover rather than the middle of it. */
+  object-position: center top;
+}
+
+/*
+  The strip a book shows when it is under another one. Off the shelf,
+  where a book is either a spine or a whole cover and never a band.
+*/
+.tab {
+  display: none;
 }
 
 /*
@@ -455,25 +467,181 @@
 
 /* ------------------------------------------------------- narrow screens */
 /*
-  A phone has no width for a column beside the cover, so the details come
-  out from under the shelf instead of from beside the book. The shelf keeps
-  its shape — spines, one open cover — because that is the thing worth
-  keeping; only where the reading goes changes.
+  No room for a row of spines on a phone, and a shelf squeezed into one
+  is a shelf nobody can read. So the books come off it and lie in a pile:
+  the top cover whole, and a strip of every one under it.
+
+  The markup does not change — same six boxes, same state. Only the
+  geometry is written twice, which is the one part of a shelf and a pile
+  that genuinely differs.
 */
 @media (max-width: 820px) {
   .shelfWrap {
-    --book-h: clamp(11rem, 34vh, 20rem);
-    --spine-w: clamp(1.25rem, 5.2vw, 2rem);
-    --cover-w: calc(var(--book-h) * 0.7);
+    --pile-w: min(68vw, 16.5rem);
+    /* The covers run from 1.52 to 1.65 — close enough that one box for
+       all of them crops nothing anyone would notice, and far better
+       than a pile whose steps are a different height on every book. */
+    --pile-h: calc(var(--pile-w) * 1.58);
+    --pile-step: clamp(1.75rem, 6.4vw, 2.375rem);
+    --pile-narrow: clamp(0.4375rem, 1.8vw, 0.6875rem);
   }
 
-  .slot[data-open="true"] {
-    width: var(--cover-w);
+  /* The shelf's rule and its sideways scroll both go: a pile stands on
+     nothing and travels nowhere. */
+  .rail {
+    position: relative;
+    display: block;
+    width: 100%;
+    max-width: none;
+    /* Its own air: off the shelf there is no --rail-pad holding the
+       top of the pile away from the line above it. */
+    margin-top: clamp(1.5rem, 4.5vh, 2.75rem);
+    height: calc(var(--pile-h) + var(--pile-step) * var(--pile-deep, 5));
+    padding: 0;
+    overflow: visible;
+    border-bottom: 0;
   }
 
+  /*
+    Every book is the same box in the same place; what separates them is
+    one step up, a little off each side, and the order they are stacked
+    in. All three come off --d, so the pile cannot get out of step with
+    itself however the books are reordered.
+  */
+  .slot,
+  .slot[data-open="true"],
+  .slot[data-face="true"] {
+    position: absolute;
+    left: 50%;
+    bottom: 0;
+    width: calc(var(--pile-w) - var(--d) * var(--pile-narrow));
+    margin: 0;
+    z-index: calc(40 - var(--d));
+    transform: translate(
+        calc(-50% + var(--dx, 0px)),
+        calc(var(--d) * var(--pile-step) * -1)
+      )
+      rotate(var(--dr, 0deg));
+    transition:
+      transform 540ms var(--ease-out),
+      width 540ms var(--ease-out);
+  }
+
+  /* Under a finger it goes where the finger is, with nothing in between.
+     Let go, the easing is back and it either settles or carries on to
+     the bottom of the pile. */
+  .slot[data-dragging] {
+    transition: none;
+  }
+
+  /*
+    Nothing leans and nothing lifts. Both belong to the shelf — a book
+    tips into the gap its neighbour left and rises when a finger hooks
+    it — and neither means anything lying flat in a pile. The leaning
+    rules out-specify a bare .book, so they are named here rather than
+    answered with a looser one.
+  */
+  .book,
+  .slot[data-open="true"] .book,
+  .slot[data-face="true"] .book,
+  .slot[data-open="false"][data-lean="right"] .book,
+  .slot[data-open="false"][data-lean="left"] .book,
+  .slot[data-open="false"] .book:hover,
+  .slot[data-open="false"] .book:focus-visible {
+    --lean: 0deg;
+    --lift: 0rem;
+    transform: none;
+    width: 100%;
+    height: var(--pile-h);
+    border-radius: 0.1875rem 0.375rem 0.375rem 0.1875rem;
+    /* Across only. The pile is two thirds of the screen; claiming the
+       vertical axis here would mean the page could not be scrolled from
+       the one element that covers most of it. */
+    touch-action: pan-y;
+    /* Upwards onto the book behind, and down onto the page. */
+    box-shadow:
+      0 -0.375rem 0.875rem -0.375rem rgba(20, 18, 40, 0.32),
+      0 0.625rem 1.75rem -0.875rem rgba(20, 18, 40, 0.45);
+  }
+
+  /* A pile has no spines to show and no cover to fade up to. */
+  .spine {
+    display: none;
+  }
+
+  .face,
+  .slot[data-open="true"] .face,
+  .slot[data-face="true"] .face {
+    opacity: 1;
+    transition: none;
+  }
+
+  /*
+    The title, across the strip. Half of these covers are photographs,
+    and the top two centimetres of a photograph says nothing about what
+    the book is — so the pile would be a stack of coloured edges with no
+    way to tell one from another. The plate fades out into the artwork
+    rather than ending on a line, so it reads as printed on the cover
+    instead of laid over it.
+  */
+  .tab {
+    position: absolute;
+    inset: 0 0 auto 0;
+    display: flex;
+    align-items: center;
+    height: var(--pile-step);
+    padding-inline: clamp(0.75rem, 3.5vw, 1.125rem);
+    /* Solid, not a fade into the artwork under it. Faded, the cover's
+       own type came up through the bottom of the plate and every strip
+       read as the same title set twice, a few millimetres apart. The
+       strip is exactly what the book in front leaves showing, so solid
+       means a buried book is a plate of its own colour with its name on
+       it — and the artwork is what you get for bringing it up. */
+    background: var(--book-ground);
+    color: var(--book-ink);
+    /* The page block under the boards. */
+    box-shadow: inset 0 -1px 0 color-mix(in srgb, var(--book-ink) 18%, transparent);
+    transition: opacity 300ms var(--ease-out);
+  }
+
+  /* The top book is showing its whole cover; it does not need telling. */
+  .slot[data-front] .tab {
+    opacity: 0;
+  }
+
+  .tabTitle {
+    font-size: 0.8125rem;
+    font-weight: 500;
+    letter-spacing: -0.004em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /*
+    A drawn cover has to hold a box twice the size it does on the shelf,
+    where it is one of a row. Hung from the bottom of that box the type
+    left a hand's width of flat colour above it and nothing in it; set
+    in the middle, the same four lines read as a cover that was set
+    rather than one that ran out.
+  */
+  .faceDrawn {
+    justify-content: center;
+    padding: clamp(1.25rem, 6vw, 2rem);
+  }
+
+  .faceYear {
+    margin-bottom: clamp(1.5rem, 8vw, 2.75rem);
+  }
+
+  .faceTitle {
+    margin-top: 0;
+    font-size: clamp(1.375rem, 7vw, 1.875rem);
+  }
+
+  /* The column beside the cover is off; the reading is under the pile. */
   .detail,
   .slot[data-open="true"] .detail {
-    /* Out of the row entirely: it is drawn under the shelf by the page. */
     width: 0;
   }
 
@@ -483,8 +651,7 @@
 
   .sheet {
     display: block;
-    padding: 1.25rem var(--gutter) 0;
-    min-height: 11rem;
+    padding-top: clamp(1.5rem, 4vh, 2.25rem);
   }
 
   .sheetInner {
@@ -497,6 +664,11 @@
       transform: translateY(0.5rem);
     }
   }
+
+  .sheetHint {
+    margin-top: 1rem;
+    color: var(--muted-3);
+  }
 }
 
 @media (max-width: 820px) {
@@ -507,6 +679,10 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .sheetInner {
+    animation-duration: 1ms;
+  }
+
   .slot,
   .book,
   .spine,
