@@ -1,5 +1,6 @@
 "use client";
 
+import { useDialKit } from "dialkit";
 import { useState } from "react";
 import { cities, mapFor, project, type City, type CityKey } from "@/data/coffee";
 import MapAscii from "./MapAscii";
@@ -24,8 +25,59 @@ export default function CoffeeBoard() {
   const [cityKey, setCityKey] = useState<CityKey>(cities[0].key);
   const city = cities.find((c) => c.key === cityKey) ?? cities[0];
 
+  /*
+    The board's own numbers, live.
+
+    Everything here is a measurement the layout turns on and nothing
+    here is a decision the code makes: how wide the map is against the
+    card beside it, what is between them, how big the three city names
+    are. The defaults are the design — the panel only shows in
+    development or behind ?dials — so with it shut the board renders
+    exactly as it would without any of this.
+
+    On the board rather than on the page, because the board is in two
+    places and the numbers belong to it in both.
+  */
+  const dials = useDialKit(
+    "Coffee board",
+    {
+      cities: {
+        /* The three city names, in rem. */
+        size: [0.8125, 0.625, 1.375, 0.0625],
+        gap: [0.25, 0, 1.5, 0.0625],
+      },
+      map: {
+        /* The widest the map may be, in rem. */
+        width: [34, 16, 60, 0.5],
+        /* Between the map and the card beside it, in rem. */
+        gap: [4, 0.5, 10, 0.25],
+        /* Over the map, under the cities, in rem. */
+        top: [2, 0, 6, 0.125],
+      },
+      card: {
+        width: [12.5, 7, 24, 0.5],
+        /* How far down the map the card starts, in rem. */
+        drop: [3, 0, 10, 0.25],
+        name: [1, 0.75, 1.75, 0.0625],
+      },
+    },
+    { id: "coffee-board", persist: true },
+  );
+
   return (
-    <div className={styles.board}>
+    <div
+      className={styles.board}
+      style={{
+        ["--city-size" as string]: `${dials.cities.size}rem`,
+        ["--city-gap" as string]: `${dials.cities.gap}rem`,
+        ["--map-w" as string]: `${dials.map.width}rem`,
+        ["--view-gap" as string]: `${dials.map.gap}rem`,
+        ["--view-top" as string]: `${dials.map.top}rem`,
+        ["--card-w" as string]: `${dials.card.width}rem`,
+        ["--card-top" as string]: `${dials.card.drop}rem`,
+        ["--name-size" as string]: `${dials.card.name}rem`,
+      }}
+    >
       <div className={styles.cities} role="group" aria-label="City">
         {cities.map((c) => (
           <button
