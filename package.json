@@ -9,7 +9,7 @@
     "lint": "eslint ."
   },
   "dependencies": {
-    "dialkit": "^2.0.2",
+    "dialkit": "^2.2.1",
     "motion": "^11.15.0",
     "next": "^15.1.6",
     "react": "^19.0.0",

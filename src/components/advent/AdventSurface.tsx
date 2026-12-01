@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useDialKit } from "dialkit";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import NavBar from "@/components/shell/NavBar";
 import RailNav from "@/components/shell/RailNav";
 import SiteFooter from "@/components/shell/SiteFooter";
@@ -13,7 +14,14 @@ import {
   opensAt,
 } from "@/data/advent";
 import { demoFor } from "./demos";
-import { CELL, spotFor, tidyFor } from "./scatter";
+import {
+  GRID,
+  cellSize,
+  cellsFor,
+  spotFor,
+  tidyFor,
+  type Grid,
+} from "./scatter";
 import styles from "./advent.module.css";
 
 const DAY = 86_400_000;
@@ -69,6 +77,163 @@ export default function AdventSurface({ open: from }: { open?: number }) {
      the timestamp itself would tear the interval down and build it again
      every tick. */
   const ticking = now !== null;
+
+  /*
+    The wall's own numbers, live.
+
+    Everything the layout turns on is here rather than hard-set in the
+    stylesheet, because these are the numbers worth turning: how the
+    cells are cut, how much of its cell a tile takes, how big the type
+    under it is. The defaults are the design — the panel only shows in
+    development or behind ?dials, and with it shut the page renders
+    exactly as it would without any of this.
+  */
+  const dials = useDialKit(
+    "Playground wall",
+    {
+      grid: {
+        columns: [GRID.cols, 3, 10, 1],
+        rows: [GRID.rows, 2, 7, 1],
+        /* Every other column dropped by this much of a cell. */
+        stagger: [GRID.stagger, 0, 0.6, 0.02],
+        /* Cells left empty, so the scatter has holes in it. */
+        gaps: [GRID.gaps, 0, 8, 1],
+      },
+      size: {
+        /* The share of its cell the biggest tile takes. The rest is the
+           nudge's, which is what keeps two tiles from ever meeting. */
+        tile: [GRID.jam, 0.4, 0.98, 0.01],
+        /* How much smaller the smallest tile is than the biggest. */
+        variation: [GRID.small, 0.4, 1, 0.01],
+        corner: [5, 0, 24, 1],
+      },
+      spacing: {
+        /* What the caption takes under the art, in rem. */
+        caption: [1.875, 0.75, 4, 0.0625],
+        gap: [0.3125, 0, 1.5, 0.0625],
+        /* The air between the control row and the canvas, in rem. */
+        top: [1, 0, 5, 0.125],
+      },
+      type: {
+        day: [0.6875, 0.5, 1.5, 0.0625],
+        caption: [0.625, 0.5, 1.5, 0.0625],
+        /* The big number on a shut tile, as a share of the tile. */
+        number: [26, 8, 60, 1],
+      },
+      arrange: {
+        _collapsed: true,
+        /* Pick a tile up and put it where you want it. */
+        move: false,
+        reset: { type: "action" },
+        copy: { type: "action" },
+      },
+    },
+    {
+      id: "advent-wall",
+      persist: true,
+      onAction: (path: string) => {
+        if (path.endsWith("reset")) setPlaced({});
+        if (path.endsWith("copy")) copyPlaced();
+      },
+    },
+  );
+
+  const grid: Grid = useMemo(
+    () => ({
+      cols: Math.round(dials.grid.columns),
+      rows: Math.round(dials.grid.rows),
+      stagger: dials.grid.stagger,
+      jam: dials.size.tile,
+      small: dials.size.variation,
+      gaps: Math.round(dials.grid.gaps),
+    }),
+    [
+      dials.grid.columns,
+      dials.grid.rows,
+      dials.grid.stagger,
+      dials.grid.gaps,
+      dials.size.tile,
+      dials.size.variation,
+    ],
+  );
+  const cells = useMemo(() => cellsFor(grid, doors.length), [grid]);
+  const size = useMemo(() => cellSize(grid), [grid]);
+
+  /* Where a tile has been dragged to, as a percentage of the canvas.
+     An offset rather than a position, so a hand-placed tile still moves
+     with the grid when the grid is retuned. */
+  const [placed, setPlaced] = useState<Record<number, [number, number]>>({});
+  const wallRef = useRef<HTMLDivElement>(null);
+  const dragRef = useRef<{
+    id: number;
+    day: number;
+    x: number;
+    y: number;
+    from: [number, number];
+    moved: boolean;
+  } | null>(null);
+  const swallowRef = useRef(false);
+
+  /* The panel can set values but it cannot carry a record out, so the
+     one way to keep an arrangement is to take the numbers away with
+     you. They go on the clipboard in the shape scatter.ts wants. */
+  /*
+    Picking a tile up. Only when the panel asks for it — the wall's job
+    is to be looked at, and a tile that slid under the pointer every
+    time it was pressed would be a wall you could not open anything on.
+    The offset is in percentages of the canvas rather than pixels, so an
+    arrangement survives the window being resized and means the same
+    thing on another screen.
+  */
+  const onTileDown =
+    (day: number) => (e: React.PointerEvent<HTMLDivElement>) => {
+      if (!dials.arrange.move || e.button !== 0) return;
+      e.preventDefault();
+      e.currentTarget.setPointerCapture(e.pointerId);
+      dragRef.current = {
+        id: e.pointerId,
+        day,
+        x: e.clientX,
+        y: e.clientY,
+        from: placed[day] ?? [0, 0],
+        moved: false,
+      };
+    };
+
+  const onTileMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    const d = dragRef.current;
+    const box = wallRef.current?.getBoundingClientRect();
+    if (!d || d.id !== e.pointerId || !box) return;
+    const dx = ((e.clientX - d.x) / box.width) * 100;
+    const dy = ((e.clientY - d.y) / box.height) * 100;
+    if (Math.abs(e.clientX - d.x) > 3 || Math.abs(e.clientY - d.y) > 3) {
+      d.moved = true;
+    }
+    setPlaced((was) => ({
+      ...was,
+      [d.day]: [d.from[0] + dx, d.from[1] + dy],
+    }));
+  };
+
+  const onTileUp = (e: React.PointerEvent<HTMLDivElement>) => {
+    const d = dragRef.current;
+    if (!d || d.id !== e.pointerId) return;
+    dragRef.current = null;
+    /* A pointer that moved is a gesture, and the click the browser is
+       about to synthesise from it is not a second decision. */
+    if (d.moved) swallowRef.current = true;
+  };
+
+  const copyPlaced = useCallback(() => {
+    const rows = Object.entries(placed)
+      .sort(([a], [b]) => Number(a) - Number(b))
+      .map(([d, [x, y]]) => `  ${d}: [${x.toFixed(2)}, ${y.toFixed(2)}],`)
+      .join("\n");
+    void navigator.clipboard?.writeText(
+      `/* Hand-placed on the wall, as percentages of the canvas. */\n` +
+        `export const PLACED: Record<number, [number, number]> = {\n${rows}\n};\n`,
+    );
+  }, [placed]);
 
   const openCount = useMemo(
     () => (now === null ? 0 : doors.filter((d) => now >= opensAt(d.day)).length),
@@ -225,22 +390,40 @@ export default function AdventSurface({ open: from }: { open?: number }) {
             cell, so no two can collide however the window is resized.
           */}
           <div
+            ref={wallRef}
             className={styles.wall}
             data-tidy={tidy ? "" : undefined}
+            data-move={dials.arrange.move ? "" : undefined}
             style={{
-              ["--colw" as string]: CELL.w.toFixed(4),
-              ["--rowh" as string]: CELL.h.toFixed(4),
-              ["--jam" as string]: String(CELL.jam),
+              ["--colw" as string]: size.w.toFixed(4),
+              ["--rowh" as string]: size.h.toFixed(4),
+              ["--jam" as string]: String(size.jam),
+              ["--cap" as string]: `${dials.spacing.caption}rem`,
+              ["--capgap" as string]: `${dials.spacing.gap}rem`,
+              ["--top" as string]: `${dials.spacing.top}rem`,
+              ["--corner" as string]: `${dials.size.corner}px`,
+              ["--day-size" as string]: `${dials.type.day}rem`,
+              ["--say-size" as string]: `${dials.type.caption}rem`,
+              ["--num-size" as string]: `${dials.type.number}cqw`,
             }}
           >
             {doors.map((door, nth) => {
-              const spot = tidy ? tidyFor(nth) : spotFor(door.day, nth);
+              const base = tidy
+                ? tidyFor(nth, grid)
+                : spotFor(door.day, nth, grid, cells);
+              const put = placed[door.day];
+              const spot = put
+                ? { ...base, x: base.x + put[0], y: base.y + put[1] }
+                : base;
               const st = standing(door.day);
               const Demo = demoFor(door.day);
               return (
                 <div
                   className={styles.cell}
                   key={door.day}
+                  data-held={
+                    dragRef.current?.day === door.day ? "" : undefined
+                  }
                   style={{
                     ["--x" as string]: spot.x.toFixed(3),
                     ["--y" as string]: spot.y.toFixed(3),
@@ -263,7 +446,17 @@ export default function AdventSurface({ open: from }: { open?: number }) {
                     aria-label={`${door.day} of 25 — ${door.title}`}
                     className={styles.tile}
                     data-shut={st.open ? undefined : ""}
-                    onClick={() => show(door.day)}
+                    onPointerDown={onTileDown(door.day)}
+                    onPointerMove={onTileMove}
+                    onPointerUp={onTileUp}
+                    onPointerCancel={onTileUp}
+                    onClick={() => {
+                      if (swallowRef.current) {
+                        swallowRef.current = false;
+                        return;
+                      }
+                      show(door.day);
+                    }}
                     onKeyDown={(e) => {
                       if (e.key === "Enter" || e.key === " ") {
                         e.preventDefault();
