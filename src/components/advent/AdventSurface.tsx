@@ -13,24 +13,24 @@ import {
   opensAt,
 } from "@/data/advent";
 import { demoFor } from "./demos";
-import {
-  GRID,
-  cellSize,
-  cellsFor,
-  dealFor,
-  spotFor,
-  tidyFor,
-  type Grid,
-} from "./scatter";
+import { GRID, cellSize, spotFor, type Grid } from "./grid";
 import styles from "./advent.module.css";
 
 const DAY = 86_400_000;
 
-/** "18 Dec" — what fits under a tile this size. */
+/*
+  "Dec 18" — what fits under a tile this size.
+
+  A fixed locale, not the reader's. The site is in English and this is
+  the one date on it that has to be the same two words on every tile at
+  every width; left to the browser it is "18 Dec." in Canada and "18.
+  Dez." in Germany, and a caption that changes length by locale is a
+  caption that wraps on some of them.
+*/
 const shortDate = (day: number) =>
-  new Date(ADVENT_YEAR, ADVENT_MONTH - 1, day).toLocaleDateString(undefined, {
-    day: "numeric",
+  new Date(ADVENT_YEAR, ADVENT_MONTH - 1, day).toLocaleDateString("en-US", {
     month: "short",
+    day: "numeric",
   });
 
 /** hh:mm:ss, zero-padded, for the last day before a tile opens. */
@@ -64,22 +64,6 @@ function clockTo(ms: number) {
  * one thing open on it, and it has its own card when it is pasted.
  */
 export default function AdventSurface({ open: from }: { open?: number }) {
-  /*
-    In order or at random. Two ways of looking at the same wall, and
-    the only control it has left: the set is twenty-five things, which
-    is few enough to take in at once and not worth a filter.
-
-    Order is what the page opens on. It is a calendar — the numbers
-    run one to twenty-five and reading them in that order is the first
-    thing anyone does with it — and the scatter is the second look
-    rather than the first.
-
-    Random is random. The seed is what makes it so: pressing it again
-    deals the cells out afresh, so it is a wall being shuffled rather
-    than one arrangement with a switch in front of it.
-  */
-  const [tidy, setTidy] = useState(true);
-  const [seed, setSeed] = useState(1);
   const [open, setOpen] = useState<number | null>(from ?? null);
   /* Null until mounted. The server has no business guessing which doors
      are open for a reader whose midnight it does not know, so the first
@@ -106,17 +90,13 @@ export default function AdventSurface({ open: from }: { open?: number }) {
       grid: {
         columns: [GRID.cols, 3, 10, 1],
         rows: [GRID.rows, 2, 7, 1],
-        /* Every other column dropped by this much of a cell. */
-        stagger: [GRID.stagger, 0, 0.6, 0.02],
-        /* Cells left empty, so the scatter has holes in it. */
-        gaps: [GRID.gaps, 0, 8, 1],
       },
       size: {
-        /* The share of its cell the biggest tile takes. The rest is the
-           nudge's, which is what keeps two tiles from ever meeting. */
+        /* The share of its cell a tile takes; the rest is the air
+           between them. */
         tile: [GRID.jam, 0.4, 0.98, 0.01],
-        /* How much smaller the smallest tile is than the biggest. */
-        variation: [GRID.small, 0.4, 1, 0.01],
+        /* Width over height. Portrait below 1, landscape above. */
+        shape: [GRID.ratio, 0.5, 1.6, 0.02],
         corner: [5, 0, 24, 1],
       },
       spacing: {
@@ -127,7 +107,6 @@ export default function AdventSurface({ open: from }: { open?: number }) {
         top: [1, 0, 5, 0.125],
       },
       type: {
-        day: [0.6875, 0.5, 1.5, 0.0625],
         caption: [0.625, 0.5, 1.5, 0.0625],
         /* The big number on a shut tile, as a share of the tile. */
         number: [26, 8, 60, 1],
@@ -154,24 +133,10 @@ export default function AdventSurface({ open: from }: { open?: number }) {
     () => ({
       cols: Math.round(dials.grid.columns),
       rows: Math.round(dials.grid.rows),
-      stagger: dials.grid.stagger,
       jam: dials.size.tile,
-      small: dials.size.variation,
-      gaps: Math.round(dials.grid.gaps),
+      ratio: dials.size.shape,
     }),
-    [
-      dials.grid.columns,
-      dials.grid.rows,
-      dials.grid.stagger,
-      dials.grid.gaps,
-      dials.size.tile,
-      dials.size.variation,
-    ],
-  );
-  const cells = useMemo(() => cellsFor(grid, doors.length), [grid]);
-  const deal = useMemo(
-    () => dealFor(cells, doors.length, seed),
-    [cells, seed],
+    [dials.grid.columns, dials.grid.rows, dials.size.tile, dials.size.shape],
   );
   const size = useMemo(() => cellSize(grid), [grid]);
 
@@ -350,62 +315,6 @@ export default function AdventSurface({ open: from }: { open?: number }) {
               {25 - openCount} to come
             </p>
 
-            {/*
-              Two ways of looking at the wall, drawn rather than named.
-              Reading the numbers in order is what a calendar is for, so
-              that is the first of them and the one the page opens on;
-              the scatter is the second look. A word for either would be
-              longer than the picture of it.
-
-              Random is a button rather than a state: pressing it while
-              it is already on deals the cells out again, which is what
-              "random" means to anyone who presses it twice.
-            */}
-            <div className={styles.modes} role="group" aria-label="Layout">
-              <button
-                type="button"
-                className={styles.mode}
-                data-on={tidy ? "" : undefined}
-                aria-pressed={tidy}
-                onClick={() => setTidy(true)}
-              >
-                <svg viewBox="0 0 16 16" aria-hidden="true">
-                  <circle cx="3" cy="3" r="1.5" />
-                  <circle cx="8" cy="3" r="1.5" />
-                  <circle cx="13" cy="3" r="1.5" />
-                  <circle cx="3" cy="8" r="1.5" />
-                  <circle cx="8" cy="8" r="1.5" />
-                  <circle cx="13" cy="8" r="1.5" />
-                  <circle cx="3" cy="13" r="1.5" />
-                  <circle cx="8" cy="13" r="1.5" />
-                  <circle cx="13" cy="13" r="1.5" />
-                </svg>
-                <span className="visually-hidden">In order</span>
-              </button>
-
-              <button
-                type="button"
-                className={styles.mode}
-                data-on={tidy ? undefined : ""}
-                aria-pressed={!tidy}
-                onClick={() => {
-                  setTidy(false);
-                  setSeed((n) => n + 1);
-                }}
-              >
-                <svg viewBox="0 0 16 16" aria-hidden="true">
-                  <circle cx="3.2" cy="4.4" r="1.5" />
-                  <circle cx="9.1" cy="2.9" r="1.5" />
-                  <circle cx="13.1" cy="6.4" r="1.5" />
-                  <circle cx="5.9" cy="9.6" r="1.5" />
-                  <circle cx="11.4" cy="12.6" r="1.5" />
-                  <circle cx="2.6" cy="13.1" r="1.5" />
-                </svg>
-                <span className="visually-hidden">
-                  {tidy ? "Scatter them" : "Scatter them again"}
-                </span>
-              </button>
-            </div>
           </div>
 
           {/*
@@ -418,7 +327,6 @@ export default function AdventSurface({ open: from }: { open?: number }) {
           <div
             ref={wallRef}
             className={styles.wall}
-            data-tidy={tidy ? "" : undefined}
             data-move={dials.arrange.move ? "" : undefined}
             style={{
               ["--colw" as string]: size.w.toFixed(4),
@@ -428,20 +336,13 @@ export default function AdventSurface({ open: from }: { open?: number }) {
               ["--capgap" as string]: `${dials.spacing.gap}rem`,
               ["--top" as string]: `${dials.spacing.top}rem`,
               ["--corner" as string]: `${dials.size.corner}px`,
-              ["--day-size" as string]: `${dials.type.day}rem`,
               ["--say-size" as string]: `${dials.type.caption}rem`,
               ["--num-size" as string]: `${dials.type.number}cqw`,
             }}
           >
             {doors.map((door, nth) => {
-              const base = tidy
-                ? tidyFor(nth, grid)
-                : spotFor(door.day, deal[nth % deal.length], grid, seed);
-              /* Hand-placing is the scatter's. In order the wall is a
-                 grid of twenty-five in a row, and a tile nudged out of
-                 line would be the one thing that view exists to not
-                 have. */
-              const put = tidy ? undefined : placed[door.day];
+              const base = spotFor(nth, grid);
+              const put = placed[door.day];
               const spot = put
                 ? { ...base, x: base.x + put[0], y: base.y + put[1] }
                 : base;
@@ -457,7 +358,6 @@ export default function AdventSurface({ open: from }: { open?: number }) {
                   style={{
                     ["--x" as string]: spot.x.toFixed(3),
                     ["--y" as string]: spot.y.toFixed(3),
-                    ["--h" as string]: spot.h.toFixed(3),
                     ["--r" as string]: String(spot.r),
                   }}
                 >
@@ -512,14 +412,12 @@ export default function AdventSurface({ open: from }: { open?: number }) {
                       )}
                     </span>
 
-                    {/* The number, then what the day is doing. Two
-                        short lines rather than one long one: the
-                        caption is only ever as wide as the tile over
-                        it, and these tiles are a hundred pixels. */}
+                    {/* The date, and nothing else. The number was a
+                        line of its own under every tile and the same
+                        number again in the tile above it — two places
+                        for one fact, on a caption that is only ever as
+                        wide as a hundred-pixel tile. */}
                     <span className={styles.tileFoot}>
-                      <span className={`${styles.tileDay} bit`}>
-                        {String(door.day).padStart(2, "0")}
-                      </span>
                       <span
                         className={styles.tileSay}
                         data-tick={st.ticking ? "" : undefined}
@@ -595,16 +493,24 @@ export default function AdventSurface({ open: from }: { open?: number }) {
 
             <div className={styles.lampScroll}>
             {/*
-              Shut is shut. No number, no date, no title and no premise:
-              the whole card is the frosted glass, and what is behind it
-              stays behind it until the day. Everything that was written
-              here is on the tile the panel was opened from — the day,
-              and either the date or the clock running down to it — so
-              nothing is lost by the panel keeping quiet, and the thing
-              it is protecting is the one thing worth protecting.
+              Shut is shut: no number, no title and no premise. What is
+              behind the glass stays behind it until the day.
+
+              One line, though, in the middle of it. A pane with nothing
+              at all on it is a pane that might be broken — and the one
+              thing a shut door is for is saying when it opens, which it
+              can do without giving away what is behind it.
             */}
             <div className={styles.lampArt} data-shut={litOpen ? undefined : ""}>
-              {litOpen && Lit ? <Lit /> : null}
+              {litOpen && Lit ? (
+                <Lit />
+              ) : (
+                <p className={`${styles.lampWhen} bit`}>
+                  {now !== null && opensAt(lit.day) - now < DAY
+                    ? `Coming in ${clockTo(opensAt(lit.day) - now)}`
+                    : shortDate(lit.day)}
+                </p>
+              )}
             </div>
 
             {litOpen ? (
