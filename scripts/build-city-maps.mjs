@@ -4,10 +4,10 @@
  *   node scripts/build-city-maps.mjs            # every city
  *   node scripts/build-city-maps.mjs montreal   # just one
  *
- * Each map is one transparent WebP: the land shaded by its terrain, the
- * streets drawn over it in a single grey, a few contour rings echoing the
- * shoreline out into the water, and the whole sheet fading at its edges so
- * it sits on the page rather than in a box. The pins are not in the image —
+ * Each map is one transparent WebP: the streets drawn as a pen line, a
+ * few contour rings echoing the shoreline out into the water, and the
+ * whole sheet fading at its edges so it sits on the page rather than in a
+ * box. The pins are not in the image —
  * they are HTML laid over it, placed by the same projection, so they can be
  * hovered, focused and read by a screen reader.
  *
@@ -47,7 +47,7 @@ const CITIES = {
 
 /* ------------------------------------------------------------- styles */
 /*
-  How the same data is drawn. `relief` is the one the page uses; the
+  How the same data is drawn. `ink` is the one the page uses; the
   others are alternatives, rendered with MAP_STYLE=<name> (and MAP_OUT=<dir>
   to keep them out of public/). Colours are RGB; shadow and light are how
   far the terrain darkens and lifts the land.
@@ -82,7 +82,8 @@ const STYLES = {
     ring: [70, 76, 90], ringA: 0.6, glowA: 0.3,
   },
 };
-const STYLE = process.env.MAP_STYLE || "relief";
+const DEFAULT_STYLE = "ink";
+const STYLE = process.env.MAP_STYLE || DEFAULT_STYLE;
 if (!STYLES[STYLE]) throw new Error(`No style "${STYLE}" — one of ${Object.keys(STYLES).join(", ")}`);
 
 /* Longest side of the image, in pixels. Shown at about half this, so it
@@ -452,7 +453,7 @@ async function build(key) {
 
   const outDir = process.env.MAP_OUT ? path.resolve(process.env.MAP_OUT) : OUT_IMG;
   await mkdir(outDir, { recursive: true });
-  const file = path.join(outDir, `${key}${STYLE === "relief" ? "" : `-${STYLE}`}.webp`);
+  const file = path.join(outDir, `${key}${STYLE === DEFAULT_STYLE ? "" : `-${STYLE}`}.webp`);
   await sharp(px, { raw: { width: size.w, height: size.h, channels: 4 } })
     .webp({ quality: 82, alphaQuality: 80, effort: 6 })
     .toFile(file);

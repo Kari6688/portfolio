@@ -4,7 +4,7 @@
   — folding to one column on a phone, where the contents list goes.
 */
 .page {
-  --pin: #8a3b3f; /* a roast red, the one colour on the maps */
+  --pin: var(--blue); /* the site's one accent, the only colour on the maps */
   display: flex;
   flex-direction: column;
   min-height: 100svh;
