@@ -265,7 +265,9 @@
   align-items: baseline;
   justify-content: space-between;
   gap: 0.625rem 1.5rem;
-  margin-top: clamp(1.75rem, 4vh, 2.75rem);
+  /* The first thing on the page now, so it is spaced off the top of the
+     window rather than off a heading that is no longer there. */
+  margin-top: clamp(0.5rem, 2vh, 1.25rem);
   padding-bottom: 0.75rem;
   border-bottom: 1px solid var(--chip-line);
 }
@@ -305,9 +307,10 @@
   edges line up and the columns stop reading as columns.
 */
 .wall {
-  columns: 5 9rem;
+  /* Six, now that the wall has the page to itself. */
+  columns: 6 9rem;
   column-gap: clamp(1.25rem, 2.6vw, 2.75rem);
-  margin-top: clamp(2.25rem, 6vh, 4.5rem);
+  margin-top: clamp(1.75rem, 4.5vh, 3rem);
   margin-bottom: clamp(2rem, 6vh, 4rem);
 }
 
@@ -367,7 +370,24 @@
   inset: 0;
   display: grid;
   place-items: center;
-  padding: clamp(0.5rem, 5cqw, 1.25rem);
+  overflow: hidden;
+  padding: 0.5rem;
+}
+
+/*
+  A thumbnail is a look at the thing, not a set of instructions for it.
+  The line under a demo says what to do with it, and nothing in a tile
+  can be done — so it belongs to the panel, where the demo works.
+*/
+.tilePeek .demoNote {
+  display: none;
+}
+
+/* Sized to the tile rather than to the panel: the pile stands a bit
+   over twice as tall as it is wide once the strips are counted, so
+   this is the width that leaves it inside the box. */
+.tilePeek .pile {
+  --pw: 46cqw;
 }
 
 /*
@@ -479,8 +499,8 @@
       color-mix(in srgb, var(--ink) 9%, transparent)
     ),
     color-mix(in srgb, var(--paper) 72%, transparent);
-  -webkit-backdrop-filter: blur(26px) saturate(1.06);
-  backdrop-filter: blur(26px) saturate(1.06);
+  -webkit-backdrop-filter: blur(44px) saturate(1.04);
+  backdrop-filter: blur(44px) saturate(1.04);
 }
 
 /*
@@ -494,10 +514,11 @@
   position: relative;
   display: flex;
   flex-direction: column;
-  width: min(100%, 38rem);
+  width: min(100%, 54rem);
   max-height: 100%;
-  overflow-y: auto;
-  scrollbar-width: none;
+  /* The card clips; the scrolling is one level in, so the close button
+     can be pinned to the card's own corner and stay there. */
+  overflow: hidden;
   border-radius: 0.625rem;
   background: var(--paper);
   box-shadow:
@@ -507,7 +528,12 @@
   animation: lampUp 360ms var(--ease-out) both;
 }
 
-.lampBody::-webkit-scrollbar {
+.lampScroll {
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+.lampScroll::-webkit-scrollbar {
   display: none;
 }
 
@@ -523,7 +549,10 @@
   display: grid;
   place-items: center;
   width: 100%;
-  min-height: min(44svh, 21rem);
+  /* Big, but not past the window. The card scrolls if it has to, and a
+     panel you have to scroll to reach the sentence under the picture is
+     a panel that did not fit. */
+  min-height: min(46svh, 26rem);
   padding: clamp(1.5rem, 4vw, 2.75rem);
   border-radius: 0.625rem 0.625rem 0 0;
 }
@@ -570,6 +599,7 @@
 }
 
 .lampTitle {
+  font-weight: 500;
   margin-top: 0.5rem;
   font-size: clamp(1.25rem, 2.4vw, 1.75rem);
   line-height: 1.15;
@@ -630,8 +660,9 @@
 
 .lampX {
   position: absolute;
-  top: clamp(0.75rem, 2.5vh, 1.5rem);
-  right: clamp(0.75rem, 2.5vw, 1.5rem);
+  z-index: 2;
+  top: 0.625rem;
+  right: 0.625rem;
   display: grid;
   place-items: center;
   width: 2.25rem;
@@ -639,7 +670,12 @@
   padding: 0;
   border: 0;
   border-radius: 999px;
-  background: none;
+  /* It sits over the artwork now, which on a shut day is a gradient and
+     on an open one is whatever the demo is, so it carries its own
+     ground rather than trusting what happens to be under it. */
+  background: color-mix(in srgb, var(--paper) 72%, transparent);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
   color: var(--muted);
   font-size: 1.375rem;
   line-height: 1;
@@ -651,7 +687,7 @@
 
 .lampX:hover {
   color: var(--ink);
-  background: color-mix(in srgb, var(--ink) 7%, transparent);
+  background: var(--paper);
 }
 
 /* --- day 1: the pile -------------------------------------------------- */
@@ -671,7 +707,11 @@
 }
 
 .pile {
-  --pw: min(56cqw, 13rem);
+  /* Three caps: the box it stands in, a ceiling so it does not become a
+     poster on a wide screen, and the window's own height — the pile is
+     two and a quarter times as tall as it is wide once the strips are
+     counted, so width is what decides whether the card fits. */
+  --pw: min(64cqw, 15rem, 19svh);
   --ph: calc(var(--pw) * 1.58);
   --step: calc(var(--ph) * 0.085);
   --narrow: calc(var(--pw) * 0.045);
@@ -798,6 +838,11 @@
      third of it before anything has been put in it. */
   .lampArt {
     min-height: min(38svh, 17rem);
+  }
+
+  /* A narrow screen has no room to spend on a margin around the panel. */
+  .lamp {
+    padding: 1rem 1rem 4.25rem;
   }
 }
 

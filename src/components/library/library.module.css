@@ -405,7 +405,10 @@
 
 .detailTitle {
   margin-top: auto;
-  font-family: var(--font-display);
+  /* The serif is the drawn book covers' and the wordmark's now. This is
+     a heading on a page, so it is set like every other one. */
+  font-family: var(--font-text);
+  font-weight: 500;
   /* Smaller than the cover's own title — it is the caption to the book
      standing beside it, not a second heading competing with it. */
   font-size: clamp(0.9375rem, 1.15vw, 1.125rem);
