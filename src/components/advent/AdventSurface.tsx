@@ -17,6 +17,7 @@ import {
   GRID,
   cellSize,
   cellsFor,
+  dealFor,
   spotFor,
   tidyFor,
   type Grid,
@@ -63,10 +64,22 @@ function clockTo(ms: number) {
  * one thing open on it, and it has its own card when it is pasted.
  */
 export default function AdventSurface({ open: from }: { open?: number }) {
-  /* Scattered or squared up. Two ways of looking at the same wall, and
-     the only control it has left: the set is twenty-five things, which
-     is few enough to take in at once and not worth a filter. */
-  const [tidy, setTidy] = useState(false);
+  /*
+    In order or at random. Two ways of looking at the same wall, and
+    the only control it has left: the set is twenty-five things, which
+    is few enough to take in at once and not worth a filter.
+
+    Order is what the page opens on. It is a calendar — the numbers
+    run one to twenty-five and reading them in that order is the first
+    thing anyone does with it — and the scatter is the second look
+    rather than the first.
+
+    Random is random. The seed is what makes it so: pressing it again
+    deals the cells out afresh, so it is a wall being shuffled rather
+    than one arrangement with a switch in front of it.
+  */
+  const [tidy, setTidy] = useState(true);
+  const [seed, setSeed] = useState(1);
   const [open, setOpen] = useState<number | null>(from ?? null);
   /* Null until mounted. The server has no business guessing which doors
      are open for a reader whose midnight it does not know, so the first
@@ -156,6 +169,10 @@ export default function AdventSurface({ open: from }: { open?: number }) {
     ],
   );
   const cells = useMemo(() => cellsFor(grid, doors.length), [grid]);
+  const deal = useMemo(
+    () => dealFor(cells, doors.length, seed),
+    [cells, seed],
+  );
   const size = useMemo(() => cellSize(grid), [grid]);
 
   /* Where a tile has been dragged to, as a percentage of the canvas.
@@ -335,29 +352,16 @@ export default function AdventSurface({ open: from }: { open?: number }) {
 
             {/*
               Two ways of looking at the wall, drawn rather than named.
-              The scatter is what the page is, and squaring it up is the
-              one thing anyone wants from a scatter — a word for either
-              would be longer than the picture of it.
+              Reading the numbers in order is what a calendar is for, so
+              that is the first of them and the one the page opens on;
+              the scatter is the second look. A word for either would be
+              longer than the picture of it.
+
+              Random is a button rather than a state: pressing it while
+              it is already on deals the cells out again, which is what
+              "random" means to anyone who presses it twice.
             */}
             <div className={styles.modes} role="group" aria-label="Layout">
-              <button
-                type="button"
-                className={styles.mode}
-                data-on={tidy ? undefined : ""}
-                aria-pressed={!tidy}
-                onClick={() => setTidy(false)}
-              >
-                <svg viewBox="0 0 16 16" aria-hidden="true">
-                  <circle cx="3.2" cy="4.4" r="1.5" />
-                  <circle cx="9.1" cy="2.9" r="1.5" />
-                  <circle cx="13.1" cy="6.4" r="1.5" />
-                  <circle cx="5.9" cy="9.6" r="1.5" />
-                  <circle cx="11.4" cy="12.6" r="1.5" />
-                  <circle cx="2.6" cy="13.1" r="1.5" />
-                </svg>
-                <span className="visually-hidden">Scattered</span>
-              </button>
-
               <button
                 type="button"
                 className={styles.mode}
@@ -377,6 +381,29 @@ export default function AdventSurface({ open: from }: { open?: number }) {
                   <circle cx="13" cy="13" r="1.5" />
                 </svg>
                 <span className="visually-hidden">In order</span>
+              </button>
+
+              <button
+                type="button"
+                className={styles.mode}
+                data-on={tidy ? undefined : ""}
+                aria-pressed={!tidy}
+                onClick={() => {
+                  setTidy(false);
+                  setSeed((n) => n + 1);
+                }}
+              >
+                <svg viewBox="0 0 16 16" aria-hidden="true">
+                  <circle cx="3.2" cy="4.4" r="1.5" />
+                  <circle cx="9.1" cy="2.9" r="1.5" />
+                  <circle cx="13.1" cy="6.4" r="1.5" />
+                  <circle cx="5.9" cy="9.6" r="1.5" />
+                  <circle cx="11.4" cy="12.6" r="1.5" />
+                  <circle cx="2.6" cy="13.1" r="1.5" />
+                </svg>
+                <span className="visually-hidden">
+                  {tidy ? "Scatter them" : "Scatter them again"}
+                </span>
               </button>
             </div>
           </div>
@@ -409,8 +436,12 @@ export default function AdventSurface({ open: from }: { open?: number }) {
             {doors.map((door, nth) => {
               const base = tidy
                 ? tidyFor(nth, grid)
-                : spotFor(door.day, nth, grid, cells);
-              const put = placed[door.day];
+                : spotFor(door.day, deal[nth % deal.length], grid, seed);
+              /* Hand-placing is the scatter's. In order the wall is a
+                 grid of twenty-five in a row, and a tile nudged out of
+                 line would be the one thing that view exists to not
+                 have. */
+              const put = tidy ? undefined : placed[door.day];
               const spot = put
                 ? { ...base, x: base.x + put[0], y: base.y + put[1] }
                 : base;

@@ -129,18 +129,33 @@ const topOf = (col: number, g: Grid) =>
   col % 2 ? g.stagger * (100 / g.rows) : 0;
 
 /**
+ * Which cell each tile gets, shuffled.
+ *
+ * Deal the cells out at random rather than in order — a scatter that
+ * only jogged each tile inside the cell its number earned it would
+ * still read down the numbers, which is the one thing a scatter is
+ * not for. Seeded, so a given shuffle is stable while it is on screen
+ * and a fresh one is a new number rather than a re-render.
+ */
+export function dealFor(cells: number[], count: number, seed: number) {
+  const out = cells.slice();
+  /* Fisher-Yates, from the back, off the same mix the rest uses. */
+  for (let i = out.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(mix(seed * 977 + i, 7) * (i + 1));
+    [out[i], out[j]] = [out[j], out[i]];
+  }
+  return out.slice(0, Math.max(count, 1));
+}
+
+/**
  * The scatter: a cell each, nudged and resized inside it.
  *
- * `nth` is the tile's place in the set rather than its day, so a
- * shortened wall still fills the canvas from the top left.
+ * The cell comes in rather than being worked out here, because which
+ * cell a tile gets is the shuffle's business and what it does inside
+ * one is this function's.
  */
-export function spotFor(
-  day: number,
-  nth: number,
-  g: Grid,
-  cells: number[],
-): Spot {
-  const cell = cells[nth % cells.length];
+export function spotFor(day: number, cell: number, g: Grid, seed: number): Spot {
+  const n = day + seed * 1013;
   const col = cell % g.cols;
   const row = Math.floor(cell / g.cols);
   const size = cellSize(g);
@@ -151,28 +166,32 @@ export function spotFor(
     so the half that is left over is what the nudge may spend, and the
     widest tile in the set still cannot cross a cell line.
   */
-  const jx = (mix(day, 1) - 0.5) * size.w * (1 - g.jam);
+  const jx = (mix(n, 1) - 0.5) * size.w * (1 - g.jam);
   /* 0.78, because a cell's vertical budget is its height less the
      caption, and the caption is roughly a fifth of it. */
-  const jy = (mix(day, 2) - 0.5) * size.h * (1 - g.jam) * 0.78;
+  const jy = (mix(n, 2) - 0.5) * size.h * (1 - g.jam) * 0.78;
 
   return {
     x: (col + 0.5) * size.w + jx,
     y: topOf(col, g) + (row + 0.5) * size.h + jy,
-    h: g.small + mix(day, 3) * (1 - g.small),
-    r: SHAPES[Math.floor(mix(day, 4) * SHAPES.length)],
+    h: g.small + mix(n, 3) * (1 - g.small),
+    r: SHAPES[Math.floor(mix(n, 4) * SHAPES.length)],
   };
 }
 
-/** The wall squared up: the same cells with the scatter taken out. */
+/**
+ * The wall in order: straight across, straight down, by day.
+ *
+ * Every cell, not the scatter's: the ones it leaves empty are there to
+ * stop a scatter reading as a grid, and in a grid they are holes in
+ * it. No nudge, no shuffle and one size, because the whole of what
+ * this view is for is reading the numbers in the order they come.
+ *
+ * Half the stagger on every column rather than none on half of them,
+ * so squaring the wall up keeps it centred on the canvas instead of
+ * sliding the whole thing upward.
+ */
 export function tidyFor(nth: number, g: Grid): Spot {
-  /* Straight through, not into the cells the scatter uses: the ones it
-     leaves empty are there to stop a scatter reading as a grid, and in
-     a grid they are holes in it.
-
-     Half the stagger on every column rather than none on half of them,
-     so squaring the wall up keeps it centred on the canvas instead of
-     sliding the whole thing upward. */
   const size = cellSize(g);
   const top = (g.stagger * (100 / g.rows)) / 2;
   return {
