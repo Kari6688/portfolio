@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import Identity from "@/components/shell/Identity";
 import NavBar from "@/components/shell/NavBar";
 import SiteFooter from "@/components/shell/SiteFooter";
 import { doors, doorFor, kinds, openDate, opensAt, type Kind } from "@/data/advent";
@@ -122,25 +121,19 @@ export default function AdventSurface({ open: from }: { open?: number }) {
 
   return (
     <div className={styles.page} data-lit={open !== null ? "" : undefined}>
+      {/*
+        No identity column and no heading. Every other page on this site
+        starts where the identity ends, and this one does not, because
+        this one is twenty-five things to look at rather than something
+        to read: a name, a title and a paragraph were a screen of type
+        standing between a visitor and the only thing on the page. The
+        wall takes the whole measure instead, and the one line left over
+        it says what is open and what to show — a caption on the wall,
+        not a header over it. The way back is the bar at the foot, which
+        is where it is on every other page.
+      */}
       <div className={styles.body}>
-        <div className={styles.bodyLeft}>
-          <Identity />
-        </div>
-
         <div className={styles.bodyMain}>
-          <header className={styles.head}>
-            <p className={`${styles.eyebrow} bit`}>December 2026</p>
-            <h1 className={`${styles.title} display`}>
-              Twenty-five interactions.
-            </h1>
-            <p className={styles.blurb}>
-              One a day until Christmas. A switch, a stepper, an undo — the
-              small parts of an interface everyone has used a hundred times
-              and nobody has had to think about, each one built properly and
-              with the thinking shown.
-            </p>
-          </header>
-
           <div className={styles.controls}>
             <p className={`${styles.state} bit`} aria-live="polite">
               <span className={styles.stateOn}>{openCount} open</span>
@@ -274,6 +267,19 @@ export default function AdventSurface({ open: from }: { open?: number }) {
           />
 
           <div className={styles.lampBody}>
+            {/* Inside the card, not loose in the corner of the window:
+                it closes this, so it belongs to this. Outside the
+                scroller, so it stays put while the card scrolls. */}
+            <button
+              type="button"
+              className={styles.lampX}
+              onClick={() => show(null)}
+            >
+              <span aria-hidden="true">×</span>
+              <span className="visually-hidden">Close</span>
+            </button>
+
+            <div className={styles.lampScroll}>
             <div className={styles.lampArt} data-shut={litOpen ? undefined : ""}>
               {litOpen && Lit ? (
                 <Lit />
@@ -300,6 +306,7 @@ export default function AdventSurface({ open: from }: { open?: number }) {
               <p className={styles.lampTitle}>{lit.title}</p>
               <p className={styles.lampNote}>{lit.premise}</p>
             </div>
+            </div>
           </div>
 
           <div className={styles.lampNav}>
@@ -320,15 +327,6 @@ export default function AdventSurface({ open: from }: { open?: number }) {
               After ›
             </button>
           </div>
-
-          <button
-            type="button"
-            className={styles.lampX}
-            onClick={() => show(null)}
-          >
-            <span aria-hidden="true">×</span>
-            <span className="visually-hidden">Close</span>
-          </button>
         </div>
       ) : null}
     </div>
