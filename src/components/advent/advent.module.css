@@ -6,16 +6,17 @@
   number written down somewhere.
 */
 /*
-  The window, exactly. The wall is one screen by design — twenty-five
-  things you can take in at once, which is the whole argument for a
-  scatter — so the page is the height of the window and the canvas takes
-  whatever is left after the row over it and the bar under it.
+  The page scrolls. It held itself to the height of the window while the
+  tiles were thumbnails — twenty-five of them small enough to take in at
+  once — but a tile big enough to run its interaction in is a tile four
+  to a row, and four to a row is seven rows. A wall worth looking at and
+  a wall that fits a laptop were two different walls, and this is the
+  first one.
 */
 .page {
   display: flex;
   flex-direction: column;
-  height: 100svh;
-  overflow: hidden;
+  min-height: 100svh;
 }
 
 .body {
@@ -279,8 +280,8 @@
 /*
   Above the desktop breakpoint the bar inside this is not drawn — the
   menu in the margin is the nav there — so the room it was keeping is
-  not being kept for anything. The canvas takes it, which is eighty-odd
-  pixels of a page whose whole argument is that it is one screen.
+  not being kept for anything, and the wall's own bottom margin is the
+  air at the end of the page.
 */
 @media (min-width: 1081px) {
   .footer {
@@ -313,98 +314,54 @@
 
 
 /*
-  A canvas, not a flow.
+  Four to a row, in order.
 
-  The wall is one screen and nothing scrolls, so a tile needs a real
-  place on a box of a known size rather than a place in a line of them.
-  Twenty-five free coordinates clump and overlap, so the canvas is cut
-  into cells and each tile is given one: inside its cell it is nudged
-  off centre and sized a little differently from its neighbours, which
-  is what makes a grid of cells read as a scatter. A tile never leaves
-  its own cell, so two of them cannot collide whatever the window does.
+  A grid rather than coordinates on a canvas. The canvas was there to
+  hold twenty-five tiles on one screen without them colliding; at this
+  size they do not fit a screen, so the thing that made coordinates
+  worth their arithmetic is gone and the browser can do the laying out.
+  Columns and gaps are the whole of it.
 
-  container-type: size rather than inline-size, because everything here
-  is measured against the canvas's height — four rows of tiles have to
-  fit a window, and a width-only container knows nothing about that.
+  Hand-placing still works, as a translate over wherever the grid put a
+  tile: a translate does not move the box, so one tile carried out of
+  line leaves the other twenty-four where they were.
 */
 .wall {
-  /* --colw, --rowh and --jam are a cell's size as a share of the
-     canvas, and the share of it a tile may take. They are set on this
-     element from scatter.ts, which is where the grid is decided; these
-     are the fallbacks, not the numbers. */
-  --colw: 14.2857;
-  --rowh: 25;
-  --jam: 0.82;
-  /* What a caption takes under the art: two short lines and the step.
-     These, and the type sizes below, are the wall's tunable numbers —
-     the panel sets them on this element and the defaults here are the
-     design, so the page renders the same with the panel shut. */
-  --cap: 1.875rem;
-  --capgap: 0.3125rem;
+  /*
+    The panel sets --wall-* and this resolves them, rather than the
+    panel setting --cols directly: an inline property beats a media
+    query, so a column count written onto the element would have
+    followed the wall down to a phone and put four of these side by
+    side on a 390px screen.
+  */
+  --cols: var(--wall-cols, 4);
+  --across: var(--wall-across, 2.5rem);
+  --down: var(--wall-down, 2.75rem);
+  --capgap: 0.5rem;
   --top: 1rem;
   --corner: 5px;
-  --say-size: 0.625rem;
+  --say-size: 0.75rem;
   --num-size: 26cqw;
+  /* Width over height. Portrait below 1, landscape above. */
+  --r: 0.8;
 
-  position: relative;
-  container-type: size;
-  flex: 1 1 auto;
-  min-height: 0;
-  width: 100%;
+  container-type: inline-size;
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  gap: var(--down) var(--across);
   margin-top: var(--top);
+  margin-bottom: clamp(2.5rem, 7vh, 5rem);
 }
 
 /*
-  Arranging. The whole tile becomes the grab handle, and nothing in it
-  can take the pointer first — a drag that started on the day number
-  and ended on the canvas would otherwise leave the tile where it was.
+  Offsets in cqw on both axes, not one each. The wall's height is its
+  content's and changes with the columns, so a share of it would mean a
+  different distance at every width; a share of the width means the
+  same thing on every screen.
 */
-.wall[data-move] .tile {
-  cursor: grab;
-  touch-action: none;
-  user-select: none;
-}
-
-.wall[data-move] .tile:active {
-  cursor: grabbing;
-}
-
-.wall[data-move] .tileArt,
-.wall[data-move] .tileFoot {
-  pointer-events: none;
-}
-
-/* Under a finger it goes where the finger is, with nothing in between. */
-.cell[data-held] {
-  z-index: 2;
-  transition: none;
-}
-
 .cell {
-  /*
-    Three numbers, in order, no cycles. What a tile may be in its cell,
-    then what this one is inside that, then the width its shape gives
-    it. The art is capped twice — by the cell's height less the caption,
-    and by the cell's width through its own ratio — so a square tile and
-    a tall one both end up inside the same box.
-  */
-  --maxw: calc(var(--colw) * 1cqw * var(--jam));
-  --maxh: calc((var(--rowh) * 1cqh - var(--cap)) * var(--jam));
-  --arth: min(var(--maxh), calc(var(--maxw) / var(--r)));
-
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: calc(var(--arth) * var(--r));
-  /*
-    Placed by translate rather than by left and top, so the two layouts
-    can ease into each other: a tile squaring up travels to its cell
-    from wherever the scatter had put it.
-  */
-  translate: calc(var(--x) * 1cqw - 50%) calc(var(--y) * 1cqh - 50%);
-  transition:
-    translate 620ms var(--ease-out),
-    width 620ms var(--ease-out);
+  translate: calc(var(--dx, 0) * 1cqw) calc(var(--dy, 0) * 1cqw);
+  transition: translate 420ms var(--ease-out);
 }
 
 .tile {
@@ -424,13 +381,12 @@
      the window: the same one has to work on a 100px tile and on a 32rem
      panel, and a vw term knows nothing about either. */
   container-type: inline-size;
-  height: var(--arth);
+  aspect-ratio: var(--r);
   overflow: hidden;
   border-radius: var(--corner);
   background: var(--paper);
   box-shadow: 0 0 0 1px var(--chip-line);
   transition:
-    height 620ms var(--ease-out),
     transform 420ms var(--ease-out),
     box-shadow 420ms var(--ease-out);
 }
@@ -452,13 +408,17 @@
     0 1rem 2rem -1rem rgba(20, 18, 40, 0.3);
 }
 
+/*
+  No padding. A tile is big enough to run the thing in now, so the
+  thing has the tile: a demo inset by a few pixels inside a bordered
+  box reads as a picture of itself in a frame.
+*/
 .tilePeek {
   position: absolute;
   inset: 0;
   display: grid;
   place-items: center;
   overflow: hidden;
-  padding: 0.5rem;
 }
 
 /*
@@ -824,15 +784,18 @@
   max-width: calc(var(--map-h, 30svh) * 0.97);
   aspect-ratio: var(--ar, 1);
   overflow: hidden;
-  border-radius: 0.3125rem;
-  box-shadow: 0 0 0 1px var(--chip-line);
+  /* The page's own paper under the glyphs, which are the page's ink. */
+  background: var(--paper);
 }
 
-.mapImg {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+/*
+  The map is two canvases now, not a picture: the water moving under
+  the streets and the streets drawn over it. Both fill the frame and
+  only draw where they belong, so neither hides the other.
+*/
+.mapLayer {
+  position: absolute;
+  inset: 0;
 }
 
 /*
@@ -1052,43 +1015,16 @@
     padding: 1.5rem 1.25rem 0;
   }
 
-  /*
-    No canvas here. Twenty-five tiles on a phone screen would be forty
-    pixels each, which is not a thumbnail of anything — so below this
-    the wall is a flow again and the page scrolls, which is what a
-    phone does anyway.
-  */
-  .page {
-    height: auto;
-    min-height: 100svh;
-    overflow: visible;
-  }
-
+  /* Two across on a phone, and the hand-placing off with it: a column
+     half the screen wide has nowhere to carry a tile to. */
   .wall {
-    container-type: normal;
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: clamp(1rem, 4vw, 1.75rem);
-    height: auto;
-    margin-bottom: clamp(2rem, 6vh, 3.5rem);
+    --cols: 2;
+    --across: 1rem;
+    --down: 1.5rem;
   }
 
   .cell {
-    position: static;
-    width: auto;
     translate: none;
-  }
-
-  /* One shape for all of them here. The varied ratios are what keeps
-     the scatter from reading as a grid, and in two straight columns
-     they only leave every other caption hanging. */
-  .tileArt {
-    height: auto;
-    aspect-ratio: 0.82;
-  }
-
-  .tile {
-    text-align: left;
   }
 
   .controls {
