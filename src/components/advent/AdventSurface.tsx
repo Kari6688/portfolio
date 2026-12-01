@@ -267,7 +267,11 @@ export default function AdventSurface({ open: from }: { open?: number }) {
     const date = shortDate(day);
     if (now === null) return { open: false, label: date };
     const left = opensAt(day) - now;
-    if (left <= 0) return { open: true, label: "" };
+    /* Still the date once it is open. The caption under a tile says
+       which day it is, and that does not stop being true the moment
+       the day arrives — an open tile wearing its title instead was the
+       one caption on the wall that did not match the others. */
+    if (left <= 0) return { open: true, label: date };
     if (left < DAY) return { open: false, label: clockTo(left), ticking: true };
     return { open: false, label: date };
   };
@@ -411,7 +415,7 @@ export default function AdventSurface({ open: from }: { open?: number }) {
                         className={styles.tileSay}
                         data-tick={st.ticking ? "" : undefined}
                       >
-                        {st.open ? door.title : st.label}
+                        {st.label}
                       </span>
                     </span>
                   </div>
