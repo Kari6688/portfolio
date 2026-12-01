@@ -17,11 +17,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   /* The card for a day is the day: the number names which one it is and
      the premise is the line worth reading before the thing itself.
 
-     Out of search with the wall it belongs to — see the note there. */
-  return {
-    ...share(`${door.day}/25 — ${door.title}`, door.premise),
-    robots: { index: false, follow: false },
-  };
+     In search with the wall it belongs to — see the note there. */
+  return share(`${door.day}/25 — ${door.title}`, door.premise);
 }
 
 /**
