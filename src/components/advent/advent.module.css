@@ -334,14 +334,14 @@
     followed the wall down to a phone and put four of these side by
     side on a 390px screen.
   */
-  --cols: var(--wall-cols, 4);
-  --across: var(--wall-across, 2.5rem);
+  --cols: var(--wall-cols, 6);
+  --across: var(--wall-across, 1.875rem);
   --down: var(--wall-down, 2.75rem);
-  --capgap: 0.5rem;
-  --top: 1rem;
+  --capgap: 1.25rem;
+  --top: 2.625rem;
   --corner: 5px;
   --say-size: 0.75rem;
-  --num-size: 26cqw;
+  --num-size: 17cqw;
   /* Width over height. Portrait below 1, landscape above. */
   --r: 0.8;
 

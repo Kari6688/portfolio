@@ -86,8 +86,9 @@ export default function AdventSurface({ open: from }: { open?: number }) {
   const dials = useDialKit(
     "Playground wall",
     {
+      /* Tuned on the wall and read back off the panel. */
       grid: {
-        columns: [4, 2, 8, 1],
+        columns: [6, 2, 8, 1],
       },
       size: {
         /* Width over height. Portrait below 1, landscape above. */
@@ -96,17 +97,17 @@ export default function AdventSurface({ open: from }: { open?: number }) {
       },
       spacing: {
         /* Between tiles, across and down, in rem. */
-        across: [2.5, 0, 6, 0.125],
+        across: [1.875, 0, 6, 0.125],
         down: [2.75, 0, 8, 0.125],
         /* Between a tile and its caption, in rem. */
-        caption: [0.5, 0, 2, 0.0625],
+        caption: [1.25, 0, 2, 0.0625],
         /* The air between the control row and the wall, in rem. */
-        top: [1, 0, 5, 0.125],
+        top: [2.625, 0, 5, 0.125],
       },
       type: {
         caption: [0.75, 0.5, 1.5, 0.0625],
         /* The big number on a shut tile, as a share of the tile. */
-        number: [26, 8, 60, 1],
+        number: [17, 8, 60, 1],
       },
       arrange: {
         _collapsed: true,
