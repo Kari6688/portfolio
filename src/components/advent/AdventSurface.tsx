@@ -4,12 +4,26 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import NavBar from "@/components/shell/NavBar";
 import RailNav from "@/components/shell/RailNav";
 import SiteFooter from "@/components/shell/SiteFooter";
-import { doors, doorFor, kinds, openDate, opensAt, type Kind } from "@/data/advent";
-import { builtCount, demoFor } from "./demos";
-import { spotFor } from "./scatter";
+import {
+  ADVENT_MONTH,
+  ADVENT_YEAR,
+  doors,
+  doorFor,
+  openDate,
+  opensAt,
+} from "@/data/advent";
+import { demoFor } from "./demos";
+import { CELL, spotFor, tidyFor } from "./scatter";
 import styles from "./advent.module.css";
 
 const DAY = 86_400_000;
+
+/** "18 Dec" — what fits under a tile this size. */
+const shortDate = (day: number) =>
+  new Date(ADVENT_YEAR, ADVENT_MONTH - 1, day).toLocaleDateString(undefined, {
+    day: "numeric",
+    month: "short",
+  });
 
 /** hh:mm:ss, zero-padded, for the last day before a tile opens. */
 function clockTo(ms: number) {
@@ -42,7 +56,10 @@ function clockTo(ms: number) {
  * one thing open on it, and it has its own card when it is pasted.
  */
 export default function AdventSurface({ open: from }: { open?: number }) {
-  const [kind, setKind] = useState<Kind | "All">("All");
+  /* Scattered or squared up. Two ways of looking at the same wall, and
+     the only control it has left: the set is twenty-five things, which
+     is few enough to take in at once and not worth a filter. */
+  const [tidy, setTidy] = useState(false);
   const [open, setOpen] = useState<number | null>(from ?? null);
   /* Null until mounted. The server has no business guessing which doors
      are open for a reader whose midnight it does not know, so the first
@@ -53,10 +70,6 @@ export default function AdventSurface({ open: from }: { open?: number }) {
      every tick. */
   const ticking = now !== null;
 
-  const shown = useMemo(
-    () => (kind === "All" ? doors : doors.filter((d) => d.kind === kind)),
-    [kind],
-  );
   const openCount = useMemo(
     () => (now === null ? 0 : doors.filter((d) => now >= opensAt(d.day)).length),
     [now],
@@ -115,13 +128,15 @@ export default function AdventSurface({ open: from }: { open?: number }) {
   const litOpen = !!lit && now !== null && now >= opensAt(lit.day);
 
   /* What a shut tile says: a date while it is more than a day out, and
-     a clock once it is inside one. */
+     a clock once it is inside one. Short, because the caption is as
+     wide as the tile over it and the tiles here are small. */
   const standing = (day: number) => {
-    if (now === null) return { open: false, label: openDate(day) };
+    const date = shortDate(day);
+    if (now === null) return { open: false, label: date };
     const left = opensAt(day) - now;
     if (left <= 0) return { open: true, label: "" };
     if (left < DAY) return { open: false, label: clockTo(left), ticking: true };
-    return { open: false, label: openDate(day) };
+    return { open: false, label: date };
   };
 
   return (
@@ -151,29 +166,75 @@ export default function AdventSurface({ open: from }: { open?: number }) {
             <p className={`${styles.state} bit`} aria-live="polite">
               <span className={styles.stateOn}>{openCount} open</span>
               <span aria-hidden="true"> · </span>
-              {builtCount} built · {25 - openCount} to come
+              {25 - openCount} to come
             </p>
 
-            <div className={styles.chips} role="tablist" aria-label="Kinds">
-              {(["All", ...kinds] as const).map((k) => (
-                <button
-                  key={k}
-                  type="button"
-                  role="tab"
-                  aria-selected={k === kind}
-                  className={`${styles.chip} bit`}
-                  data-on={k === kind ? "" : undefined}
-                  onClick={() => setKind(k)}
-                >
-                  {k}
-                </button>
-              ))}
+            {/*
+              Two ways of looking at the wall, drawn rather than named.
+              The scatter is what the page is, and squaring it up is the
+              one thing anyone wants from a scatter — a word for either
+              would be longer than the picture of it.
+            */}
+            <div className={styles.modes} role="group" aria-label="Layout">
+              <button
+                type="button"
+                className={styles.mode}
+                data-on={tidy ? undefined : ""}
+                aria-pressed={!tidy}
+                onClick={() => setTidy(false)}
+              >
+                <svg viewBox="0 0 16 16" aria-hidden="true">
+                  <circle cx="3.2" cy="4.4" r="1.5" />
+                  <circle cx="9.1" cy="2.9" r="1.5" />
+                  <circle cx="13.1" cy="6.4" r="1.5" />
+                  <circle cx="5.9" cy="9.6" r="1.5" />
+                  <circle cx="11.4" cy="12.6" r="1.5" />
+                  <circle cx="2.6" cy="13.1" r="1.5" />
+                </svg>
+                <span className="visually-hidden">Scattered</span>
+              </button>
+
+              <button
+                type="button"
+                className={styles.mode}
+                data-on={tidy ? "" : undefined}
+                aria-pressed={tidy}
+                onClick={() => setTidy(true)}
+              >
+                <svg viewBox="0 0 16 16" aria-hidden="true">
+                  <circle cx="3" cy="3" r="1.5" />
+                  <circle cx="8" cy="3" r="1.5" />
+                  <circle cx="13" cy="3" r="1.5" />
+                  <circle cx="3" cy="8" r="1.5" />
+                  <circle cx="8" cy="8" r="1.5" />
+                  <circle cx="13" cy="8" r="1.5" />
+                  <circle cx="3" cy="13" r="1.5" />
+                  <circle cx="8" cy="13" r="1.5" />
+                  <circle cx="13" cy="13" r="1.5" />
+                </svg>
+                <span className="visually-hidden">In order</span>
+              </button>
             </div>
           </div>
 
-          <div className={styles.wall}>
-            {shown.map((door) => {
-              const spot = spotFor(door.day);
+          {/*
+            A canvas, not a flow. The wall is one screen and nothing
+            scrolls, so every tile has a real place on a box of a known
+            size — its own cell, nudged off centre and sized a little
+            differently from its neighbours. A tile never leaves its
+            cell, so no two can collide however the window is resized.
+          */}
+          <div
+            className={styles.wall}
+            data-tidy={tidy ? "" : undefined}
+            style={{
+              ["--colw" as string]: CELL.w.toFixed(4),
+              ["--rowh" as string]: CELL.h.toFixed(4),
+              ["--jam" as string]: String(CELL.jam),
+            }}
+          >
+            {doors.map((door, nth) => {
+              const spot = tidy ? tidyFor(nth) : spotFor(door.day, nth);
               const st = standing(door.day);
               const Demo = demoFor(door.day);
               return (
@@ -181,9 +242,10 @@ export default function AdventSurface({ open: from }: { open?: number }) {
                   className={styles.cell}
                   key={door.day}
                   style={{
-                    ["--w" as string]: `${(spot.w * 100).toFixed(2)}%`,
-                    ["--off" as string]: `${((1 - spot.w) * spot.off * 100).toFixed(2)}%`,
-                    ["--drop" as string]: `${spot.drop.toFixed(2)}rem`,
+                    ["--x" as string]: spot.x.toFixed(3),
+                    ["--y" as string]: spot.y.toFixed(3),
+                    ["--h" as string]: spot.h.toFixed(3),
+                    ["--r" as string]: String(spot.r),
                   }}
                 >
                   {/*
@@ -209,10 +271,7 @@ export default function AdventSurface({ open: from }: { open?: number }) {
                       }
                     }}
                   >
-                    <span
-                      className={styles.tileArt}
-                      style={{ ["--ratio" as string]: spot.ratio }}
-                    >
+                    <span className={styles.tileArt}>
                       {/* Shut: frosted, with nothing behind it to make
                           out. Open and built: the thing itself, small.
                           Open and not built: the same frost, which is
@@ -230,6 +289,10 @@ export default function AdventSurface({ open: from }: { open?: number }) {
                       )}
                     </span>
 
+                    {/* The number, then what the day is doing. Two
+                        short lines rather than one long one: the
+                        caption is only ever as wide as the tile over
+                        it, and these tiles are a hundred pixels. */}
                     <span className={styles.tileFoot}>
                       <span className={`${styles.tileDay} bit`}>
                         {String(door.day).padStart(2, "0")}
