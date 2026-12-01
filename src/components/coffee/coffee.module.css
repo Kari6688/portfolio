@@ -10,6 +10,10 @@
   display: flex;
   flex-direction: column;
   min-height: 100svh;
+  /* A pin near the right edge hangs its name past the map, and on a
+     phone that is past the window too — 12px of sideways scroll for a
+     label that is only drawn under a pointer. */
+  overflow-x: clip;
   background: var(--sky);
 }
 

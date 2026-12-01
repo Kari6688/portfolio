@@ -402,6 +402,18 @@
   --pw: 46cqw;
 }
 
+/* The map has the tile to itself. The line naming a shop goes with the
+   instruction line above: nothing in a tile can be pointed at, so a
+   caption for a pointer is a caption for nothing — and both were being
+   cut off by the bottom of the box anyway. */
+.tilePeek .mapSay {
+  display: none;
+}
+
+.tilePeek .mapFrame {
+  max-width: 100%;
+}
+
 /*
   A shut door. Frosted rather than blank: there is something behind it,
   it is just not today. The blur is on a layer of its own so the number
@@ -557,6 +569,9 @@
 }
 
 .lampArt {
+  /* What the map's frame is allowed to stand to, so a tall city does
+     not push the caption under the fold. */
+  --map-h: min(38svh, 21rem);
   container-type: inline-size;
   display: grid;
   place-items: center;
@@ -709,7 +724,122 @@
   background: var(--paper);
 }
 
-/* --- day 1: the pile -------------------------------------------------- */
+/* --- day 1: the map --------------------------------------------------- */
+/*
+  The coffee map at the size of whatever box it stands in. Everything is
+  in cqw so one component serves a 180px tile and a 38rem panel, and the
+  pins shrink with the map rather than crowding it when it is small.
+*/
+.mapDemo {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(0.5rem, 3cqw, 1rem);
+  width: 100%;
+  text-align: center;
+}
+
+.mapFrame {
+  position: relative;
+  width: 100%;
+  max-width: calc(var(--map-h, 30svh) * 0.97);
+  aspect-ratio: var(--ar, 1);
+  overflow: hidden;
+  border-radius: 0.3125rem;
+  box-shadow: 0 0 0 1px var(--chip-line);
+}
+
+.mapImg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/*
+  The pin is a target, not a dot: the dot inside it is as small as it
+  reads at and the button around it is the size a pointer can actually
+  land on.
+*/
+.mapPin {
+  position: absolute;
+  /* Over the map, which is a static sibling and would otherwise win the
+     hit test wherever a pin is drawn outside the painted stacking of
+     its own positioned box. */
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: clamp(0.875rem, 7cqw, 1.5rem);
+  height: clamp(0.875rem, 7cqw, 1.5rem);
+  padding: 0;
+  border: 0;
+  background: none;
+  translate: -50% -50%;
+  cursor: pointer;
+}
+
+.mapDot {
+  width: clamp(0.3125rem, 2.4cqw, 0.5rem);
+  height: clamp(0.3125rem, 2.4cqw, 0.5rem);
+  border-radius: 999px;
+  background: var(--blue);
+  box-shadow: 0 0 0 2px var(--paper);
+  transition:
+    scale 260ms var(--ease-out),
+    box-shadow 260ms var(--ease-out);
+}
+
+.mapPin[data-on] .mapDot {
+  scale: 1.7;
+  box-shadow:
+    0 0 0 2px var(--paper),
+    0 0 0 4px color-mix(in srgb, var(--blue) 28%, transparent);
+}
+
+.mapPin:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 1px;
+  border-radius: 999px;
+}
+
+/* A shop past the edge, pointing at where it actually is. */
+.mapArrow {
+  position: absolute;
+  width: clamp(0.75rem, 5cqw, 1.125rem);
+  height: clamp(0.75rem, 5cqw, 1.125rem);
+  color: var(--blue);
+  opacity: 0.75;
+}
+
+.mapSay {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0 0.5rem;
+  animation: mapIn 260ms var(--ease-out) both;
+}
+
+@keyframes mapIn {
+  from {
+    opacity: 0;
+    transform: translateY(0.25rem);
+  }
+}
+
+.mapName {
+  font-size: clamp(0.8125rem, 5cqw, 1rem);
+  font-weight: 500;
+  letter-spacing: -0.008em;
+  color: var(--ink);
+}
+
+.mapArea {
+  color: var(--muted-3);
+}
+
+/* --- day 1 before it: the pile ---------------------------------------- */
 /*
   The library's pile, at the size of whatever box it is standing in. The
   same six books and the same two gestures; every measurement is in cqw
