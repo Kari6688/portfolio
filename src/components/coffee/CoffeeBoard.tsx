@@ -41,24 +41,25 @@ export default function CoffeeBoard() {
   const dials = useDialKit(
     "Coffee board",
     {
+      /* Tuned on the board and read back off the panel. */
       cities: {
         /* The three city names, in rem. */
-        size: [0.8125, 0.625, 1.375, 0.0625],
-        gap: [0.25, 0, 1.5, 0.0625],
+        size: [0.75, 0.625, 1.375, 0.0625],
+        gap: [0.0625, 0, 1.5, 0.0625],
       },
       map: {
         /* The widest the map may be, in rem. */
-        width: [34, 16, 60, 0.5],
+        width: [34.5, 16, 60, 0.5],
         /* Between the map and the card beside it, in rem. */
-        gap: [4, 0.5, 10, 0.25],
+        gap: [4.75, 0.5, 10, 0.25],
         /* Over the map, under the cities, in rem. */
-        top: [2, 0, 6, 0.125],
+        top: [0.5, 0, 6, 0.125],
       },
       card: {
-        width: [12.5, 7, 24, 0.5],
+        width: [14, 7, 24, 0.5],
         /* How far down the map the card starts, in rem. */
-        drop: [3, 0, 10, 0.25],
-        name: [1, 0.75, 1.75, 0.0625],
+        drop: [7, 0, 10, 0.25],
+        name: [0.9375, 0.75, 1.75, 0.0625],
       },
     },
     { id: "coffee-board", persist: true },
