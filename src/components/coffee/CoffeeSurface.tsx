@@ -5,6 +5,9 @@ import Identity from "@/components/shell/Identity";
 import NavBar from "@/components/shell/NavBar";
 import SiteFooter from "@/components/shell/SiteFooter";
 import { cities, mapFor, project, type City, type CityKey } from "@/data/coffee";
+import MapAscii from "./MapAscii";
+import { useMapLayers } from "./mapLayers";
+import WaterRipples from "./WaterRipples";
 import styles from "./coffee.module.css";
 
 /**
@@ -64,6 +67,7 @@ const INSET = 0.035;
 
 function CityView({ city }: { city: City }) {
   const map = mapFor(city.key);
+  const layers = useMapLayers(city.key);
   /* The shop open on the right. One is always open, so the space beside
      the map is never an empty box waiting to be explained. */
   const [picked, setPicked] = useState(0);
@@ -93,18 +97,11 @@ function CityView({ city }: { city: City }) {
             width: `min(100%, calc(72svh * ${(map.width / map.height).toFixed(3)}))`,
           }}
         >
-          {/* eslint-disable-next-line @next/next/no-img-element -- a
-              pre-sized, pre-compressed map; the optimiser would only
-              re-encode it. */}
-          <img
-            src={`/maps/${city.key}.webp`}
-            alt=""
-            width={map.width}
-            height={map.height}
-            className={styles.mapImg}
-            decoding="async"
-            draggable={false}
-          />
+          {/* The map, drawn in glyphs: the water moving underneath, the
+              streets and shore over it. Both only draw where they belong,
+              so neither hides the other. */}
+          <WaterRipples layers={layers} className={styles.layer} />
+          <MapAscii layers={layers} className={styles.layer} />
 
           <span className={styles.north} aria-hidden="true">
             <span>N</span>

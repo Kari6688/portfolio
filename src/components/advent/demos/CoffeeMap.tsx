@@ -2,6 +2,9 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import MapAscii from "@/components/coffee/MapAscii";
+import WaterRipples from "@/components/coffee/WaterRipples";
+import { useMapLayers } from "@/components/coffee/mapLayers";
 import { cities, mapFor, project } from "@/data/coffee";
 import styles from "../advent.module.css";
 
@@ -10,6 +13,11 @@ const INSET = 0.045;
 
 /**
  * Day one — the coffee map, at the size of whatever box it stands in.
+ *
+ * Drawn in glyphs rather than printed: the water moving underneath, the
+ * streets and the shore over it, both only drawing where they belong so
+ * neither hides the other. It stands on the page's own paper, because
+ * the ink it is drawn in is the page's ink.
  *
  * One city of the three, because a tile has no room for a row of them
  * and the argument does not need three to make it: a pin names itself
@@ -21,6 +29,7 @@ const INSET = 0.045;
 export default function CoffeeMap() {
   const city = cities[0];
   const map = mapFor(city.key);
+  const layers = useMapLayers(city.key);
   const [picked, setPicked] = useState(0);
   const shop = city.shops[picked];
 
@@ -42,18 +51,8 @@ export default function CoffeeMap() {
         className={styles.mapFrame}
         style={{ ["--ar" as string]: `${map.width} / ${map.height}` }}
       >
-        {/* eslint-disable-next-line @next/next/no-img-element -- a
-            pre-sized, pre-compressed map; the optimiser would only
-            re-encode it. */}
-        <img
-          src={`/maps/${city.key}.webp`}
-          alt=""
-          width={map.width}
-          height={map.height}
-          className={styles.mapImg}
-          decoding="async"
-          draggable={false}
-        />
+        <WaterRipples layers={layers} className={styles.mapLayer} />
+        <MapAscii layers={layers} cell={7} className={styles.mapLayer} />
 
         {pins.map(({ s, x, y, off, angle }, i) => (
           <button

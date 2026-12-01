@@ -13,7 +13,6 @@ import {
   opensAt,
 } from "@/data/advent";
 import { demoFor } from "./demos";
-import { GRID, cellSize, spotFor, type Grid } from "./grid";
 import styles from "./advent.module.css";
 
 const DAY = 86_400_000;
@@ -88,26 +87,24 @@ export default function AdventSurface({ open: from }: { open?: number }) {
     "Playground wall",
     {
       grid: {
-        columns: [GRID.cols, 3, 10, 1],
-        rows: [GRID.rows, 2, 7, 1],
+        columns: [4, 2, 8, 1],
       },
       size: {
-        /* The share of its cell a tile takes; the rest is the air
-           between them. */
-        tile: [GRID.jam, 0.4, 0.98, 0.01],
         /* Width over height. Portrait below 1, landscape above. */
-        shape: [GRID.ratio, 0.5, 1.6, 0.02],
+        shape: [0.8, 0.5, 1.6, 0.02],
         corner: [5, 0, 24, 1],
       },
       spacing: {
-        /* What the caption takes under the art, in rem. */
-        caption: [1.875, 0.75, 4, 0.0625],
-        gap: [0.3125, 0, 1.5, 0.0625],
-        /* The air between the control row and the canvas, in rem. */
+        /* Between tiles, across and down, in rem. */
+        across: [2.5, 0, 6, 0.125],
+        down: [2.75, 0, 8, 0.125],
+        /* Between a tile and its caption, in rem. */
+        caption: [0.5, 0, 2, 0.0625],
+        /* The air between the control row and the wall, in rem. */
         top: [1, 0, 5, 0.125],
       },
       type: {
-        caption: [0.625, 0.5, 1.5, 0.0625],
+        caption: [0.75, 0.5, 1.5, 0.0625],
         /* The big number on a shut tile, as a share of the tile. */
         number: [26, 8, 60, 1],
       },
@@ -129,16 +126,6 @@ export default function AdventSurface({ open: from }: { open?: number }) {
     },
   );
 
-  const grid: Grid = useMemo(
-    () => ({
-      cols: Math.round(dials.grid.columns),
-      rows: Math.round(dials.grid.rows),
-      jam: dials.size.tile,
-      ratio: dials.size.shape,
-    }),
-    [dials.grid.columns, dials.grid.rows, dials.size.tile, dials.size.shape],
-  );
-  const size = useMemo(() => cellSize(grid), [grid]);
 
   /* Where a tile has been dragged to, as a percentage of the canvas.
      An offset rather than a position, so a hand-placed tile still moves
@@ -186,7 +173,7 @@ export default function AdventSurface({ open: from }: { open?: number }) {
     const box = wallRef.current?.getBoundingClientRect();
     if (!d || d.id !== e.pointerId || !box) return;
     const dx = ((e.clientX - d.x) / box.width) * 100;
-    const dy = ((e.clientY - d.y) / box.height) * 100;
+    const dy = ((e.clientY - d.y) / box.width) * 100;
     if (Math.abs(e.clientX - d.x) > 3 || Math.abs(e.clientY - d.y) > 3) {
       d.moved = true;
     }
@@ -329,23 +316,22 @@ export default function AdventSurface({ open: from }: { open?: number }) {
             className={styles.wall}
             data-move={dials.arrange.move ? "" : undefined}
             style={{
-              ["--colw" as string]: size.w.toFixed(4),
-              ["--rowh" as string]: size.h.toFixed(4),
-              ["--jam" as string]: String(size.jam),
-              ["--cap" as string]: `${dials.spacing.caption}rem`,
-              ["--capgap" as string]: `${dials.spacing.gap}rem`,
+              ["--wall-cols" as string]: String(Math.round(dials.grid.columns)),
+              ["--r" as string]: String(dials.size.shape),
+              ["--wall-across" as string]: `${dials.spacing.across}rem`,
+              ["--wall-down" as string]: `${dials.spacing.down}rem`,
+              ["--capgap" as string]: `${dials.spacing.caption}rem`,
               ["--top" as string]: `${dials.spacing.top}rem`,
               ["--corner" as string]: `${dials.size.corner}px`,
               ["--say-size" as string]: `${dials.type.caption}rem`,
               ["--num-size" as string]: `${dials.type.number}cqw`,
             }}
           >
-            {doors.map((door, nth) => {
-              const base = spotFor(nth, grid);
+            {doors.map((door) => {
+              /* Where a tile has been dragged to, if anywhere. The grid
+                 puts it in its column; this is how far off that it was
+                 carried, as a share of the wall's width. */
               const put = placed[door.day];
-              const spot = put
-                ? { ...base, x: base.x + put[0], y: base.y + put[1] }
-                : base;
               const st = standing(door.day);
               const Demo = demoFor(door.day);
               return (
@@ -355,11 +341,14 @@ export default function AdventSurface({ open: from }: { open?: number }) {
                   data-held={
                     dragRef.current?.day === door.day ? "" : undefined
                   }
-                  style={{
-                    ["--x" as string]: spot.x.toFixed(3),
-                    ["--y" as string]: spot.y.toFixed(3),
-                    ["--r" as string]: String(spot.r),
-                  }}
+                  style={
+                    put
+                      ? ({
+                          ["--dx" as string]: put[0].toFixed(3),
+                          ["--dy" as string]: put[1].toFixed(3),
+                        } as object)
+                      : undefined
+                  }
                 >
                   {/*
                     A div and not a button, because an open tile has a
