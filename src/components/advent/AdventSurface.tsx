@@ -4,7 +4,6 @@ import { useDialKit } from "dialkit";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import NavBar from "@/components/shell/NavBar";
 import RailNav from "@/components/shell/RailNav";
-import SiteFooter from "@/components/shell/SiteFooter";
 import {
   ADVENT_MONTH,
   ADVENT_YEAR,
@@ -502,11 +501,19 @@ export default function AdventSurface({ open: from }: { open?: number }) {
               );
             })}
           </div>
-
-          <SiteFooter />
         </div>
       </div>
 
+      {/*
+        No sign-off under the wall. Every other page ends on one because
+        every other page is read to the end and then wants somewhere to
+        go next; this one is a single screen that never scrolls, so the
+        line was not an ending — it was a strip of the canvas spent on
+        links that are already in the margin.
+
+        The bar stays. It is not drawn above 1081px, where the menu in
+        the margin is the nav; below it, it is the only way off the page.
+      */}
       <div className={styles.footer}>
         <span />
         <div className={styles.footerMid}>

@@ -276,6 +276,18 @@
   justify-self: center;
 }
 
+/*
+  Above the desktop breakpoint the bar inside this is not drawn — the
+  menu in the margin is the nav there — so the room it was keeping is
+  not being kept for anything. The canvas takes it, which is eighty-odd
+  pixels of a page whose whole argument is that it is one screen.
+*/
+@media (min-width: 1081px) {
+  .footer {
+    padding-block: 0;
+  }
+}
+
 /* ---------------------------------------------------------- the wall */
 /*
   The row over the wall: what is open on the left, what to show on the
