@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import ascii from "@/data/coffee-ascii.json";
 import Identity from "@/components/shell/Identity";
 import NavBar from "@/components/shell/NavBar";
 import SiteFooter from "@/components/shell/SiteFooter";
@@ -64,6 +65,7 @@ const INSET = 0.035;
 
 function CityView({ city }: { city: City }) {
   const map = mapFor(city.key);
+  const art = ascii[city.key];
   /* The shop open on the right. One is always open, so the space beside
      the map is never an empty box waiting to be explained. */
   const [picked, setPicked] = useState(0);
@@ -87,24 +89,19 @@ function CityView({ city }: { city: City }) {
       <figure className={styles.figure}>
         <div
           className={styles.map}
-          style={{
-            aspectRatio: `${map.width} / ${map.height}`,
-            /* Never taller than most of the window. */
-            width: `min(100%, calc(72svh * ${(map.width / map.height).toFixed(3)}))`,
-          }}
+          style={
+            {
+              "--cols": art.cols,
+              "--rows": art.rows,
+            } as React.CSSProperties
+          }
         >
-          {/* eslint-disable-next-line @next/next/no-img-element -- a
-              pre-sized, pre-compressed map; the optimiser would only
-              re-encode it. */}
-          <img
-            src={`/maps/${city.key}.webp`}
-            alt=""
-            width={map.width}
-            height={map.height}
-            className={styles.mapImg}
-            decoding="async"
-            draggable={false}
-          />
+          {/* The map as text. Every character is a cell of the same
+              size, so a pin placed by percentage of the block lands on
+              the same street it would on a picture. */}
+          <pre className={styles.mapArt} aria-hidden="true">
+            {art.art}
+          </pre>
 
           <span className={styles.north} aria-hidden="true">
             <span>N</span>

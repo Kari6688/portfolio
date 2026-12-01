@@ -81,6 +81,20 @@ const STYLES = {
     water: [20, 22, 27], waterA: 1,
     ring: [70, 76, 90], ringA: 0.6, glowA: 0.3,
   },
+  /*
+    Not for the page: the source the ascii maps are made from
+    (build-city-ascii.mjs). Bright where a character should be dense —
+    the bigger roads white, the land a dim grey, the water black but for
+    faint rings off the shore — because at a hundred columns the side
+    streets are only noise.
+  */
+  signal: {
+    land: [26, 26, 26], shadow: 0, light: 0,
+    street: [255, 255, 255], streetA: 1,
+    classes: ["motorway", "trunk", "primary", "secondary", "tertiary", "rail"],
+    water: [0, 0, 0], waterA: 1,
+    ring: [34, 34, 34], ringA: 1, glowA: 0,
+  },
 };
 const DEFAULT_STYLE = "ink";
 const STYLE = process.env.MAP_STYLE || DEFAULT_STYLE;
@@ -387,6 +401,7 @@ async function build(key) {
     size,
   );
   const streetBody = Object.entries(streets)
+    .filter(([cls]) => !STYLES[STYLE].classes || STYLES[STYLE].classes.includes(cls))
     .map(
       ([cls, ds]) =>
         `<path fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="${STREET[cls]}"${cls === "rail" ? ' stroke-dasharray="3 2"' : ""} d="${ds.join("")}"/>`,
