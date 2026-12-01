@@ -113,6 +113,7 @@
   letter-spacing: 0;
   color: color-mix(in srgb, var(--ink) 62%, var(--sky));
   white-space: pre;
+  font-variant-ligatures: none;
 }
 
 .north {

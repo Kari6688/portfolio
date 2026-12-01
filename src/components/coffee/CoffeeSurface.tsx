@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import ascii from "@/data/coffee-ascii.json";
+import AsciiMap from "./AsciiMap";
 import Identity from "@/components/shell/Identity";
 import NavBar from "@/components/shell/NavBar";
 import SiteFooter from "@/components/shell/SiteFooter";
@@ -96,12 +97,10 @@ function CityView({ city }: { city: City }) {
             } as React.CSSProperties
           }
         >
-          {/* The map as text. Every character is a cell of the same
-              size, so a pin placed by percentage of the block lands on
-              the same street it would on a picture. */}
-          <pre className={styles.mapArt} aria-hidden="true">
-            {art.art}
-          </pre>
+          {/* The map as text, glinting now and then. Every character is
+              a cell of the same size, so a pin placed by percentage of
+              the block lands on the same street it would on a picture. */}
+          <AsciiMap name={city.name} art={art} className={styles.mapArt} />
 
           <span className={styles.north} aria-hidden="true">
             <span>N</span>
