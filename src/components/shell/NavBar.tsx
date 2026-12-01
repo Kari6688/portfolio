@@ -25,16 +25,21 @@ type Item = {
 };
 
 /*
-  The same three places the side menu lists, in the same order. The
+  The places the side menu lists, in the same order, plus Brand. The
   kitchen is off this bar as it is off that one — the page is still
   there and the command menu still goes to it, but a room with nothing
   in it yet was the one segment here that led nowhere.
+
+  Playground is on both. The rail is not drawn below the desktop
+  breakpoint, so a page listed only there is a page a phone has no way
+  of reaching.
 */
 const ITEMS: Item[] = [
   { label: "Work", key: "product", href: "/" },
   { label: "Brand", key: "brand", href: "/brand" },
   /* The library lives on About, so it is not a stop of its own. */
   { label: "About", key: "about", href: "/about" },
+  { label: "Playground", key: "advent", href: "/25" },
 ];
 
 /**
@@ -260,8 +265,12 @@ export default function NavBar({ active }: { active?: NavKey }) {
               ),
             )}
 
+            {/* Its own class, because the pill row on a phone drops it:
+                four places and the resume do not fit across a 390px
+                screen, and the resume is already in the sign-off at the
+                foot of every page. */}
             <a
-              className={styles.seg}
+              className={`${styles.seg} ${styles.segFile}`}
               href="/resume.pdf"
               download
               tabIndex={open || pills ? undefined : -1}

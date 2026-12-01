@@ -48,6 +48,10 @@ export default function AdventSurface({ open: from }: { open?: number }) {
      are open for a reader whose midnight it does not know, so the first
      paint is every tile shut and the clock arrives with the client. */
   const [now, setNow] = useState<number | null>(null);
+  /* The clock only has to be set up once, when it starts. Depending on
+     the timestamp itself would tear the interval down and build it again
+     every tick. */
+  const ticking = now !== null;
 
   const shown = useMemo(
     () => (kind === "All" ? doors : doors.filter((d) => d.kind === kind)),
@@ -70,7 +74,7 @@ export default function AdventSurface({ open: from }: { open?: number }) {
     });
     const id = window.setInterval(tick, soon ? 1000 : 30_000);
     return () => window.clearInterval(id);
-  }, [now === null]);
+  }, [ticking]);
 
   /* The URL is the state. Pushed rather than navigated: it is the same
      wall either way, and a round trip to the server to put a panel over
@@ -266,7 +270,14 @@ export default function AdventSurface({ open: from }: { open?: number }) {
           className={styles.lamp}
           role="dialog"
           aria-modal="true"
-          aria-label={`${lit.day} of 25 — ${lit.title}`}
+          /* A shut door does not say what is behind it, by name or by
+             any other means. The day and when it opens is all there is
+             to announce, which is all there is to see. */
+          aria-label={
+            litOpen
+              ? `${lit.day} of 25 — ${lit.title}`
+              : `${lit.day} of 25 — opens ${openDate(lit.day)}`
+          }
         >
           <button
             type="button"
@@ -289,32 +300,28 @@ export default function AdventSurface({ open: from }: { open?: number }) {
             </button>
 
             <div className={styles.lampScroll}>
+            {/*
+              Shut is shut. No number, no date, no title and no premise:
+              the whole card is the frosted glass, and what is behind it
+              stays behind it until the day. Everything that was written
+              here is on the tile the panel was opened from — the day,
+              and either the date or the clock running down to it — so
+              nothing is lost by the panel keeping quiet, and the thing
+              it is protecting is the one thing worth protecting.
+            */}
             <div className={styles.lampArt} data-shut={litOpen ? undefined : ""}>
-              {litOpen && Lit ? (
-                <Lit />
-              ) : (
-                <div className={styles.lampShut}>
-                  <span className={styles.frostNum}>
-                    {String(lit.day).padStart(2, "0")}
-                  </span>
-                  <p className={`${styles.lampWhen} bit`}>
-                    {now === null
-                      ? openDate(lit.day)
-                      : opensAt(lit.day) - now < DAY
-                        ? `Opens in ${clockTo(opensAt(lit.day) - now)}`
-                        : `Opens ${openDate(lit.day)}`}
-                  </p>
-                </div>
-              )}
+              {litOpen && Lit ? <Lit /> : null}
             </div>
 
-            <div className={styles.lampSay}>
-              <p className={`${styles.lampNum} bit`}>
-                {String(lit.day).padStart(2, "0")} / 25 · {lit.kind}
-              </p>
-              <p className={styles.lampTitle}>{lit.title}</p>
-              <p className={styles.lampNote}>{lit.premise}</p>
-            </div>
+            {litOpen ? (
+              <div className={styles.lampSay}>
+                <p className={`${styles.lampNum} bit`}>
+                  {String(lit.day).padStart(2, "0")} / 25 · {lit.kind}
+                </p>
+                <p className={styles.lampTitle}>{lit.title}</p>
+                <p className={styles.lampNote}>{lit.premise}</p>
+              </div>
+            ) : null}
             </div>
           </div>
 

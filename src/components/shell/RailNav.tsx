@@ -7,16 +7,16 @@ import ContactLink from "./ContactLink";
 import styles from "./shell.module.css";
 
 /*
-  Two places.
+  Three places.
 
-  Playground is off the list again — not because there is nothing behind
-  it this time, but because the calendar it opens is not ready to be
-  found by someone wandering the menu. /25 is still a page and still the
-  link to post; it is simply not advertised here until it is.
+  Playground is back, and it is the calendar: /25 is the only thing
+  behind the word, so the word goes straight there rather than to a
+  landing page whose one job would be to point at it.
 */
 const PAGES = [
   { label: "Work", href: "/" },
   { label: "About", href: "/about" },
+  { label: "Playground", href: "/25" },
 ];
 
 /* In the order the design sets them, which is the order they are written

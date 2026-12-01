@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import CoffeeMap from "./CoffeeMap";
 import BookPile from "./BookPile";
 import SaidSwitch from "./SaidSwitch";
 import ArrivingNumber from "./ArrivingNumber";
@@ -16,9 +17,10 @@ import CopyInPlace from "./CopyInPlace";
    `demoFor(day) ? …` read to the compiler as a condition that cannot
    fail. */
 export const demos: Partial<Record<number, () => ReactNode>> = {
-  1: BookPile,
-  2: ArrivingNumber,
-  3: CopyInPlace,
+  1: CoffeeMap,
+  2: BookPile,
+  3: ArrivingNumber,
+  4: CopyInPlace,
   9: SaidSwitch,
 };
 

@@ -42,31 +42,31 @@ export const ADVENT_MONTH = 12;
 export const doors: Door[] = [
   {
     day: 1,
+    kind: "Layout",
+    title: "A map that stays a map",
+    premise:
+      "Pointing at a pin names it where it is; opening one puts the photo and the line about it beside the map rather than over it, so nothing you were reading the map for is ever covered by what you asked it. A shop past the edge is not dropped either — it sits on the nearest border with an arrow pointing the way, the way a paper map says the good place is further up the road.",
+  },
+  {
+    day: 2,
     kind: "Gesture",
     title: "A pile you can deal through",
     premise:
       "Six books will not stand up as spines on a phone. So they come off the shelf and lie in a pile: tap a strip and that book comes up, swipe the top one and it goes under the rest. Across and not down, because the pile is most of the screen and a downward gesture would spend every touch arguing with the page.",
   },
   {
-    day: 2,
+    day: 3,
     kind: "Feedback",
     title: "A number that arrives",
     premise:
       "A figure worth reading is worth a moment of attention. Counting up to it buys that moment — but only once, only on screen, and never for someone who has asked for less motion.",
   },
   {
-    day: 3,
+    day: 4,
     kind: "Feedback",
     title: "Copy, confirmed in place",
     premise:
       "The clipboard is silent. A button that copies has to say so itself, and it should say it where the click landed rather than in a toast in the corner of the screen.",
-  },
-  {
-    day: 4,
-    kind: "Controls",
-    title: "A stepper that resists",
-    premise:
-      "At the end of its range a stepper usually just stops, and a dead button reads as a broken one. Resistance says the same thing with the control still alive under your finger.",
   },
   {
     day: 5,

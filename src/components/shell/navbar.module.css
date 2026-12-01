@@ -666,6 +666,29 @@ a.segActive:hover {
   .barPills {
     max-width: calc(100vw - 1rem);
   }
+
+}
+
+/*
+  Four places and the resume come to 393px of pills, and a phone has
+  not got that to give them. The resume is the one to go: it is in the
+  menu in the margin, in the sign-off at the foot of every page and in
+  the command menu, where the four places are only here.
+
+  480 rather than 420, because the row was still two pixels over the
+  end of its own capsule at 430.
+*/
+@media (max-width: 480px) {
+  .barPills .segFile {
+    display: none;
+  }
+}
+
+/* Narrower still, the four on their own need the padding back. */
+@media (max-width: 360px) {
+  .barPills .seg {
+    padding-inline: 0.5rem;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
