@@ -12,7 +12,7 @@ import {
   openDate,
   opensAt,
 } from "@/data/advent";
-import { demoFor } from "./demos";
+import { demoFor, previewFor } from "./demos";
 import styles from "./advent.module.css";
 
 const DAY = 86_400_000;
@@ -333,7 +333,7 @@ export default function AdventSurface({ open: from }: { open?: number }) {
                  carried, as a share of the wall's width. */
               const put = placed[door.day];
               const st = standing(door.day);
-              const Demo = demoFor(door.day);
+              const Demo = previewFor(door.day);
               return (
                 <div
                   className={styles.cell}
@@ -502,15 +502,6 @@ export default function AdventSurface({ open: from }: { open?: number }) {
               )}
             </div>
 
-            {litOpen ? (
-              <div className={styles.lampSay}>
-                <p className={`${styles.lampNum} bit`}>
-                  {String(lit.day).padStart(2, "0")} / 25 · {lit.kind}
-                </p>
-                <p className={styles.lampTitle}>{lit.title}</p>
-                <p className={styles.lampNote}>{lit.premise}</p>
-              </div>
-            ) : null}
             </div>
           </div>
 

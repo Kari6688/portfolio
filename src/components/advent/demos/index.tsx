@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
-import CoffeeMap from "./CoffeeMap";
+import CoffeeMapBoard from "./CoffeeMapBoard";
+import CoffeeMapTile from "./CoffeeMapTile";
 import BookPile from "./BookPile";
 import SaidSwitch from "./SaidSwitch";
 import ArrivingNumber from "./ArrivingNumber";
@@ -17,14 +18,27 @@ import CopyInPlace from "./CopyInPlace";
    `demoFor(day) ? …` read to the compiler as a condition that cannot
    fail. */
 export const demos: Partial<Record<number, () => ReactNode>> = {
-  1: CoffeeMap,
+  1: CoffeeMapBoard,
   2: BookPile,
   3: ArrivingNumber,
   4: CopyInPlace,
   9: SaidSwitch,
 };
 
+/**
+ * What a tile shows, where that is not the whole thing.
+ *
+ * Most of these are small enough to run in a tile. One is not: the
+ * coffee board lays itself out against the width of the window, so in a
+ * 260px box it would draw the wide version into a quarter of the room.
+ * A day with no entry here shows its demo, which is the usual case.
+ */
+export const previews: Partial<Record<number, () => ReactNode>> = {
+  1: CoffeeMapTile,
+};
+
 export const demoFor = (day: number) => demos[day] ?? null;
+export const previewFor = (day: number) => previews[day] ?? demos[day] ?? null;
 
 /** How many are actually built, which the wall is honest about. */
 export const builtCount = Object.keys(demos).length;

@@ -559,11 +559,14 @@
 }
 
 /*
-  One card, not a picture with a caption floating under it. The caption
-  was set straight on the blurred wall and the wall is made of words —
-  dates, titles, a clock — so the premise was being read through two
-  other things at once. Inside the card it has paper under it, and the
-  whole thing reads as one tile picked up off the wall.
+  The card is the thing, and only the thing.
+
+  There was a caption under it — the day, the kind, the title and the
+  premise — and it was the page's own copy read twice: every one of
+  those is on the tile the panel was opened from, or on the demo
+  itself. What the panel is for is the interaction at the size it was
+  built at, so that is all it holds, and the room the caption was
+  taking goes to the thing it was describing.
 */
 .lampBody {
   position: relative;
@@ -602,7 +605,7 @@
 .lampArt {
   /* What the map's frame is allowed to stand to, so a tall city does
      not push the caption under the fold. */
-  --map-h: min(38svh, 21rem);
+  --map-h: min(62svh, 36rem);
   container-type: inline-size;
   display: grid;
   place-items: center;
@@ -610,9 +613,9 @@
   /* Big, but not past the window. The card scrolls if it has to, and a
      panel you have to scroll to reach the sentence under the picture is
      a panel that did not fit. */
-  min-height: min(50svh, 28rem);
+  min-height: min(70svh, 40rem);
   padding: clamp(1.5rem, 4vw, 2.75rem);
-  border-radius: 0.625rem 0.625rem 0 0;
+  border-radius: 0.625rem;
 }
 
 /*
@@ -660,35 +663,9 @@
   text-align: center;
 }
 
-.lampSay {
-  padding: clamp(1.25rem, 3.5vh, 1.875rem) clamp(1.5rem, 4vw, 2.75rem)
-    clamp(1.5rem, 4vh, 2.25rem);
-  text-align: center;
-}
 
-.lampNum {
-  color: var(--muted-3);
-}
 
-.lampTitle {
-  font-weight: 500;
-  margin-top: 0.5rem;
-  font-size: clamp(1.25rem, 2.4vw, 1.75rem);
-  line-height: 1.15;
-  letter-spacing: -0.014em;
-  color: var(--ink);
-  text-wrap: balance;
-}
 
-.lampNote {
-  max-width: 34rem;
-  margin-inline: auto;
-  margin-top: 0.75rem;
-  font-size: 0.9375rem;
-  line-height: 1.6;
-  color: var(--muted-5);
-  text-wrap: pretty;
-}
 
 /*
   A control, not a line of text dropped on the wall. Loose under the
@@ -762,7 +739,18 @@
   background: var(--paper);
 }
 
-/* --- day 1: the map --------------------------------------------------- */
+/* --- day 1: the coffee board ------------------------------------------ */
+/*
+  The coffee page's own board, in a panel. It lays itself out against the
+  width of the window — a map and a card beside it over 980px, stacked
+  under — and the panel is wide enough for the first of those, so it
+  needs nothing here but the room to be itself.
+*/
+.boardDemo {
+  width: 100%;
+}
+
+/* --- day 1 on the wall: the map ---------------------------------------- */
 /*
   The coffee map at the size of whatever box it stands in. Everything is
   in cqw so one component serves a 180px tile and a 38rem panel, and the
@@ -901,7 +889,7 @@
      poster on a wide screen, and the window's own height — the pile is
      two and a quarter times as tall as it is wide once the strips are
      counted, so width is what decides whether the card fits. */
-  --pw: min(64cqw, 16rem, 19.5svh);
+  --pw: min(64cqw, 18rem, 24svh);
   --ph: calc(var(--pw) * 1.58);
   --step: calc(var(--ph) * 0.085);
   --narrow: calc(var(--pw) * 0.045);
@@ -1034,7 +1022,8 @@
   /* The card is most of the screen here; the art does not also need a
      third of it before anything has been put in it. */
   .lampArt {
-    min-height: min(38svh, 17rem);
+    --map-h: min(52svh, 26rem);
+    min-height: min(52svh, 26rem);
   }
 
   /* A narrow screen has no room to spend on a margin around the panel. */
