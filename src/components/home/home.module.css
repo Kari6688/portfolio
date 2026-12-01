@@ -347,6 +347,7 @@
 }
 
 .fileName {
+  font-weight: 500;
   display: block;
   font-size: 3cqw;
   line-height: 1.25;

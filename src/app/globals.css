@@ -166,13 +166,18 @@ a {
   everywhere is not one. Everything else is the grotesk the body copy is
   set in, at display size and display tracking.
 
+  Medium, not Book. At display size the Book weight is the same colour
+  as the paragraph under it, and a heading that weighs the same as its
+  body copy is a line of body copy set large. The step up to 500 is
+  what makes it read as a heading without a second typeface doing it.
+
   The leading and the tracking stay as they were: they were drawn for a
   serif at this size but they are the right numbers for a grotesk at it
   too — a headline wants to be tighter than a paragraph in both.
 */
 .display {
   font-family: var(--font-text);
-  font-weight: 400;
+  font-weight: 500;
   line-height: 0.98;
   letter-spacing: -0.015em;
 }

@@ -72,11 +72,27 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en">
       <head>
-        {/* The three faces the design is set in are self-hosted; these are
-            the two that paint first, so they are fetched up front. */}
+        {/* The faces the design is set in are self-hosted; these are the
+            ones in the first paint of every page — the micro labels, the
+            body copy and, since the headings came off the serif, the
+            medium cut that every title is now set in. */}
         <link
           rel="preload"
           href="/fonts/PPNeueBit-Bold.woff2"
+          as="font"
+          type="font/woff2"
+          crossOrigin="anonymous"
+        />
+        <link
+          rel="preload"
+          href="/fonts/PPNeueMontreal-Book.woff2"
+          as="font"
+          type="font/woff2"
+          crossOrigin="anonymous"
+        />
+        <link
+          rel="preload"
+          href="/fonts/PPNeueMontreal-Medium.woff2"
           as="font"
           type="font/woff2"
           crossOrigin="anonymous"
