@@ -17,8 +17,12 @@ export type Shop = {
   name: string;
   /** The neighbourhood, which is how anyone gives directions. */
   area: string;
-  /** One line on why. */
+  /** A line or two on why — shown under the photo when the pin is open. */
   note?: string;
+  /** The photo beside the map, from /public (e.g. "/coffee/olimpico.jpg"). */
+  photo?: string;
+  /** Their site or a map link; the name becomes a link when there is one. */
+  url?: string;
   lat: number;
   lng: number;
 };
@@ -28,21 +32,19 @@ export type CityKey = keyof typeof maps;
 export type City = {
   key: CityKey;
   name: string;
-  blurb: string;
   shops: Shop[];
 };
 
 /*
   TODO(karima): stand-ins. These are well-known shops so the maps have
   something real on them — swap in your own list (name, neighbourhood,
-  a line on why, and the coordinates from a right-click in Google Maps).
+  a line on why, a photo, and the coordinates from a right-click in
+  Google Maps).
 */
 export const cities: City[] = [
   {
     key: "montreal",
     name: "Montréal",
-    blurb:
-      "where I learned that a café can be a whole afternoon. these are the ones I still plan a trip around:",
     shops: [
       {
         name: "Café Olimpico",
@@ -82,8 +84,6 @@ export const cities: City[] = [
   {
     key: "toronto",
     name: "Toronto",
-    blurb:
-      "home base. the list I give anyone visiting, roughly in the order I'd walk them:",
     shops: [
       {
         name: "Sam James Coffee Bar",
@@ -122,8 +122,6 @@ export const cities: City[] = [
   {
     key: "newyork",
     name: "New York",
-    blurb:
-      "a city with a coffee shop on every corner and only a handful I'd cross a borough for:",
     shops: [
       {
         name: "Abraço",
