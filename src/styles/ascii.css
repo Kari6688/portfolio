@@ -1,0 +1,70 @@
+/*
+  asciicn, without Tailwind.
+
+  The engine in src/lib/ascii is written for a Tailwind project and puts a
+  handful of utility classes on its own wrappers. The site has no
+  Tailwind, so the few it uses are spelled out here, and nothing else.
+
+  The tokens are the engine's --ascii-* variables, set from the site's
+  own: glyphs are the one blue, on whatever ground they sit on. The site
+  is light only, so there is no .dark block.
+*/
+:root {
+  --ascii-ink: var(--blue);
+  --ascii-paper: var(--paper);
+  --ascii-cell: 12px;
+  --ascii-font: ui-monospace, "Cascadia Mono", "SF Mono", "JetBrains Mono",
+    Menlo, Consolas, "DejaVu Sans Mono", "Noto Sans Mono", monospace;
+  --ascii-glow: 0.35;
+  --ascii-bloom: var(--ascii-glow);
+  --ascii-color-blue: var(--blue);
+  --ascii-color-purple: oklch(0.53 0.2 302);
+  --ascii-color-green: oklch(0.56 0.15 150);
+  --ascii-color-pink: oklch(0.57 0.2 355);
+  --ascii-color-orange: oklch(0.62 0.16 52);
+  --ascii-color-red: oklch(0.55 0.2 27);
+  --ascii-color-grey: oklch(0.56 0.01 250);
+}
+
+/* Wrapped in :where() so a class passed in from the page (position,
+   size) always wins, as tailwind-merge would have let it. */
+:where(.group\/ascii, [data-ascii-crt]):where(.relative),
+:where(.group\/ascii) :where(.relative) {
+  position: relative;
+}
+:where(.group\/ascii, [data-ascii-crt]):where(.absolute),
+:where(.group\/ascii) :where(.absolute) {
+  position: absolute;
+}
+:where(.group\/ascii, [data-ascii-crt]):where(.inset-0),
+:where(.group\/ascii) :where(.inset-0) {
+  inset: 0;
+}
+:where(.group\/ascii) :where(.top-0) {
+  top: 0;
+}
+:where(.group\/ascii) :where(.left-0) {
+  left: 0;
+}
+:where(.group\/ascii) :where(.block) {
+  display: block;
+}
+:where(.group\/ascii, [data-ascii-crt]):where(.overflow-hidden) {
+  overflow: hidden;
+}
+:where(.group\/ascii, [data-ascii-crt]):where(.pointer-events-none) {
+  pointer-events: none;
+}
+:where(.group\/ascii):where(.touch-none) {
+  touch-action: none;
+}
+
+/* The fallback behind a shader: shown only once it has failed to draw. */
+:where(.group\/ascii) :where([data-ascii-fallback]) {
+  opacity: 0;
+  transition: opacity 0s 0.7s;
+}
+:where(.group\/ascii[data-state="fallback"]) :where([data-ascii-fallback]) {
+  opacity: 1;
+  transition-delay: 0s;
+}

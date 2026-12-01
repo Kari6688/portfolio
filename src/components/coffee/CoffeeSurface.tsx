@@ -5,6 +5,7 @@ import Identity from "@/components/shell/Identity";
 import NavBar from "@/components/shell/NavBar";
 import SiteFooter from "@/components/shell/SiteFooter";
 import { cities, mapFor, project, type City, type CityKey } from "@/data/coffee";
+import WaterRipples from "./WaterRipples";
 import styles from "./coffee.module.css";
 
 /**
@@ -93,6 +94,15 @@ function CityView({ city }: { city: City }) {
             width: `min(100%, calc(72svh * ${(map.width / map.height).toFixed(3)}))`,
           }}
         >
+          {/* The water, moving, under the map: the image is opaque over
+              land, so only the river, lake or harbour shows it. */}
+          <WaterRipples
+            city={city.key}
+            mapWidth={map.width}
+            mapHeight={map.height}
+            className={styles.water}
+          />
+
           {/* eslint-disable-next-line @next/next/no-img-element -- a
               pre-sized, pre-compressed map; the optimiser would only
               re-encode it. */}

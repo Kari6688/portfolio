@@ -95,7 +95,15 @@
   user-select: none;
 }
 
+.water {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+
+/* Positioned, so it paints over the ripples rather than under them. */
 .mapImg {
+  position: relative;
   display: block;
   width: 100%;
   height: 100%;
