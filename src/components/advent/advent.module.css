@@ -526,7 +526,7 @@
   position: relative;
   display: flex;
   flex-direction: column;
-  width: min(100%, 54rem);
+  width: min(100%, 62rem);
   max-height: 100%;
   /* The card clips; the scrolling is one level in, so the close button
      can be pinned to the card's own corner and stay there. */
@@ -564,16 +564,23 @@
   /* Big, but not past the window. The card scrolls if it has to, and a
      panel you have to scroll to reach the sentence under the picture is
      a panel that did not fit. */
-  min-height: min(46svh, 26rem);
+  min-height: min(50svh, 28rem);
   padding: clamp(1.5rem, 4vw, 2.75rem);
   border-radius: 0.625rem 0.625rem 0 0;
 }
 
+/*
+  Nothing in it, so all of it is the glass. There is no caption under a
+  shut card and nothing set on it, which means the height no longer has
+  to leave room for a sentence — it takes the window instead, and the
+  card is the pane.
+*/
 .lampArt[data-shut] {
   position: relative;
   overflow: hidden;
+  min-height: min(74svh, 44rem);
+  border-radius: 0.625rem;
   background: linear-gradient(168deg, #f4f6fd, #faf8f6 58%, #f6f1f1);
-  border-bottom: 1px solid var(--chip-line);
 }
 
 .lampArt[data-shut]::before {
@@ -723,7 +730,7 @@
      poster on a wide screen, and the window's own height — the pile is
      two and a quarter times as tall as it is wide once the strips are
      counted, so width is what decides whether the card fits. */
-  --pw: min(64cqw, 15rem, 19svh);
+  --pw: min(64cqw, 16rem, 19.5svh);
   --ph: calc(var(--pw) * 1.58);
   --step: calc(var(--ph) * 0.085);
   --narrow: calc(var(--pw) * 0.045);
@@ -855,6 +862,10 @@
   /* A narrow screen has no room to spend on a margin around the panel. */
   .lamp {
     padding: 1rem 1rem 4.25rem;
+  }
+
+  .lampArt[data-shut] {
+    min-height: min(62svh, 32rem);
   }
 }
 
