@@ -45,6 +45,46 @@ const CITIES = {
   newyork: { bbox: [-74.04, 40.65, -73.9, 40.8], relief: 4 },
 };
 
+/* ------------------------------------------------------------- styles */
+/*
+  How the same data is drawn. `relief` is the one the page uses; the
+  others are alternatives, rendered with MAP_STYLE=<name> (and MAP_OUT=<dir>
+  to keep them out of public/). Colours are RGB; shadow and light are how
+  far the terrain darkens and lifts the land.
+*/
+const STYLES = {
+  /* Grey streets on shaded paper, rings in the water. */
+  relief: {
+    land: [246, 246, 250], shadow: 260, light: 40,
+    street: [118, 118, 122], streetA: 0.55,
+    water: [0, 0, 0], waterA: 0,
+    ring: [160, 160, 164], ringA: 0.5, glowA: 0.3,
+  },
+  /* A pen drawing: no terrain, near-black streets, a few rings. */
+  ink: {
+    land: [252, 252, 252], shadow: 0, light: 0,
+    street: [24, 24, 28], streetA: 0.8,
+    water: [0, 0, 0], waterA: 0,
+    ring: [24, 24, 28], ringA: 0.35, glowA: 0,
+  },
+  /* An old atlas: warm paper, soft brown streets, blue water. */
+  atlas: {
+    land: [245, 240, 230], shadow: 170, light: 25,
+    street: [150, 132, 112], streetA: 0.6,
+    water: [212, 224, 232], waterA: 1,
+    ring: [168, 190, 206], ringA: 0.55, glowA: 0.35,
+  },
+  /* Night: dark land, pale streets, the water darker still. */
+  night: {
+    land: [34, 36, 42], shadow: 50, light: 60,
+    street: [170, 174, 186], streetA: 0.5,
+    water: [20, 22, 27], waterA: 1,
+    ring: [70, 76, 90], ringA: 0.6, glowA: 0.3,
+  },
+};
+const STYLE = process.env.MAP_STYLE || "relief";
+if (!STYLES[STYLE]) throw new Error(`No style "${STYLE}" — one of ${Object.keys(STYLES).join(", ")}`);
+
 /* Longest side of the image, in pixels. Shown at about half this, so it
    stays sharp on a 2x screen. */
 const LONG_SIDE = 1800;
@@ -361,10 +401,12 @@ async function build(key) {
   for (let k = 0; k < isWater.length; k++) isWater[k] = waterMask[k] > 127 ? 1 : 0;
   const dist = distanceFromLand(isWater, size.w, size.h);
 
+  const S = STYLES[STYLE];
   const RING = 9; // px between rings
   const RINGS = 6;
   const px = Buffer.alloc(size.w * size.h * 4);
   const fade = Math.min(size.w, size.h) * 0.14;
+  const col = [0, 0, 0];
 
   for (let j = 0; j < size.h; j++)
     for (let i = 0; i < size.w; i++) {
@@ -372,40 +414,45 @@ async function build(key) {
       const edge = Math.min(i, j, size.w - 1 - i, size.h - 1 - j);
       const vignette = smooth(0, fade, edge);
       const wet = waterMask[k] / 255;
+      const st = (streetMask[k] / 255) * S.streetA;
 
       /* Land: the paper, darkened where the ground faces away from the
          light and lifted a touch where it faces into it. */
       const lit = shade[k] - flat;
-      let g = 246 + (lit > 0 ? lit * 40 : lit * 260);
-      let landA = 1;
+      const relief = lit > 0 ? lit * S.light : lit * S.shadow;
 
-      /* Streets, in one grey, a little lighter than the shadows. */
-      const st = streetMask[k] / 255;
-      g = g * (1 - st * 0.55) + 118 * st * 0.55;
-
-      /* Water: empty, but for rings echoing the shore. */
-      let waterA = 0;
-      let wg = 150;
+      /* Water: a fill (often none), with rings echoing the shore. */
+      let ringA = 0;
       const d = dist[k];
       if (d > 0 && d < RING * RINGS) {
         const phase = d % RING;
         const line = Math.max(0, 1 - Math.abs(phase - RING / 2) / 0.7);
-        waterA = line * 0.5 * (1 - d / (RING * RINGS));
+        ringA = line * S.ringA * (1 - d / (RING * RINGS));
         /* A soft glow right against the shore. */
-        waterA = Math.max(waterA, 0.3 * (1 - smooth(0, 8, d)));
-        wg = 160;
+        ringA = Math.max(ringA, S.glowA * (1 - smooth(0, 8, d)));
       }
+      const waterA = ringA + S.waterA * (1 - ringA);
+      const a = 1 - wet + waterA * wet;
 
-      const a = landA * (1 - wet) + waterA * wet;
-      const c = Math.min(255, Math.max(0, a > 0 ? (g * landA * (1 - wet) + wg * waterA * wet) / a : 0));
+      for (let ch = 0; ch < 3; ch++) {
+        /* Streets, in one colour, laid over the shaded land. */
+        let land = S.land[ch] + relief;
+        land = land * (1 - st) + S.street[ch] * st;
+        const water =
+          waterA > 0 ? (S.ring[ch] * ringA + S.water[ch] * S.waterA * (1 - ringA)) / waterA : 0;
+        const c = a > 0 ? (land * (1 - wet) + water * waterA * wet) / a : 0;
+        col[ch] = Math.min(255, Math.max(0, c));
+      }
       const o = k * 4;
-      px[o] = px[o + 1] = c;
-      px[o + 2] = Math.min(255, c + 4); // a breath of cool in the grey
+      px[o] = col[0];
+      px[o + 1] = col[1];
+      px[o + 2] = col[2];
       px[o + 3] = Math.round(255 * a * vignette);
     }
 
-  await mkdir(OUT_IMG, { recursive: true });
-  const file = path.join(OUT_IMG, `${key}.webp`);
+  const outDir = process.env.MAP_OUT ? path.resolve(process.env.MAP_OUT) : OUT_IMG;
+  await mkdir(outDir, { recursive: true });
+  const file = path.join(outDir, `${key}${STYLE === "relief" ? "" : `-${STYLE}`}.webp`);
   await sharp(px, { raw: { width: size.w, height: size.h, channels: 4 } })
     .webp({ quality: 82, alphaQuality: 80, effort: 6 })
     .toFile(file);
