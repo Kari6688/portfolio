@@ -369,15 +369,50 @@
   --colw: 14.2857;
   --rowh: 23.375;
   --jam: 0.82;
-  /* What a caption takes under the art: two short lines and the step. */
+  /* What a caption takes under the art: two short lines and the step.
+     These, and the type sizes below, are the wall's tunable numbers —
+     the panel sets them on this element and the defaults here are the
+     design, so the page renders the same with the panel shut. */
   --cap: 1.875rem;
+  --capgap: 0.3125rem;
+  --top: 1rem;
+  --corner: 5px;
+  --day-size: 0.6875rem;
+  --say-size: 0.625rem;
+  --num-size: 26cqw;
 
   position: relative;
   container-type: size;
   flex: 1 1 auto;
   min-height: 0;
   width: 100%;
-  margin-top: clamp(0.75rem, 2.5vh, 1.5rem);
+  margin-top: var(--top);
+}
+
+/*
+  Arranging. The whole tile becomes the grab handle, and nothing in it
+  can take the pointer first — a drag that started on the day number
+  and ended on the canvas would otherwise leave the tile where it was.
+*/
+.wall[data-move] .tile {
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.wall[data-move] .tile:active {
+  cursor: grabbing;
+}
+
+.wall[data-move] .tileArt,
+.wall[data-move] .tileFoot {
+  pointer-events: none;
+}
+
+/* Under a finger it goes where the finger is, with nothing in between. */
+.cell[data-held] {
+  z-index: 2;
+  transition: none;
 }
 
 .cell {
@@ -426,7 +461,7 @@
   container-type: inline-size;
   height: var(--arth);
   overflow: hidden;
-  border-radius: 0.3125rem;
+  border-radius: var(--corner);
   background: var(--paper);
   box-shadow: 0 0 0 1px var(--chip-line);
   transition:
@@ -518,7 +553,7 @@
 .frostNum {
   position: relative;
   font-family: var(--font-text);
-  font-size: clamp(1rem, 26cqw, 2.5rem);
+  font-size: clamp(0.75rem, var(--num-size), 2.75rem);
   font-weight: 500;
   letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
@@ -527,20 +562,21 @@
 
 .tileFoot {
   display: block;
-  margin-top: 0.3125rem;
+  margin-top: var(--capgap);
   /* Never wider than the thing it is a caption for. */
   max-width: 100%;
 }
 
 .tileDay {
   display: block;
+  font-size: var(--day-size);
   color: var(--muted-3);
   font-variant-numeric: tabular-nums;
 }
 
 .tileSay {
   display: block;
-  font-size: 0.625rem;
+  font-size: var(--say-size);
   line-height: 1.25;
   color: var(--muted-2);
   white-space: nowrap;
