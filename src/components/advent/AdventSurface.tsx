@@ -193,7 +193,7 @@ export default function AdventSurface({ open: from }: { open?: number }) {
       /* 1 is real time; lower to watch it in slow motion. */
       speed: [1, 0.1, 1, 0.05],
       open: {
-        motion: { type: "spring", visualDuration: 0.42, bounce: 0.12 },
+        motion: { type: "spring", visualDuration: 0.6, bounce: 0.1 },
         /* Grow out of the tile that was pressed, or lift into place. */
         fromTile: true,
         /* How the card is fitted over the tile at the start: stretched
@@ -208,22 +208,22 @@ export default function AdventSurface({ open: from }: { open?: number }) {
         corner: true,
         /* Opacity at the start, and how much of the flight it takes to
            reach full. */
-        fadeFrom: [0, 0, 1, 0.05],
-        fade: [0.25, 0, 1, 0.05],
+        fadeFrom: [0.2, 0, 1, 0.05],
+        fade: [0.35, 0, 1, 0.05],
         /* Only when it is not coming out of a tile. */
-        liftScale: [0.96, 0.6, 1, 0.01],
-        liftY: [14, -80, 80, 1],
+        liftScale: [0.69, 0.6, 1, 0.01],
+        liftY: [-27, -80, 80, 1],
       },
       content: {
         /* The demo inside comes in after the card has started, so it
            is never seen stretched; and leaves first on the way out. */
-        delay: [140, 0, 800, 10],
-        fadeIn: [220, 0, 1000, 10],
-        rise: [6, 0, 40, 1],
-        fadeOut: [160, 0, 600, 10],
+        delay: [0, 0, 800, 10],
+        fadeIn: [280, 0, 1000, 10],
+        rise: [21, 0, 40, 1],
+        fadeOut: [50, 0, 600, 10],
       },
       close: {
-        motion: { type: "easing", duration: 0.34, ease: [0.32, 0.72, 0, 1] },
+        motion: { type: "spring", visualDuration: 0.25, bounce: 0.1 },
         /* Shrink back into the tile, or drop away in place. */
         toTile: true,
         match: {
@@ -234,24 +234,24 @@ export default function AdventSurface({ open: from }: { open?: number }) {
         corner: true,
         /* When the card starts to fade, as a share of the flight, and
            what it fades to. */
-        fadeAt: [0.35, 0, 1, 0.05],
-        fadeTo: [0, 0, 1, 0.05],
-        dropScale: [0.97, 0.6, 1, 0.01],
+        fadeAt: [0.4, 0, 1, 0.05],
+        fadeTo: [0.4, 0, 1, 0.05],
+        dropScale: [0.81, 0.6, 1, 0.01],
         dropY: [8, -80, 80, 1],
       },
       backdrop: {
-        fadeIn: [300, 0, 1200, 10],
-        fadeOut: [300, 0, 1200, 10],
-        blur: [44, 0, 100, 1],
+        fadeIn: [60, 0, 1200, 10],
+        fadeOut: [50, 0, 1200, 10],
+        blur: [51, 0, 100, 1],
         /* How much ink is washed over the page behind, in %. */
-        wash: [9, 0, 40, 1],
+        wash: [13, 0, 40, 1],
       },
       wall: {
         /* The tile is not on the wall while it is up in the card. */
         hideTile: true,
         /* The Before / After pill under the card. */
-        navDelay: [120, 0, 800, 10],
-        navFade: [240, 0, 800, 10],
+        navDelay: [250, 0, 800, 10],
+        navFade: [410, 0, 800, 10],
       },
     },
     {
