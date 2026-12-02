@@ -207,7 +207,12 @@ export default function AdventSurface({ open: from }: { open?: number }) {
   }, [placed]);
 
   const openCount = useMemo(
-    () => (now === null ? 0 : doors.filter((d) => now >= opensAt(d.day)).length),
+    /* Open means there is something to see: a day that has come with
+       nothing behind it yet is still to come. */
+    () =>
+      now === null
+        ? 0
+        : doors.filter((d) => now >= opensAt(d.day) && demoFor(d.day)).length,
     [now],
   );
 
@@ -274,6 +279,9 @@ export default function AdventSurface({ open: from }: { open?: number }) {
        which day it is, and that does not stop being true the moment
        the day arrives — an open tile wearing its title instead was the
        one caption on the wall that did not match the others. */
+    /* Its day has come but nothing is behind it yet: it stays shut and
+       says so, rather than wearing a date that has already passed. */
+    if (left <= 0 && !demoFor(day)) return { open: false, label: "Coming soon" };
     if (left <= 0) return { open: true, label: date };
     if (left < DAY) return { open: false, label: clockTo(left), ticking: true };
     return { open: false, label: date };
@@ -497,14 +505,16 @@ export default function AdventSurface({ open: from }: { open?: number }) {
               thing a shut door is for is saying when it opens, which it
               can do without giving away what is behind it.
             */}
-            <div className={styles.lampArt} data-shut={litOpen ? undefined : ""}>
+            <div className={styles.lampArt} data-shut={litOpen && Lit ? undefined : ""}>
               {litOpen && Lit ? (
                 <Lit />
               ) : (
                 <p className={`${styles.lampWhen} bit`}>
-                  {now !== null && opensAt(lit.day) - now < DAY
-                    ? `Coming in ${clockTo(opensAt(lit.day) - now)}`
-                    : shortDate(lit.day)}
+                  {litOpen
+                    ? "Coming soon"
+                    : now !== null && opensAt(lit.day) - now < DAY
+                      ? `Coming in ${clockTo(opensAt(lit.day) - now)}`
+                      : shortDate(lit.day)}
                 </p>
               )}
             </div>
