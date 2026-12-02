@@ -585,12 +585,25 @@ export default function AdventSurface({ open: from }: { open?: number }) {
       if (e.key === "ArrowLeft" && open > 1) show(open - 1);
     };
     window.addEventListener("keydown", onKey);
-    /* The page behind does not scroll under the panel. */
-    const had = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+    /*
+      The page behind does not scroll under the panel.
+
+      Locked on the root, with the scrollbar's gutter kept. Hiding the
+      overflow on its own takes the scrollbar away, wherever scrollbars
+      take up room (Windows, or a Mac with a mouse plugged in): the wall
+      got 15px wider while the card was up, every tile reflowed under
+      the blur, the card closed into where its tile was in that wider
+      layout, and then the whole wall snapped back as the scrollbar
+      returned. Keeping the gutter means the wall never changes size.
+    */
+    const root = document.documentElement;
+    const had = { o: root.style.overflow, g: root.style.scrollbarGutter };
+    root.style.scrollbarGutter = "stable";
+    root.style.overflow = "hidden";
     return () => {
       window.removeEventListener("keydown", onKey);
-      document.body.style.overflow = had;
+      root.style.overflow = had.o;
+      root.style.scrollbarGutter = had.g;
     };
   }, [open, show, close]);
 
