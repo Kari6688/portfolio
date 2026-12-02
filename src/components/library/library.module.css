@@ -482,9 +482,10 @@
     position: relative;
     width: 100%;
     height: 24rem;
-    margin-top: clamp(1rem, 3vh, 2rem);
-    /* The table: a white plank under the stack, like the shelf's. */
-    border-bottom: 0;
+    margin-top: 0.5rem;
+    /* Room under it for the plank, which hangs below the box, and its
+       shadow, so the footer does not sit on the table. */
+    margin-bottom: calc(var(--dial-plank-h, 1.125rem) + 2.5rem);
   }
 
   .phys::after {
@@ -509,9 +510,16 @@
     pointer-events: none;
   }
 
+  /* Over the stack, so the book you pick is described where you are
+     already looking, and the stack does not move as the line under it
+     grows or shrinks: the details hold room for their longest. */
   .sheet {
     display: block;
-    padding-top: clamp(2.25rem, 5vh, 3rem);
+    padding-top: clamp(1.5rem, 4vh, 2.25rem);
+  }
+
+  .sheetInner {
+    min-height: 7.25rem;
   }
 
   .sheetInner {
