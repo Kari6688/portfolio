@@ -1,7 +1,6 @@
 import type { ReactNode } from "react";
 import CoffeeMapBoard from "./CoffeeMapBoard";
 import CoffeeMapTile from "./CoffeeMapTile";
-import BookPile from "./BookPile";
 import SaidSwitch from "./SaidSwitch";
 import ArrivingNumber from "./ArrivingNumber";
 import CopyInPlace from "./CopyInPlace";
@@ -20,7 +19,7 @@ import StampDoor from "./StampDoor";
    fail. */
 export const demos: Partial<Record<number, () => ReactNode>> = {
   1: CoffeeMapBoard,
-  2: BookPile,
+  /* 2 is the library pile. It stays shut until the new shelf is done. */
   3: StampDoor,
   4: CopyInPlace,
   5: ArrivingNumber,
