@@ -4,9 +4,11 @@ import { useDialKit } from "dialkit";
 import {
   animate,
   motion,
+  motionValue,
   useMotionValue,
   useSpring,
   useTransform,
+  type MotionValue,
 } from "motion/react";
 import {
   memo,
@@ -39,54 +41,140 @@ type Print = {
 };
 type Ghost = { id: number; d: number; x: number; y: number; rot: number };
 
+/* Where a thing lies on the table: its centre as a share of the table's
+   width and height, and how far it is turned. */
+type Spot = { x: number; y: number; r: number };
+type Key = "book" | "pad" | `s${number}`;
+type Mv = {
+  x: MotionValue<number>;
+  y: MotionValue<number>;
+  r: MotionValue<number>;
+  s: MotionValue<number>;
+};
+
 const DRY = 0.03;
 let serial = 0;
 
+const STAMP_KEYS = designs.map((_, i) => `s${i}` as Key);
+const ALL_KEYS: Key[] = ["book", "pad", ...STAMP_KEYS];
+
+/* The book's boards stand proud of its pages by this much, in px. */
+const COVER = { x: 22, top: 18, bottom: 24 };
+
 /** A face is a fifth of the open book, within reason. */
-const faceFor = (bookW: number) => Math.max(64, Math.min(170, bookW * 0.2));
+const faceFor = (bookW: number) => Math.max(56, Math.min(170, bookW * 0.2));
+
+const NARROW = 760;
 
 /**
- * A stamp desk: the pad, the book, the stamps.
+ * Where things fall when they are put down without care. The turns are
+ * multiplied by the mess dial, so 0 is a tidy desk and 2 is a student's.
+ */
+function scatter(w: number, mess: number): Record<Key, Spot> {
+  const narrow = w < NARROW;
+  const base: Record<string, Spot> = narrow
+    ? {
+        book: { x: 0.5, y: 0.36, r: -1.5 },
+        pad: { x: 0.26, y: 0.7, r: 5 },
+        s0: { x: 0.63, y: 0.66, r: 12 },
+        s1: { x: 0.86, y: 0.64, r: -9 },
+        s2: { x: 0.64, y: 0.81, r: 18 },
+        s3: { x: 0.87, y: 0.8, r: -14 },
+      }
+    : {
+        book: { x: 0.5, y: 0.54, r: -2.2 },
+        pad: { x: 0.125, y: 0.36, r: 6 },
+        s0: { x: 0.84, y: 0.25, r: 14 },
+        s1: { x: 0.89, y: 0.55, r: -9 },
+        s2: { x: 0.8, y: 0.82, r: 22 },
+        s3: { x: 0.14, y: 0.79, r: -17 },
+      };
+  return Object.fromEntries(
+    Object.entries(base).map(([k, s]) => [k, { ...s, r: s.r * mess }]),
+  ) as Record<Key, Spot>;
+}
+
+/**
+ * A stamp desk, as it is left: a book open in the middle, the pad off to
+ * one side, the stamps wherever they were last put down.
  *
- * Pick a stamp up and it is in your hand — it follows the pointer, a
- * little behind it, lifted off the desk with its shadow thrown wide. Press
- * and it comes down: the shadow pulls in under it, and whatever it was
- * over takes the contact. The pad gives it ink; the page takes it. Each
- * print uses up most of what is on the rubber, so the first one off a
- * fresh dip is solid, the second is broken and pale, and the third is a
- * ghost — and the rim of the stamp in your hand shows how much is left.
+ * Everything on it can be moved. Drag the book or the pad to shift it;
+ * click the book to lean in and read it, click it again (or the table) to
+ * sit back. A stamp picked up is in your hand — it follows the pointer, a
+ * little behind it, lifted off the desk with its shadow thrown wide.
+ * Press on the pad and it takes ink; press on the page and it prints;
+ * press anywhere else and it is put down there, turned however it was in
+ * the hand. Each print uses up most of what is on the rubber, so the
+ * first one off a fresh dip is solid, the second broken and pale, the
+ * third a ghost — and the rim of the stamp shows how much is left.
  *
- * Drag straight from the rack to the page and letting go is the press.
- * Esc, or the rack, puts it back. The wheel turns it in the hand.
+ * Drag a stamp straight onto the page and letting go is the press. Esc
+ * puts it back where it was. The wheel, or R, turns it in the hand.
  */
 export default function StampDesk() {
   /*
-    The print's own numbers, live — how the ink breaks up, how hard the
-    hand presses, how much each press uses, and the five inks. Shown in
-    development or behind ?dials; with it shut these are the defaults.
+    The numbers, live: the print, the pigment, the hand and the table.
+    Shown in development or behind ?dials; shut, these are the defaults.
   */
   const dials = useDialKit(
     "Stamps",
     {
       press: {
         /* How much ink a press drives into the paper. */
-        pressure: [1, 0.4, 1.8, 0.01],
+        pressure: [1.1, 0.4, 1.8, 0.01],
         /* What is left on the rubber after a print, as a share. */
         falloff: [0.36, 0.05, 0.9, 0.01],
         /* How much one side of a print outweighs the other. */
-        lean: [0.33, 0, 1, 0.01],
+        lean: [0.3, 0, 1, 0.01],
+        /* How long the rubber stays down, in ms. */
+        dwell: [110, 0, 400, 5],
+        /* How long it takes to come down, in ms. */
+        drop: [85, 30, 300, 5],
       },
       grain: {
         /* Size of the felt's blotches. */
         blotch: [30, 6, 80, 1],
         /* How much the paper's tooth breaks the print up. */
-        grain: [0.5, 0, 1, 0.01],
+        grain: [0.45, 0, 1, 0.01],
         /* Low is crisp and dry, high is soft and wet. */
         softness: [0.13, 0.02, 0.5, 0.01],
         /* The faintest a print is drawn, under its holes. */
-        floor: [0.62, 0, 1, 0.01],
+        floor: [0.72, 0, 1, 0.01],
       },
-      inks: Object.fromEntries(inks.map((k) => [k.id, k.hex])),
+      pigment: {
+        /* How opaque the ink is on the paper. */
+        density: [0.94, 0.3, 1, 0.01],
+        /* How loud the colour is once it has dried. */
+        saturation: [1.15, 0, 2, 0.01],
+        /* Contrast of the print against the paper. */
+        contrast: [1.15, 0.5, 2, 0.01],
+        /* How far wet ink spreads into the fibres, in px. */
+        bleed: [0.25, 0, 2, 0.05],
+        /* The flash of wet ink as it lands. */
+        wet: [1.35, 1, 2, 0.01],
+        ...Object.fromEntries(inks.map((k) => [k.id, k.hex])),
+      },
+      hand: {
+        /* How tightly the stamp follows the pointer. */
+        follow: [900, 100, 2000, 10],
+        /* How much it lags, as weight. */
+        weight: [0.6, 0.1, 2, 0.05],
+        /* How high it rides when held, as a shadow. */
+        lift: [1, 0, 2, 0.05],
+        /* Degrees per wheel step or R. */
+        turn: [6, 1, 45, 1],
+      },
+      table: {
+        /* How carelessly things are left. 0 is squared up. */
+        mess: [1, 0, 2.5, 0.05],
+        /* How far a click on the book leans in. */
+        zoom: [1.55, 1.1, 2.6, 0.01],
+        /* Springiness of things settling. */
+        settle: [260, 60, 800, 10],
+        top: "#151413",
+        paper: "#f6f3ed",
+        tidy: { type: "action" },
+      },
       page: {
         clear: { type: "action" },
       },
@@ -96,6 +184,7 @@ export default function StampDesk() {
       persist: true,
       onAction: (path: string) => {
         if (path.endsWith("clear")) setPrints([]);
+        if (path.endsWith("tidy")) tidyRef.current();
       },
     },
   );
@@ -104,9 +193,9 @@ export default function StampDesk() {
     () =>
       inks.map((k) => ({
         ...k,
-        hex: (dials.inks as Record<string, string>)[k.id] ?? k.hex,
+        hex: (dials.pigment as unknown as Record<string, string>)[k.id] ?? k.hex,
       })),
-    [dials.inks],
+    [dials.pigment],
   );
   const hexOf = useCallback(
     (id: string) => palette.find((k) => k.id === id)?.hex ?? palette[0].hex,
@@ -138,13 +227,35 @@ export default function StampDesk() {
   const [inkIdx, setInkIdx] = useState(0);
   const [prints, setPrints] = useState<Print[]>([]);
   const [ghosts, setGhosts] = useState<Ghost[]>([]);
-  const [bookW, setBookW] = useState(720);
+  const [size, setSize] = useState({ w: 1280, h: 800 });
+  const [spots, setSpots] = useState<Record<Key, Spot>>(() =>
+    scatter(1280, 1),
+  );
+  const [order, setOrder] = useState<Key[]>(ALL_KEYS);
+  const [zoom, setZoom] = useState(1);
 
   const deskRef = useRef<HTMLDivElement>(null);
+  const tableRef = useRef<HTMLDivElement>(null);
+  const itemRefs = useRef<Partial<Record<Key, HTMLElement | null>>>({});
   const bookRef = useRef<HTMLDivElement>(null);
   const padRef = useRef<HTMLDivElement>(null);
-  const rackRef = useRef<HTMLDivElement>(null);
-  const slotRefs = useRef<(HTMLButtonElement | null)[]>([]);
+
+  /* Where each thing actually is this frame, in px from the table's
+     corner. Springs chase the spots; the hit tests read these. */
+  const [mv] = useState<Record<Key, Mv>>(
+    () =>
+      Object.fromEntries(
+        ALL_KEYS.map((k) => [
+          k,
+          {
+            x: motionValue(0),
+            y: motionValue(0),
+            r: motionValue(0),
+            s: motionValue(1),
+          },
+        ]),
+      ) as Record<Key, Mv>,
+  );
 
   /* Mirrors for the handlers, which outlive the render they were made in. */
   const heldRef = useRef(held);
@@ -152,13 +263,38 @@ export default function StampDesk() {
   const inkRef = useRef(inkIdx);
   const returningRef = useRef(false);
   const grainRef = useRef(grain);
-  const falloffRef = useRef(dials.press.falloff);
+  const dialsRef = useRef(dials);
+  const spotsRef = useRef(spots);
+  const orderRef = useRef(order);
+  const zoomRef = useRef(zoom);
+  const sizeRef = useRef(size);
+  const dragKey = useRef<Key | null>(null);
   heldRef.current = held;
   loadsRef.current = loads;
   inkRef.current = inkIdx;
   returningRef.current = returning;
   grainRef.current = grain;
-  falloffRef.current = dials.press.falloff;
+  dialsRef.current = dials;
+  spotsRef.current = spots;
+  orderRef.current = order;
+  zoomRef.current = zoom;
+  sizeRef.current = size;
+
+  const tidyRef = useRef(() => {});
+  tidyRef.current = () => {
+    setSpots(scatter(sizeRef.current.w, dialsRef.current.table.mess));
+    setZoom(1);
+  };
+
+  /* A new mess level re-lays the table, so the dial is read off the desk. */
+  const firstMess = useRef(true);
+  useEffect(() => {
+    if (firstMess.current) {
+      firstMess.current = false;
+      return;
+    }
+    setSpots(scatter(sizeRef.current.w, dials.table.mess));
+  }, [dials.table.mess]);
 
   /* Retuning the grain re-prints the page with it, so the dial is read
      off what is already there rather than off the next press. */
@@ -176,40 +312,152 @@ export default function StampDesk() {
     return () => window.clearTimeout(t);
   }, [grain]);
 
-  const press = useRef({ down: false, contact: false, released: false, at: 0 });
-  const drag = useRef<{ x: number; y: number; moved: boolean } | null>(null);
+  /* -------------------------------------------------------- measures */
 
-  /* The stamp in the hand. Raw pointer, and a spring behind it for weight. */
-  const px = useMotionValue(-400);
-  const py = useMotionValue(-400);
-  const sx = useSpring(px, { stiffness: 900, damping: 52, mass: 0.6 });
-  const sy = useSpring(py, { stiffness: 900, damping: 52, mass: 0.6 });
-  /* Height off the desk: 1 in the hand, 0 on the paper. */
-  const h = useMotionValue(1);
-  const rot = useMotionValue(0);
-  const rotS = useSpring(rot, { stiffness: 260, damping: 26 });
-  const scale = useTransform(h, [0, 1], [0.955, 1.06]);
-  const castX = useTransform(h, [0, 1], [3, 20]);
-  const castY = useTransform(h, [0, 1], [4, 30]);
-  const castO = useTransform(h, [0, 1], [0.12, 0.32]);
-  const contactO = useTransform(h, [0, 0.6], [0.6, 0]);
-
+  const narrow = size.w < NARROW;
+  const bookW = Math.round(
+    narrow
+      ? size.w * 0.9 - COVER.x * 2
+      : Math.min(size.w * 0.54, size.h * 0.6 * 1.6, 860),
+  );
+  const bookH = Math.round(bookW / 1.6);
   const face = faceFor(bookW);
   const handle = face * 1.14;
+  const padW = Math.round(narrow ? size.w * 0.3 : Math.max(130, Math.min(230, bookW * 0.3)));
 
   useEffect(() => {
-    const el = bookRef.current;
+    const el = tableRef.current;
     if (!el) return;
-    const ro = new ResizeObserver(([e]) => setBookW(e.contentRect.width));
+    let first = true;
+    const ro = new ResizeObserver(([e]) => {
+      const { width, height } = e.contentRect;
+      setSize({ w: width, h: height });
+      /* The first measure is the real table: lay it out for that size. */
+      if (first) {
+        first = false;
+        setSpots(scatter(width, dialsRef.current.table.mess));
+      }
+    });
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
 
-  const within = (el: HTMLElement | null, x: number, y: number) => {
-    if (!el) return null;
-    const r = el.getBoundingClientRect();
-    return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom ? r : null;
-  };
+  /* Move each thing toward where it lies. The one being dragged goes
+     straight there; the rest settle on a spring. The book, leaned into,
+     comes to the middle of the table, squares up and grows. */
+  const placed = useRef(false);
+  useEffect(() => {
+    const k = dials.table.settle;
+    const spring = { type: "spring" as const, stiffness: k, damping: Math.sqrt(k) * 1.6 };
+    const zt = Math.min(1, Math.max(0, (zoom - 1) / Math.max(0.01, dials.table.zoom - 1)));
+    for (const key of ALL_KEYS) {
+      const s = spots[key];
+      let x = s.x * size.w;
+      let y = s.y * size.h;
+      let r = s.r;
+      let sc = 1;
+      if (key === "book") {
+        x += (size.w / 2 - x) * zt;
+        y += (size.h / 2 + (narrow ? 0 : 10) - y) * zt;
+        r *= 1 - zt;
+        sc = zoom;
+      }
+      const m = mv[key];
+      if (!placed.current || dragKey.current === key) {
+        m.x.jump(x);
+        m.y.jump(y);
+        m.r.jump(r);
+        m.s.jump(sc);
+      } else {
+        animate(m.x, x, spring);
+        animate(m.y, y, spring);
+        animate(m.r, r, spring);
+        animate(m.s, sc, spring);
+      }
+    }
+    placed.current = true;
+  }, [spots, size, zoom, narrow, mv, dials.table.settle, dials.table.zoom]);
+
+  const front = useCallback((k: Key) => {
+    setOrder((o) => [...o.filter((x) => x !== k), k]);
+  }, []);
+
+  /**
+   * Where a screen point falls inside `target`, which sits somewhere in
+   * the thing `key` — undoing that thing's turn and scale. Null if it
+   * misses.
+   */
+  const localIn = useCallback(
+    (key: Key, target: HTMLElement | null, cx: number, cy: number) => {
+      const item = itemRefs.current[key];
+      const table = tableRef.current;
+      if (!item || !target || !table) return null;
+      const t = table.getBoundingClientRect();
+      const m = mv[key];
+      const dx = cx - t.left - m.x.get();
+      const dy = cy - t.top - m.y.get();
+      const a = (m.r.get() * Math.PI) / 180;
+      const s = m.s.get() || 1;
+      let lx = (dx * Math.cos(a) + dy * Math.sin(a)) / s + item.offsetWidth / 2;
+      let ly = (-dx * Math.sin(a) + dy * Math.cos(a)) / s + item.offsetHeight / 2;
+      for (let el: HTMLElement | null = target; el && el !== item; el = el.offsetParent as HTMLElement | null) {
+        lx -= el.offsetLeft;
+        ly -= el.offsetTop;
+      }
+      const w = target.offsetWidth;
+      const h = target.offsetHeight;
+      if (lx < 0 || ly < 0 || lx > w || ly > h) return null;
+      return { x: lx, y: ly, w, h };
+    },
+    [mv],
+  );
+
+  /** Which of book and pad is uppermost under a point, if either. */
+  const surfaceAt = useCallback(
+    (x: number, y: number) => {
+      const o = orderRef.current;
+      const book = localIn("book", bookRef.current, x, y);
+      const pad = localIn("pad", padRef.current, x, y);
+      if (book && pad) {
+        return o.indexOf("book") > o.indexOf("pad")
+          ? ({ kind: "book", at: book } as const)
+          : ({ kind: "pad", at: pad } as const);
+      }
+      if (book) return { kind: "book", at: book } as const;
+      if (pad) return { kind: "pad", at: pad } as const;
+      return null;
+    },
+    [localIn],
+  );
+
+  /* ------------------------------------------------------------ hand */
+
+  const press = useRef({ down: false, contact: false, released: false, at: 0 });
+  const drag = useRef<{ x: number; y: number; moved: boolean } | null>(null);
+  const move = useRef<{
+    key: Key;
+    x: number;
+    y: number;
+    from: Spot;
+    moved: boolean;
+  } | null>(null);
+
+  /* The stamp in the hand. Raw pointer, and a spring behind it for weight. */
+  const px = useMotionValue(-400);
+  const py = useMotionValue(-400);
+  const follow = { stiffness: dials.hand.follow, damping: 52 * Math.sqrt(dials.hand.weight / 0.6), mass: dials.hand.weight };
+  const sx = useSpring(px, follow);
+  const sy = useSpring(py, follow);
+  /* Height off the desk: 1 in the hand, 0 on the paper. */
+  const h = useMotionValue(1);
+  const rot = useMotionValue(0);
+  const rotS = useSpring(rot, { stiffness: 260, damping: 26 });
+  const lift = dials.hand.lift;
+  const scale = useTransform(h, [0, 1], [0.955, 1 + 0.06 * lift]);
+  const castX = useTransform(h, [0, 1], [3, 3 + 17 * lift]);
+  const castY = useTransform(h, [0, 1], [4, 4 + 26 * lift]);
+  const castO = useTransform(h, [0, 1], [0.35, 0.55]);
+  const contactO = useTransform(h, [0, 0.6], [0.6, 0]);
 
   const setLoad = useCallback((i: number, l: Load) => {
     const next = loadsRef.current.slice();
@@ -218,15 +466,55 @@ export default function StampDesk() {
     setLoads(next);
   }, []);
 
+  const toTable = (x: number, y: number) => {
+    const t = tableRef.current?.getBoundingClientRect();
+    const { w, h: hh } = sizeRef.current;
+    if (!t) return { x: 0.5, y: 0.5 };
+    return {
+      x: Math.min(0.98, Math.max(0.02, (x - t.left) / w)),
+      y: Math.min(0.98, Math.max(0.04, (y - t.top) / hh)),
+    };
+  };
+
+  /* Put the stamp in the hand down on the table, where it is. */
+  const setDown = useCallback(
+    (x: number, y: number) => {
+      const d = heldRef.current;
+      if (d === null) return;
+      const key = `s${d}` as Key;
+      const at = toTable(x, y);
+      const r = rot.get();
+      setSpots((s) => ({ ...s, [key]: { ...at, r } }));
+      front(key);
+      const t = tableRef.current?.getBoundingClientRect();
+      const m = mv[key];
+      if (t) {
+        m.x.jump(x - t.left);
+        m.y.jump(y - t.top);
+        m.r.jump(r);
+      }
+      setReturning(true);
+      px.set(x);
+      py.set(y);
+      animate(h, 0.05, { duration: 0.16, ease: "easeOut" });
+      window.setTimeout(() => {
+        setHeld(null);
+        setReturning(false);
+      }, 170);
+    },
+     
+    [front, h, mv, px, py, rot],
+  );
+
   /* What happens at the moment of contact, wherever that is. */
   const contact = useCallback(
     (x: number, y: number) => {
       const d = heldRef.current;
       if (d === null) return;
       const load = loadsRef.current[d];
+      const hit = surfaceAt(x, y);
 
-      const pad = within(padRef.current, x, y);
-      if (pad) {
+      if (hit?.kind === "pad") {
         setLoad(d, { ink: 1, inkId: inks[inkRef.current].id });
         setGhosts((g) =>
           [
@@ -234,17 +522,16 @@ export default function StampDesk() {
             {
               id: ++serial,
               d,
-              x: (x - pad.left) / pad.width,
-              y: (y - pad.top) / pad.height,
-              rot: rot.get(),
+              x: hit.at.x / hit.at.w,
+              y: hit.at.y / hit.at.h,
+              rot: rot.get() - mv.pad.r.get(),
             },
           ].slice(-5),
         );
         return;
       }
 
-      const book = within(bookRef.current, x, y);
-      if (book && load.ink >= DRY) {
+      if (hit?.kind === "book" && load.ink >= DRY) {
         const seed = Math.floor(Math.random() * 1e6);
         setPrints((p) => [
           ...p,
@@ -252,21 +539,24 @@ export default function StampDesk() {
             id: ++serial,
             d,
             inkId: load.inkId,
-            x: (x - book.left) / book.width,
-            y: (y - book.top) / book.width,
-            rot: rot.get() + (Math.random() - 0.5) * 3,
+            x: hit.at.x / hit.at.w,
+            y: hit.at.y / hit.at.w,
+            rot: rot.get() - mv.book.r.get() + (Math.random() - 0.5) * 3,
             ink: load.ink,
             seed,
             mask: inkMask(load.ink, seed, grainRef.current),
           },
         ]);
-        setLoad(d, { ...load, ink: afterPress(load.ink, falloffRef.current) });
+        setLoad(d, {
+          ...load,
+          ink: afterPress(load.ink, dialsRef.current.press.falloff),
+        });
       }
     },
-    [rot, setLoad],
+    [mv, rot, setLoad, surfaceAt],
   );
 
-  const lift = useCallback(() => {
+  const raise = useCallback(() => {
     press.current.down = false;
     animate(h, 1, { type: "spring", stiffness: 420, damping: 24 });
   }, [h]);
@@ -276,10 +566,11 @@ export default function StampDesk() {
     if (!p.down) return;
     p.released = true;
     if (p.contact) {
-      const wait = Math.max(0, 110 - (performance.now() - p.at));
-      window.setTimeout(lift, wait);
+      const dwell = dialsRef.current.press.dwell;
+      const wait = Math.max(0, dwell - (performance.now() - p.at));
+      window.setTimeout(raise, wait);
     }
-  }, [lift]);
+  }, [raise]);
 
   const pressAt = useCallback(
     (x: number, y: number) => {
@@ -292,98 +583,173 @@ export default function StampDesk() {
         () => {
           sx.jump(x);
           sy.jump(y);
-          animate(h, 0, { duration: 0.085, ease: [0.5, 0, 1, 1] }).then(() => {
+          animate(h, 0, {
+            duration: dialsRef.current.press.drop / 1000,
+            ease: [0.5, 0, 1, 1],
+          }).then(() => {
             contact(x, y);
             const p = press.current;
             p.contact = true;
             p.at = performance.now();
-            if (p.released) window.setTimeout(lift, 110);
+            if (p.released) window.setTimeout(raise, dialsRef.current.press.dwell);
           });
         },
         far ? 160 : 0,
       );
     },
-    [contact, h, lift, px, py, sx, sy],
+    [contact, h, raise, px, py, sx, sy],
   );
 
-  const slotCentre = (i: number) => {
-    const r = slotRefs.current[i]?.getBoundingClientRect();
-    return r ? [r.left + r.width / 2, r.top + r.height / 2] : [0, 0];
+  /* Where a stamp lying on the table is, on screen. */
+  const restCentre = (i: number) => {
+    const t = tableRef.current?.getBoundingClientRect();
+    const m = mv[`s${i}` as Key];
+    return t ? [t.left + m.x.get(), t.top + m.y.get()] : [0, 0];
   };
 
   const pickUp = useCallback(
     (i: number, x?: number, y?: number) => {
-      const [cx, cy] = slotCentre(i);
+      const [cx, cy] = restCentre(i);
+      const r = mv[`s${i}` as Key].r.get();
       px.jump(cx);
       py.jump(cy);
       sx.jump(cx);
       sy.jump(cy);
-      rot.jump(0);
-      rotS.jump(0);
+      rot.jump(r);
+      rotS.jump(r);
       h.set(0.15);
       animate(h, 1, { type: "spring", stiffness: 380, damping: 22 });
       setHeld(i);
+      front(`s${i}` as Key);
       if (x !== undefined && y !== undefined) {
         px.set(x);
         py.set(y);
       }
     },
-    [h, px, py, rot, rotS, sx, sy],
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [front, h, mv, px, py, rot, rotS, sx, sy],
   );
 
+  /* Back to where it was lying. */
   const putBack = useCallback(() => {
     const i = heldRef.current;
     if (i === null || returningRef.current) return;
-    const [cx, cy] = slotCentre(i);
+    const [cx, cy] = restCentre(i);
     setReturning(true);
     px.set(cx);
     py.set(cy);
-    rot.set(0);
+    rot.set(mv[`s${i}` as Key].r.get());
     animate(h, 0.1, { duration: 0.28, ease: "easeOut" });
     window.setTimeout(() => {
       setHeld(null);
       setReturning(false);
     }, 300);
-  }, [h, px, py, rot]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [h, mv, px, py, rot]);
+
+  const toggleZoom = useCallback(() => {
+    setZoom((z) => (z > 1.01 ? 1 : dialsRef.current.table.zoom));
+    front("book");
+  }, [front]);
 
   /* ------------------------------------------------------------ input */
 
-  const onSlotDown = (i: number) => (e: React.PointerEvent) => {
+  const onStampDown = (i: number) => (e: React.PointerEvent) => {
     if (e.button !== 0) return;
     e.stopPropagation();
     e.preventDefault();
     if (returningRef.current) return;
-    if (heldRef.current === i) {
-      putBack();
+    if (heldRef.current !== null) {
+      /* Holding another one: put that one down here instead. */
+      pressOrSetDown(e.clientX, e.clientY);
       return;
     }
     pickUp(i, e.clientX, e.clientY);
     drag.current = { x: e.clientX, y: e.clientY, moved: false };
   };
 
-  /* Keyboard: Enter on a stamp in the rack picks it up over the book. */
-  const onSlotClick = (i: number) => (e: React.MouseEvent) => {
+  /* Keyboard: Enter on a stamp picks it up over the book. */
+  const onStampClick = (i: number) => (e: React.MouseEvent) => {
     if (e.detail !== 0) return;
     if (heldRef.current === i) return putBack();
-    const r = bookRef.current?.getBoundingClientRect();
     pickUp(i);
-    if (r) {
-      px.set(r.left + r.width / 2);
-      py.set(r.top + r.height / 2);
+    const t = tableRef.current?.getBoundingClientRect();
+    if (t) {
+      px.set(t.left + mv.book.x.get());
+      py.set(t.top + mv.book.y.get());
     }
+  };
+
+  const pressOrSetDown = (x: number, y: number) => {
+    if (surfaceAt(x, y)) pressAt(x, y);
+    else setDown(x, y);
   };
 
   const onDown = (e: React.PointerEvent) => {
-    if (e.button !== 0 || heldRef.current === null || returningRef.current) return;
-    if (within(rackRef.current, e.clientX, e.clientY)) {
-      putBack();
+    if (e.button !== 0 || returningRef.current) return;
+    const target = e.target as HTMLElement;
+    if (target.closest("a, [data-ui]")) return;
+
+    if (heldRef.current !== null) {
+      e.preventDefault();
+      pressOrSetDown(e.clientX, e.clientY);
       return;
     }
-    e.preventDefault();
-    pressAt(e.clientX, e.clientY);
+
+    const item = target.closest<HTMLElement>("[data-item]");
+    const key = item?.dataset.item as Key | undefined;
+    if (key === "book" || key === "pad") {
+      e.preventDefault();
+      front(key);
+      move.current = {
+        key,
+        x: e.clientX,
+        y: e.clientY,
+        from: spotsRef.current[key],
+        moved: false,
+      };
+      (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId);
+      return;
+    }
+
+    /* The bare table: sit back from the book. */
+    if (zoomRef.current > 1.01) setZoom(1);
   };
 
   const onMove = (e: React.PointerEvent) => {
+    const m = move.current;
+    if (m) {
+      const dx = e.clientX - m.x;
+      const dy = e.clientY - m.y;
+      if (!m.moved && Math.hypot(dx, dy) < 5) return;
+      m.moved = true;
+      dragKey.current = m.key;
+      /* Dragging the book out of a lean sits back first. */
+      if (m.key === "book" && zoomRef.current > 1.01) {
+        const { w, h: hh } = sizeRef.current;
+        const t = tableRef.current?.getBoundingClientRect();
+        if (t) {
+          m.from = {
+            x: mv.book.x.get() / w,
+            y: mv.book.y.get() / hh,
+            r: mv.book.r.get(),
+          };
+        }
+        dragKey.current = null;
+        setZoom(1);
+      }
+      const { w, h: hh } = sizeRef.current;
+      setSpots((s) => ({
+        ...s,
+        [m.key]: {
+          ...m.from,
+          x: Math.min(0.98, Math.max(0.02, m.from.x + dx / w)),
+          y: Math.min(0.98, Math.max(0.04, m.from.y + dy / hh)),
+        },
+      }));
+      return;
+    }
+
     if (heldRef.current === null || returningRef.current) return;
     const g = drag.current;
     if (g && Math.hypot(e.clientX - g.x, e.clientY - g.y) > 8) g.moved = true;
@@ -393,14 +759,24 @@ export default function StampDesk() {
   };
 
   const onUp = (e: React.PointerEvent) => {
+    const m = move.current;
+    if (m) {
+      move.current = null;
+      dragKey.current = null;
+      if (!m.moved && m.key === "book") toggleZoom();
+      return;
+    }
+
     const g = drag.current;
     drag.current = null;
     if (g?.moved && heldRef.current !== null) {
       const x = e.clientX;
       const y = e.clientY;
-      if (within(bookRef.current, x, y) || within(padRef.current, x, y)) {
+      if (surfaceAt(x, y)) {
         pressAt(x, y);
         release();
+      } else {
+        setDown(x, y);
       }
       return;
     }
@@ -411,12 +787,24 @@ export default function StampDesk() {
     const desk = deskRef.current;
     if (!desk) return;
     const wheel = (e: WheelEvent) => {
-      if (heldRef.current === null) return;
-      e.preventDefault();
-      rot.set(rot.get() + Math.sign(e.deltaY || e.deltaX) * 6);
+      if (heldRef.current !== null) {
+        e.preventDefault();
+        rot.set(rot.get() + Math.sign(e.deltaY || e.deltaX) * dialsRef.current.hand.turn);
+        return;
+      }
+      /* Pinch, or ctrl and the wheel, over the book leans in and out. */
+      if (e.ctrlKey && localIn("book", bookRef.current, e.clientX, e.clientY)) {
+        e.preventDefault();
+        const max = Math.max(2.6, dialsRef.current.table.zoom);
+        setZoom((z) => Math.min(max, Math.max(1, z * Math.exp(-e.deltaY * 0.01))));
+      }
     };
     const key = (e: KeyboardEvent) => {
-      if (heldRef.current === null) return;
+      if ((e.target as HTMLElement)?.closest?.("input, textarea, [contenteditable]")) return;
+      if (heldRef.current === null) {
+        if (e.key === "z" || e.key === "Z") toggleZoom();
+        return;
+      }
       const step = e.shiftKey ? 48 : 16;
       const move: Record<string, [number, number]> = {
         ArrowLeft: [-step, 0],
@@ -424,6 +812,7 @@ export default function StampDesk() {
         ArrowUp: [0, -step],
         ArrowDown: [0, step],
       };
+      const turn = dialsRef.current.hand.turn * 2.5;
       if (e.key === "Escape") return putBack();
       if (move[e.key]) {
         e.preventDefault();
@@ -435,7 +824,7 @@ export default function StampDesk() {
         pressAt(px.get(), py.get());
         window.setTimeout(release, 60);
       } else if (e.key === "r" || e.key === "R") {
-        rot.set(rot.get() + (e.shiftKey ? -15 : 15));
+        rot.set(rot.get() + (e.shiftKey ? -turn : turn));
       }
     };
     desk.addEventListener("wheel", wheel, { passive: false });
@@ -444,28 +833,50 @@ export default function StampDesk() {
       desk.removeEventListener("wheel", wheel);
       window.removeEventListener("keydown", key);
     };
-  }, [pressAt, putBack, px, py, release, rot]);
+  }, [localIn, pressAt, putBack, px, py, release, rot, toggleZoom]);
 
   const ink = palette[inkIdx];
+  const z = (k: Key) => 2 + order.indexOf(k);
+  const pigment = dials.pigment;
+  const printFilter = `saturate(${pigment.saturation}) contrast(${pigment.contrast})${pigment.bleed > 0 ? ` blur(${pigment.bleed}px)` : ""}`;
 
   return (
     <div
       ref={deskRef}
       className={styles.desk}
       data-holding={held !== null || undefined}
+      data-zoomed={zoom > 1.01 || undefined}
+      style={
+        {
+          "--top": dials.table.top,
+          "--paper": dials.table.paper,
+          "--wet": pigment.wet,
+        } as React.CSSProperties
+      }
       onPointerDown={onDown}
       onPointerMove={onMove}
       onPointerUp={onUp}
       onPointerCancel={onUp}
     >
-      <header className={styles.head}>
-        <BackLink href="/25/3" />
-        <h1 className={styles.title}>Karima&rsquo;s stamps from Japan</h1>
-      </header>
-
-      <div className={styles.table}>
+      <div ref={tableRef} className={styles.table}>
         {/* ------------------------------------------------ the ink */}
-        <section className={styles.inkArea} aria-label="Ink">
+        <motion.section
+          ref={(el) => {
+            itemRefs.current.pad = el;
+          }}
+          data-item="pad"
+          className={styles.item}
+          aria-label="Ink pad"
+          style={{
+            x: mv.pad.x,
+            y: mv.pad.y,
+            rotate: mv.pad.r,
+            width: padW,
+            marginLeft: -padW / 2,
+            marginTop: -padW * 0.62,
+            zIndex: z("pad"),
+          }}
+        >
           <div className={styles.padCase}>
             <div
               ref={padRef}
@@ -499,7 +910,12 @@ export default function StampDesk() {
             </div>
           </div>
 
-          <div className={styles.swatches} role="radiogroup" aria-label="Ink colour">
+          <div
+            className={styles.swatches}
+            role="radiogroup"
+            aria-label="Ink colour"
+            data-ui=""
+          >
             {palette.map((k, i) => (
               <button
                 key={k.id}
@@ -517,80 +933,116 @@ export default function StampDesk() {
               </button>
             ))}
           </div>
-        </section>
+        </motion.section>
 
         {/* ------------------------------------------------ the book */}
-        <section className={styles.notebook} aria-label="Stamp book">
+        <motion.section
+          ref={(el) => {
+            itemRefs.current.book = el;
+          }}
+          data-item="book"
+          className={`${styles.item} ${styles.notebook}`}
+          aria-label="Stamp book"
+          style={{
+            x: mv.book.x,
+            y: mv.book.y,
+            rotate: mv.book.r,
+            scale: mv.book.s,
+            width: bookW + COVER.x * 2,
+            height: bookH + COVER.top + COVER.bottom,
+            marginLeft: -(bookW + COVER.x * 2) / 2,
+            marginTop: -(bookH + COVER.top + COVER.bottom) / 2,
+            padding: `${COVER.top}px ${COVER.x}px ${COVER.bottom}px`,
+            zIndex: z("book") + (zoom > 1.01 ? 60 : 0),
+          }}
+        >
           <div className={styles.cover} />
-          <div className={styles.stack} data-side="left" />
-          <div className={styles.stack} data-side="right" />
-          <div ref={bookRef} className={styles.book}>
-            {designs.map((d, i) => (
-              <div
-                key={d.id}
-                className={styles.guide}
-                style={{
-                  left: (0.125 + i * 0.25) * bookW,
-                  top: 0.31 * bookW,
-                  width: face,
-                  height: face,
-                }}
-              />
-            ))}
-
-            <div className={styles.prints}>
-              {prints.map((p) => (
-                <PrintMark
-                  key={p.id}
-                  p={p}
-                  w={bookW}
-                  face={face}
-                  color={hexOf(p.inkId)}
-                  floor={dials.grain.floor}
+          <div className={styles.pages}>
+            <div className={styles.stack} data-side="left" />
+            <div className={styles.stack} data-side="right" />
+            <div
+              ref={bookRef}
+              className={styles.book}
+              style={{ width: bookW, height: bookH }}
+            >
+              {designs.map((d, i) => (
+                <div
+                  key={d.id}
+                  className={styles.guide}
+                  style={{
+                    left: (0.125 + i * 0.25) * bookW,
+                    top: 0.31 * bookW,
+                    width: face,
+                    height: face,
+                  }}
                 />
               ))}
+
+              <div className={styles.prints} style={{ filter: printFilter }}>
+                {prints.map((p) => (
+                  <PrintMark
+                    key={p.id}
+                    p={p}
+                    w={bookW}
+                    face={face}
+                    color={hexOf(p.inkId)}
+                    floor={dials.grain.floor}
+                    density={pigment.density}
+                  />
+                ))}
+              </div>
+              <div className={styles.gutter} />
             </div>
-            <div className={styles.gutter} />
           </div>
-        </section>
+        </motion.section>
 
         {/* ------------------------------------------------ the stamps */}
-        <section ref={rackRef} className={styles.rack} aria-label="Stamps">
-          {designs.map((d, i) => {
-            const l = loads[i];
-            const dots = l.ink > 0.6 ? 3 : l.ink > 0.2 ? 2 : l.ink >= DRY ? 1 : 0;
-            return (
-              <div key={d.id} className={styles.slotWrap}>
-                <button
-                  ref={(el) => {
-                    slotRefs.current[i] = el;
-                  }}
-                  type="button"
-                  className={styles.slot}
-                  aria-label={`${d.name} stamp${held === i ? ", in hand" : ""}`}
-                  aria-pressed={held === i}
-                  onPointerDown={onSlotDown(i)}
-                  onClick={onSlotClick(i)}
-                >
-                  <span className={styles.well} />
-                  {held !== i && <StampTop d={d} load={l} hex={hexOf(l.inkId)} />}
-                </button>
-                <div className={styles.slotLabel}>
-                  <span>{d.name}</span>
-                  <span className={styles.meter} aria-hidden="true">
-                    {[0, 1, 2].map((k) => (
-                      <i
-                        key={k}
-                        style={{ background: k < dots ? hexOf(l.inkId) : undefined }}
-                      />
-                    ))}
-                  </span>
-                </div>
-              </div>
-            );
-          })}
-        </section>
+        {designs.map((d, i) => {
+          const key = `s${i}` as Key;
+          const l = loads[i];
+          return (
+            <motion.button
+              key={d.id}
+              ref={(el) => {
+                itemRefs.current[key] = el;
+              }}
+              type="button"
+              data-item={key}
+              className={`${styles.item} ${styles.lying}`}
+              aria-label={`${d.name} stamp${held === i ? ", in hand" : ""}`}
+              aria-pressed={held === i}
+              style={{
+                x: mv[key].x,
+                y: mv[key].y,
+                rotate: mv[key].r,
+                width: handle,
+                height: handle,
+                marginLeft: -handle / 2,
+                marginTop: -handle / 2,
+                zIndex: z(key) + 30,
+                visibility: held === i ? "hidden" : undefined,
+              }}
+              onPointerDown={onStampDown(i)}
+              onClick={onStampClick(i)}
+            >
+              <StampTop d={d} load={l} hex={hexOf(l.inkId)} />
+            </motion.button>
+          );
+        })}
       </div>
+
+      <header className={styles.head} data-ui="">
+        <BackLink href="/31/3" />
+        <h1 className={styles.title}>Karima&rsquo;s stamps from Japan</h1>
+      </header>
+
+      <p className={styles.hint} aria-hidden="true">
+        {held !== null
+          ? "Ink on the pad · press on the page · anywhere else puts it down · wheel turns it"
+          : zoom > 1.01
+            ? "Click the book or the table to sit back"
+            : "Pick up a stamp · drag the book or the pad · click the book to lean in"}
+      </p>
 
       {/* ------------------------------------------------ in the hand */}
       {held !== null && (
@@ -606,17 +1058,21 @@ export default function StampDesk() {
           }}
           aria-hidden="true"
         >
-          <motion.div
-            className={styles.cast}
-            style={{ x: castX, y: castY, opacity: castO }}
-          />
-          <motion.div className={styles.contactShadow} style={{ opacity: contactO }} />
-          <motion.div className={styles.held} style={{ scale, rotate: rotS }}>
-            <StampTop
-              d={designs[held]}
-              load={loads[held]}
-              hex={hexOf(loads[held].inkId)}
+          {/* Leaning into the book is coming closer to everything,
+              the stamp in the hand included. */}
+          <motion.div className={styles.held} style={{ scale: mv.book.s }}>
+            <motion.div
+              className={styles.cast}
+              style={{ x: castX, y: castY, opacity: castO }}
             />
+            <motion.div className={styles.contactShadow} style={{ opacity: contactO }} />
+            <motion.div className={styles.held} style={{ scale, rotate: rotS }}>
+              <StampTop
+                d={designs[held]}
+                load={loads[held]}
+                hex={hexOf(loads[held].inkId)}
+              />
+            </motion.div>
           </motion.div>
         </motion.div>
       )}
@@ -632,12 +1088,14 @@ const PrintMark = memo(function PrintMark({
   face,
   color,
   floor,
+  density,
 }: {
   p: Print;
   w: number;
   face: number;
   color: string;
   floor: number;
+  density: number;
 }) {
   const m = `m${p.id}`;
   return (
@@ -649,7 +1107,7 @@ const PrintMark = memo(function PrintMark({
         width: face,
         height: face,
         color,
-        opacity: floor + (1 - floor) * Math.min(1, p.ink),
+        opacity: density * (floor + (1 - floor) * Math.min(1, p.ink)),
         transform: `translate(-50%, -50%) rotate(${p.rot}deg)`,
       }}
     >
@@ -668,7 +1126,7 @@ const PrintMark = memo(function PrintMark({
   );
 });
 
-/** The stamp seen from above: the handle, its rim, the label on the knob. */
+/** The stamp seen from above: the handle, its rim, the face on the knob. */
 function StampTop({ d, load, hex }: { d: StampDesign; load: Load; hex: string }) {
   const u = useId().replace(/[^a-zA-Z0-9]/g, "");
   const inked = load.ink >= DRY;
@@ -676,8 +1134,8 @@ function StampTop({ d, load, hex }: { d: StampDesign; load: Load; hex: string })
     <svg viewBox="0 0 100 100" className={styles.top}>
       <defs>
         <radialGradient id={`b${u}`} cx="38%" cy="32%" r="75%">
-          <stop offset="0" stopColor="#3b3a38" />
-          <stop offset="0.55" stopColor="#1b1a19" />
+          <stop offset="0" stopColor="#45433f" />
+          <stop offset="0.55" stopColor="#1e1d1b" />
           <stop offset="1" stopColor="#0c0c0b" />
         </radialGradient>
         <radialGradient id={`k${u}`} cx="40%" cy="35%" r="70%">
@@ -691,11 +1149,11 @@ function StampTop({ d, load, hex }: { d: StampDesign; load: Load; hex: string })
         cx="50"
         cy="50"
         r="49.6"
-        fill={inked ? hex : "#2a2928"}
+        fill={inked ? hex : "#3a3836"}
         opacity={inked ? 0.45 + 0.55 * load.ink : 1}
       />
       <circle cx="50" cy="50" r="47.6" fill={`url(#b${u})`} />
-      <text className={styles.topText} fill="#a8a39a" fontSize="4.1" letterSpacing="1.2">
+      <text className={styles.topText} fill="#b4aea4" fontSize="4.1" letterSpacing="1.2">
         <textPath href={`#t${u}`}>
           {`${d.name.toUpperCase()} STATION · EKI STAMP · JAPAN · 2026 · ${d.id.slice(0, 3).toUpperCase()}-01 ·`}
         </textPath>
@@ -704,7 +1162,7 @@ function StampTop({ d, load, hex }: { d: StampDesign; load: Load; hex: string })
       <circle cx="50" cy="50" r="27" fill={`url(#k${u})`} />
       <g
         transform="translate(29 29) scale(0.21)"
-        color="#c8462e"
+        color={inked ? hex : "#c8462e"}
         opacity="0.92"
         dangerouslySetInnerHTML={{ __html: d.art(`s${u}`) }}
       />
