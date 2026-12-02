@@ -149,13 +149,13 @@ export default function AdventSurface({ open: from }: { open?: number }) {
       shadow: {
         /* How far off the wall a tile stands at rest and under the
            pointer, in px, and how dark its shadow is. */
-        rest: [4, 0, 32, 0.5],
-        hover: [18, 0, 64, 1],
-        lift: [3, 0, 12, 0.5],
-        tile: [0.14, 0, 0.6, 0.01],
+        rest: [6, 0, 32, 0.5],
+        hover: [14, 0, 64, 1],
+        lift: [3.5, 0, 12, 0.5],
+        tile: [0.13, 0, 0.6, 0.01],
         /* The panel over the blurred page. */
-        panel: [44, 0, 120, 1],
-        panelDark: [0.3, 0, 0.8, 0.01],
+        panel: [34, 0, 120, 1],
+        panelDark: [0.45, 0, 0.8, 0.01],
       },
       arrange: {
         _collapsed: true,
@@ -220,7 +220,7 @@ export default function AdventSurface({ open: from }: { open?: number }) {
         delay: [140, 0, 800, 10],
         fadeIn: [220, 0, 1000, 10],
         rise: [6, 0, 40, 1],
-        fadeOut: [90, 0, 600, 10],
+        fadeOut: [160, 0, 600, 10],
       },
       close: {
         motion: { type: "easing", duration: 0.34, ease: [0.32, 0.72, 0, 1] },
@@ -234,7 +234,7 @@ export default function AdventSurface({ open: from }: { open?: number }) {
         corner: true,
         /* When the card starts to fade, as a share of the flight, and
            what it fades to. */
-        fadeAt: [0.6, 0, 1, 0.05],
+        fadeAt: [0.35, 0, 1, 0.05],
         fadeTo: [0, 0, 1, 0.05],
         dropScale: [0.97, 0.6, 1, 0.01],
         dropY: [8, -80, 80, 1],
@@ -416,6 +416,35 @@ export default function AdventSurface({ open: from }: { open?: number }) {
     };
   };
 
+  /*
+    The backdrop comes and goes by its blur and its tint, not by its
+    opacity. Fading an element that has a backdrop-filter drops the
+    filter the moment the fade starts, so closing used to flash the
+    page sharp under a white haze before it cleared — the "goes white".
+    Taking the blur down to nothing and the tint to clear instead keeps
+    the page soft the whole way and lets it come into focus.
+  */
+  const backdropFrames = (back: HTMLElement) => {
+    const cs = getComputedStyle(back);
+    const filter = cs.backdropFilter || "none";
+    return [
+      {
+        backdropFilter: "blur(0px) saturate(1)",
+        WebkitBackdropFilter: "blur(0px) saturate(1)",
+        backgroundColor: `color-mix(in srgb, ${cs.backgroundColor} 0%, transparent)`,
+      },
+      {
+        backdropFilter: filter,
+        WebkitBackdropFilter: filter,
+        backgroundColor: cs.backgroundColor,
+      },
+    ];
+  };
+
+  /* The tile comes back under the card as the card lands, so the two
+     cross over instead of a blank card turning into a tile. */
+  const [landing, setLanding] = useState(false);
+
   useLayoutEffect(() => {
     const body = bodyRef.current;
     const origin = originRef.current;
@@ -472,7 +501,7 @@ export default function AdventSurface({ open: from }: { open?: number }) {
     }
     if (back) {
       runs.push(
-        back.animate([{ opacity: 0 }, { opacity: 1 }], {
+        back.animate(backdropFrames(back), {
           duration: Math.max(1, s(card.backdrop.fadeIn)),
           easing: "ease-out",
         }),
@@ -501,6 +530,7 @@ export default function AdventSurface({ open: from }: { open?: number }) {
       const body = bodyRef.current;
       if (closingRef.current) return;
       const done = () => {
+        setLanding(false);
         show(null);
         then?.();
       };
@@ -509,6 +539,7 @@ export default function AdventSurface({ open: from }: { open?: number }) {
         return;
       }
       closingRef.current = true;
+      setLanding(true);
       const cl = card.close;
       const speed = card.speed;
       const t = timing(cl.motion as Transition, speed);
@@ -549,11 +580,19 @@ export default function AdventSurface({ open: from }: { open?: number }) {
           }),
         );
       }
-      for (const el of [back, nav]) {
-        if (!el) continue;
+      if (back) {
         runs.push(
-          el.animate([{ opacity: 1 }, { opacity: 0 }], {
+          back.animate(backdropFrames(back).reverse(), {
             duration: s(card.backdrop.fadeOut),
+            easing: "ease-out",
+            fill: "forwards",
+          }),
+        );
+      }
+      if (nav) {
+        runs.push(
+          nav.animate([{ opacity: 1 }, { opacity: 0 }], {
+            duration: s(Math.min(200, card.backdrop.fadeOut)),
             easing: "ease-out",
             fill: "forwards",
           }),
@@ -714,7 +753,9 @@ export default function AdventSurface({ open: from }: { open?: number }) {
                   /* The tile that is up in the panel is not also on
                      the wall: it has been picked up. */
                   data-up={
-                    open === door.day && card.wall.hideTile ? "" : undefined
+                    open === door.day && card.wall.hideTile && !landing
+                      ? ""
+                      : undefined
                   }
                   data-held={
                     dragRef.current?.day === door.day ? "" : undefined
