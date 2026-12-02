@@ -7,10 +7,11 @@ import {
   motion,
   useMotionValue,
   useReducedMotion,
+  useTransform,
 } from "motion/react";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import BackLink from "@/components/shell/BackLink";
-import { lamps, type LampDef } from "./art";
+import { lamps, ROOM_H, ROOM_W, type LampDef, type Spot } from "./art";
 import { click, setClicks, setMusic, wake } from "./sound";
 import styles from "./lamps.module.css";
 
@@ -18,6 +19,8 @@ type Dials = {
   reach: number;
   ambient: number;
   haze: number;
+  unlit: number;
+  bloom: number;
   flicker: boolean;
   warmUp: number;
   coolDown: number;
@@ -39,9 +42,13 @@ export default function LampRoom() {
       /* How far the light carries, as a scale on each lamp's throw. */
       reach: [1, 0.5, 1.6, 0.01],
       /* How much of the room shows with every lamp off. */
-      ambient: [0.025, 0, 0.2, 0.005],
+      ambient: [0.06, 0, 0.3, 0.005],
       /* Light caught in the air, in the lamp's colour. */
-      haze: [0.22, 0, 0.8, 0.01],
+      haze: [0.12, 0, 0.8, 0.01],
+      /* How much light is left on the lamp itself when it is off. */
+      unlit: [0.14, 0, 1, 0.01],
+      /* How far the glow off the shade spreads, in room pixels. */
+      bloom: [28, 0, 80, 1],
     },
     switch: {
       /* A bulb that catches rather than fading up. */
@@ -288,9 +295,42 @@ function Room({
   }, [on]);
 
   const [sx, sy] = lamp.source;
-  const reach = `translate(${sx} ${sy}) scale(${dials.reach}) translate(${-sx} ${-sy})`;
+  /* The light opens outward as it comes up, rather than only fading in. */
+  const maskSpread = useRef<SVGGElement>(null);
+  const hazeSpread = useRef<SVGGElement>(null);
+  useEffect(() => {
+    const set = (v: number) => {
+      const k = dials.reach * (0.55 + 0.45 * Math.sqrt(Math.max(0, v)));
+      const t = `translate(${sx} ${sy}) scale(${k}) translate(${-sx} ${-sy})`;
+      maskSpread.current?.setAttribute("transform", t);
+      hazeSpread.current?.setAttribute("transform", t);
+    };
+    set(l.get());
+    return l.on("change", set);
+  }, [l, sx, sy, dials.reach]);
+  const dark = useTransform(l, (v) => 1 - v);
   const a = Math.round(dials.ambient * 255);
-  const { Lamp, Scene, Light, Night } = lamp;
+
+  const { src, w, h, x, floor, height } = lamp.lamp;
+  const lw = (w / h) * height;
+  const box = { x: x - lw / 2, y: floor - height, width: lw, height };
+
+  const spots = (list: Spot[], color: string, key: string) =>
+    list.map((s, i) => {
+      const peak = s.peak ?? 1;
+      const core = s.core ?? 0.15;
+      return (
+        <g key={`${key}${i}`}>
+          <radialGradient id={`${id}-${key}${i}`}>
+            <stop offset="0" stopColor={color} stopOpacity={peak} />
+            <stop offset={core} stopColor={color} stopOpacity={peak * 0.92} />
+            <stop offset="0.6" stopColor={color} stopOpacity={peak * 0.35} />
+            <stop offset="1" stopColor={color} stopOpacity="0" />
+          </radialGradient>
+          <ellipse cx={s.cx} cy={s.cy} rx={s.rx} ry={s.ry} fill={`url(#${id}-${key}${i})`} />
+        </g>
+      );
+    });
 
   return (
     <motion.div
@@ -302,24 +342,55 @@ function Room({
       exit="exit"
       transition={{ duration: reduce ? 0 : 0.5, ease: [0.2, 0.7, 0.2, 1] }}
     >
-      <svg viewBox="0 0 1200 1000" preserveAspectRatio="xMidYMid slice" className={styles.svg}>
+      <svg
+        viewBox={`0 0 ${ROOM_W} ${ROOM_H}`}
+        preserveAspectRatio="xMidYMid slice"
+        className={styles.svg}
+      >
         <defs>
-          <mask id={`${id}-m`} maskUnits="userSpaceOnUse" x="0" y="0" width="1200" height="1000">
-            <rect width="1200" height="1000" fill={`rgb(${a},${a},${a})`} />
-            <motion.g style={{ opacity: l }} transform={reach}>
-              <Light id={`${id}-mk`} color="#ffffff" />
+          <mask id={`${id}-m`} maskUnits="userSpaceOnUse" x="0" y="0" width={ROOM_W} height={ROOM_H}>
+            <rect width={ROOM_W} height={ROOM_H} fill={`rgb(${a},${a},${a})`} />
+            {lamp.night && <motion.g style={{ opacity: dark }}>{spots(lamp.night, "#fff", "n")}</motion.g>}
+            <motion.g style={{ opacity: l }} ref={maskSpread}>
+              {spots(lamp.light, "#fff", "m")}
             </motion.g>
           </mask>
+          {/* The lamp in a dark room: the same photo, most of the light
+              taken out of it. */}
+          <filter id={`${id}-off`} colorInterpolationFilters="sRGB">
+            <feColorMatrix
+              type="matrix"
+              values={`${dials.unlit} 0 0 0 0  0 ${dials.unlit} 0 0 0  0 0 ${dials.unlit * 1.05} 0 0  0 0 0 1 0`}
+            />
+          </filter>
+          {/* Lit: warmed, the way a white shade goes in its own light. */}
+          <filter id={`${id}-on`} colorInterpolationFilters="sRGB">
+            <feColorMatrix type="matrix" values="1.06 0 0 0 0.02  0 0.98 0 0 0.01  0 0 0.84 0 0  0 0 0 1 0" />
+          </filter>
+          {/* The bloom: only what is bright in the lamp, blurred out and
+              coloured by the light. */}
+          <filter id={`${id}-bloom`} x="-60%" y="-60%" width="220%" height="220%" colorInterpolationFilters="sRGB">
+            <feColorMatrix
+              in="SourceGraphic"
+              type="matrix"
+              values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0.33 0.33 0.33 0 -0.62"
+              result="bright"
+            />
+            <feFlood floodColor={lamp.color} result="tint" />
+            <feComposite in="tint" in2="bright" operator="in" result="glow" />
+            <feGaussianBlur in="glow" stdDeviation={dials.bloom} />
+          </filter>
         </defs>
+
         <g mask={`url(#${id}-m)`}>
-          <Scene id={`${id}-sc`} />
+          <image href={lamp.room} width={ROOM_W} height={ROOM_H} preserveAspectRatio="none" />
         </g>
-        {Night && <Night id={`${id}-nt`} l={l} />}
         <g opacity={dials.haze} style={{ mixBlendMode: "screen" }}>
-          <motion.g style={{ opacity: l }} transform={reach}>
-            <Light id={`${id}-hz`} color={lamp.color} />
+          <motion.g style={{ opacity: l }} ref={hazeSpread}>
+            {spots(lamp.light, lamp.color, "h")}
           </motion.g>
         </g>
+
         <g
           className={styles.lamp}
           role="button"
@@ -334,10 +405,26 @@ function Room({
             }
           }}
         >
-          <Lamp id={`${id}-lp`} l={l} />
-          {/* A plain box over the lamp, so the hit area is the lamp's
-              whole outline and not just its painted pixels. */}
-          <rect x="470" y="320" width="260" height="325" fill="transparent" />
+          {/* Its foot on the surface, so it stands rather than floats. */}
+          <ellipse
+            cx={x}
+            cy={floor - 2}
+            rx={lw * 0.42}
+            ry={Math.max(6, lw * 0.05)}
+            fill="#000"
+            opacity="0.55"
+          />
+          <image href={src} {...box} filter={`url(#${id}-off)`} />
+          <motion.g style={{ opacity: l }}>
+            <image href={src} {...box} filter={`url(#${id}-on)`} />
+          </motion.g>
+          <motion.g style={{ opacity: l, mixBlendMode: "screen" }}>
+            <image href={src} {...box} filter={`url(#${id}-bloom)`} />
+            <image href={src} {...box} filter={`url(#${id}-bloom)`} opacity="0.6" />
+          </motion.g>
+          {/* A plain box over the lamp, so the hit area is its whole
+              outline and not just its painted pixels. */}
+          <rect {...box} fill="transparent" />
         </g>
       </svg>
     </motion.div>
