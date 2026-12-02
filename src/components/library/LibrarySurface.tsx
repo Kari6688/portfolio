@@ -1,7 +1,7 @@
 import Identity from "@/components/shell/Identity";
 import NavBar from "@/components/shell/NavBar";
 import SiteFooter from "@/components/shell/SiteFooter";
-import Shelf from "./Shelf";
+import BookShelf from "./BookShelf";
 import styles from "./library.module.css";
 
 /**
@@ -37,7 +37,7 @@ export default function LibrarySurface() {
             </p>
           </header>
 
-          <Shelf />
+          <BookShelf />
 
           <SiteFooter />
         </div>

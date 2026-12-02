@@ -1,406 +1,185 @@
+/* ---------------------------------------------------------------- shelf */
 /*
-  The shelf.
+  A shelf, with planks.
 
-  Two numbers govern everything below: a closed book's width and an open
-  one's. Both are fluid, because the shelf is sized off the viewport rather
-  than off a fixed canvas, and every other measurement in here is derived
-  from them so the row cannot fall out of proportion with itself.
+  The planks are not elements. How many there are is not a fact anyone
+  can write down — it falls out of how wide the window is and how thick
+  the books are — so they are a repeating gradient behind the books,
+  one plank per row of the wrap. However the row breaks, there is a
+  plank under it, and nothing is ever left standing on air.
+
+  Every book is one shelf tall with its art at the foot of the box. The
+  equal heights are what make the wrap come out in even rows; the art
+  standing at the bottom of each is what puts the books on the planks.
 */
 .shelfWrap {
-  /*
-    Books, not towers. The height used to be set off the viewport, which
-    at 46vh drew a 437px spine about 30px thick — a proportion no book
-    has. A paperback is roughly two and a half times as tall as it is
-    wide across the cover, and that is what these numbers hold.
-  */
-  --book-h: clamp(12rem, 34vh, 21.5rem);
-  --spine-w: clamp(1.5rem, 2.4vw, 2.25rem);
-  --cover-w: calc(var(--book-h) * 0.68);
-  /*
-    Wider at the bottom end than it was. The panel's height is mostly the
-    note wrapping, so a narrow panel is a tall one — at 13rem the note ran
-    to eight lines and the whole thing stood half as tall again as the
-    book it belongs to.
-  */
-  --detail-w: clamp(15rem, 18vw, 19rem);
-  /*
-    The room above the books, named because two things need it: the rail
-    pads itself by it, and the details panel is bounded by it. The panel
-    stands on the shelf line and runs up past the top of the cover, so
-    what it has to live in is this plus the height of a book.
-  */
-  --rail-pad: clamp(4.5rem, 12vh, 8rem);
-  --shelf-gap: clamp(0.125rem, 0.3vw, 0.3125rem);
-
-  position: relative;
-  width: 100%;
+  margin-top: clamp(1.5rem, 4vh, 2.75rem);
 }
 
-/*
-  Bottom-aligned, because books stand on a shelf. The rail scrolls itself
-  and the page does not move under it.
-*/
-.rail {
+.unit {
+  --row: clamp(8.5rem, 15.5vw, 13.5rem);
+  --plank: 0.4375rem;
+  /* Clear air over the tallest book, so it does not touch the plank
+     above it the way a book in a packed shelf does not. */
+  --air: 0.75rem;
+  /* Between two books on the same plank: paperbacks touch. */
+  --pack: 0.0625rem;
+  --plank-face: var(--paper);
+  --plank-edge: color-mix(in srgb, var(--ink) 14%, transparent);
+  padding: 0 clamp(0.75rem, 2.5vw, 1.75rem);
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--ink) 3.5%, var(--paper));
+}
+
+.rows {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  gap: 0 var(--pack);
+  /* One plank at the foot of every row: a band the height of --plank in
+     the page's own paper, with a line under it for its front edge. */
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent calc(var(--row) - var(--plank)),
+    var(--plank-face) calc(var(--row) - var(--plank)),
+    var(--plank-face) calc(var(--row) - 1px),
+    var(--plank-edge) calc(var(--row) - 1px),
+    var(--plank-edge) var(--row)
+  );
+}
+
+/* The full width of a row and no height at all: it ends the row it
+   joins without adding anything to it, so the next book starts a new
+   plank and the one above is held short on purpose. */
+.plankBreak {
+  flex: 0 0 100%;
+  height: 0;
+}
+
+.stand {
+  height: var(--row);
   display: flex;
   align-items: flex-end;
-  gap: var(--shelf-gap);
-  /*
-    No left padding: the shelf now sits in the same column as the heading
-    and the blurb, so its own left edge is the alignment.
-
-    The top is where the details panel lives when a book is open — the
-    panel stands on the shelf beside the cover and runs taller than the
-    book does, so this is the room its first line needs. Too little and
-    the title of the open book was cut off against the top of the
-    scroller, which clips whatever leaves its box.
-  */
-  padding: var(--rail-pad) clamp(2rem, 5vw, 4.5rem) 0 0;
-  overflow-x: auto;
-  overscroll-behavior-x: contain;
-  scrollbar-width: none;
-  /*
-    What an opened book is brought to, rather than the container's edge.
-    Flush to the side it had no air around it and the details ran off the
-    screen; this is the margin it stops short by.
-  */
-  scroll-padding-inline: clamp(1.5rem, 4vw, 3.5rem);
-  /*
-    As wide as the books and no wider, up to the column. A shelf is a
-    rule under something; run the full measure with six books on it, it
-    was a rule with a lot of nothing on the end of it. Past the column's
-    width this goes back to being a scroller.
-  */
-  width: max-content;
-  max-width: 100%;
-  /* The shelf itself: one rule the books stand on — the same hairline
-     the menu divides itself with, not a line in ink. */
-  border-bottom: 1px solid var(--chip-line);
-}
-
-.rail::-webkit-scrollbar {
-  display: none;
-}
-
-/*
-  The slot is the only thing that changes size. Closed it is a spine;
-  open it is a cover with the details beside it, and the books to its
-  right are pushed along by the difference.
-*/
-.slot {
-  flex: none;
-  position: relative;
-  display: flex;
-  align-items: flex-end;
-  /* Its own thickness, off its page count. */
-  width: calc(var(--spine-w) * var(--book-w, 1));
-  transition: width 620ms var(--ease-out);
-}
-
-/* The one being read stands cover-out, and is the gap the others lean into. */
-.slot[data-face="true"] {
-  /* In front of its neighbours. They are propped against it, so where
-     they overlap it is their corner behind its cover, not over it. */
-  position: relative;
-  z-index: 2;
-  width: var(--cover-w);
-  /* A little air either side, so it reads as standing in a space rather
-     than as another book that happens to be wider. */
-  margin-inline: clamp(0.375rem, 1.1vw, 0.875rem);
-}
-
-.slot[data-open="true"] {
-  position: relative;
-  z-index: 3;
-  width: calc(var(--cover-w) + var(--detail-w) + clamp(1rem, 2vw, 2rem));
-}
-
-/* ------------------------------------------------------------ the book */
-.book {
-  /*
-    Lean and lift are kept as their own values rather than written into
-    competing transform rules. A leaning book still has to rise when the
-    pointer finds it, and two rules each setting `transform` can only
-    take turns.
-  */
-  --lean: 0deg;
-  --lift: 0rem;
-
-  position: relative;
-  flex: none;
-  display: block;
-  width: calc(var(--spine-w) * var(--book-w, 1));
-  /* No two the same: the height is the book's own. */
-  height: calc(var(--book-h) * var(--book-scale, 1));
-  transform: translateY(var(--lift)) rotate(var(--lean));
-  padding: 0;
+  padding: 0 0 var(--plank);
+  margin: 0;
   border: 0;
-  border-radius: 1px 3px 3px 1px;
-  background: var(--book-ground);
-  color: var(--book-ink);
+  background: none;
   cursor: pointer;
-  overflow: hidden;
-  /* A book pulled off a shelf catches the light along its leading edge. */
-  box-shadow:
-    inset -1px 0 0 rgba(0, 0, 0, 0.18),
-    inset 1px 0 0 rgba(255, 255, 255, 0.14),
-    0 0.125rem 0.5rem -0.25rem rgba(20, 18, 40, 0.3);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.standArt {
+  display: block;
+  /* The book's own height, as a share of what is clear between planks. */
+  height: calc(var(--tall) * (var(--row) - var(--plank) - var(--air)));
+  width: auto;
+  border-radius: 1px 1px 0 0;
+  /* On the plank, not floating over it. */
+  box-shadow: 0 1px 0 color-mix(in srgb, var(--ink) 18%, transparent);
   transition:
-    width 620ms var(--ease-out),
-    transform 620ms var(--ease-out),
-    box-shadow 620ms var(--ease-out);
+    transform var(--dur) var(--ease-out),
+    box-shadow var(--dur) var(--ease-out);
 }
 
-/* Not yet open, but under the pointer: the book rises off the shelf the
-   way one does when a finger hooks the top of the spine. */
-.slot[data-open="false"] .book:hover,
-.slot[data-open="false"] .book:focus-visible {
-  --lift: -0.625rem;
+/* Pulled out a little, the way a book is pulled to be read. Not lifted
+   off the plank: the shadow stays where the book meets the wood. */
+.stand:hover .standArt {
+  transform: translateY(-0.1875rem);
+}
+
+.stand[data-open] .standArt {
+  transform: translateY(-0.5rem);
   box-shadow:
-    inset -1px 0 0 rgba(0, 0, 0, 0.18),
-    inset 1px 0 0 rgba(255, 255, 255, 0.14),
-    0 0.75rem 1.5rem -0.5rem rgba(20, 18, 40, 0.35);
+    0 1px 0 color-mix(in srgb, var(--ink) 18%, transparent),
+    0 0 0 1.5px var(--blue);
 }
 
-.slot[data-open="true"] .book {
-  width: var(--cover-w);
-  /*
-    Straightens, but stays down. It used to rise 18px off the shelf,
-    which left it and its details panel floating over a gap with the
-    rule underneath — a book off the shelf, but with nothing holding it.
-    The shadow is what says it has come forward.
-  */
-  --lean: 0deg;
-  --lift: 0rem;
-  height: var(--book-h);
-  box-shadow: 0 1.25rem 2.5rem -0.875rem rgba(20, 18, 40, 0.38);
+.stand:focus-visible {
+  outline: none;
 }
 
-/* The book being read: cover-out and full height before anyone touches it. */
-.slot[data-face="true"] .book {
-  width: var(--cover-w);
-  box-shadow: 0 1rem 2.25rem -0.875rem rgba(20, 18, 40, 0.34);
-}
-
-/*
-  Tipped into the gap. Pivoting on the bottom corner nearest the gap is
-  what makes it read as a book resting against its neighbour rather than
-  a tile that has been rotated: the foot stays put on the shelf and only
-  the top travels.
-
-  Closed only — a book being opened straightens first.
-*/
-.slot[data-open="false"][data-lean="right"] .book {
-  --lean: 5.5deg;
-  transform-origin: bottom right;
-}
-
-.slot[data-open="false"][data-lean="left"] .book {
-  --lean: -5.5deg;
-  transform-origin: bottom left;
-}
-
-.book:focus-visible {
+.stand:focus-visible .standArt {
   outline: 2px solid var(--blue);
   outline-offset: 3px;
 }
 
-/* --- the two faces ---------------------------------------------------- */
-/*
-  Both are laid on the same box and cross over as it grows. The spine is
-  pinned to the left edge and the cover to the whole box, so through the
-  movement the spine stays where a spine is while the cover arrives over
-  it — rather than the two sliding past each other.
-*/
-.spine,
-.face {
-  position: absolute;
-  inset: 0;
-  transition: opacity 420ms var(--ease-out);
-}
-
-.spine {
+/* ------------------------------------------------- drawn, where there
+   is no photograph yet. A book is a row in the data and nothing else:
+   it stands on the shelf the day it is read, and the photograph is an
+   improvement on it rather than the price of admission. */
+.standSpine {
+  width: var(--thick);
+  min-width: 0.4375rem;
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  width: calc(var(--spine-w) * var(--book-w, 1));
-  padding-bottom: 0.75rem;
-  opacity: 1;
+  overflow: hidden;
+  background: var(--book-ground);
+  color: var(--book-ink);
 }
 
-.spineType {
+.standType {
   display: flex;
   align-items: baseline;
-  gap: 0.75rem;
-  /* Read bottom-to-top, as most English spines are set. */
+  gap: 0.5rem;
+  /* Up the spine, reading bottom to top, which is how a shelf is read
+     everywhere but America. */
   writing-mode: vertical-rl;
-  transform: rotate(180deg);
+  rotate: 180deg;
+  padding: 0.5rem 0;
   white-space: nowrap;
-  max-height: calc(var(--book-h) * var(--book-scale, 1) - 1.5rem);
-  overflow: hidden;
 }
 
-.spineTitle {
-  font-size: clamp(0.5625rem, 0.72vw, 0.8125rem);
-  letter-spacing: 0.01em;
-  font-weight: 500;
-}
-
-.spineAuthor {
-  font-size: clamp(0.5rem, 0.6vw, 0.6875rem);
-  opacity: 0.66;
-}
-
-.face {
-  display: block;
-  opacity: 0;
-}
-
-.slot[data-open="true"] .spine,
-.slot[data-face="true"] .spine {
-  opacity: 0;
-}
-
-.slot[data-face="true"] .face {
-  opacity: 1;
-}
-
-.slot[data-open="true"] .face {
-  opacity: 1;
-  transition-delay: 140ms;
-}
-
-.faceArt {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  /* Top-anchored. In the pile all that shows of a buried book is its
-     first couple of centimetres, and that has to be the top of the
-     cover rather than the middle of it. */
-  object-position: center top;
-}
-
-/*
-  The strip a book shows when it is under another one. Off the shelf,
-  where a book is either a spine or a whole cover and never a band.
-*/
-.tab {
-  display: none;
-}
-
-/*
-  No photograph: the cover is set rather than shown. It is the same two
-  colours the spine uses, so a drawn book and a photographed one sit on
-  the shelf as the same kind of object.
-*/
-.faceDrawn {
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-  padding: clamp(0.875rem, 1.6vw, 1.5rem);
-  text-align: left;
-}
-
-.faceYear {
-  opacity: 0.6;
-}
-
-.faceTitle {
-  margin-top: auto;
+.standSpine[data-serif] .standType {
   font-family: var(--font-display);
-  font-size: clamp(1.0625rem, 1.9vw, 1.75rem);
-  line-height: 1.04;
-  letter-spacing: -0.012em;
-  text-wrap: balance;
 }
 
-.faceAuthor {
-  margin-top: 0.5rem;
-  font-size: clamp(0.6875rem, 0.85vw, 0.8125rem);
-  opacity: 0.78;
-}
-
-.facePublisher {
-  margin-top: clamp(0.75rem, 1.4vw, 1.25rem);
-  opacity: 0.55;
-}
-
-/* ------------------------------------------------------------ details */
-/*
-  The column beside the cover. It is clipped by a width of zero when the
-  book is shut, so it takes no room in the row and nothing inside it can
-  be tabbed to; it is not display:none, because that cannot be eased.
-*/
-/*
-  Taken out of the flow, and not as a flourish. Closed, the panel still
-  has its full text inside it — clipped to a width of zero, but as tall
-  as that text — and in a row of bottom-aligned items the tallest one
-  sets the height. The books were standing at the foot of a box the
-  length of a details panel, with the gap above them unaccounted for
-  anywhere in the shelf's own numbers.
-
-  Absolute, it has no say in how tall the row is. The slot still reserves
-  the width for it, so the books to its right are pushed along exactly as
-  before.
-*/
-.detail {
-  position: absolute;
-  left: var(--cover-w);
-  bottom: 0;
-  width: 0;
-  /*
-    Given the height it actually has rather than left to grow into a
-    scroller that clips it. Standing on the shelf line, what is above it
-    is one book plus the rail's own top padding — past that the panel
-    was running off the top of the rail and losing the title of the book
-    it describes. Bounded here, a panel with more in it than the window
-    has room for scrolls instead, which at least keeps the whole of it
-    reachable.
-  */
-  height: calc(var(--book-h) + var(--rail-pad));
-  overflow: hidden;
-  transition: width 620ms var(--ease-out);
-}
-
-.slot[data-open="true"] .detail {
-  width: calc(var(--detail-w) + clamp(1rem, 2vw, 2rem));
-}
-
-.detailInner {
-  width: var(--detail-w);
-  /*
-    Fills its box and hangs from the bottom of it, so the last rule of
-    the specs lands on the shelf with the book and the title floats up
-    to wherever the text needs it to be.
-
-    The auto margin on the first child rather than justify-content:
-    flex-end — when the content is taller than the box and has to
-    scroll, an end-aligned flex container puts its overflow out of
-    reach above the scroll origin. A margin does not.
-  */
+.standCover {
+  width: calc(var(--tall) * (var(--row) - var(--plank) - var(--air)) * 0.66);
   display: flex;
   flex-direction: column;
-  height: 100%;
-  overflow-y: auto;
-  scrollbar-width: none;
-  /* No bottom padding: the last rule of the specs is meant to land on
-     the shelf with the book, not a centimetre above it. */
-  padding: 0 0 0 clamp(1rem, 2vw, 2rem);
-  opacity: 0;
-  transform: translateX(-0.75rem);
-  transition:
-    opacity 380ms var(--ease-out),
-    transform 520ms var(--ease-out);
+  justify-content: flex-end;
+  gap: 0.25rem;
+  padding: 0.625rem;
+  background: var(--book-ground);
+  color: var(--book-ink);
 }
 
-.slot[data-open="true"] .detailInner {
-  opacity: 1;
-  transform: none;
-  transition-delay: 180ms;
+.standYear {
+  opacity: 0.7;
 }
 
-.detailInner::-webkit-scrollbar {
-  display: none;
+.standName {
+  font-size: clamp(0.5rem, 0.78vw, 0.6875rem);
+  font-weight: 500;
+  letter-spacing: -0.005em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.standBy {
+  font-size: clamp(0.4375rem, 0.7vw, 0.625rem);
+  opacity: 0.68;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ------------------------------------------------- the open book, below */
+.sheet {
+  max-width: 34rem;
+  margin-top: clamp(1.25rem, 3.5vh, 2rem);
+}
+
+.sheetInner {
+  animation: sheetIn 320ms var(--ease-out) both;
+}
+
+@keyframes sheetIn {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
 }
 
 .detailTitle {
@@ -454,226 +233,6 @@
   text-align: right;
 }
 
-/* -------------------------------------------------- details, under the shelf */
-/*
-  The wide layout has its details beside the cover, so this is off there.
-  It is display:none rather than hidden, because the same text in two
-  places at once is two places for a screen reader to find it.
-*/
-.sheet {
-  display: none;
-}
-
-.sheetHint {
-  color: var(--muted-3);
-}
-
-/* ------------------------------------------------------- narrow screens */
-/*
-  No room for a row of spines on a phone, and a shelf squeezed into one
-  is a shelf nobody can read. So the books come off it and lie in a pile:
-  the top cover whole, and a strip of every one under it.
-
-  The markup does not change — same six boxes, same state. Only the
-  geometry is written twice, which is the one part of a shelf and a pile
-  that genuinely differs.
-*/
-@media (max-width: 820px) {
-  .shelfWrap {
-    --pile-w: min(68vw, 16.5rem);
-    /* The covers run from 1.52 to 1.65 — close enough that one box for
-       all of them crops nothing anyone would notice, and far better
-       than a pile whose steps are a different height on every book. */
-    --pile-h: calc(var(--pile-w) * 1.58);
-    --pile-step: clamp(1.75rem, 6.4vw, 2.375rem);
-    --pile-narrow: clamp(0.4375rem, 1.8vw, 0.6875rem);
-  }
-
-  /* The shelf's rule and its sideways scroll both go: a pile stands on
-     nothing and travels nowhere. */
-  .rail {
-    position: relative;
-    display: block;
-    width: 100%;
-    max-width: none;
-    /* Its own air: off the shelf there is no --rail-pad holding the
-       top of the pile away from the line above it. */
-    margin-top: clamp(1.5rem, 4.5vh, 2.75rem);
-    height: calc(var(--pile-h) + var(--pile-step) * var(--pile-deep, 5));
-    padding: 0;
-    overflow: visible;
-    border-bottom: 0;
-  }
-
-  /*
-    Every book is the same box in the same place; what separates them is
-    one step up, a little off each side, and the order they are stacked
-    in. All three come off --d, so the pile cannot get out of step with
-    itself however the books are reordered.
-  */
-  .slot,
-  .slot[data-open="true"],
-  .slot[data-face="true"] {
-    position: absolute;
-    left: 50%;
-    bottom: 0;
-    width: calc(var(--pile-w) - var(--d) * var(--pile-narrow));
-    margin: 0;
-    z-index: calc(40 - var(--d));
-    transform: translate(
-        calc(-50% + var(--dx, 0px)),
-        calc(var(--d) * var(--pile-step) * -1)
-      )
-      rotate(var(--dr, 0deg));
-    transition:
-      transform 540ms var(--ease-out),
-      width 540ms var(--ease-out);
-  }
-
-  /* Under a finger it goes where the finger is, with nothing in between.
-     Let go, the easing is back and it either settles or carries on to
-     the bottom of the pile. */
-  .slot[data-dragging] {
-    transition: none;
-  }
-
-  /*
-    Nothing leans and nothing lifts. Both belong to the shelf — a book
-    tips into the gap its neighbour left and rises when a finger hooks
-    it — and neither means anything lying flat in a pile. The leaning
-    rules out-specify a bare .book, so they are named here rather than
-    answered with a looser one.
-  */
-  .book,
-  .slot[data-open="true"] .book,
-  .slot[data-face="true"] .book,
-  .slot[data-open="false"][data-lean="right"] .book,
-  .slot[data-open="false"][data-lean="left"] .book,
-  .slot[data-open="false"] .book:hover,
-  .slot[data-open="false"] .book:focus-visible {
-    --lean: 0deg;
-    --lift: 0rem;
-    transform: none;
-    width: 100%;
-    height: var(--pile-h);
-    border-radius: 0.1875rem 0.375rem 0.375rem 0.1875rem;
-    /* Across only. The pile is two thirds of the screen; claiming the
-       vertical axis here would mean the page could not be scrolled from
-       the one element that covers most of it. */
-    touch-action: pan-y;
-    /* Upwards onto the book behind, and down onto the page. */
-    box-shadow:
-      0 -0.375rem 0.875rem -0.375rem rgba(20, 18, 40, 0.32),
-      0 0.625rem 1.75rem -0.875rem rgba(20, 18, 40, 0.45);
-  }
-
-  /* A pile has no spines to show and no cover to fade up to. */
-  .spine {
-    display: none;
-  }
-
-  .face,
-  .slot[data-open="true"] .face,
-  .slot[data-face="true"] .face {
-    opacity: 1;
-    transition: none;
-  }
-
-  /*
-    The title, across the strip. Half of these covers are photographs,
-    and the top two centimetres of a photograph says nothing about what
-    the book is — so the pile would be a stack of coloured edges with no
-    way to tell one from another. The plate fades out into the artwork
-    rather than ending on a line, so it reads as printed on the cover
-    instead of laid over it.
-  */
-  .tab {
-    position: absolute;
-    inset: 0 0 auto 0;
-    display: flex;
-    align-items: center;
-    height: var(--pile-step);
-    padding-inline: clamp(0.75rem, 3.5vw, 1.125rem);
-    /* Solid, not a fade into the artwork under it. Faded, the cover's
-       own type came up through the bottom of the plate and every strip
-       read as the same title set twice, a few millimetres apart. The
-       strip is exactly what the book in front leaves showing, so solid
-       means a buried book is a plate of its own colour with its name on
-       it — and the artwork is what you get for bringing it up. */
-    background: var(--book-ground);
-    color: var(--book-ink);
-    /* The page block under the boards. */
-    box-shadow: inset 0 -1px 0 color-mix(in srgb, var(--book-ink) 18%, transparent);
-    transition: opacity 300ms var(--ease-out);
-  }
-
-  /* The top book is showing its whole cover; it does not need telling. */
-  .slot[data-front] .tab {
-    opacity: 0;
-  }
-
-  .tabTitle {
-    font-size: 0.8125rem;
-    font-weight: 500;
-    letter-spacing: -0.004em;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  /*
-    A drawn cover has to hold a box twice the size it does on the shelf,
-    where it is one of a row. Hung from the bottom of that box the type
-    left a hand's width of flat colour above it and nothing in it; set
-    in the middle, the same four lines read as a cover that was set
-    rather than one that ran out.
-  */
-  .faceDrawn {
-    justify-content: center;
-    padding: clamp(1.25rem, 6vw, 2rem);
-  }
-
-  .faceYear {
-    margin-bottom: clamp(1.5rem, 8vw, 2.75rem);
-  }
-
-  .faceTitle {
-    margin-top: 0;
-    font-size: clamp(1.375rem, 7vw, 1.875rem);
-  }
-
-  /* The column beside the cover is off; the reading is under the pile. */
-  .detail,
-  .slot[data-open="true"] .detail {
-    width: 0;
-  }
-
-  .detailInner {
-    display: none;
-  }
-
-  .sheet {
-    display: block;
-    padding-top: clamp(1.5rem, 4vh, 2.25rem);
-  }
-
-  .sheetInner {
-    animation: sheetIn 320ms var(--ease-out) both;
-  }
-
-  @keyframes sheetIn {
-    from {
-      opacity: 0;
-      transform: translateY(0.5rem);
-    }
-  }
-
-  .sheetHint {
-    margin-top: 1rem;
-    color: var(--muted-3);
-  }
-}
-
 @media (max-width: 820px) {
   /* A little more room under it here; the sticking is in the base rule. */
   .footer {
@@ -686,12 +245,7 @@
     animation-duration: 1ms;
   }
 
-  .slot,
-  .book,
-  .spine,
-  .face,
-  .detail,
-  .detailInner {
+  .standArt {
     transition-duration: 1ms;
   }
 }

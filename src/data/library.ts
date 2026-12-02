@@ -4,8 +4,9 @@
  * A book is a row in this file and nothing else — no asset is required to
  * add one. The spine and the cover are drawn from the colours and the type
  * here, so the shelf can grow the moment a book is read rather than when
- * someone gets round to photographing it. `cover` is the override for when
- * a real image does exist.
+ * someone gets round to photographing it. `cover` and `spine` are the
+ * overrides for when a real photograph does exist — one each for the two
+ * faces a book can show on a shelf.
  */
 export type Book = {
   slug: string;
@@ -22,6 +23,19 @@ export type Book = {
   ink: string;
   /** A real cover, when there is one. Overrides the drawn face. */
   cover?: { src: string; w: number; h: number };
+  /** The spine, photographed. Drawn from the colours above when absent. */
+  spine?: { src: string; w: number; h: number };
+  /** Stands cover-out on the shelf rather than spine-out. */
+  face?: boolean;
+  /**
+   * Starts a new shelf: this book goes on the next plank down and the
+   * one before it ends the row above, however much room was left.
+   *
+   * Without it the shelf fills and wraps on its own, which is what a
+   * shelf does. With it a row can be held short on purpose — two covers
+   * facing out on a plank of their own, say.
+   */
+  startsShelf?: boolean;
   /** Read, or on the pile. */
   status?: "reading" | "shelved";
 };
