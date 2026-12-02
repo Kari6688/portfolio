@@ -59,7 +59,7 @@
 .cities {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--city-gap, 0.0625rem);
+  gap: var(--city-gap, 0.125rem);
 }
 
 /*
@@ -74,7 +74,7 @@
   border-radius: 999px;
   background: transparent;
   font-family: var(--font-text);
-  font-size: var(--city-size, 0.75rem);
+  font-size: var(--city-size, 0.8125rem);
   color: var(--muted);
   cursor: pointer;
   transition:
@@ -100,7 +100,7 @@
 /* ----------------------------------------------------------------- view */
 .view {
   display: grid;
-  grid-template-columns: minmax(0, var(--map-w, 34.5rem)) var(--card-w, 14rem);
+  grid-template-columns: minmax(0, var(--map-w, 29rem)) var(--card-w, 14rem);
   gap: var(--view-gap, 4.75rem);
   align-items: start;
   margin-top: var(--view-top, 0.5rem);
@@ -260,7 +260,7 @@
 /* ----------------------------------------------------------------- card */
 .card {
   /* Level with the upper third of the map, where the eye already is. */
-  margin-top: var(--card-top, 7rem);
+  margin-top: var(--card-top, 7.5rem);
   animation: rise var(--dur) var(--ease-out);
 }
 

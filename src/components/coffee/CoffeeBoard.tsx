@@ -1,7 +1,7 @@
 "use client";
 
 import { useDialKit } from "dialkit";
-import { useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { cities, mapFor, project, type City, type CityKey } from "@/data/coffee";
 import MapAscii from "./MapAscii";
 import { useMapLayers } from "./mapLayers";
@@ -44,12 +44,12 @@ export default function CoffeeBoard() {
       /* Tuned on the board and read back off the panel. */
       cities: {
         /* The three city names, in rem. */
-        size: [0.75, 0.625, 1.375, 0.0625],
-        gap: [0.0625, 0, 1.5, 0.0625],
+        size: [0.8125, 0.625, 1.375, 0.0625],
+        gap: [0.125, 0, 1.5, 0.0625],
       },
       map: {
         /* The widest the map may be, in rem. */
-        width: [34.5, 16, 60, 0.5],
+        width: [29, 16, 60, 0.5],
         /* Between the map and the card beside it, in rem. */
         gap: [4.75, 0.5, 10, 0.25],
         /* Over the map, under the cities, in rem. */
@@ -58,7 +58,7 @@ export default function CoffeeBoard() {
       card: {
         width: [14, 7, 24, 0.5],
         /* How far down the map the card starts, in rem. */
-        drop: [7, 0, 10, 0.25],
+        drop: [7.5, 0, 10, 0.25],
         name: [0.9375, 0.75, 1.75, 0.0625],
       },
     },
@@ -103,6 +103,64 @@ export default function CoffeeBoard() {
 /* How far in from the edge an off-map pin sits, as a fraction. */
 const INSET = 0.035;
 
+/* The closest two pins may be drawn, in pixels, centre to centre.
+   Matches the dot's hit circle, so no pin is ever under another's. */
+const APART = 19;
+
+/**
+ * Nudge pins apart until none is under another.
+ *
+ * A map of a whole city is a hard scale to pin at: Wu Wei on Kensington
+ * Avenue and Matcha Haus on Bathurst are 340 metres apart, which at the
+ * board's width is nine pixels — the two dots draw on top of each other
+ * and only the upper one can be clicked. So any pair closer than a dot's
+ * width is pushed apart along the line between them, half each, a few
+ * rounds until everything has its own room.
+ *
+ * It is done in pixels against the rendered map rather than in fractions,
+ * because the map's width is a dial: the same two shops are nine pixels
+ * apart at one setting and fourteen at another, and only one of those
+ * needs moving.
+ *
+ * Nobody is reading a street number off this map. Five pixels of nudge
+ * is a fifty-metre lie about where a shop is, on a picture whose whole
+ * point is which part of town to walk to.
+ */
+function declutter(
+  pts: { x: number; y: number }[],
+  w: number,
+  h: number,
+) {
+  const px = pts.map((p) => ({ x: p.x * w, y: p.y * h }));
+  for (let pass = 0; pass < 12; pass++) {
+    let moved = false;
+    for (let i = 0; i < px.length; i++) {
+      for (let j = i + 1; j < px.length; j++) {
+        let dx = px[j].x - px[i].x;
+        let dy = px[j].y - px[i].y;
+        let d = Math.hypot(dx, dy);
+        if (d >= APART) continue;
+        /* Two shops at the same address: part them sideways. */
+        if (d < 0.01) {
+          dx = 1;
+          dy = 0;
+          d = 1;
+        }
+        const push = (APART - d) / 2;
+        const ux = (dx / d) * push;
+        const uy = (dy / d) * push;
+        px[i].x -= ux;
+        px[i].y -= uy;
+        px[j].x += ux;
+        px[j].y += uy;
+        moved = true;
+      }
+    }
+    if (!moved) break;
+  }
+  return px.map((p) => ({ x: p.x / w, y: p.y / h }));
+}
+
 function CityView({ city }: { city: City }) {
   const map = mapFor(city.key);
   const layers = useMapLayers(city.key);
@@ -112,22 +170,46 @@ function CityView({ city }: { city: City }) {
   const [hover, setHover] = useState<number | null>(null);
   const shop = city.shops[picked];
 
-  const pins = city.shops.map((s) => {
-    const p = project(city.key, s.lat, s.lng);
-    const off = p.x < 0 || p.x > 1 || p.y < 0 || p.y > 1;
-    const x = Math.min(1 - INSET, Math.max(INSET, p.x));
-    const y = Math.min(1 - INSET, Math.max(INSET, p.y));
-    /* Points from where the pin is drawn toward where the shop is. */
-    const angle = off
-      ? (Math.atan2(p.y - y, (p.x - x) * (map.width / map.height)) * 180) / Math.PI
-      : 0;
-    return { s, x, y, off, angle };
-  });
+  /* How wide the map is drawn, so pins can be parted in pixels. The
+     width is a dial and the page is responsive, so it is measured
+     rather than assumed. */
+  const mapRef = useRef<HTMLDivElement>(null);
+  const [mapW, setMapW] = useState(0);
+  useEffect(() => {
+    const el = mapRef.current;
+    if (!el) return;
+    const ro = new ResizeObserver(([e]) => setMapW(e.contentRect.width));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
+  const pins = useMemo(() => {
+    const base = city.shops.map((s) => {
+      const p = project(city.key, s.lat, s.lng);
+      const off = p.x < 0 || p.x > 1 || p.y < 0 || p.y > 1;
+      const x = Math.min(1 - INSET, Math.max(INSET, p.x));
+      const y = Math.min(1 - INSET, Math.max(INSET, p.y));
+      /* Points from where the pin is drawn toward where the shop is. */
+      const angle = off
+        ? (Math.atan2(p.y - y, (p.x - x) * (map.width / map.height)) * 180) /
+          Math.PI
+        : 0;
+      return { s, x, y, off, angle };
+    });
+    if (!mapW) return base;
+    const spread = declutter(
+      base,
+      mapW,
+      mapW * (map.height / map.width),
+    );
+    return base.map((b, i) => ({ ...b, x: spread[i].x, y: spread[i].y }));
+  }, [city, map, mapW]);
 
   return (
     <section className={styles.view} aria-label={`Coffee around ${city.name}`}>
       <figure className={styles.figure}>
         <div
+          ref={mapRef}
           className={styles.map}
           style={{
             aspectRatio: `${map.width} / ${map.height}`,
