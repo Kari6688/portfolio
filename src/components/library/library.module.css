@@ -463,10 +463,6 @@
   display: none;
 }
 
-.sheetHint {
-  color: var(--muted-3);
-}
-
 /* ------------------------------------------------------- narrow screens */
 /*
   No room for a row of spines on a phone. The shelf goes, and the books
@@ -533,10 +529,6 @@
     }
   }
 
-  .sheetHint {
-    margin-top: 1rem;
-    color: var(--muted-3);
-  }
 }
 
 /* One book in the stack: a spine, lying down, that a finger can hold. */
