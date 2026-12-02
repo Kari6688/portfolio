@@ -52,7 +52,7 @@ export const doors: Door[] = [
     kind: "Gesture",
     title: "A pile you can deal through",
     premise:
-      "Six books will not stand up as spines on a phone. So they come off the shelf and lie in a pile: tap a strip and that book comes up, swipe the top one and it goes under the rest. Across and not down, because the pile is most of the screen and a downward gesture would spend every touch arguing with the page.",
+      "Nine books will not stand up as spines on a phone. So they come off the shelf and lie in a pile: tap a strip and that book comes up, swipe the top one and it goes under the rest. Across and not down, because the pile is most of the screen and a downward gesture would spend every touch arguing with the page.",
   },
   {
     day: 3,
