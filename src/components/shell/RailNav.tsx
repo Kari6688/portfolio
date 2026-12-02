@@ -17,7 +17,6 @@ const PAGES = [
   { label: "Work", href: "/" },
   { label: "About", href: "/about" },
   { label: "Playground", href: "/31" },
-  { label: "Stamps", href: "/stamps" },
 ];
 
 /* In the order the design sets them, which is the order they are written
