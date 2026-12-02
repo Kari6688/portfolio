@@ -28,6 +28,8 @@ type Props = {
   tune: StackTune;
   /** Bumped to stack the books up again. */
   restack: number;
+  /** Put every book back on the pile. */
+  onTidy: () => void;
 };
 
 /* A press that travels less than this, and lets go sooner than the next,
@@ -55,6 +57,7 @@ export default function PhysicsStack({
   onSelect,
   tune,
   restack,
+  onTidy,
 }: Props) {
   const boxRef = useRef<HTMLDivElement>(null);
   const bookEls = useRef<(HTMLDivElement | null)[]>([]);
@@ -302,6 +305,9 @@ export default function PhysicsStack({
 
   return (
     <div className={styles.phys} ref={boxRef} style={{ height: height || undefined }}>
+      <button type="button" className={`${styles.tidy} bit`} onClick={onTidy}>
+        Tidy up
+      </button>
       {shelf.map((st, k) => (
         <div
           key={st.book.slug}

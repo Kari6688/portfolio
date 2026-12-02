@@ -36,11 +36,17 @@ export default function Shelf() {
     behind ?dials; shut, these are the defaults.
   */
   const d = useDialKit(
-    "Stack",
+    "Shelf & stack",
     {
-      shelf: {
-        /* A book opening into its cover on a desk. */
+      desk: {
+        /* A book opening into its cover. */
         open: { type: "easing", duration: 0.62, ease: [0.16, 1, 0.3, 1] },
+        /* The title, author and line coming in beside it. */
+        reveal: { type: "easing", duration: 0.52, ease: [0.16, 1, 0.3, 1] },
+        /* How long after the book starts opening, in ms. */
+        delay: [180, 0, 800, 10],
+        /* How far it slides in from, in rem. */
+        slide: [0.75, 0, 3, 0.0625],
       },
       pull: {
         /* A tap on a phone draws the book out of the stack along this. */
@@ -74,7 +80,8 @@ export default function Shelf() {
       ? { ms: (e.duration ?? fallback) * 1000, ease: e.ease }
       : { ms: fallback * 1000, ease: curve };
   };
-  const openT = timing(d.shelf.open, 0.62, [0.16, 1, 0.3, 1]);
+  const openT = timing(d.desk.open, 0.62, [0.16, 1, 0.3, 1]);
+  const revealT = timing(d.desk.reveal, 0.52, [0.16, 1, 0.3, 1]);
   const pullT = timing(d.pull.ease, 0.6, [0.65, 0, 0.35, 1]);
   const tune = useMemo(
     () => ({
@@ -157,6 +164,10 @@ export default function Shelf() {
       style={{
         ["--open-dur" as string]: `${openT.ms}ms`,
         ["--open-ease" as string]: `cubic-bezier(${openT.ease.join(", ")})`,
+        ["--reveal-dur" as string]: `${revealT.ms}ms`,
+        ["--reveal-ease" as string]: `cubic-bezier(${revealT.ease.join(", ")})`,
+        ["--reveal-delay" as string]: `${d.desk.delay}ms`,
+        ["--reveal-x" as string]: `${d.desk.slide}rem`,
       }}
     >
       {/* The rail scrolls; the unit around it carries the plank. */}
@@ -317,6 +328,7 @@ export default function Shelf() {
           onSelect={setOpen}
           tune={tune}
           restack={restack}
+          onTidy={() => setRestack((n) => n + 1)}
         />
       ) : null}
 
@@ -336,14 +348,7 @@ export default function Shelf() {
           <p className={styles.detailNote}>{library[open ?? front].note}</p>
         </div>
         <p className={`${styles.sheetHint} bit`}>
-          Drag a book, or tap one to pull it out ·{" "}
-          <button
-            type="button"
-            className={styles.restack}
-            onClick={() => setRestack((n) => n + 1)}
-          >
-            stack them up again
-          </button>
+          Drag a book, or tap one to pull it out
         </p>
       </div>
     </div>
