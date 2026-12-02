@@ -1,7 +1,6 @@
 import type { ReactNode } from "react";
 import CoffeeMapBoard from "./CoffeeMapBoard";
 import CoffeeMapTile from "./CoffeeMapTile";
-import BookPile from "./BookPile";
 import SaidSwitch from "./SaidSwitch";
 import ArrivingNumber from "./ArrivingNumber";
 import CopyInPlace from "./CopyInPlace";
@@ -19,7 +18,8 @@ import CopyInPlace from "./CopyInPlace";
    fail. */
 export const demos: Partial<Record<number, () => ReactNode>> = {
   1: CoffeeMapBoard,
-  2: BookPile,
+  /* 2: BookPile — held back. The component is still in this folder and
+     still what the library page runs; it is only off the wall. */
   3: ArrivingNumber,
   4: CopyInPlace,
   9: SaidSwitch,

@@ -502,7 +502,11 @@ export default function AdventSurface({ open: from }: { open?: number }) {
                 <Lit />
               ) : (
                 <p className={`${styles.lampWhen} bit`}>
-                  {now !== null && opensAt(lit.day) - now < DAY
+                  {/* The clock is for a door that has not opened. A day
+                      that is open with nothing behind it yet is not
+                      coming in 00:00:00 — it says its date, the same as
+                      the tile it was opened from. */}
+                  {now !== null && !litOpen && opensAt(lit.day) - now < DAY
                     ? `Coming in ${clockTo(opensAt(lit.day) - now)}`
                     : shortDate(lit.day)}
                 </p>
