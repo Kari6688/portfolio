@@ -64,9 +64,9 @@ export const doors: Door[] = [
   {
     day: 4,
     kind: "Feedback",
-    title: "Copy, confirmed in place",
+    title: "A lamp that shows you the room",
     premise:
-      "The clipboard is silent. A button that copies has to say so itself, and it should say it where the click landed rather than in a toast in the corner of the screen.",
+      "Light is feedback before it is decoration: switch a lamp on and the room answers. So the page is dark and the lamp is the only control on it, and what it says back is not a state change but everything that was there all along — a note on the wall, a shelf of books, the corner of a room.",
   },
   {
     day: 5,

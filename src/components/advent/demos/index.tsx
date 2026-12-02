@@ -3,7 +3,6 @@ import CoffeeMapBoard from "./CoffeeMapBoard";
 import CoffeeMapTile from "./CoffeeMapTile";
 import SaidSwitch from "./SaidSwitch";
 import ArrivingNumber from "./ArrivingNumber";
-import CopyInPlace from "./CopyInPlace";
 import StampDoor from "./StampDoor";
 
 /**
@@ -21,7 +20,7 @@ export const demos: Partial<Record<number, () => ReactNode>> = {
   1: CoffeeMapBoard,
   /* 2 is the library pile. It stays shut until the new shelf is done. */
   3: StampDoor,
-  4: CopyInPlace,
+  /* 4 is the lamp room, at /lamps. It stays shut until it is done. */
   5: ArrivingNumber,
   9: SaidSwitch,
 };
