@@ -908,7 +908,8 @@
   z-index: calc(40 - var(--d));
   padding: 0;
   border: 0;
-  overflow: hidden;
+  /* Not clipped: the page block stands just above the box. */
+  overflow: visible;
   border-radius: 0.125rem 0.25rem 0.25rem 0.125rem;
   background: var(--book-ground);
   color: var(--book-ink);
@@ -940,6 +941,7 @@
 
 .pileArt {
   display: block;
+  border-radius: inherit;
   width: 100%;
   height: 100%;
   object-fit: cover;
@@ -965,6 +967,9 @@
   align-items: center;
   height: var(--step);
   padding-inline: 0.5rem;
+  border-radius: inherit;
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
   background: var(--book-ground);
   color: var(--book-ink);
   font-size: clamp(0.5rem, 3.4cqw, 0.6875rem);
@@ -978,6 +983,37 @@
 
 .pileBook[data-front] .pileTab {
   opacity: 0;
+}
+
+/*
+  The same depth as the library's pile: the hinge across the cover, and
+  each book's pages standing just above the one in front of it.
+*/
+.pileBook::before,
+.pileBook::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+}
+
+.pileBook::before {
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+  background:
+    linear-gradient(90deg, rgba(0, 0, 0, 0.32) 0, rgba(255, 255, 255, 0.2) 1.4%, rgba(0, 0, 0, 0.14) 3%, rgba(0, 0, 0, 0) 7%, rgba(0, 0, 0, 0) 93%, rgba(0, 0, 0, 0.1) 100%),
+    linear-gradient(165deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0) 45%);
+}
+
+.pileBook::after {
+  bottom: 100%;
+  left: 0.125rem;
+  right: 0.25rem;
+  height: clamp(0.1875rem, 1.6cqw, 0.375rem);
+  clip-path: polygon(0.25rem 0, calc(100% - 0.3125rem) 0, 100% 100%, 0 100%);
+  background:
+    linear-gradient(90deg, rgba(0, 0, 0, 0.16), rgba(0, 0, 0, 0) 12%, rgba(0, 0, 0, 0) 88%, rgba(0, 0, 0, 0.16)),
+    repeating-linear-gradient(180deg, #f4f0e6 0 1px, #ddd6c7 1px 2px);
 }
 
 .demoLink {

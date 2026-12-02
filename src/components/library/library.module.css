@@ -13,7 +13,7 @@
     has. A paperback is roughly two and a half times as tall as it is
     wide across the cover, and that is what these numbers hold.
   */
-  --book-h: clamp(12rem, 34vh, 21.5rem);
+  --book-h: var(--dial-book-h, clamp(12rem, 34vh, 21.5rem));
   --spine-w: clamp(1.5rem, 2.4vw, 2.25rem);
   --cover-w: calc(var(--book-h) * 0.68);
   /*
@@ -29,8 +29,11 @@
     stands on the shelf line and runs up past the top of the cover, so
     what it has to live in is this plus the height of a book.
   */
-  --rail-pad: clamp(4.5rem, 12vh, 8rem);
-  --shelf-gap: clamp(0.125rem, 0.3vw, 0.3125rem);
+  --rail-pad: var(--dial-top, clamp(4.5rem, 12vh, 8rem));
+  --shelf-gap: var(--dial-gap, clamp(0.125rem, 0.3vw, 0.3125rem));
+  /* The room past the last book, which the plank runs into. */
+  --rail-end: clamp(2rem, 5vw, 4.5rem);
+  --overhang: var(--dial-overhang, 2rem);
 
   position: relative;
   width: 100%;
@@ -54,7 +57,7 @@
     the title of the open book was cut off against the top of the
     scroller, which clips whatever leaves its box.
   */
-  padding: var(--rail-pad) clamp(2rem, 5vw, 4.5rem) 0 0;
+  padding: var(--rail-pad) var(--rail-end) 0 0;
   overflow-x: auto;
   overscroll-behavior-x: contain;
   scrollbar-width: none;
@@ -72,9 +75,6 @@
   */
   width: max-content;
   max-width: 100%;
-  /* The shelf itself: one rule the books stand on — the same hairline
-     the menu divides itself with, not a line in ink. */
-  border-bottom: 1px solid var(--chip-line);
 }
 
 .rail::-webkit-scrollbar {
@@ -86,13 +86,22 @@
   open it is a cover with the details beside it, and the books to its
   right are pushed along by the difference.
 */
+.slot[data-spine="photo"] {
+  --thick: calc(var(--book-h) * var(--book-scale, 1) * var(--spine-ratio) * var(--dial-spine-k, 1));
+}
+
 .slot {
   flex: none;
   position: relative;
   display: flex;
   align-items: flex-end;
-  /* Its own thickness, off its page count. */
-  width: calc(var(--spine-w) * var(--book-w, 1));
+  /*
+    Its own thickness. Off the photograph when there is one — the spine's
+    width against its height, at the height this book stands — and off
+    the page count when the spine is drawn.
+  */
+  --thick: calc(var(--spine-w) * var(--book-w, 1) * var(--dial-spine-k, 1));
+  width: var(--thick);
   transition: width 620ms var(--ease-out);
 }
 
@@ -128,7 +137,7 @@
   position: relative;
   flex: none;
   display: block;
-  width: calc(var(--spine-w) * var(--book-w, 1));
+  width: var(--thick);
   /* No two the same: the height is the book's own. */
   height: calc(var(--book-h) * var(--book-scale, 1));
   transform: translateY(var(--lift)) rotate(var(--lean));
@@ -138,7 +147,9 @@
   background: var(--book-ground);
   color: var(--book-ink);
   cursor: pointer;
-  overflow: hidden;
+  /* Not clipped: the page block and the side of the boards stand just
+     outside the box. The two faces clip themselves instead. */
+  overflow: visible;
   /* A book pulled off a shelf catches the light along its leading edge. */
   box-shadow:
     inset -1px 0 0 rgba(0, 0, 0, 0.18),
@@ -190,12 +201,12 @@
   Closed only — a book being opened straightens first.
 */
 .slot[data-open="false"][data-lean="right"] .book {
-  --lean: 5.5deg;
+  --lean: var(--dial-lean, 5.5deg);
   transform-origin: bottom right;
 }
 
 .slot[data-open="false"][data-lean="left"] .book {
-  --lean: -5.5deg;
+  --lean: calc(var(--dial-lean, 5.5deg) * -1);
   transform-origin: bottom left;
 }
 
@@ -215,6 +226,8 @@
 .face {
   position: absolute;
   inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
   transition: opacity 420ms var(--ease-out);
 }
 
@@ -222,9 +235,19 @@
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  width: calc(var(--spine-w) * var(--book-w, 1));
+  width: var(--thick);
   padding-bottom: 0.75rem;
   opacity: 1;
+}
+
+/* The photographed spine fills the strip, top to tail. */
+.spineArt {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 .spineType {
@@ -431,29 +454,6 @@
   text-wrap: pretty;
 }
 
-.specs {
-  margin-top: clamp(0.875rem, 2vh, 1.375rem);
-  border-top: 1px solid var(--chip-line);
-}
-
-.spec {
-  display: flex;
-  justify-content: space-between;
-  gap: 1rem;
-  padding: 0.3125rem 0;
-  border-bottom: 1px solid var(--chip-line);
-}
-
-.specKey {
-  color: var(--muted-3);
-}
-
-.specValue {
-  font-size: 0.8125rem;
-  color: var(--ink);
-  text-align: right;
-}
-
 /* -------------------------------------------------- details, under the shelf */
 /*
   The wide layout has its details beside the cover, so this is off there.
@@ -470,80 +470,57 @@
 
 /* ------------------------------------------------------- narrow screens */
 /*
-  No room for a row of spines on a phone, and a shelf squeezed into one
-  is a shelf nobody can read. So the books come off it and lie in a pile:
-  the top cover whole, and a strip of every one under it.
+  No room for a row of spines on a phone. So the books come off the shelf
+  and lie flat in a stack, spines out, the way they would on a desk: each
+  one as long as the book is tall and as thick as its spine photo says.
+  Tap one and it slides out of the stack, and its details come up under.
 
-  The markup does not change — same six boxes, same state. Only the
-  geometry is written twice, which is the one part of a shelf and a pile
-  that genuinely differs.
+  The markup does not change — same boxes, same state. Only the
+  geometry is written twice.
 */
 @media (max-width: 820px) {
   .shelfWrap {
-    --pile-w: min(68vw, 16.5rem);
-    /* The covers run from 1.52 to 1.65 — close enough that one box for
-       all of them crops nothing anyone would notice, and far better
-       than a pile whose steps are a different height on every book. */
-    --pile-h: calc(var(--pile-w) * 1.58);
-    --pile-step: clamp(1.75rem, 6.4vw, 2.375rem);
-    --pile-narrow: clamp(0.4375rem, 1.8vw, 0.6875rem);
+    /* The longest book in the stack. */
+    --stack-len: var(--dial-stack, min(78vw, 19rem));
   }
 
-  /* The shelf's rule and its sideways scroll both go: a pile stands on
-     nothing and travels nowhere. */
   .rail {
-    position: relative;
-    display: block;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
     width: 100%;
     max-width: none;
-    /* Its own air: off the shelf there is no --rail-pad holding the
-       top of the pile away from the line above it. */
     margin-top: clamp(1.5rem, 4.5vh, 2.75rem);
-    height: calc(var(--pile-h) + var(--pile-step) * var(--pile-deep, 5));
-    padding: 0;
+    padding: 0 0 0.25rem;
     overflow: visible;
-    border-bottom: 0;
   }
 
   /*
-    Every book is the same box in the same place; what separates them is
-    one step up, a little off each side, and the order they are stacked
-    in. All three come off --d, so the pile cannot get out of step with
-    itself however the books are reordered.
+    Length off the book's height on the shelf, so the tall ones are the
+    long ones here too; thickness off the spine photo at that length.
+    A nudge either side off the slug, so the stack is squared up by hand
+    rather than by a ruler.
   */
   .slot,
   .slot[data-open="true"],
   .slot[data-face="true"] {
-    position: absolute;
-    left: 50%;
-    bottom: 0;
-    width: calc(var(--pile-w) - var(--d) * var(--pile-narrow));
+    --stack-w: calc(var(--stack-len) * (0.82 + (var(--book-scale, 1) - 0.76) * 0.75));
+    --stack-h: calc(var(--stack-w) * var(--spine-ratio, 0.09) * var(--dial-spine-k, 1));
+    position: relative;
+    width: var(--stack-w);
+    height: var(--stack-h);
     margin: 0;
-    z-index: calc(40 - var(--d));
-    transform: translate(
-        calc(-50% + var(--dx, 0px)),
-        calc(var(--d) * var(--pile-step) * -1)
-      )
-      rotate(var(--dr, 0deg));
-    transition:
-      transform 540ms var(--ease-out),
-      width 540ms var(--ease-out);
+    z-index: auto;
+    transform: translateX(calc(var(--jit, 0) * 0.5rem));
+    transition: transform 460ms var(--ease-out);
   }
 
-  /* Under a finger it goes where the finger is, with nothing in between.
-     Let go, the easing is back and it either settles or carries on to
-     the bottom of the pile. */
-  .slot[data-dragging] {
-    transition: none;
+  /* Picked: pulled out towards you, to the right, by a thumb's width. */
+  .slot[data-open="true"] {
+    transform: translateX(calc(var(--jit, 0) * 0.5rem + 2rem));
   }
 
-  /*
-    Nothing leans and nothing lifts. Both belong to the shelf — a book
-    tips into the gap its neighbour left and rises when a finger hooks
-    it — and neither means anything lying flat in a pile. The leaning
-    rules out-specify a bare .book, so they are named here rather than
-    answered with a looser one.
-  */
   .book,
   .slot[data-open="true"] .book,
   .slot[data-face="true"] .book,
@@ -555,101 +532,153 @@
     --lift: 0rem;
     transform: none;
     width: 100%;
-    height: var(--pile-h);
-    border-radius: 0.1875rem 0.375rem 0.375rem 0.1875rem;
-    /* Across only. The pile is two thirds of the screen; claiming the
-       vertical axis here would mean the page could not be scrolled from
-       the one element that covers most of it. */
-    touch-action: pan-y;
-    /* Upwards onto the book behind, and down onto the page. */
+    height: 100%;
+    border-radius: 0.125rem;
     box-shadow:
-      0 -0.375rem 0.875rem -0.375rem rgba(20, 18, 40, 0.32),
-      0 0.625rem 1.75rem -0.875rem rgba(20, 18, 40, 0.45);
+      0 1px 0 rgba(20, 18, 40, 0.1),
+      0 0.25rem 0.5rem -0.25rem rgba(20, 18, 40, calc(0.35 * var(--dial-shadow, 1)));
   }
 
-  /* A pile has no spines to show and no cover to fade up to. */
-  .spine {
-    display: none;
+  .slot[data-open="true"] .book {
+    box-shadow:
+      0 1px 0 rgba(20, 18, 40, 0.1),
+      0.5rem 0.5rem 1rem -0.375rem rgba(20, 18, 40, calc(0.4 * var(--dial-shadow, 1)));
+  }
+
+  /* Spine out, always: lying in a stack there is no cover to show. */
+  .spine,
+  .slot[data-open="true"] .spine,
+  .slot[data-face="true"] .spine {
+    width: 100%;
+    padding: 0;
+    align-items: center;
+    opacity: 1;
   }
 
   .face,
-  .slot[data-open="true"] .face,
-  .slot[data-face="true"] .face {
-    opacity: 1;
-    transition: none;
-  }
-
-  /*
-    The title, across the strip. Half of these covers are photographs,
-    and the top two centimetres of a photograph says nothing about what
-    the book is — so the pile would be a stack of coloured edges with no
-    way to tell one from another. The plate fades out into the artwork
-    rather than ending on a line, so it reads as printed on the cover
-    instead of laid over it.
-  */
-  .tab {
-    position: absolute;
-    inset: 0 0 auto 0;
-    display: flex;
-    align-items: center;
-    height: var(--pile-step);
-    padding-inline: clamp(0.75rem, 3.5vw, 1.125rem);
-    /* Solid, not a fade into the artwork under it. Faded, the cover's
-       own type came up through the bottom of the plate and every strip
-       read as the same title set twice, a few millimetres apart. The
-       strip is exactly what the book in front leaves showing, so solid
-       means a buried book is a plate of its own colour with its name on
-       it — and the artwork is what you get for bringing it up. */
-    background: var(--book-ground);
-    color: var(--book-ink);
-    /* The page block under the boards. */
-    box-shadow: inset 0 -1px 0 color-mix(in srgb, var(--book-ink) 18%, transparent);
-    transition: opacity 300ms var(--ease-out);
-  }
-
-  /* The top book is showing its whole cover; it does not need telling. */
-  .slot[data-front] .tab {
-    opacity: 0;
-  }
-
-  .tabTitle {
-    font-size: 0.8125rem;
-    font-weight: 500;
-    letter-spacing: -0.004em;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  /*
-    A drawn cover has to hold a box twice the size it does on the shelf,
-    where it is one of a row. Hung from the bottom of that box the type
-    left a hand's width of flat colour above it and nothing in it; set
-    in the middle, the same four lines read as a cover that was set
-    rather than one that ran out.
-  */
-  .faceDrawn {
-    justify-content: center;
-    padding: clamp(1.25rem, 6vw, 2rem);
-  }
-
-  .faceYear {
-    margin-bottom: clamp(1.5rem, 8vw, 2.75rem);
-  }
-
-  .faceTitle {
-    margin-top: 0;
-    font-size: clamp(1.375rem, 7vw, 1.875rem);
-  }
-
-  /* The column beside the cover is off; the reading is under the pile. */
-  .detail,
-  .slot[data-open="true"] .detail {
-    width: 0;
-  }
-
-  .detailInner {
+  .tab,
+  .detail {
     display: none;
+  }
+
+  /*
+    The photo is of a book standing up. Laid down with its head to the
+    left, the spine turns a quarter to the left and reads across.
+  */
+  .spineArt {
+    inset: auto;
+    left: 50%;
+    top: 50%;
+    width: var(--stack-h);
+    height: var(--stack-w);
+    transform: translate(-50%, -50%) rotate(-90deg);
+  }
+
+  .spineType {
+    writing-mode: horizontal-tb;
+    transform: none;
+    max-height: none;
+  }
+
+  /* Rounded across its thickness now, top to bottom. */
+  .spine::after {
+    background: linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.2) 0%,
+      rgba(255, 255, 255, 0.06) 30%,
+      rgba(0, 0, 0, 0) 60%,
+      rgba(0, 0, 0, 0.28) 100%
+    );
+  }
+
+  /* The tail end of the pages, seen a little from the right. */
+  .book::after,
+  .slot[data-face="true"] .book::after,
+  .slot[data-open="true"] .book::after {
+    top: 0.0625rem;
+    bottom: 0.0625rem;
+    left: 100%;
+    width: var(--dial-side, 0.3125rem);
+    clip-path: polygon(0 0, 100% 0.125rem, 100% calc(100% - 0.0625rem), 0 100%);
+    background:
+      linear-gradient(90deg, rgba(0, 0, 0, 0.14), rgba(0, 0, 0, 0) 60%),
+      repeating-linear-gradient(180deg, #f4f0e6 0 1px, #ddd6c7 1px 2px);
+  }
+
+  /*
+    Pulled from under. The pulled book drags the ones above it a little
+    its way, and they swing back and settle, each a beat after the one
+    under it. Pulled from deep enough, the top book goes over the edge,
+    drops out of sight, and lands back on the stack.
+  */
+  .slot[data-tumble="wobble"] .book {
+    transform-origin: 50% 100%;
+    animation: wobble var(--tw-dur, 900ms) cubic-bezier(0.3, 0.7, 0.4, 1) var(--t-delay, 0ms) both;
+  }
+
+  .slot[data-tumble="fall"] {
+    z-index: 5;
+  }
+
+  .slot[data-tumble="fall"] .book {
+    transform-origin: 100% 100%;
+    animation: topple var(--tf-dur, 1400ms) cubic-bezier(0.45, 0, 0.3, 1) var(--t-delay, 0ms) both;
+  }
+
+  @keyframes wobble {
+    0% {
+      transform: none;
+    }
+    18% {
+      transform: translateX(calc(var(--amp) * var(--tw-swing, 1) * 0.3rem))
+        rotate(calc(var(--dir) * var(--amp) * var(--tw-swing, 1) * 0.7deg));
+    }
+    42% {
+      transform: translateX(calc(var(--amp) * var(--tw-swing, 1) * -0.18rem))
+        rotate(calc(var(--dir) * var(--amp) * var(--tw-swing, 1) * -0.5deg));
+    }
+    64% {
+      transform: translateX(calc(var(--amp) * var(--tw-swing, 1) * 0.07rem))
+        rotate(calc(var(--dir) * var(--amp) * var(--tw-swing, 1) * 0.22deg));
+    }
+    82% {
+      transform: rotate(calc(var(--dir) * var(--amp) * var(--tw-swing, 1) * -0.08deg));
+    }
+    100% {
+      transform: none;
+    }
+  }
+
+  @keyframes topple {
+    0% {
+      transform: none;
+      opacity: 1;
+    }
+    22% {
+      transform: translate(calc(1.75rem * var(--tf-dist, 1)), -0.125rem) rotate(calc(9deg * var(--tf-dist, 1)));
+      opacity: 1;
+    }
+    44% {
+      transform: translate(calc(6rem * var(--tf-dist, 1)), calc(7rem * var(--tf-dist, 1))) rotate(calc(48deg * var(--tf-dist, 1)));
+      opacity: 0;
+    }
+    52% {
+      transform: translate(0, -5rem) rotate(-6deg);
+      opacity: 0;
+    }
+    60% {
+      opacity: 1;
+    }
+    78% {
+      transform: translate(0, 0.1875rem) rotate(1.5deg);
+    }
+    90% {
+      transform: translate(0, -0.0625rem) rotate(-0.5deg);
+    }
+    100% {
+      transform: none;
+      opacity: 1;
+    }
   }
 
   .sheet {
@@ -871,5 +900,148 @@
      side of the screen. */
   .footerEnd {
     align-self: flex-start;
+  }
+}
+
+/* --------------------------------------------------------------- depth */
+/*
+  A book is a block, not a card. Three things say so without turning
+  the shelf into a 3D scene that the accordion would have to fight:
+
+  - light across the faces: a spine is rounded, so it is darker at both
+    edges and catches a highlight just off its left; a cover has the
+    crease of its hinge a few millimetres in from the spine;
+  - the part of the block you would see from a little to the left — the
+    side of the boards on a spine, the fore-edge of the pages on a cover
+    — standing just outside the box and narrowing as it goes back;
+  - a shadow that sits the book on the shelf rather than floating it.
+*/
+.spine::after,
+.face::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: var(--dial-shade, 1);
+}
+
+.spine::after {
+  background: linear-gradient(
+    90deg,
+    rgba(0, 0, 0, 0.3) 0%,
+    rgba(255, 255, 255, 0.2) 14%,
+    rgba(255, 255, 255, 0.04) 34%,
+    rgba(0, 0, 0, 0) 62%,
+    rgba(0, 0, 0, 0.26) 100%
+  );
+}
+
+.face::after {
+  background:
+    linear-gradient(
+      90deg,
+      rgba(0, 0, 0, 0.34) 0,
+      rgba(255, 255, 255, 0.22) 1.4%,
+      rgba(0, 0, 0, 0.16) 3%,
+      rgba(0, 0, 0, 0) 7%,
+      rgba(0, 0, 0, 0) 93%,
+      rgba(0, 0, 0, 0.1) 100%
+    ),
+    linear-gradient(165deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0) 45%);
+}
+
+/* The block behind the face, seen edge-on. */
+.book::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 100%;
+  width: var(--side, var(--dial-side, 0.3125rem));
+  pointer-events: none;
+  /* Narrower at the back than the front: the far edge is further away. */
+  clip-path: polygon(0 0, 100% 0.25rem, 100% calc(100% - 0.0625rem), 0 100%);
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--book-ground) 62%, black),
+    color-mix(in srgb, var(--book-ground) 48%, black)
+  );
+  transition: opacity 420ms var(--ease-out), width 620ms var(--ease-out);
+}
+
+/* Cover-out, what shows is the fore-edge: the pages, line on line. */
+.slot[data-face="true"] .book::after,
+.slot[data-open="true"] .book::after {
+  --side: var(--dial-pages, 0.5rem);
+  top: 0.1875rem;
+  bottom: 0.0625rem;
+  background:
+    linear-gradient(180deg, rgba(0, 0, 0, 0) 60%, rgba(0, 0, 0, 0.14)),
+    linear-gradient(90deg, rgba(0, 0, 0, 0.12), rgba(0, 0, 0, 0) 40%),
+    repeating-linear-gradient(90deg, #f4f0e6 0 1px, #ddd6c7 1px 2px);
+}
+
+/* Sat on the shelf: a tight contact shadow and a soft one behind it. */
+.book {
+  box-shadow:
+    inset -1px 0 0 rgba(0, 0, 0, 0.18),
+    inset 1px 0 0 rgba(255, 255, 255, 0.14),
+    0.25rem 0.125rem 0.375rem -0.125rem rgba(20, 18, 40, calc(0.28 * var(--dial-shadow, 1))),
+    0.75rem 0.5rem 1.25rem -0.5rem rgba(20, 18, 40, calc(0.22 * var(--dial-shadow, 1)));
+}
+
+.slot[data-face="true"] .book,
+.slot[data-open="true"] .book {
+  box-shadow:
+    0.375rem 0.25rem 0.5rem -0.25rem rgba(20, 18, 40, calc(0.3 * var(--dial-shadow, 1))),
+    1.25rem 1.25rem 2.5rem -0.875rem rgba(20, 18, 40, calc(0.38 * var(--dial-shadow, 1)));
+}
+
+/* ------------------------------------------------------------- the plank */
+/*
+  A floating shelf: a white plank the books stand on, running a little
+  past them at each end, with the soft shadow it throws on the wall
+  under it. It is drawn off the shelf unit rather than the scroller, so
+  the scroller's clipping cannot take its ends or its shadow.
+*/
+.unit {
+  position: relative;
+  width: max-content;
+  max-width: 100%;
+  /* Room for the plank under the books, so nothing below sits on it. */
+  margin-bottom: calc(var(--dial-plank-h, 1.125rem) + 1.5rem);
+}
+
+.unit::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: calc(var(--overhang) * -1);
+  right: calc(var(--rail-end) - var(--overhang));
+  height: var(--dial-plank-h, 1.125rem);
+  border-radius: 0.125rem;
+  background: linear-gradient(
+    180deg,
+    var(--dial-plank, #ffffff) 55%,
+    color-mix(in srgb, var(--dial-plank, #ffffff) 92%, black)
+  );
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    inset 0 -1px 0 rgba(20, 18, 40, 0.07),
+    0 0 0 1px rgba(20, 18, 40, 0.04),
+    0 0.5rem 0.75rem -0.25rem rgba(20, 18, 40, calc(0.18 * var(--dial-plank-shadow, 1))),
+    0 2.25rem 3rem -1rem rgba(20, 18, 40, calc(0.34 * var(--dial-plank-shadow, 1)));
+  pointer-events: none;
+}
+
+@media (max-width: 820px) {
+  /* A stack stands on nothing. */
+  .unit {
+    width: 100%;
+    margin-bottom: 0;
+  }
+
+  .unit::after {
+    display: none;
   }
 }
