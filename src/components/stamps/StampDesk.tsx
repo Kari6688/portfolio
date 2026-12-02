@@ -138,6 +138,8 @@ export default function StampDesk() {
         grain: [0.48, 0, 1, 0.01],
         /* Low is crisp and dry, high is soft and wet. */
         softness: [0.08, 0.02, 0.5, 0.01],
+        /* Fine pinholes all over, even in a full print. */
+        speckle: [0.55, 0, 1, 0.01],
         /* The faintest a print is drawn, under its holes. */
         floor: [0.39, 0, 1, 0.01],
       },
@@ -209,6 +211,7 @@ export default function StampDesk() {
       blotch: dials.grain.blotch,
       grain: dials.grain.grain,
       softness: dials.grain.softness,
+      speckle: dials.grain.speckle,
     }),
     [
       dials.press.pressure,
@@ -216,6 +219,7 @@ export default function StampDesk() {
       dials.grain.blotch,
       dials.grain.grain,
       dials.grain.softness,
+      dials.grain.speckle,
     ],
   );
 

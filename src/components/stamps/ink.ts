@@ -15,7 +15,8 @@
  * that leaves blotches, a tenth leaves a ghost.
  */
 
-const N = 256;
+const N = 384;
+const K = 256 / N;
 
 function mulberry32(seed: number) {
   let a = seed >>> 0;
@@ -66,6 +67,9 @@ export type Grain = {
   tilt: number;
   /** Edge of the threshold: low is crisp and dry, high is soft. */
   softness: number;
+  /** Fine pinholes all over, where the paper's fibres refused the ink
+   *  even under a full press, 0–1. */
+  speckle?: number;
 };
 
 export const defaultGrain: Grain = {
@@ -74,6 +78,7 @@ export const defaultGrain: Grain = {
   grain: 0.5,
   tilt: 0.33,
   softness: 0.13,
+  speckle: 0.55,
 };
 
 export function inkMask(ink: number, seed: number, g: Grain = defaultGrain): string {
@@ -87,6 +92,8 @@ export function inkMask(ink: number, seed: number, g: Grain = defaultGrain): str
   const felt = lattice(seed);
   const pore = lattice(seed + 17);
   const grain = lattice(seed + 41);
+  const fibre = lattice(seed + 73);
+  const speckle = g.speckle ?? defaultGrain.speckle ?? 0;
 
   /* The lean: which way, and by how much. */
   const a = rnd() * Math.PI * 2;
@@ -101,13 +108,26 @@ export function inkMask(ink: number, seed: number, g: Grain = defaultGrain): str
       const u = (x / N - 0.5) * 2;
       const v = (y / N - 0.5) * 2;
       const pressure = ink * g.pressure * (1 + tilt * (u * gx + v * gy));
+      /* The felt and tooth are sized for a 256 mask; the pinholes use
+         the full resolution. */
+      const X = x * K;
+      const Y = y * K;
       const n =
-        0.55 * felt(ox + x / g.blotch, oy + y / g.blotch) +
-        0.3 * pore(x / 9, y / 9) +
-        0.3 * g.grain * grain(x / 2.2, y / 2.2);
+        0.55 * felt(ox + X / g.blotch, oy + Y / g.blotch) +
+        0.3 * pore(X / 9, Y / 9) +
+        0.3 * g.grain * grain(X / 2.2, Y / 2.2);
       let alpha = smooth(0, g.softness, pressure * 1.32 - n - 0.06 + 0.15 * (0.5 - g.grain));
       /* Specks where the paper's tooth stood proud of the ink. */
-      if (grain(x * 0.9 + 300, y * 0.9) > 1 - 0.14 * g.grain) alpha *= 0.25;
+      if (grain(X * 0.9 + 300, Y * 0.9) > 1 - 0.14 * g.grain) alpha *= 0.25;
+      /* The fine grain: pixel-sized pinholes, a little denser along the
+         fibres, so even a solid print reads as ink on paper rather than
+         a fill. */
+      if (speckle > 0) {
+        const pin = fibre(x * 1.07 + 11, y * 1.07 + 5);
+        const run = fibre(x / 2.5 + 90, y / 7 + 40);
+        const hole = smooth(0.62 - 0.22 * speckle, 0.92, pin * 0.8 + run * 0.35);
+        alpha *= 1 - speckle * hole;
+      }
       const lum = Math.round(alpha * 255);
       const i = (y * N + x) * 4;
       img.data[i] = lum;
