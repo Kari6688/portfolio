@@ -7,8 +7,10 @@ import RailNav from "@/components/shell/RailNav";
 import {
   ADVENT_MONTH,
   ADVENT_YEAR,
+  dayCount,
   doors,
   doorFor,
+  lastDay,
   openDate,
   opensAt,
 } from "@/data/advent";
@@ -244,7 +246,7 @@ export default function AdventSurface({ open: from }: { open?: number }) {
     if (open === null) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") show(null);
-      if (e.key === "ArrowRight" && open < 25) show(open + 1);
+      if (e.key === "ArrowRight" && open < lastDay) show(open + 1);
       if (e.key === "ArrowLeft" && open > 1) show(open - 1);
     };
     window.addEventListener("keydown", onKey);
@@ -304,7 +306,7 @@ export default function AdventSurface({ open: from }: { open?: number }) {
             <p className={`${styles.state} bit`} aria-live="polite">
               <span className={styles.stateOn}>{openCount} open</span>
               <span aria-hidden="true"> · </span>
-              {25 - openCount} to come
+              {dayCount - openCount} to come
             </p>
 
           </div>
@@ -367,7 +369,7 @@ export default function AdventSurface({ open: from }: { open?: number }) {
                   <div
                     role="button"
                     tabIndex={0}
-                    aria-label={`${door.day} of 25 — ${door.title}`}
+                    aria-label={`${door.day} of ${dayCount} — ${door.title}`}
                     className={styles.tile}
                     data-shut={st.open ? undefined : ""}
                     onPointerDown={onTileDown(door.day)}
@@ -461,8 +463,8 @@ export default function AdventSurface({ open: from }: { open?: number }) {
              to announce, which is all there is to see. */
           aria-label={
             litOpen
-              ? `${lit.day} of 25 — ${lit.title}`
-              : `${lit.day} of 25 — opens ${openDate(lit.day)}`
+              ? `${lit.day} of ${dayCount} — ${lit.title}`
+              : `${lit.day} of ${dayCount} — opens ${openDate(lit.day)}`
           }
         >
           <button
@@ -522,7 +524,7 @@ export default function AdventSurface({ open: from }: { open?: number }) {
             <button
               type="button"
               className={`${styles.lampStep} bit`}
-              disabled={lit.day >= 25}
+              disabled={lit.day >= lastDay}
               onClick={() => show(lit.day + 1)}
             >
               After ›
