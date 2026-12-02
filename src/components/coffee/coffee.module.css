@@ -134,11 +134,13 @@
   font-size: 0.6875rem;
 }
 
+/* Under the map's left edge, where the city names start, and quiet:
+   it is an attribution, not a caption anyone is meant to read. */
 .credit {
   margin-top: 0.5rem;
-  text-align: right;
+  text-align: left;
   font-size: 0.875rem;
-  color: var(--muted-5);
+  color: var(--muted-3);
 }
 
 .credit a {
