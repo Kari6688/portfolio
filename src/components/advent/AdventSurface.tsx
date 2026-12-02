@@ -124,26 +124,26 @@ export default function AdventSurface({ open: from }: { open?: number }) {
     {
       /* Tuned on the wall and read back off the panel. */
       grid: {
-        columns: [6, 2, 8, 1],
+        columns: [4, 2, 8, 1],
       },
       size: {
         /* Width over height. Portrait below 1, landscape above. */
-        shape: [0.8, 0.5, 1.6, 0.02],
+        shape: [0.9, 0.5, 1.6, 0.02],
         corner: [5, 0, 24, 1],
       },
       spacing: {
         /* Between tiles, across and down, in rem. */
-        across: [1.875, 0, 6, 0.125],
-        down: [2.75, 0, 8, 0.125],
+        across: [1.75, 0, 6, 0.125],
+        down: [2.625, 0, 8, 0.125],
         /* Between a tile and its caption, in rem. */
-        caption: [1.25, 0, 2, 0.0625],
+        caption: [0.5, 0, 2, 0.0625],
         /* The air between the control row and the wall, in rem. */
-        top: [2.625, 0, 5, 0.125],
+        top: [3.125, 0, 5, 0.125],
       },
       type: {
-        caption: [0.75, 0.5, 1.5, 0.0625],
+        caption: [0.875, 0.5, 1.5, 0.0625],
         /* The big number on a shut tile, as a share of the tile. */
-        number: [17, 8, 60, 1],
+        number: [15, 8, 60, 1],
       },
       /* How a tile becomes the panel and goes back again. */
       open: {
@@ -171,7 +171,7 @@ export default function AdventSurface({ open: from }: { open?: number }) {
       arrange: {
         _collapsed: true,
         /* Pick a tile up and put it where you want it. */
-        move: false,
+        move: true,
         reset: { type: "action" },
         copy: { type: "action" },
       },
