@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useDialKit } from "dialkit";
 import { library } from "@/data/library";
 import { arrange } from "./shelf-order";
+import PhysicsStack from "./PhysicsStack";
 import styles from "./library.module.css";
 
 /**
@@ -30,47 +31,70 @@ export default function Shelf() {
      after hydration without the page laying out twice. */
   const [piled, setPiled] = useState(false);
   /*
-    The tumble's numbers, live, in their own panel beside the Library one.
-    Shown in development or behind ?dials; shut, these are the defaults.
+    How the shelf opens on a desk and how the stack behaves on a phone,
+    live, in a panel beside the Library one. Shown in development or
+    behind ?dials; shut, these are the defaults.
   */
-  const t = useDialKit(
-    "Tumble",
+  const d = useDialKit(
+    "Stack",
     {
-      wobble: {
-        /* How far the books above swing, as a multiple. */
-        swing: [1, 0, 3, 0.05],
-        /* How long one book takes to settle, in ms. */
-        duration: [900, 300, 2000, 10],
-        /* The beat between one book and the next up, in ms. */
-        stagger: [45, 0, 200, 5],
+      shelf: {
+        /* A book opening into its cover on a desk. */
+        open: { type: "easing", duration: 0.62, ease: [0.16, 1, 0.3, 1] },
       },
-      topple: {
-        /* Pulled from this many books down or deeper, the top one falls. */
-        depth: [3, 1, 9, 1],
-        /* How far it goes over, as a multiple. */
-        distance: [1, 0.3, 2.5, 0.05],
-        /* The whole fall and landing, in ms. */
-        duration: [1400, 600, 3000, 10],
+      pull: {
+        /* A tap on a phone draws the book out of the stack along this. */
+        ease: { type: "easing", duration: 0.6, ease: [0.65, 0, 0.35, 1] },
+        /* How far, in px. */
+        distance: [130, 20, 300, 5],
       },
-      try: {
-        /* Pull the bottom book, to watch it without a phone in hand. */
-        pull: { type: "action" },
+      physics: {
+        gravity: [1, 0.2, 3, 0.05],
+        /* How much the books grip each other. */
+        friction: [0.6, 0, 1, 0.01],
+        bounce: [0.05, 0, 0.8, 0.01],
+      },
+      stack: {
+        /* Put every book back on the pile. */
+        restack: { type: "action" },
       },
     },
     {
-      id: "library-tumble",
+      id: "library-stack",
       persist: true,
       onAction: (path: string) => {
-        if (path.endsWith("pull")) pullRef.current?.();
+        if (path.endsWith("restack")) setRestack((n) => n + 1);
       },
     },
   );
-  const pullRef = useRef<(() => void) | null>(null);
+  const [restack, setRestack] = useState(0);
+  const timing = (c: unknown, fallback: number, curve: number[]) => {
+    const e = c as { type?: string; duration?: number; ease?: number[] };
+    return e?.type === "easing" && e.ease
+      ? { ms: (e.duration ?? fallback) * 1000, ease: e.ease }
+      : { ms: fallback * 1000, ease: curve };
+  };
+  const openT = timing(d.shelf.open, 0.62, [0.16, 1, 0.3, 1]);
+  const pullT = timing(d.pull.ease, 0.6, [0.65, 0, 0.35, 1]);
+  const tune = useMemo(
+    () => ({
+      gravity: d.physics.gravity,
+      friction: d.physics.friction,
+      bounce: d.physics.bounce,
+      pullDistance: d.pull.distance,
+      pullDuration: pullT.ms,
+      pullEase: pullT.ease as [number, number, number, number],
+    }),
+    [
+      d.physics.gravity,
+      d.physics.friction,
+      d.physics.bounce,
+      d.pull.distance,
+      pullT.ms,
+      pullT.ease,
+    ],
+  );
 
-  /* In the stack: the position of the book just pulled from under the
-     others, while the ones above it are still settling. */
-  const [tumble, setTumble] = useState<number | null>(null);
-  const tumbleTimer = useRef<number | undefined>(undefined);
   const railRef = useRef<HTMLDivElement>(null);
   const bookRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
@@ -122,61 +146,17 @@ export default function Shelf() {
     [shelf],
   );
 
-  /* On the shelf a book has to be opened, and opening it again shuts it.
-     In the stack, picking one pulls it out and puts its details under the
-     stack; picking another swaps it for that one. */
-  const pick = useCallback(
-    (i: number) => {
-      if (!piled) {
-        setOpen((was) => (was === i ? null : i));
-        return;
-      }
-      const shown = open ?? front;
-      setOpen(i);
-      /* Pulling a book from under others disturbs them. The ones above
-         it wobble, and from three down the top of the stack goes over
-         and has to be put back. */
-      const at = shelf.findIndex((st) => st.index === i);
-      if (i === shown || at <= 0) return;
-      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-      window.clearTimeout(tumbleTimer.current);
-      setTumble(null);
-      const falls = at >= t.topple.depth;
-      requestAnimationFrame(() => {
-        setTumble(at);
-        tumbleTimer.current = window.setTimeout(
-          () => setTumble(null),
-          Math.max(
-            t.wobble.duration + t.wobble.stagger * at,
-            falls ? t.topple.duration : 0,
-          ) + 200,
-        );
-      });
-      navigator.vibrate?.(falls ? [10, 60, 18] : 8);
-    },
-    [piled, open, front, shelf, t],
-  );
-
-  useEffect(() => () => window.clearTimeout(tumbleTimer.current), []);
-
-  /* The panel's pull: the bottom book, as if tapped. */
-  useEffect(() => {
-    pullRef.current = () => {
-      /* The one above it, if the bottom one is already out. */
-      const n = shelf.length;
-      const bottom = shelf[n - 1].index;
-      pick(bottom === (open ?? front) ? shelf[n - 2].index : bottom);
-    };
-  }, [pick, shelf, open, front]);
+  /* On the shelf a book has to be opened, and opening it again shuts it. */
+  const pick = useCallback((i: number) => {
+    setOpen((was) => (was === i ? null : i));
+  }, []);
 
   return (
     <div
       className={styles.shelfWrap}
       style={{
-        ["--tw-swing" as string]: String(t.wobble.swing),
-        ["--tw-dur" as string]: `${t.wobble.duration}ms`,
-        ["--tf-dist" as string]: String(t.topple.distance),
-        ["--tf-dur" as string]: `${t.topple.duration}ms`,
+        ["--open-dur" as string]: `${openT.ms}ms`,
+        ["--open-ease" as string]: `cubic-bezier(${openT.ease.join(", ")})`,
       }}
     >
       {/* The rail scrolls; the unit around it carries the plank. */}
@@ -190,17 +170,10 @@ export default function Shelf() {
         >
           {shelf.map((stand, pos) => {
             const { book, index: i } = stand;
-            /* In the stack one book is always out: the one whose details
-               are showing under it. */
-            const isOpen = piled ? (open ?? front) === i : open === i;
+            const isOpen = open === i;
             /* Cover-out at rest, and still cover-out when opened — the book
              being read does not have a spine state to go back to. */
             const isFace = stand.face;
-            /* Squared up by hand: a nudge either side, off its place. */
-            const jit = ((pos * 7) % 5) - 2;
-            /* How far above the pulled book this one lies, if it does. */
-            const above = tumble !== null && pos < tumble ? tumble - pos : 0;
-            const falls = above > 0 && tumble! >= t.topple.depth && pos === 0;
             return (
               <div
                 role="listitem"
@@ -210,7 +183,6 @@ export default function Shelf() {
                 data-face={isFace ? "true" : undefined}
                 data-lean={stand.lean ?? undefined}
                 data-spine={book.spine ? "photo" : undefined}
-                data-tumble={above ? (falls ? "fall" : "wobble") : undefined}
                 style={{
                   /* Prefixed, and deliberately. Calling these --ground and
                    --ink shadowed the page's own --ink token for everything
@@ -229,17 +201,6 @@ export default function Shelf() {
                         ),
                       }
                     : null),
-                  /* Its nudge in the stack, which the shelf ignores. */
-                  ["--jit" as string]: String(jit),
-                  /* The further from the pull, the bigger the swing and
-                     the later it starts: it travels up the stack. */
-                  ...(above
-                    ? {
-                        ["--amp" as string]: String(Math.min(above, 5)),
-                        ["--dir" as string]: String(pos % 2 ? 1 : -1),
-                        ["--t-delay" as string]: `${above * t.wobble.stagger}ms`,
-                      }
-                    : null),
                 }}
               >
                 <button
@@ -248,8 +209,7 @@ export default function Shelf() {
                     bookRefs.current[i] = el;
                   }}
                   className={styles.book}
-                  aria-expanded={piled ? undefined : isOpen}
-                  aria-pressed={piled ? isOpen : undefined}
+                  aria-expanded={isOpen}
                   onClick={() => pick(i)}
                   onKeyDown={(e) => {
                     if (e.key === "ArrowRight") {
@@ -328,7 +288,7 @@ export default function Shelf() {
                   </span>
 
                   <span className="visually-hidden">
-                    {piled ? "Show" : isOpen ? "Close" : "Open"}{" "}
+                    {isOpen ? "Close" : "Open"}{" "}
                     {book.title} by {book.author}
                   </span>
                 </button>
@@ -348,6 +308,18 @@ export default function Shelf() {
         </div>
       </div>
 
+      {/* On a phone, the books are a stack of bodies instead. Mounted only
+          there, so a desk never runs the physics. */}
+      {piled ? (
+        <PhysicsStack
+          shelf={shelf}
+          selected={open ?? front}
+          onSelect={setOpen}
+          tune={tune}
+          restack={restack}
+        />
+      ) : null}
+
       {/*
         The same details again, under the stack, for a screen with no room
         for a column beside the cover. Only one of the two is ever shown —
@@ -364,7 +336,14 @@ export default function Shelf() {
           <p className={styles.detailNote}>{library[open ?? front].note}</p>
         </div>
         <p className={`${styles.sheetHint} bit`}>
-          Tap a spine to pull it out
+          Drag a book, or tap one to pull it out ·{" "}
+          <button
+            type="button"
+            className={styles.restack}
+            onClick={() => setRestack((n) => n + 1)}
+          >
+            stack them up again
+          </button>
         </p>
       </div>
     </div>

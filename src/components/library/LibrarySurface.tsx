@@ -38,8 +38,6 @@ export default function LibrarySurface() {
         depth: [0.3125, 0, 1, 0.03125],
         /* The page edges beside a cover-out book, in rem. */
         pages: [0.5, 0, 1.25, 0.03125],
-        /* On a phone: the longest book in the stack, in rem. */
-        stack: [19, 12, 26, 0.25],
         /* Strength of the shadow each book casts. */
         shadow: [1, 0, 2.5, 0.05],
       },
@@ -78,7 +76,6 @@ export default function LibrarySurface() {
     ["--dial-side", moved(dials.books.depth, 0.3125, "rem")],
     ["--dial-pages", moved(dials.books.pages, 0.5, "rem")],
     ["--dial-shadow", moved(dials.books.shadow, 1)],
-    ["--dial-stack", moved(dials.books.stack, 19, "rem")],
     ["--dial-plank-h", moved(dials.shelf.thickness, 1.125, "rem")],
     ["--dial-overhang", moved(dials.shelf.overhang, 2, "rem")],
     ["--dial-plank-shadow", moved(dials.shelf.shadow, 1)],

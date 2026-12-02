@@ -102,7 +102,7 @@
   */
   --thick: calc(var(--spine-w) * var(--book-w, 1) * var(--dial-spine-k, 1));
   width: var(--thick);
-  transition: width 620ms var(--ease-out);
+  transition: width var(--open-dur, 620ms) var(--open-ease, var(--ease-out));
 }
 
 /* The one being read stands cover-out, and is the gap the others lean into. */
@@ -156,9 +156,9 @@
     inset 1px 0 0 rgba(255, 255, 255, 0.14),
     0 0.125rem 0.5rem -0.25rem rgba(20, 18, 40, 0.3);
   transition:
-    width 620ms var(--ease-out),
-    transform 620ms var(--ease-out),
-    box-shadow 620ms var(--ease-out);
+    width var(--open-dur, 620ms) var(--open-ease, var(--ease-out)),
+    transform var(--open-dur, 620ms) var(--open-ease, var(--ease-out)),
+    box-shadow var(--open-dur, 620ms) var(--open-ease, var(--ease-out));
 }
 
 /* Not yet open, but under the pointer: the book rises off the shelf the
@@ -380,9 +380,10 @@
     has room for scrolls instead, which at least keeps the whole of it
     reachable.
   */
-  height: calc(var(--book-h) + var(--rail-pad));
+  /* As tall as the open book, so the text centres on the cover beside it. */
+  height: var(--book-h);
   overflow: hidden;
-  transition: width 620ms var(--ease-out);
+  transition: width var(--open-dur, 620ms) var(--open-ease, var(--ease-out));
 }
 
 .slot[data-open="true"] .detail {
@@ -392,22 +393,17 @@
 .detailInner {
   width: var(--detail-w);
   /*
-    Fills its box and hangs from the bottom of it, so the last rule of
-    the specs lands on the shelf with the book and the title floats up
-    to wherever the text needs it to be.
-
-    The auto margin on the first child rather than justify-content:
-    flex-end — when the content is taller than the box and has to
-    scroll, an end-aligned flex container puts its overflow out of
-    reach above the scroll origin. A margin does not.
+    Fills its box and centres in it, on the cover beside it. Auto
+    margins on the first and last child rather than justify-content:
+    center — when the content is taller than the box and has to scroll,
+    a centred flex container puts its overflow out of reach above the
+    scroll origin. Margins do not.
   */
   display: flex;
   flex-direction: column;
   height: 100%;
   overflow-y: auto;
   scrollbar-width: none;
-  /* No bottom padding: the last rule of the specs is meant to land on
-     the shelf with the book, not a centimetre above it. */
   padding: 0 0 0 clamp(1rem, 2vw, 2rem);
   opacity: 0;
   transform: translateX(-0.75rem);
@@ -447,6 +443,9 @@
 }
 
 .detailNote {
+  /* With the title's auto margin above, this centres the three lines on
+     the cover rather than hanging them from the shelf. */
+  margin-bottom: auto;
   margin-top: 0.75rem;
   font-size: 0.875rem;
   line-height: 1.55;
@@ -470,220 +469,49 @@
 
 /* ------------------------------------------------------- narrow screens */
 /*
-  No room for a row of spines on a phone. So the books come off the shelf
-  and lie flat in a stack, spines out, the way they would on a desk: each
-  one as long as the book is tall and as thick as its spine photo says.
-  Tap one and it slides out of the stack, and its details come up under.
-
-  The markup does not change — same boxes, same state. Only the
-  geometry is written twice.
+  No room for a row of spines on a phone. The shelf goes, and the books
+  lie in a stack on a table instead — each one a body in a small physics
+  world (PhysicsStack), drawn here and moved by a transform every frame.
 */
 @media (max-width: 820px) {
-  .shelfWrap {
-    /* The longest book in the stack. */
-    --stack-len: var(--dial-stack, min(78vw, 19rem));
-  }
-
-  .rail {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 0;
-    width: 100%;
-    max-width: none;
-    margin-top: clamp(1.5rem, 4.5vh, 2.75rem);
-    padding: 0 0 0.25rem;
-    overflow: visible;
-  }
-
-  /*
-    Length off the book's height on the shelf, so the tall ones are the
-    long ones here too; thickness off the spine photo at that length.
-    A nudge either side off the slug, so the stack is squared up by hand
-    rather than by a ruler.
-  */
-  .slot,
-  .slot[data-open="true"],
-  .slot[data-face="true"] {
-    --stack-w: calc(var(--stack-len) * (0.82 + (var(--book-scale, 1) - 0.76) * 0.75));
-    --stack-h: calc(var(--stack-w) * var(--spine-ratio, 0.09) * var(--dial-spine-k, 1));
-    position: relative;
-    width: var(--stack-w);
-    height: var(--stack-h);
-    margin: 0;
-    z-index: auto;
-    transform: translateX(calc(var(--jit, 0) * 0.5rem));
-    transition: transform 460ms var(--ease-out);
-  }
-
-  /* Picked: pulled out towards you, to the right, by a thumb's width. */
-  .slot[data-open="true"] {
-    transform: translateX(calc(var(--jit, 0) * 0.5rem + 2rem));
-  }
-
-  .book,
-  .slot[data-open="true"] .book,
-  .slot[data-face="true"] .book,
-  .slot[data-open="false"][data-lean="right"] .book,
-  .slot[data-open="false"][data-lean="left"] .book,
-  .slot[data-open="false"] .book:hover,
-  .slot[data-open="false"] .book:focus-visible {
-    --lean: 0deg;
-    --lift: 0rem;
-    transform: none;
-    width: 100%;
-    height: 100%;
-    border-radius: 0.125rem;
-    box-shadow:
-      0 1px 0 rgba(20, 18, 40, 0.1),
-      0 0.25rem 0.5rem -0.25rem rgba(20, 18, 40, calc(0.35 * var(--dial-shadow, 1)));
-  }
-
-  .slot[data-open="true"] .book {
-    box-shadow:
-      0 1px 0 rgba(20, 18, 40, 0.1),
-      0.5rem 0.5rem 1rem -0.375rem rgba(20, 18, 40, calc(0.4 * var(--dial-shadow, 1)));
-  }
-
-  /* Spine out, always: lying in a stack there is no cover to show. */
-  .spine,
-  .slot[data-open="true"] .spine,
-  .slot[data-face="true"] .spine {
-    width: 100%;
-    padding: 0;
-    align-items: center;
-    opacity: 1;
-  }
-
-  .face,
-  .tab,
-  .detail {
+  .unit {
     display: none;
   }
 
-  /*
-    The photo is of a book standing up. Laid down with its head to the
-    left, the spine turns a quarter to the left and reads across.
-  */
-  .spineArt {
-    inset: auto;
-    left: 50%;
-    top: 50%;
-    width: var(--stack-h);
-    height: var(--stack-w);
-    transform: translate(-50%, -50%) rotate(-90deg);
+  .phys {
+    position: relative;
+    width: 100%;
+    height: 24rem;
+    margin-top: clamp(1rem, 3vh, 2rem);
+    /* The table: a white plank under the stack, like the shelf's. */
+    border-bottom: 0;
   }
 
-  .spineType {
-    writing-mode: horizontal-tb;
-    transform: none;
-    max-height: none;
-  }
-
-  /* Rounded across its thickness now, top to bottom. */
-  .spine::after {
+  .phys::after {
+    content: "";
+    position: absolute;
+    top: 100%;
+    left: -0.5rem;
+    right: -0.5rem;
+    height: var(--dial-plank-h, 1.125rem);
+    border-radius: 0.125rem;
     background: linear-gradient(
       180deg,
-      rgba(255, 255, 255, 0.2) 0%,
-      rgba(255, 255, 255, 0.06) 30%,
-      rgba(0, 0, 0, 0) 60%,
-      rgba(0, 0, 0, 0.28) 100%
+      var(--dial-plank, #ffffff) 55%,
+      color-mix(in srgb, var(--dial-plank, #ffffff) 92%, black)
     );
-  }
-
-  /* The tail end of the pages, seen a little from the right. */
-  .book::after,
-  .slot[data-face="true"] .book::after,
-  .slot[data-open="true"] .book::after {
-    top: 0.0625rem;
-    bottom: 0.0625rem;
-    left: 100%;
-    width: var(--dial-side, 0.3125rem);
-    clip-path: polygon(0 0, 100% 0.125rem, 100% calc(100% - 0.0625rem), 0 100%);
-    background:
-      linear-gradient(90deg, rgba(0, 0, 0, 0.14), rgba(0, 0, 0, 0) 60%),
-      repeating-linear-gradient(180deg, #f4f0e6 0 1px, #ddd6c7 1px 2px);
-  }
-
-  /*
-    Pulled from under. The pulled book drags the ones above it a little
-    its way, and they swing back and settle, each a beat after the one
-    under it. Pulled from deep enough, the top book goes over the edge,
-    drops out of sight, and lands back on the stack.
-  */
-  .slot[data-tumble="wobble"] .book {
-    transform-origin: 50% 100%;
-    animation: wobble var(--tw-dur, 900ms) cubic-bezier(0.3, 0.7, 0.4, 1) var(--t-delay, 0ms) both;
-  }
-
-  .slot[data-tumble="fall"] {
-    z-index: 5;
-  }
-
-  .slot[data-tumble="fall"] .book {
-    transform-origin: 100% 100%;
-    animation: topple var(--tf-dur, 1400ms) cubic-bezier(0.45, 0, 0.3, 1) var(--t-delay, 0ms) both;
-  }
-
-  @keyframes wobble {
-    0% {
-      transform: none;
-    }
-    18% {
-      transform: translateX(calc(var(--amp) * var(--tw-swing, 1) * 0.3rem))
-        rotate(calc(var(--dir) * var(--amp) * var(--tw-swing, 1) * 0.7deg));
-    }
-    42% {
-      transform: translateX(calc(var(--amp) * var(--tw-swing, 1) * -0.18rem))
-        rotate(calc(var(--dir) * var(--amp) * var(--tw-swing, 1) * -0.5deg));
-    }
-    64% {
-      transform: translateX(calc(var(--amp) * var(--tw-swing, 1) * 0.07rem))
-        rotate(calc(var(--dir) * var(--amp) * var(--tw-swing, 1) * 0.22deg));
-    }
-    82% {
-      transform: rotate(calc(var(--dir) * var(--amp) * var(--tw-swing, 1) * -0.08deg));
-    }
-    100% {
-      transform: none;
-    }
-  }
-
-  @keyframes topple {
-    0% {
-      transform: none;
-      opacity: 1;
-    }
-    22% {
-      transform: translate(calc(1.75rem * var(--tf-dist, 1)), -0.125rem) rotate(calc(9deg * var(--tf-dist, 1)));
-      opacity: 1;
-    }
-    44% {
-      transform: translate(calc(6rem * var(--tf-dist, 1)), calc(7rem * var(--tf-dist, 1))) rotate(calc(48deg * var(--tf-dist, 1)));
-      opacity: 0;
-    }
-    52% {
-      transform: translate(0, -5rem) rotate(-6deg);
-      opacity: 0;
-    }
-    60% {
-      opacity: 1;
-    }
-    78% {
-      transform: translate(0, 0.1875rem) rotate(1.5deg);
-    }
-    90% {
-      transform: translate(0, -0.0625rem) rotate(-0.5deg);
-    }
-    100% {
-      transform: none;
-      opacity: 1;
-    }
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.9),
+      inset 0 -1px 0 rgba(20, 18, 40, 0.07),
+      0 0 0 1px rgba(20, 18, 40, 0.04),
+      0 0.5rem 0.75rem -0.25rem rgba(20, 18, 40, calc(0.18 * var(--dial-plank-shadow, 1))),
+      0 2.25rem 3rem -1rem rgba(20, 18, 40, calc(0.34 * var(--dial-plank-shadow, 1)));
+    pointer-events: none;
   }
 
   .sheet {
     display: block;
-    padding-top: clamp(1.5rem, 4vh, 2.25rem);
+    padding-top: clamp(2.25rem, 5vh, 3rem);
   }
 
   .sheetInner {
@@ -700,6 +528,113 @@
   .sheetHint {
     margin-top: 1rem;
     color: var(--muted-3);
+  }
+}
+
+/* One book in the stack: a spine, lying down, that a finger can hold. */
+.physBook {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 50% 50%;
+  will-change: transform;
+  border-radius: 0.125rem;
+  background: var(--book-ground);
+  cursor: grab;
+  /* Held, it is the book's, not the page's: no scroll, no zoom. */
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  box-shadow:
+    0 1px 0 rgba(20, 18, 40, 0.1),
+    0 0.25rem 0.5rem -0.25rem rgba(20, 18, 40, calc(0.35 * var(--dial-shadow, 1)));
+}
+
+.physBook:active {
+  cursor: grabbing;
+}
+
+.physBook:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+
+/* The one whose details are showing, a little brighter than the rest. */
+.physBook[data-selected] {
+  box-shadow:
+    0 1px 0 rgba(20, 18, 40, 0.1),
+    0 0.5rem 1rem -0.375rem rgba(20, 18, 40, calc(0.45 * var(--dial-shadow, 1)));
+}
+
+.physSpine {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+}
+
+/* Rounded across its thickness: light on top, shade underneath. */
+.physSpine::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: var(--dial-shade, 1);
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.2) 0%,
+    rgba(255, 255, 255, 0.06) 30%,
+    rgba(0, 0, 0, 0) 60%,
+    rgba(0, 0, 0, 0.28) 100%
+  );
+}
+
+/*
+  The photo is of a book standing up. Laid down with its head to the
+  left, the spine turns a quarter to the left and reads across. Sized in
+  the box's own terms, so it fills it whatever length the book is.
+*/
+.physArt {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--h, 100%);
+  height: var(--w, 100%);
+  object-fit: cover;
+  transform: translate(-50%, -50%) rotate(-90deg);
+  pointer-events: none;
+}
+
+.physTitle {
+  display: flex;
+  align-items: center;
+  height: 100%;
+  padding-inline: 0.5rem;
+  font-size: 0.6875rem;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.restack {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+
+/* Off a phone there is no stack to put back. */
+@media (min-width: 821px) {
+  .phys,
+  .restack {
+    display: none;
   }
 }
 
@@ -1034,14 +969,3 @@
   pointer-events: none;
 }
 
-@media (max-width: 820px) {
-  /* A stack stands on nothing. */
-  .unit {
-    width: 100%;
-    margin-bottom: 0;
-  }
-
-  .unit::after {
-    display: none;
-  }
-}
