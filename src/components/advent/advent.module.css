@@ -549,17 +549,17 @@
   border: 0;
   cursor: zoom-out;
   /*
-    Two layers, because one was not enough on a light page. The blur
-    alone leaves a white wall white, and a white card standing on it
-    has no edge; the wash over it is what pushes the page back far
-    enough for the panel to have somewhere to stand.
+    Paper with a little ink in it, because the blur alone leaves a
+    white wall white, and a white card standing on it has no edge; the
+    wash is what pushes the page back far enough for the panel to have
+    somewhere to stand. One colour rather than two stacked layers, so
+    the way in and out can take it to clear in one step.
   */
-  background:
-    linear-gradient(
-      color-mix(in srgb, var(--ink) var(--lamp-wash, 9%), transparent),
-      color-mix(in srgb, var(--ink) var(--lamp-wash, 9%), transparent)
-    ),
-    color-mix(in srgb, var(--paper) 72%, transparent);
+  background-color: color-mix(
+    in srgb,
+    color-mix(in srgb, var(--ink) var(--lamp-wash, 9%), var(--paper)) 75%,
+    transparent
+  );
   -webkit-backdrop-filter: blur(var(--lamp-blur, 44px)) saturate(1.04);
   backdrop-filter: blur(var(--lamp-blur, 44px)) saturate(1.04);
 }
