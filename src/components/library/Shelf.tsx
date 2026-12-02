@@ -47,17 +47,17 @@ export default function Shelf() {
     {
       desk: {
         /* A book opening into its cover. */
-        open: { type: "spring", visualDuration: 0.35, bounce: 0.1 },
+        open: { type: "spring", visualDuration: 0.55, bounce: 0.1 },
         /* The title, author and line coming in beside it. */
-        reveal: { type: "spring", visualDuration: 0.55, bounce: 0.15 },
+        reveal: { type: "spring", visualDuration: 0.6, bounce: 0.15 },
         /* How long after the book starts opening, in ms. */
-        delay: [310, 0, 800, 10],
+        delay: [70, 0, 800, 10],
         /* How far it slides in from, in rem. */
-        slide: [1.4375, 0, 3, 0.0625],
+        slide: [1.6875, 0, 3, 0.0625],
       },
       pull: {
         /* A tap on a phone draws the book out of the stack along this. */
-        ease: { type: "spring", stiffness: 191, damping: 25, mass: 3.7 },
+        ease: { type: "spring", stiffness: 121, damping: 32, mass: 3.7 },
         /* How far, in px. */
         distance: [145, 20, 300, 5],
       },
