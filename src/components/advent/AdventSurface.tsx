@@ -22,6 +22,7 @@ import {
   opensAt,
 } from "@/data/advent";
 import { demoFor, previewFor } from "./demos";
+import { over, timing, type Match, type Transition } from "./cardMotion";
 import styles from "./advent.module.css";
 
 const DAY = 86_400_000;
@@ -145,18 +146,6 @@ export default function AdventSurface({ open: from }: { open?: number }) {
         /* The big number on a shut tile, as a share of the tile. */
         number: [15, 8, 60, 1],
       },
-      /* How a tile becomes the panel and goes back again. */
-      open: {
-        /* Grow the panel out of the tile that was pressed, or just
-           lift it into place in the middle of the page. */
-        fromTile: true,
-        duration: [520, 120, 1400, 10],
-        /* Past 0 the panel overshoots and settles; 0 is a plain ease. */
-        overshoot: [0.14, 0, 0.6, 0.01],
-        /* How long the blur takes to come up, in ms. */
-        backdrop: [340, 0, 1200, 10],
-        close: [320, 0, 1200, 10],
-      },
       shadow: {
         /* How far off the wall a tile stands at rest and under the
            pointer, in px, and how dark its shadow is. */
@@ -186,6 +175,93 @@ export default function AdventSurface({ open: from }: { open?: number }) {
     },
   );
 
+
+  /*
+    The card's way in and out, on a panel of its own.
+
+    Everything that moves when a tile is opened or closed: the card's
+    flight, what it does with its shape on the way, the content inside
+    it, the blur behind it and the tile it came from. "Replay" opens the
+    last tile again from where it is on the wall, and "speed" slows the
+    whole thing down so it can be watched.
+  */
+  const replayRef = useRef<() => void>(() => {});
+  const card = useDialKit(
+    "Card open & close",
+    {
+      replay: { type: "action", label: "Replay" },
+      /* 1 is real time; lower to watch it in slow motion. */
+      speed: [1, 0.1, 1, 0.05],
+      open: {
+        motion: { type: "spring", visualDuration: 0.42, bounce: 0.12 },
+        /* Grow out of the tile that was pressed, or lift into place. */
+        fromTile: true,
+        /* How the card is fitted over the tile at the start: stretched
+           to its exact box, or scaled evenly to its width, height, or
+           to fit inside / cover it. */
+        match: {
+          type: "select",
+          options: ["stretch", "width", "height", "contain", "cover"],
+          default: "stretch",
+        },
+        /* Keep the tile's own rounded corners on the way. */
+        corner: true,
+        /* Opacity at the start, and how much of the flight it takes to
+           reach full. */
+        fadeFrom: [0, 0, 1, 0.05],
+        fade: [0.25, 0, 1, 0.05],
+        /* Only when it is not coming out of a tile. */
+        liftScale: [0.96, 0.6, 1, 0.01],
+        liftY: [14, -80, 80, 1],
+      },
+      content: {
+        /* The demo inside comes in after the card has started, so it
+           is never seen stretched; and leaves first on the way out. */
+        delay: [140, 0, 800, 10],
+        fadeIn: [220, 0, 1000, 10],
+        rise: [6, 0, 40, 1],
+        fadeOut: [90, 0, 600, 10],
+      },
+      close: {
+        motion: { type: "easing", duration: 0.34, ease: [0.32, 0.72, 0, 1] },
+        /* Shrink back into the tile, or drop away in place. */
+        toTile: true,
+        match: {
+          type: "select",
+          options: ["stretch", "width", "height", "contain", "cover"],
+          default: "stretch",
+        },
+        corner: true,
+        /* When the card starts to fade, as a share of the flight, and
+           what it fades to. */
+        fadeAt: [0.6, 0, 1, 0.05],
+        fadeTo: [0, 0, 1, 0.05],
+        dropScale: [0.97, 0.6, 1, 0.01],
+        dropY: [8, -80, 80, 1],
+      },
+      backdrop: {
+        fadeIn: [300, 0, 1200, 10],
+        fadeOut: [300, 0, 1200, 10],
+        blur: [44, 0, 100, 1],
+        /* How much ink is washed over the page behind, in %. */
+        wash: [9, 0, 40, 1],
+      },
+      wall: {
+        /* The tile is not on the wall while it is up in the card. */
+        hideTile: true,
+        /* The Before / After pill under the card. */
+        navDelay: [120, 0, 800, 10],
+        navFade: [240, 0, 800, 10],
+      },
+    },
+    {
+      id: "advent-card",
+      persist: true,
+      onAction: (path: string) => {
+        if (path.endsWith("replay")) replayRef.current();
+      },
+    },
+  );
 
   /* Where a tile has been dragged to, as a percentage of the canvas.
      An offset rather than a position, so a hand-placed tile still moves
@@ -321,23 +397,23 @@ export default function AdventSurface({ open: from }: { open?: number }) {
   const bodyRef = useRef<HTMLDivElement>(null);
   const lampRef = useRef<HTMLDivElement>(null);
   const closingRef = useRef(false);
+  const lastRef = useRef<number | null>(from ?? null);
   const isOpen = open !== null;
-  const motion = dials.open;
+  if (open !== null) lastRef.current = open;
 
   const tileBox = (day: number) =>
     wallRef.current
       ?.querySelector<HTMLElement>(`[data-day="${day}"] [data-art]`)
       ?.getBoundingClientRect() ?? null;
 
-  /* Where the panel would have to be, from where it is, to sit over a
-     box on the wall. Matched on width and centred, so a landscape
-     panel over a portrait tile is a strip across its middle that
-     grows — and fades in on the way, so the mismatch is never seen. */
-  const over = (to: DOMRect, from: DOMRect) => {
-    const s = to.width / from.width;
-    const dx = to.left + to.width / 2 - (from.left + from.width / 2);
-    const dy = to.top + to.height / 2 - (from.top + from.height / 2);
-    return `translate(${dx}px, ${dy}px) scale(${s})`;
+  /* The parts of the lamp that move separately from the card. */
+  const lampParts = () => {
+    const lamp = lampRef.current;
+    return {
+      back: lamp?.querySelector<HTMLElement>("[data-back]") ?? null,
+      nav: lamp?.querySelector<HTMLElement>("[data-nav]") ?? null,
+      inside: bodyRef.current?.querySelector<HTMLElement>("[data-inside]") ?? null,
+    };
   };
 
   useLayoutEffect(() => {
@@ -346,69 +422,160 @@ export default function AdventSurface({ open: from }: { open?: number }) {
     originRef.current = null;
     closingRef.current = false;
     if (!isOpen || !body) return;
+    const o = card.open;
     const quick = reducedMotion();
-    const ms = quick ? 1 : motion.duration;
-    const ease = `cubic-bezier(0.2, ${(1 + motion.overshoot).toFixed(2)}, 0.3, 1)`;
+    const speed = quick ? 20 : card.speed;
+    const t = timing(o.motion as Transition, speed);
+    if (quick) t.duration = 1;
     const at = body.getBoundingClientRect();
-    const start =
-      origin && motion.fromTile
-        ? over(origin, at)
-        : "translateY(0.875rem) scale(0.97)";
-    const a = body.animate(
-      [{ transform: start }, { transform: "none" }],
-      { duration: ms, easing: ease },
+    const fit =
+      origin && o.fromTile
+        ? over(origin, at, o.match as Match, o.corner ? dials.size.corner : null)
+        : null;
+    const start = fit
+      ? fit.transform
+      : `translateY(${o.liftY}px) scale(${o.liftScale})`;
+    const runs: Animation[] = [];
+    runs.push(
+      body.animate(
+        [
+          { transform: start, ...(fit?.radius ? { borderRadius: fit.radius } : {}) },
+          { transform: "none", ...(fit?.radius ? { borderRadius: "0.625rem" } : {}) },
+        ],
+        { duration: t.duration, easing: t.easing },
+      ),
     );
-    const b = body.animate([{ opacity: 0 }, { opacity: 1 }], {
-      duration: Math.max(1, ms * 0.4),
-      easing: "ease-out",
-    });
-    return () => {
-      a.cancel();
-      b.cancel();
-    };
+    runs.push(
+      body.animate([{ opacity: o.fadeFrom }, { opacity: 1 }], {
+        duration: Math.max(1, t.duration * o.fade),
+        easing: "ease-out",
+      }),
+    );
+    const { back, nav, inside } = lampParts();
+    const s = (ms: number) => (quick ? 1 : ms / speed);
+    const c = card.content;
+    if (inside && (c.fadeIn > 0 || c.delay > 0)) {
+      runs.push(
+        inside.animate(
+          [
+            { opacity: 0, transform: `translateY(${c.rise}px)` },
+            { opacity: 1, transform: "none" },
+          ],
+          {
+            duration: Math.max(1, s(c.fadeIn)),
+            delay: s(c.delay),
+            easing: "cubic-bezier(0.2, 0.8, 0.2, 1)",
+            fill: "backwards",
+          },
+        ),
+      );
+    }
+    if (back) {
+      runs.push(
+        back.animate([{ opacity: 0 }, { opacity: 1 }], {
+          duration: Math.max(1, s(card.backdrop.fadeIn)),
+          easing: "ease-out",
+        }),
+      );
+    }
+    if (nav) {
+      runs.push(
+        nav.animate([{ opacity: 0 }, { opacity: 1 }], {
+          duration: Math.max(1, s(card.wall.navFade)),
+          delay: s(card.wall.navDelay),
+          easing: "ease-out",
+          fill: "backwards",
+        }),
+      );
+    }
+    return () => runs.forEach((r) => r.cancel());
     /* Only on the way in: stepping to the next day swaps what is in
        the panel, not the panel. */
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOpen]);
 
-  /* Closing runs the same flight backwards, into the tile it is for,
-     and the page is put back only once it has landed. */
-  const close = useCallback(() => {
-    const body = bodyRef.current;
-    const lamp = lampRef.current;
-    if (open === null || !body || !lamp || closingRef.current) {
-      if (!closingRef.current) show(null);
-      return;
-    }
-    if (reducedMotion() || motion.close <= 0) {
-      show(null);
-      return;
-    }
-    closingRef.current = true;
-    const to = motion.fromTile ? tileBox(open) : null;
-    const at = body.getBoundingClientRect();
-    const ms = motion.close;
-    const ease = "cubic-bezier(0.32, 0.72, 0, 1)";
-    body.animate(
-      [
-        { transform: "none" },
-        { transform: to ? over(to, at) : "translateY(0.5rem) scale(0.97)" },
-      ],
-      { duration: ms, easing: ease, fill: "forwards" },
-    );
-    body.animate([{ opacity: 1 }, { opacity: 0 }], {
-      duration: ms * 0.6,
-      delay: ms * 0.4,
-      easing: "ease-in",
-      fill: "forwards",
-    });
-    const fade = lamp.animate([{ opacity: 1 }, { opacity: 0 }], {
-      duration: ms,
-      easing: "ease-out",
-      fill: "forwards",
-    });
-    fade.onfinish = () => show(null);
-  }, [open, show, motion.close, motion.fromTile]);
+  /* Closing runs its own flight, into the tile it is for, and the page
+     is put back only once everything has landed. */
+  const close = useCallback(
+    (then?: () => void) => {
+      const body = bodyRef.current;
+      if (closingRef.current) return;
+      const done = () => {
+        show(null);
+        then?.();
+      };
+      if (open === null || !body || reducedMotion()) {
+        done();
+        return;
+      }
+      closingRef.current = true;
+      const cl = card.close;
+      const speed = card.speed;
+      const t = timing(cl.motion as Transition, speed);
+      const to = cl.toTile ? tileBox(open) : null;
+      const at = body.getBoundingClientRect();
+      const fit = to
+        ? over(to, at, cl.match as Match, cl.corner ? dials.size.corner : null)
+        : null;
+      const end = fit
+        ? fit.transform
+        : `translateY(${cl.dropY}px) scale(${cl.dropScale})`;
+      const runs: Animation[] = [];
+      runs.push(
+        body.animate(
+          [
+            { transform: "none", ...(fit?.radius ? { borderRadius: "0.625rem" } : {}) },
+            { transform: end, ...(fit?.radius ? { borderRadius: fit.radius } : {}) },
+          ],
+          { duration: t.duration, easing: t.easing, fill: "forwards" },
+        ),
+      );
+      runs.push(
+        body.animate([{ opacity: 1 }, { opacity: cl.fadeTo }], {
+          duration: Math.max(1, t.duration * (1 - cl.fadeAt)),
+          delay: t.duration * cl.fadeAt,
+          easing: "ease-in",
+          fill: "forwards",
+        }),
+      );
+      const { back, nav, inside } = lampParts();
+      const s = (ms: number) => Math.max(1, ms / speed);
+      if (inside) {
+        runs.push(
+          inside.animate([{ opacity: 1 }, { opacity: 0 }], {
+            duration: s(card.content.fadeOut),
+            easing: "ease-in",
+            fill: "forwards",
+          }),
+        );
+      }
+      for (const el of [back, nav]) {
+        if (!el) continue;
+        runs.push(
+          el.animate([{ opacity: 1 }, { opacity: 0 }], {
+            duration: s(card.backdrop.fadeOut),
+            easing: "ease-out",
+            fill: "forwards",
+          }),
+        );
+      }
+      void Promise.all(runs.map((r) => r.finished)).then(done, done);
+    },
+    [open, show, card, dials.size.corner],
+  );
+
+  /* Replay: shut whatever is up, then open the last tile again out of
+     the wall, so a change on the panel can be watched straight away. */
+  replayRef.current = () => {
+    const day = open ?? lastRef.current ?? doors[0].day;
+    const again = () =>
+      requestAnimationFrame(() => {
+        originRef.current = tileBox(day);
+        show(day);
+      });
+    if (open !== null) close(again);
+    else again();
+  };
 
   useEffect(() => {
     if (open === null) return;
@@ -533,7 +700,9 @@ export default function AdventSurface({ open: from }: { open?: number }) {
                   data-day={door.day}
                   /* The tile that is up in the panel is not also on
                      the wall: it has been picked up. */
-                  data-up={open === door.day ? "" : undefined}
+                  data-up={
+                    open === door.day && card.wall.hideTile ? "" : undefined
+                  }
                   data-held={
                     dragRef.current?.day === door.day ? "" : undefined
                   }
@@ -649,7 +818,8 @@ export default function AdventSurface({ open: from }: { open?: number }) {
           ref={lampRef}
           className={styles.lamp}
           style={{
-            ["--lamp-fade" as string]: `${motion.backdrop}ms`,
+            ["--lamp-blur" as string]: `${card.backdrop.blur}px`,
+            ["--lamp-wash" as string]: `${card.backdrop.wash}%`,
             ["--card-shadow" as string]: depth(
               dials.shadow.panel,
               dials.shadow.panelDark,
@@ -669,8 +839,9 @@ export default function AdventSurface({ open: from }: { open?: number }) {
           <button
             type="button"
             className={styles.lampBack}
+            data-back
             aria-label="Close"
-            onClick={close}
+            onClick={() => close()}
           />
 
           <div ref={bodyRef} className={styles.lampBody}>
@@ -680,13 +851,13 @@ export default function AdventSurface({ open: from }: { open?: number }) {
             <button
               type="button"
               className={styles.lampX}
-              onClick={close}
+              onClick={() => close()}
             >
               <span aria-hidden="true">×</span>
               <span className="visually-hidden">Close</span>
             </button>
 
-            <div className={styles.lampScroll}>
+            <div className={styles.lampScroll} data-inside>
             {/*
               Shut is shut: no number, no title and no premise. What is
               behind the glass stays behind it until the day.
@@ -713,7 +884,7 @@ export default function AdventSurface({ open: from }: { open?: number }) {
             </div>
           </div>
 
-          <div className={styles.lampNav}>
+          <div className={styles.lampNav} data-nav>
             <button
               type="button"
               className={`${styles.lampStep} bit`}
