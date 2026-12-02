@@ -1054,3 +1054,41 @@
     transform: none;
   }
 }
+
+/* Day 3: the stamp desk's prints, and the way to it. */
+.stampDoor {
+  display: grid;
+  justify-items: center;
+  gap: 1.25rem;
+  width: 100%;
+  padding: 1rem;
+}
+
+.stampSheet {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6%;
+  width: min(100%, 22rem);
+  padding: 8%;
+  background: #efebe4;
+  border-radius: 6px;
+}
+
+.stampPrint {
+  display: block;
+  aspect-ratio: 1;
+  opacity: 0.88;
+  mix-blend-mode: multiply;
+}
+
+.stampPrint svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.stampGo {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}

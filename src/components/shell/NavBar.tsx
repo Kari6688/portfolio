@@ -11,7 +11,8 @@ export type NavKey =
   | "about"
   | "kitchen"
   | "library"
-  | "advent";
+  | "advent"
+  | "stamps";
 
 type Item = {
   label: string;
@@ -40,6 +41,7 @@ const ITEMS: Item[] = [
   /* The library lives on About, so it is not a stop of its own. */
   { label: "About", key: "about", href: "/about" },
   { label: "Playground", key: "advent", href: "/25" },
+  { label: "Stamps", key: "stamps", href: "/stamps" },
 ];
 
 /**

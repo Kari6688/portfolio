@@ -56,10 +56,10 @@ export const doors: Door[] = [
   },
   {
     day: 3,
-    kind: "Feedback",
-    title: "A number that arrives",
+    kind: "Gesture",
+    title: "A stamp that runs out of ink",
     premise:
-      "A figure worth reading is worth a moment of attention. Counting up to it buys that moment — but only once, only on screen, and never for someone who has asked for less motion.",
+      "Four station stamps, a pad and a book. Ink loads on the pad and leaves on the page, about two thirds of what is left each press, so the first print is solid, the second broken and the third a ghost — paler as holes in the ink, not as a lower opacity, because that is what a dry stamp does.",
   },
   {
     day: 4,
@@ -71,9 +71,9 @@ export const doors: Door[] = [
   {
     day: 5,
     kind: "Feedback",
-    title: "Undo, with the clock showing",
+    title: "A number that arrives",
     premise:
-      "Every undo toast is a deadline nobody can see. Drawing the time left turns a guess into a decision.",
+      "A figure worth reading is worth a moment of attention. Counting up to it buys that moment — but only once, only on screen, and never for someone who has asked for less motion.",
   },
   {
     day: 6,
