@@ -29,6 +29,8 @@ type Props = {
   restack: number;
   /** Put every book back on the pile. */
   onTidy: () => void;
+  /** The box's class, where the stack stands somewhere other than /library. */
+  className?: string;
 };
 
 /* A press that travels less than this, and lets go sooner than the next,
@@ -57,6 +59,7 @@ export default function PhysicsStack({
   tune,
   restack,
   onTidy,
+  className = styles.phys,
 }: Props) {
   const boxRef = useRef<HTMLDivElement>(null);
   const bookEls = useRef<(HTMLDivElement | null)[]>([]);
@@ -88,8 +91,9 @@ export default function PhysicsStack({
         return { w, h: Math.max(10, w * ratio) };
       });
       const stackH = sizes.reduce((n, s) => n + s.h, 0);
-      /* Room above the stack for a book to be lifted and thrown. */
-      const H = Math.round(stackH + 140);
+      /* Room above the stack for a book to be lifted and thrown: 140px
+         on a phone, less in a box as small as a tile. */
+      const H = Math.round(stackH + Math.min(140, W * 0.4));
       setHeight(H);
 
       const t = tuneRef.current;
@@ -305,7 +309,7 @@ export default function PhysicsStack({
 
   return (
     <div
-      className={styles.phys}
+      className={className}
       ref={boxRef}
       style={{ height: height || undefined }}
     >
