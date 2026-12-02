@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Matter from "matter-js";
 import type { Standing } from "./shelf-order";
+import type { Curve } from "./motion-curve";
 import styles from "./library.module.css";
 
 export type StackTune = {
@@ -14,10 +15,8 @@ export type StackTune = {
   bounce: number;
   /** A tap pulls the book this far out of the stack, in px. */
   pullDistance: number;
-  /** The tap's pull, in ms. */
-  pullDuration: number;
-  /** The tap's pull, as a cubic bezier. */
-  pullEase: [number, number, number, number];
+  /** The tap's pull: its duration and its curve, easing or spring. */
+  pull: Curve;
 };
 
 type Props = {
@@ -281,7 +280,8 @@ export default function PhysicsStack({
     const dir = from.x < W / 2 ? 1 : -1;
     /* No further than the wall on that side lets it go. */
     const half = w.sizes[k].w / 2;
-    const room = dir > 0 ? W * 1.25 - (from.x + half) : from.x - half + W * 0.25;
+    const room =
+      dir > 0 ? W * 1.25 - (from.x + half) : from.x - half + W * 0.25;
     const reach = Math.max(0, Math.min(t.pullDistance, room - 4));
     const grip = Matter.Constraint.create({
       pointA: { ...from },
@@ -292,10 +292,10 @@ export default function PhysicsStack({
       length: 0,
     });
     Matter.Composite.add(w.engine.world, grip);
-    const ease = bezier(...t.pullEase);
+    const ease = t.pull.at;
     const start = performance.now();
     const step = () => {
-      const u = Math.min(1, (performance.now() - start) / t.pullDuration);
+      const u = Math.min(1, (performance.now() - start) / t.pull.ms);
       grip.pointA = { x: from.x + dir * reach * ease(u), y: from.y };
       if (u < 1) requestAnimationFrame(step);
       else Matter.Composite.remove(w.engine.world, grip);
@@ -304,7 +304,11 @@ export default function PhysicsStack({
   };
 
   return (
-    <div className={styles.phys} ref={boxRef} style={{ height: height || undefined }}>
+    <div
+      className={styles.phys}
+      ref={boxRef}
+      style={{ height: height || undefined }}
+    >
       <button type="button" className={`${styles.tidy} bit`} onClick={onTidy}>
         Tidy up
       </button>
@@ -350,28 +354,4 @@ export default function PhysicsStack({
       ))}
     </div>
   );
-}
-
-/* A CSS cubic-bezier as a function of time, for the pull. Newton's
-   method on x, then y at that t — the same curve the dial draws. */
-function bezier(x1: number, y1: number, x2: number, y2: number) {
-  const cx = 3 * x1;
-  const bx = 3 * (x2 - x1) - cx;
-  const ax = 1 - cx - bx;
-  const cy = 3 * y1;
-  const by = 3 * (y2 - y1) - cy;
-  const ay = 1 - cy - by;
-  const sx = (t: number) => ((ax * t + bx) * t + cx) * t;
-  const sy = (t: number) => ((ay * t + by) * t + cy) * t;
-  const dx = (t: number) => (3 * ax * t + 2 * bx) * t + cx;
-  return (x: number) => {
-    let t = x;
-    for (let i = 0; i < 8; i += 1) {
-      const e = sx(t) - x;
-      const d = dx(t);
-      if (Math.abs(e) < 1e-5 || Math.abs(d) < 1e-6) break;
-      t -= e / d;
-    }
-    return sy(Math.min(1, Math.max(0, t)));
-  };
 }

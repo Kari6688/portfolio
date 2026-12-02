@@ -5,6 +5,13 @@ import { useDialKit } from "dialkit";
 import { library } from "@/data/library";
 import { arrange } from "./shelf-order";
 import PhysicsStack from "./PhysicsStack";
+import { curve, eased } from "./motion-curve";
+
+/* What each transition is if its dial is unreadable: the same as the
+   dial's default, written as an easing so it needs no settling run. */
+const OPEN = eased(0.42, [0.2, 1.1, 0.4, 1]);
+const REVEAL = eased(0.6, [0.2, 1.15, 0.4, 1]);
+const PULL = eased(1.2, [0.3, 1.1, 0.4, 1]);
 import styles from "./library.module.css";
 
 /**
@@ -40,24 +47,24 @@ export default function Shelf() {
     {
       desk: {
         /* A book opening into its cover. */
-        open: { type: "easing", duration: 0.62, ease: [0.16, 1, 0.3, 1] },
+        open: { type: "spring", visualDuration: 0.35, bounce: 0.1 },
         /* The title, author and line coming in beside it. */
-        reveal: { type: "easing", duration: 0.52, ease: [0.16, 1, 0.3, 1] },
+        reveal: { type: "spring", visualDuration: 0.55, bounce: 0.15 },
         /* How long after the book starts opening, in ms. */
-        delay: [180, 0, 800, 10],
+        delay: [310, 0, 800, 10],
         /* How far it slides in from, in rem. */
-        slide: [0.75, 0, 3, 0.0625],
+        slide: [1.4375, 0, 3, 0.0625],
       },
       pull: {
         /* A tap on a phone draws the book out of the stack along this. */
-        ease: { type: "easing", duration: 0.6, ease: [0.65, 0, 0.35, 1] },
+        ease: { type: "spring", stiffness: 191, damping: 25, mass: 3.7 },
         /* How far, in px. */
-        distance: [130, 20, 300, 5],
+        distance: [145, 20, 300, 5],
       },
       physics: {
         gravity: [1, 0.2, 3, 0.05],
         /* How much the books grip each other. */
-        friction: [0.6, 0, 1, 0.01],
+        friction: [0.4, 0, 1, 0.01],
         bounce: [0.05, 0, 0.8, 0.01],
       },
       stack: {
@@ -74,31 +81,24 @@ export default function Shelf() {
     },
   );
   const [restack, setRestack] = useState(0);
-  const timing = (c: unknown, fallback: number, curve: number[]) => {
-    const e = c as { type?: string; duration?: number; ease?: number[] };
-    return e?.type === "easing" && e.ease
-      ? { ms: (e.duration ?? fallback) * 1000, ease: e.ease }
-      : { ms: fallback * 1000, ease: curve };
-  };
-  const openT = timing(d.desk.open, 0.62, [0.16, 1, 0.3, 1]);
-  const revealT = timing(d.desk.reveal, 0.52, [0.16, 1, 0.3, 1]);
-  const pullT = timing(d.pull.ease, 0.6, [0.65, 0, 0.35, 1]);
+  /* Easing or spring, whichever the dial is set to. */
+  const openT = useMemo(() => curve(d.desk.open, OPEN), [d.desk.open]);
+  const revealT = useMemo(() => curve(d.desk.reveal, REVEAL), [d.desk.reveal]);
+  const pullT = useMemo(() => curve(d.pull.ease, PULL), [d.pull.ease]);
   const tune = useMemo(
     () => ({
       gravity: d.physics.gravity,
       friction: d.physics.friction,
       bounce: d.physics.bounce,
       pullDistance: d.pull.distance,
-      pullDuration: pullT.ms,
-      pullEase: pullT.ease as [number, number, number, number],
+      pull: pullT,
     }),
     [
       d.physics.gravity,
       d.physics.friction,
       d.physics.bounce,
       d.pull.distance,
-      pullT.ms,
-      pullT.ease,
+      pullT,
     ],
   );
 
@@ -110,7 +110,10 @@ export default function Shelf() {
   const shelf = useMemo(() => arrange(library), []);
   /* What the stack's details describe before anything is picked: the
      book being read, or the first one. */
-  const front = Math.max(0, library.findIndex((b) => b.status === "reading"));
+  const front = Math.max(
+    0,
+    library.findIndex((b) => b.status === "reading"),
+  );
 
   useEffect(() => {
     const q = window.matchMedia("(max-width: 820px)");
@@ -163,9 +166,9 @@ export default function Shelf() {
       className={styles.shelfWrap}
       style={{
         ["--open-dur" as string]: `${openT.ms}ms`,
-        ["--open-ease" as string]: `cubic-bezier(${openT.ease.join(", ")})`,
+        ["--open-ease" as string]: openT.css,
         ["--reveal-dur" as string]: `${revealT.ms}ms`,
-        ["--reveal-ease" as string]: `cubic-bezier(${revealT.ease.join(", ")})`,
+        ["--reveal-ease" as string]: revealT.css,
         ["--reveal-delay" as string]: `${d.desk.delay}ms`,
         ["--reveal-x" as string]: `${d.desk.slide}rem`,
       }}
@@ -299,8 +302,7 @@ export default function Shelf() {
                   </span>
 
                   <span className="visually-hidden">
-                    {isOpen ? "Close" : "Open"}{" "}
-                    {book.title} by {book.author}
+                    {isOpen ? "Close" : "Open"} {book.title} by {book.author}
                   </span>
                 </button>
 
@@ -319,21 +321,8 @@ export default function Shelf() {
         </div>
       </div>
 
-      {/* On a phone, the books are a stack of bodies instead. Mounted only
-          there, so a desk never runs the physics. */}
-      {piled ? (
-        <PhysicsStack
-          shelf={shelf}
-          selected={open ?? front}
-          onSelect={setOpen}
-          tune={tune}
-          restack={restack}
-          onTidy={() => setRestack((n) => n + 1)}
-        />
-      ) : null}
-
       {/*
-        The same details again, under the stack, for a screen with no room
+        The same details again, over the stack, for a screen with no room
         for a column beside the cover. Only one of the two is ever shown —
         CSS decides which — so this is a second place to read it, never a
         second copy of it on the page.
@@ -351,6 +340,19 @@ export default function Shelf() {
           Drag a book, or tap one to pull it out
         </p>
       </div>
+
+      {/* On a phone, the books are a stack of bodies instead. Mounted only
+          there, so a desk never runs the physics. */}
+      {piled ? (
+        <PhysicsStack
+          shelf={shelf}
+          selected={open ?? front}
+          onSelect={setOpen}
+          tune={tune}
+          restack={restack}
+          onTidy={() => setRestack((n) => n + 1)}
+        />
+      ) : null}
     </div>
   );
 }
