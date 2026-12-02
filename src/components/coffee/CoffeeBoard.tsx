@@ -162,7 +162,13 @@ function declutter(
 }
 
 function CityView({ city }: { city: City }) {
-  const map = mapFor(city.key);
+  const sheet = mapFor(city.key);
+  /* The shape the map is drawn at: the sheet's own, less whatever the
+     city takes off its height. */
+  const map = useMemo(
+    () => ({ width: sheet.width, height: sheet.height * (city.squash ?? 1) }),
+    [sheet, city.squash],
+  );
   const layers = useMapLayers(city.key);
   /* The shop open on the right. One is always open, so the space beside
      the map is never an empty box waiting to be explained. */

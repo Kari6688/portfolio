@@ -32,6 +32,12 @@ export type CityKey = keyof typeof maps;
 export type City = {
   key: CityKey;
   name: string;
+  /**
+   * A factor on the drawn map's height, 1 by default. The three maps
+   * are baked at whatever shape their city is, and one of them can
+   * want a little taken off to sit level with the rest.
+   */
+  squash?: number;
   shops: Shop[];
 };
 
@@ -50,6 +56,7 @@ export const cities: City[] = [
         name: "Matcha Zanmai",
         area: "Downtown",
         photo: "/coffee/matcha-zanmai.webp",
+        url: "https://www.google.com/maps/search/?api=1&query=Matcha+Zanmai+1428+Rue+Mackay+Montreal",
         lat: 45.496,
         lng: -73.5797,
       },
@@ -57,6 +64,7 @@ export const cities: City[] = [
         name: "Cadence Café",
         area: "Chinatown",
         photo: "/coffee/cadence.webp",
+        url: "https://www.google.com/maps/search/?api=1&query=Cadence+Cafe+990+Rue+Saint-Urbain+Montreal",
         lat: 45.5078,
         lng: -73.5601,
       },
@@ -70,6 +78,7 @@ export const cities: City[] = [
         name: "Three Dots Coffee Lab",
         area: "Little Italy",
         photo: "/coffee/three-dots.webp",
+        url: "https://www.google.com/maps/search/?api=1&query=Three+Dots+Coffee+Lab+865+College+St+Toronto",
         lat: 43.6541,
         lng: -79.4245,
       },
@@ -77,6 +86,7 @@ export const cities: City[] = [
         name: "Wu Wei Coffee",
         area: "Kensington Market",
         photo: "/coffee/wu-wei.webp",
+        url: "https://www.google.com/maps/search/?api=1&query=Wu+Wei+Coffee+44+Kensington+Ave+Toronto",
         lat: 43.654,
         lng: -79.401,
       },
@@ -84,33 +94,24 @@ export const cities: City[] = [
         name: "Matcha Haus",
         area: "Bathurst & Dundas",
         photo: "/coffee/matcha-haus.webp",
+        url: "https://www.google.com/maps/search/?api=1&query=Matcha+Haus+324+Bathurst+St+Toronto",
         lat: 43.6527,
         lng: -79.4048,
-      },
-      {
-        name: "Matcha Haus — Leslieville",
-        area: "Leslieville",
-        photo: "/coffee/matcha-haus.webp",
-        lat: 43.6595,
-        lng: -79.3434,
-      },
-      {
-        name: "Matcha Haus — First Canadian Place",
-        area: "Financial District, in the PATH",
-        photo: "/coffee/matcha-haus.webp",
-        lat: 43.6487,
-        lng: -79.3817,
       },
     ],
   },
   {
     key: "newyork",
     name: "New York",
+    /* Two per cent off the drawn height: the only portrait map of the
+       three, and the one that reaches the bottom of the window first. */
+    squash: 0.98,
     shops: [
       {
         name: "Verse",
         area: "Astoria",
         photo: "/coffee/verse.webp",
+        url: "https://www.google.com/maps/search/?api=1&query=Verse+28-13+Astoria+Blvd+Queens+NY",
         lat: 40.7718,
         lng: -73.9232,
       },
@@ -118,6 +119,7 @@ export const cities: City[] = [
         name: "Kettl — Sen Mon Ten",
         area: "Greenpoint",
         photo: "/coffee/kettl.webp",
+        url: "https://www.google.com/maps/search/?api=1&query=Kettl+Matcha+Sen+Mon+Ten+38+Norman+Ave+Brooklyn+NY",
         lat: 40.7246,
         lng: -73.957,
       },
@@ -125,7 +127,7 @@ export const cities: City[] = [
         name: "Rhythm Zero",
         area: "Greenpoint",
         photo: "/coffee/rhythm-zero.webp",
-        url: "https://www.rhythmzero.nyc",
+        url: "https://www.google.com/maps/search/?api=1&query=Rhythm+Zero+32+Kent+St+Brooklyn+NY",
         lat: 40.7297,
         lng: -73.9587,
       },
@@ -133,7 +135,7 @@ export const cities: City[] = [
         name: "Maru Coffee",
         area: "Williamsburg",
         photo: "/coffee/maru.webp",
-        url: "https://www.marucoffee.com",
+        url: "https://www.google.com/maps/search/?api=1&query=Maru+Coffee+320+Wythe+Ave+Brooklyn+NY",
         lat: 40.7133,
         lng: -73.9664,
       },
@@ -141,7 +143,7 @@ export const cities: City[] = [
         name: "Ginvee Matcha",
         area: "Long Island City",
         photo: "/coffee/ginvee.webp",
-        note: "closed for now",
+        url: "https://www.google.com/maps/search/?api=1&query=Ginvee+Matcha+27-21+Jackson+Ave+Long+Island+City+NY",
         lat: 40.7465,
         lng: -73.944,
       },
