@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import CoffeeMapBoard from "./CoffeeMapBoard";
 import CoffeeMapTile from "./CoffeeMapTile";
+import LibraryShelf from "./LibraryShelf";
 import LibraryStack from "./LibraryStack";
 import SaidSwitch from "./SaidSwitch";
 import StampDoor from "./StampDoor";
@@ -18,7 +19,7 @@ import StampDoor from "./StampDoor";
    fail. */
 export const demos: Partial<Record<number, () => ReactNode>> = {
   1: CoffeeMapBoard,
-  2: LibraryStack,
+  2: LibraryShelf,
   3: StampDoor,
   /* 4 is the lamp room, at /lamps. It stays shut until it is done. */
   /* 5 is the candle, at /candle. It stays shut until it is done.
@@ -37,6 +38,7 @@ export const demos: Partial<Record<number, () => ReactNode>> = {
  */
 export const previews: Partial<Record<number, () => ReactNode>> = {
   1: CoffeeMapTile,
+  2: LibraryStack,
 };
 
 export const demoFor = (day: number) => demos[day] ?? null;

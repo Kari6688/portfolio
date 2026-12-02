@@ -50,9 +50,9 @@ export const doors: Door[] = [
   {
     day: 2,
     kind: "Gesture",
-    title: "A stack you pull from",
+    title: "A shelf that becomes a stack",
     premise:
-      "Nine books will not stand up as spines on a phone, so they come off the shelf and lie in a stack on the table, and every one of them is a body with weight and grip. Drag one and it comes with your finger; tap one and it is pulled out sideways, and if it was near the bottom, whatever was lying on it loses its footing and comes down. Tidy up puts them back.",
+      "On a wide screen the books stand on a shelf, spines out, and one opens to its cover and a line about it. Nine spines will not fit across a phone, so there they come off the shelf and lie in a stack on the table, and every one of them is a body with weight and grip. Drag one and it comes with your finger; tap one and it is pulled out sideways, and if it was near the bottom, whatever was lying on it loses its footing and comes down. Tidy up puts them back.",
   },
   {
     day: 3,
