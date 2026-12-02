@@ -160,6 +160,11 @@
   color: var(--pin);
   z-index: 1;
   -webkit-tap-highlight-color: transparent;
+  /* The box is for the name that hangs off it; the dot is what is
+     pointed at. Two shops a few streets apart are ten pixels apart on
+     a map of a whole city, and a 28px box over a 12px dot means the
+     nearer pin swallows its neighbour's clicks. */
+  pointer-events: none;
 }
 
 .pin[data-hover],
@@ -167,7 +172,21 @@
   z-index: 3;
 }
 
+/* The dot: a fixed circle to aim at, with the mark drawn inside it.
+   The mark grows when it is pointed at or open; what is clickable does
+   not, so the open pin never reaches over the one beside it. */
 .pinDot {
+  position: relative;
+  pointer-events: auto;
+  width: 1.125rem;
+  height: 1.125rem;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+}
+
+.pinDot::before {
+  content: "";
   width: 0.75rem;
   height: 0.75rem;
   border-radius: 50%;
@@ -179,12 +198,12 @@
     background var(--dur-fast) var(--ease-out);
 }
 
-.pin[data-hover] .pinDot {
+.pin[data-hover] .pinDot::before {
   transform: scale(1.2);
 }
 
 /* The open one: bigger, darker, with a ring round it. */
-.pin[data-picked] .pinDot {
+.pin[data-picked] .pinDot::before {
   transform: scale(1.45);
   background: color-mix(in srgb, var(--pin) 70%, #000);
   box-shadow:
@@ -196,7 +215,7 @@
   outline: none;
 }
 
-.pin:focus-visible .pinDot {
+.pin:focus-visible .pinDot::before {
   outline: 2px solid var(--pin);
   outline-offset: 4px;
 }
@@ -378,7 +397,7 @@
   }
 
   .cityBtn,
-  .pinDot,
+  .pinDot::before,
   .pinTip {
     transition: none;
   }

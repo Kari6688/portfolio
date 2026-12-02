@@ -19,7 +19,7 @@ export type Shop = {
   area: string;
   /** A line or two on why — shown under the photo when the pin is open. */
   note?: string;
-  /** The photo beside the map, from /public (e.g. "/coffee/olimpico.jpg"). */
+  /** The photo beside the map, from /public (e.g. "/coffee/three-dots.webp"). */
   photo?: string;
   /** Their site or a map link; the name becomes a link when there is one. */
   url?: string;
@@ -36,10 +36,10 @@ export type City = {
 };
 
 /*
-  TODO(karima): stand-ins. These are well-known shops so the maps have
-  something real on them — swap in your own list (name, neighbourhood,
-  a line on why, a photo, and the coordinates from a right-click in
-  Google Maps).
+  Karima's list. Coordinates are read off the street address rather
+  than geocoded — the build has no network — so a pin is on the right
+  block, and a pin that looks a door or two out is worth a right-click
+  in Google Maps and a correction here.
 */
 export const cities: City[] = [
   {
@@ -47,37 +47,16 @@ export const cities: City[] = [
     name: "Montréal",
     shops: [
       {
-        name: "Café Olimpico",
-        area: "Mile End",
-        note: "standing room only, and worth it",
-        lat: 45.5232,
-        lng: -73.6005,
-      },
-      {
-        name: "Pikolo Espresso Bar",
-        area: "Milton-Parc",
-        note: "the smallest room with the best cortado",
-        lat: 45.5096,
-        lng: -73.5755,
-      },
-      {
-        name: "Café Névé",
-        area: "Plateau",
-        lat: 45.5196,
-        lng: -73.5788,
-      },
-      {
-        name: "Café Myriade",
+        name: "Matcha Zanmai",
         area: "Downtown",
-        lat: 45.4968,
-        lng: -73.5779,
+        lat: 45.496,
+        lng: -73.5797,
       },
       {
-        name: "Crew Collective & Café",
-        area: "Old Montréal",
-        note: "an old bank hall, very good light",
-        lat: 45.5017,
-        lng: -73.5582,
+        name: "Cadence Café",
+        area: "Chinatown",
+        lat: 45.5078,
+        lng: -73.5601,
       },
     ],
   },
@@ -86,36 +65,39 @@ export const cities: City[] = [
     name: "Toronto",
     shops: [
       {
-        name: "Sam James Coffee Bar",
-        area: "Harbord Village",
-        lat: 43.6614,
-        lng: -79.4183,
+        name: "Three Dots Coffee Lab",
+        area: "Little Italy",
+        photo: "/coffee/three-dots.webp",
+        lat: 43.6541,
+        lng: -79.4245,
       },
       {
-        name: "Dark Horse Espresso",
-        area: "Chinatown",
-        lat: 43.65,
-        lng: -79.397,
+        name: "Wu Wei Coffee",
+        area: "Kensington Market",
+        photo: "/coffee/wu-wei.webp",
+        lat: 43.654,
+        lng: -79.401,
       },
       {
-        name: "Neo Coffee Bar",
-        area: "St. Lawrence",
-        note: "a matcha roll with the flat white",
-        lat: 43.6522,
-        lng: -79.37,
+        name: "Matcha Haus",
+        area: "Bathurst & Dundas",
+        photo: "/coffee/matcha-haus.webp",
+        lat: 43.6527,
+        lng: -79.4048,
       },
       {
-        name: "Rooster Coffee House",
-        area: "Riverdale",
-        note: "the view of the skyline from the park across the road",
-        lat: 43.6705,
-        lng: -79.353,
+        name: "Matcha Haus — Leslieville",
+        area: "Leslieville",
+        photo: "/coffee/matcha-haus.webp",
+        lat: 43.6595,
+        lng: -79.3434,
       },
       {
-        name: "Boxcar Social",
-        area: "Summerhill",
-        lat: 43.6827,
-        lng: -79.3913,
+        name: "Matcha Haus — First Canadian Place",
+        area: "Financial District, in the PATH",
+        photo: "/coffee/matcha-haus.webp",
+        lat: 43.6487,
+        lng: -79.3817,
       },
     ],
   },
@@ -124,36 +106,42 @@ export const cities: City[] = [
     name: "New York",
     shops: [
       {
-        name: "Abraço",
-        area: "East Village",
-        note: "the olive oil cake",
-        lat: 40.7267,
-        lng: -73.9856,
+        name: "Verse",
+        area: "Astoria",
+        photo: "/coffee/verse.webp",
+        lat: 40.7718,
+        lng: -73.9232,
       },
       {
-        name: "La Cabra",
-        area: "NoHo",
-        lat: 40.7245,
-        lng: -73.9958,
+        name: "Kettl — Sen Mon Ten",
+        area: "Greenpoint",
+        lat: 40.7246,
+        lng: -73.957,
       },
       {
-        name: "Ninth Street Espresso",
-        area: "Chelsea Market",
-        lat: 40.7424,
-        lng: -74.006,
+        name: "Rhythm Zero — Greenpoint",
+        area: "Greenpoint",
+        lat: 40.7297,
+        lng: -73.9587,
       },
       {
-        name: "Devoción",
+        name: "Rhythm Zero — Williamsburg",
         area: "Williamsburg",
-        note: "a greenhouse with a roaster in it",
-        lat: 40.716,
-        lng: -73.9645,
+        lat: 40.7185,
+        lng: -73.9545,
       },
       {
-        name: "Sey Coffee",
-        area: "Bushwick",
-        lat: 40.7053,
-        lng: -73.933,
+        name: "Rhythm Zero — West Village",
+        area: "West Village",
+        lat: 40.733,
+        lng: -74.0037,
+      },
+      {
+        name: "Ginvee Matcha",
+        area: "Long Island City",
+        note: "closed for now",
+        lat: 40.7465,
+        lng: -73.944,
       },
     ],
   },
