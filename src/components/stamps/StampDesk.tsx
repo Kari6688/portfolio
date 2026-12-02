@@ -121,56 +121,56 @@ export default function StampDesk() {
     {
       press: {
         /* How much ink a press drives into the paper. */
-        pressure: [1.1, 0.4, 1.8, 0.01],
+        pressure: [1.34, 0.4, 1.8, 0.01],
         /* What is left on the rubber after a print, as a share. */
-        falloff: [0.36, 0.05, 0.9, 0.01],
+        falloff: [0.82, 0.05, 0.9, 0.01],
         /* How much one side of a print outweighs the other. */
-        lean: [0.3, 0, 1, 0.01],
+        lean: [0.33, 0, 1, 0.01],
         /* How long the rubber stays down, in ms. */
-        dwell: [110, 0, 400, 5],
+        dwell: [80, 0, 400, 5],
         /* How long it takes to come down, in ms. */
-        drop: [85, 30, 300, 5],
+        drop: [170, 30, 300, 5],
       },
       grain: {
         /* Size of the felt's blotches. */
-        blotch: [30, 6, 80, 1],
+        blotch: [61, 6, 80, 1],
         /* How much the paper's tooth breaks the print up. */
-        grain: [0.45, 0, 1, 0.01],
+        grain: [0.48, 0, 1, 0.01],
         /* Low is crisp and dry, high is soft and wet. */
-        softness: [0.13, 0.02, 0.5, 0.01],
+        softness: [0.08, 0.02, 0.5, 0.01],
         /* The faintest a print is drawn, under its holes. */
-        floor: [0.72, 0, 1, 0.01],
+        floor: [0.39, 0, 1, 0.01],
       },
       pigment: {
         /* How opaque the ink is on the paper. */
-        density: [0.94, 0.3, 1, 0.01],
+        density: [0.83, 0.3, 1, 0.01],
         /* How loud the colour is once it has dried. */
         saturation: [1.15, 0, 2, 0.01],
         /* Contrast of the print against the paper. */
-        contrast: [1.15, 0.5, 2, 0.01],
+        contrast: [1.08, 0.5, 2, 0.01],
         /* How far wet ink spreads into the fibres, in px. */
         bleed: [0.25, 0, 2, 0.05],
         /* The flash of wet ink as it lands. */
-        wet: [1.35, 1, 2, 0.01],
+        wet: [1.64, 1, 2, 0.01],
         ...Object.fromEntries(inks.map((k) => [k.id, k.hex])),
       },
       hand: {
         /* How tightly the stamp follows the pointer. */
-        follow: [900, 100, 2000, 10],
+        follow: [990, 100, 2000, 10],
         /* How much it lags, as weight. */
         weight: [0.6, 0.1, 2, 0.05],
         /* How high it rides when held, as a shadow. */
         lift: [1, 0, 2, 0.05],
         /* Degrees per wheel step or R. */
-        turn: [6, 1, 45, 1],
+        turn: [10, 1, 45, 1],
       },
       table: {
         /* How carelessly things are left. 0 is squared up. */
-        mess: [1, 0, 2.5, 0.05],
+        mess: [1.2, 0, 2.5, 0.05],
         /* How far a click on the book leans in. */
-        zoom: [1.55, 1.1, 2.6, 0.01],
+        zoom: [1.44, 1.1, 2.6, 0.01],
         /* Springiness of things settling. */
-        settle: [260, 60, 800, 10],
+        settle: [150, 60, 800, 10],
         top: "#151413",
         paper: "#f6f3ed",
         tidy: { type: "action" },
