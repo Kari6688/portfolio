@@ -459,7 +459,7 @@ export default function StampDesk() {
       onPointerCancel={onUp}
     >
       <header className={styles.head}>
-        <BackLink />
+        <BackLink href="/25/3" />
         <h1 className={styles.title}>Karima&rsquo;s stamps from Japan</h1>
       </header>
 

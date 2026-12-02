@@ -11,7 +11,7 @@ const RUN = 1100;
 const easeOut = (t: number) => 1 - Math.pow(1 - t, 3);
 
 /**
- * Day 2 — a number that arrives.
+ * Day 5 — a number that arrives.
  *
  * Three rules, and the third is the one usually missed.
  *
