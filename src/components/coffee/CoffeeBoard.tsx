@@ -229,13 +229,6 @@ function CityView({ city }: { city: City }) {
           <WaterRipples layers={layers} className={styles.layer} />
           <MapAscii layers={layers} className={styles.layer} />
 
-          <span className={styles.north} aria-hidden="true">
-            <span>N</span>
-            <svg viewBox="0 0 10 24" width="10" height="24">
-              <path d="M5 23V2M1 6l4-4 4 4" fill="none" stroke="currentColor" strokeWidth="1" />
-            </svg>
-          </span>
-
           {pins.map(({ s, x, y, off, angle }, i) => (
             <button
               key={s.name}
