@@ -122,13 +122,15 @@
   inset: 0;
 }
 
-/* Under the map's left edge, where the city names start, and quiet:
-   it is an attribution, not a caption anyone is meant to read. */
+/* Under the map's left edge, where the city names start, and as quiet
+   as it can be and still be there: an attribution is a credit that has
+   to be given, not a caption anyone is meant to read. Half the size it
+   was, and a step lighter than the lightest label on the site. */
 .credit {
   margin-top: 0.5rem;
   text-align: left;
-  font-size: 0.875rem;
-  color: var(--muted-3);
+  font-size: 0.4375rem;
+  color: color-mix(in srgb, var(--muted-3) 55%, var(--paper));
 }
 
 .credit a {

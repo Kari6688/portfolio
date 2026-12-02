@@ -1,5 +1,5 @@
 /**
- * Twenty-five interactions, one a day through December.
+ * Thirty-one interactions, one a day through December.
  *
  * An advent calendar of small things: a toggle, a stepper, an undo — the
  * parts of an interface everyone has used a hundred times and nobody has
@@ -29,7 +29,7 @@ export type Door = {
    * What kind of problem it is, which is what the wall filters on.
    *
    * Four, because four is the most a row of chips can hold before it
-   * stops being a glance — and because every one of the twenty-five
+   * stops being a glance — and because every one of the thirty-one
    * falls into one of them without being pushed.
    */
   kind: Kind;
@@ -213,11 +213,64 @@ export const doors: Door[] = [
     kind: "Feedback",
     title: "A thank-you that takes a bow",
     premise:
-      "The last door. Everything above it was a part of an interface; this one is just a small well-made moment, which is the whole argument.",
+      "Christmas, and the one door on the wall that is not about a problem. Everything around it is a part of an interface; this is a small well-made moment for its own sake, which is the whole argument.",
+  },
+  {
+    day: 26,
+    kind: "Layout",
+    title: "A table that keeps its bearings",
+    premise:
+      "Scroll a wide table and the first thing you lose is which column you are in, then which row. The header and the first column stay where they are, and the cell under the pointer says both out loud — so a number in the middle of a big grid is never a number without a name.",
+  },
+  {
+    day: 27,
+    kind: "Gesture",
+    title: "Swipe to delete, with a way back",
+    premise:
+      "A row that vanishes under the thumb is a mistake waiting to happen on a bus. The swipe uncovers the action rather than performing it, the second press is the one that counts, and what goes stays recoverable for as long as the row is still warm.",
+  },
+  {
+    day: 28,
+    kind: "Controls",
+    title: "A filter that shows its work",
+    premise:
+      "Four dropdowns and a search box can hold a state nobody can read back. What is applied comes out as chips you can take off one at a time, and the line beside them says how much of the list you are actually looking at.",
+  },
+  {
+    day: 29,
+    kind: "Feedback",
+    title: "A save that already happened",
+    premise:
+      "Waiting on a round trip to colour a star is making someone watch your network. The change lands at once and reconciles quietly; if the server disagrees it comes back, says so, and leaves the retry where the click was.",
+  },
+  {
+    day: 30,
+    kind: "Layout",
+    title: "A way back that lands where you left",
+    premise:
+      "Returning to a long list and arriving at the top loses your place twice: once for the scroll and once for the thing you had just read. The position is kept, the row you came from is marked for a moment, and neither is announced.",
+  },
+  {
+    day: 31,
+    kind: "Feedback",
+    title: "Thirty-one, played back",
+    premise:
+      "The last door, on the last day. The wall folds in on itself and runs the whole month at once, small and in order. The argument all December was that none of these is worth a paragraph on its own and that all of them together are; this is that sentence said in one go.",
   },
 ];
 
 export const doorFor = (day: number) => doors.find((d) => d.day === day);
+
+/**
+ * How many doors there are, and the number of the last one.
+ *
+ * Read off the list rather than written down beside it. The wall counts
+ * what is left to come with one and steps to the end with the other,
+ * and a month that grew from twenty-five days to thirty-one should not
+ * need either of them found and changed by hand.
+ */
+export const dayCount = doors.length;
+export const lastDay = doors[doors.length - 1].day;
 
 /**
  * Midnight on the day it opens, in whoever is reading's own time.

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import AdventSurface from "@/components/advent/AdventSurface";
-import { doors, doorFor } from "@/data/advent";
+import { dayCount, doors, doorFor } from "@/data/advent";
 import { share } from "@/lib/meta";
 
 type Props = { params: Promise<{ day: string }> };
@@ -18,7 +18,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
      the premise is the line worth reading before the thing itself.
 
      In search with the wall it belongs to — see the note there. */
-  return share(`${door.day}/25 — ${door.title}`, door.premise);
+  return share(`${door.day}/${dayCount} — ${door.title}`, door.premise);
 }
 
 /**
@@ -26,7 +26,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
  *
  * Not a page of its own. A day is a tile picked off the wall, and a
  * link to it should land somewhere that says so — the wall behind the
- * panel, soft, with twenty-four other days on it. It is a real route
+ * panel, soft, with thirty other days on it. It is a real route
  * rather than a query string so the link carries its own card when it
  * is pasted, and once the wall is loaded, opening and closing a day is
  * a pushState rather than a page.
