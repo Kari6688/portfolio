@@ -193,7 +193,7 @@ export default function AdventSurface({ open: from }: { open?: number }) {
       /* 1 is real time; lower to watch it in slow motion. */
       speed: [1, 0.1, 1, 0.05],
       open: {
-        motion: { type: "spring", visualDuration: 0.6, bounce: 0.1 },
+        motion: { type: "spring", visualDuration: 0.5, bounce: 0.1 },
         /* Grow out of the tile that was pressed, or lift into place. */
         fromTile: true,
         /* How the card is fitted over the tile at the start: stretched
