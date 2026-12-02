@@ -70,10 +70,10 @@ export const doors: Door[] = [
   },
   {
     day: 5,
-    kind: "Feedback",
-    title: "A number that arrives",
+    kind: "Gesture",
+    title: "A candle you blow out",
     premise:
-      "A figure worth reading is worth a moment of attention. Counting up to it buys that moment — but only once, only on screen, and never for someone who has asked for less motion.",
+      "Breath is the oldest way there is to put out a light, and every phone has something that can hear it. Blow at the screen and the flame leans away, gutters and goes out, and the smoke comes off the wick. No microphone, and pressing and holding is the breath — the same candle, the same wish.",
   },
   {
     day: 6,
