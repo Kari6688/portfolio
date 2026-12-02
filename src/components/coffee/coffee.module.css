@@ -122,18 +122,6 @@
   inset: 0;
 }
 
-.north {
-  position: absolute;
-  top: 3%;
-  right: 3%;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.125rem;
-  color: var(--muted-5);
-  font-size: 0.6875rem;
-}
-
 /* Under the map's left edge, where the city names start, and quiet:
    it is an attribution, not a caption anyone is meant to read. */
 .credit {
