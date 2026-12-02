@@ -1,5 +1,6 @@
 "use client";
 
+import { useDialKit } from "dialkit";
 import {
   animate,
   motion,
@@ -7,23 +8,33 @@ import {
   useSpring,
   useTransform,
 } from "motion/react";
-import { memo, useCallback, useEffect, useId, useRef, useState } from "react";
+import {
+  memo,
+  useCallback,
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import BackLink from "@/components/shell/BackLink";
 import { designs, inks, type StampDesign } from "./art";
-import { afterPress, inkMask } from "./ink";
+import { afterPress, inkMask, type Grain } from "./ink";
 import styles from "./stamps.module.css";
 
-type Load = { ink: number; color: string };
+type Load = { ink: number; inkId: string };
 type Print = {
   id: number;
   d: number;
-  color: string;
+  /* The preset, not the colour, so retuning a preset recolours the page. */
+  inkId: string;
   /* Centre, as a share of the book's width on both axes, so a page
      keeps its prints where they were when the window is resized. */
   x: number;
   y: number;
   rot: number;
   ink: number;
+  seed: number;
   mask: string;
 };
 type Ghost = { id: number; d: number; x: number; y: number; rot: number };
@@ -33,15 +44,6 @@ let serial = 0;
 
 /** A face is a fifth of the open book, within reason. */
 const faceFor = (bookW: number) => Math.max(64, Math.min(170, bookW * 0.2));
-
-function hintFor(held: number | null, load: Load | null, dryPress: boolean) {
-  if (held === null) return "Pick up a stamp";
-  if (!load || load.ink < DRY)
-    return dryPress ? "Nothing left on it — dip it again" : "Dip it in the ink";
-  if (load.ink > 0.6) return "Press it on the page";
-  if (load.ink > 0.2) return "Fainter now — press again, or re-ink";
-  return "Almost dry";
-}
 
 /**
  * A stamp desk: the pad, the book, the stamps.
@@ -58,17 +60,85 @@ function hintFor(held: number | null, load: Load | null, dryPress: boolean) {
  * Esc, or the rack, puts it back. The wheel turns it in the hand.
  */
 export default function StampDesk() {
+  /*
+    The print's own numbers, live — how the ink breaks up, how hard the
+    hand presses, how much each press uses, and the five inks. Shown in
+    development or behind ?dials; with it shut these are the defaults.
+  */
+  const dials = useDialKit(
+    "Stamps",
+    {
+      press: {
+        /* How much ink a press drives into the paper. */
+        pressure: [1, 0.4, 1.8, 0.01],
+        /* What is left on the rubber after a print, as a share. */
+        falloff: [0.36, 0.05, 0.9, 0.01],
+        /* How much one side of a print outweighs the other. */
+        lean: [0.33, 0, 1, 0.01],
+      },
+      grain: {
+        /* Size of the felt's blotches. */
+        blotch: [30, 6, 80, 1],
+        /* How much the paper's tooth breaks the print up. */
+        grain: [0.5, 0, 1, 0.01],
+        /* Low is crisp and dry, high is soft and wet. */
+        softness: [0.13, 0.02, 0.5, 0.01],
+        /* The faintest a print is drawn, under its holes. */
+        floor: [0.62, 0, 1, 0.01],
+      },
+      inks: Object.fromEntries(inks.map((k) => [k.id, k.hex])),
+      page: {
+        clear: { type: "action" },
+      },
+    },
+    {
+      id: "stamps",
+      persist: true,
+      onAction: (path: string) => {
+        if (path.endsWith("clear")) setPrints([]);
+      },
+    },
+  );
+
+  const palette = useMemo(
+    () =>
+      inks.map((k) => ({
+        ...k,
+        hex: (dials.inks as Record<string, string>)[k.id] ?? k.hex,
+      })),
+    [dials.inks],
+  );
+  const hexOf = useCallback(
+    (id: string) => palette.find((k) => k.id === id)?.hex ?? palette[0].hex,
+    [palette],
+  );
+
+  const grain: Grain = useMemo(
+    () => ({
+      pressure: dials.press.pressure,
+      tilt: dials.press.lean,
+      blotch: dials.grain.blotch,
+      grain: dials.grain.grain,
+      softness: dials.grain.softness,
+    }),
+    [
+      dials.press.pressure,
+      dials.press.lean,
+      dials.grain.blotch,
+      dials.grain.grain,
+      dials.grain.softness,
+    ],
+  );
+
   const [held, setHeld] = useState<number | null>(null);
   const [returning, setReturning] = useState(false);
   const [loads, setLoads] = useState<Load[]>(() =>
-    designs.map(() => ({ ink: 0, color: inks[0].hex })),
+    designs.map(() => ({ ink: 0, inkId: inks[0].id })),
   );
   const [inkIdx, setInkIdx] = useState(0);
   const [prints, setPrints] = useState<Print[]>([]);
   const [ghosts, setGhosts] = useState<Ghost[]>([]);
-  const [page, setPage] = useState(1);
   const [bookW, setBookW] = useState(720);
-  const [dryPress, setDryPress] = useState(false);
 
   const deskRef = useRef<HTMLDivElement>(null);
   const bookRef = useRef<HTMLDivElement>(null);
@@ -81,10 +151,30 @@ export default function StampDesk() {
   const loadsRef = useRef(loads);
   const inkRef = useRef(inkIdx);
   const returningRef = useRef(false);
+  const grainRef = useRef(grain);
+  const falloffRef = useRef(dials.press.falloff);
   heldRef.current = held;
   loadsRef.current = loads;
   inkRef.current = inkIdx;
   returningRef.current = returning;
+  grainRef.current = grain;
+  falloffRef.current = dials.press.falloff;
+
+  /* Retuning the grain re-prints the page with it, so the dial is read
+     off what is already there rather than off the next press. */
+  const firstGrain = useRef(true);
+  useEffect(() => {
+    if (firstGrain.current) {
+      firstGrain.current = false;
+      return;
+    }
+    const t = window.setTimeout(() => {
+      setPrints((ps) =>
+        ps.map((p) => ({ ...p, mask: inkMask(p.ink, p.seed, grain) })),
+      );
+    }, 120);
+    return () => window.clearTimeout(t);
+  }, [grain]);
 
   const press = useRef({ down: false, contact: false, released: false, at: 0 });
   const drag = useRef<{ x: number; y: number; moved: boolean } | null>(null);
@@ -101,8 +191,8 @@ export default function StampDesk() {
   const scale = useTransform(h, [0, 1], [0.955, 1.06]);
   const castX = useTransform(h, [0, 1], [3, 20]);
   const castY = useTransform(h, [0, 1], [4, 30]);
-  const castO = useTransform(h, [0, 1], [0.15, 0.55]);
-  const contactO = useTransform(h, [0, 0.6], [0.85, 0]);
+  const castO = useTransform(h, [0, 1], [0.12, 0.32]);
+  const contactO = useTransform(h, [0, 0.6], [0.6, 0]);
 
   const face = faceFor(bookW);
   const handle = face * 1.14;
@@ -137,8 +227,7 @@ export default function StampDesk() {
 
       const pad = within(padRef.current, x, y);
       if (pad) {
-        setLoad(d, { ink: 1, color: inks[inkRef.current].hex });
-        setDryPress(false);
+        setLoad(d, { ink: 1, inkId: inks[inkRef.current].id });
         setGhosts((g) =>
           [
             ...g,
@@ -155,26 +244,23 @@ export default function StampDesk() {
       }
 
       const book = within(bookRef.current, x, y);
-      if (book) {
-        if (load.ink < DRY) {
-          setDryPress(true);
-          return;
-        }
+      if (book && load.ink >= DRY) {
         const seed = Math.floor(Math.random() * 1e6);
         setPrints((p) => [
           ...p,
           {
             id: ++serial,
             d,
-            color: load.color,
+            inkId: load.inkId,
             x: (x - book.left) / book.width,
             y: (y - book.top) / book.width,
             rot: rot.get() + (Math.random() - 0.5) * 3,
             ink: load.ink,
-            mask: inkMask(load.ink, seed),
+            seed,
+            mask: inkMask(load.ink, seed, grainRef.current),
           },
         ]);
-        setLoad(d, { ...load, ink: afterPress(load.ink) });
+        setLoad(d, { ...load, ink: afterPress(load.ink, falloffRef.current) });
       }
     },
     [rot, setLoad],
@@ -237,7 +323,6 @@ export default function StampDesk() {
       h.set(0.15);
       animate(h, 1, { type: "spring", stiffness: 380, damping: 22 });
       setHeld(i);
-      setDryPress(false);
       if (x !== undefined && y !== undefined) {
         px.set(x);
         py.set(y);
@@ -361,13 +446,7 @@ export default function StampDesk() {
     };
   }, [pressAt, putBack, px, py, release, rot]);
 
-  const turnPage = () => {
-    setPrints([]);
-    setPage((p) => p + 1);
-  };
-
-  const ink = inks[inkIdx];
-  const heldLoad = held === null ? null : loads[held];
+  const ink = palette[inkIdx];
 
   return (
     <div
@@ -381,13 +460,7 @@ export default function StampDesk() {
     >
       <header className={styles.head}>
         <BackLink />
-        <div className={styles.title}>
-          <span>Eki stamps</span>
-          <span className={styles.titleJp}>駅スタンプ</span>
-        </div>
-        <p className={styles.hint} aria-live="polite">
-          {hintFor(held, heldLoad, dryPress)}
-        </p>
+        <h1 className={styles.title}>Karima&rsquo;s stamps from Japan</h1>
       </header>
 
       <div className={styles.table}>
@@ -422,14 +495,12 @@ export default function StampDesk() {
             </div>
             <div className={styles.padLabel}>
               <span>Stamp pad</span>
-              <span>
-                {ink.name} <b>{ink.jp}</b>
-              </span>
+              <span>{ink.name}</span>
             </div>
           </div>
 
           <div className={styles.swatches} role="radiogroup" aria-label="Ink colour">
-            {inks.map((k, i) => (
+            {palette.map((k, i) => (
               <button
                 key={k.id}
                 type="button"
@@ -443,51 +514,43 @@ export default function StampDesk() {
                 onClick={() => setInkIdx(i)}
               >
                 <span className={styles.swatchFelt} />
-                <span className={styles.swatchJp}>{k.jp}</span>
               </button>
             ))}
           </div>
         </section>
 
         {/* ------------------------------------------------ the book */}
-        <section className={styles.bookArea} aria-label="Stamp book">
-          <div ref={bookRef} className={styles.book} key={page}>
-            <div className={styles.pageHead} data-side="left">
-              <span>駅スタンプ帳</span>
-              <span>Eki stamp book</span>
-            </div>
-            <div className={styles.pageHead} data-side="right">
-              <span>No. {String(page).padStart(2, "0")}</span>
-              <span>Tokyo — Okayama</span>
-            </div>
-
+        <section className={styles.notebook} aria-label="Stamp book">
+          <div className={styles.cover} />
+          <div className={styles.stack} data-side="left" />
+          <div className={styles.stack} data-side="right" />
+          <div ref={bookRef} className={styles.book}>
             {designs.map((d, i) => (
-              <Guide key={d.id} d={d} i={i} w={bookW} face={face} />
+              <div
+                key={d.id}
+                className={styles.guide}
+                style={{
+                  left: (0.125 + i * 0.25) * bookW,
+                  top: 0.31 * bookW,
+                  width: face,
+                  height: face,
+                }}
+              />
             ))}
 
             <div className={styles.prints}>
               {prints.map((p) => (
-                <PrintMark key={p.id} p={p} w={bookW} face={face} />
+                <PrintMark
+                  key={p.id}
+                  p={p}
+                  w={bookW}
+                  face={face}
+                  color={hexOf(p.inkId)}
+                  floor={dials.grain.floor}
+                />
               ))}
             </div>
             <div className={styles.gutter} />
-          </div>
-
-          <div className={styles.bookFoot}>
-            <span>
-              {prints.length === 0
-                ? "A blank page"
-                : `${prints.length} ${prints.length === 1 ? "print" : "prints"}`}
-            </span>
-            <button
-              type="button"
-              className={styles.turn}
-              onPointerDown={(e) => e.stopPropagation()}
-              onClick={turnPage}
-              disabled={prints.length === 0}
-            >
-              Turn the page →
-            </button>
           </div>
         </section>
 
@@ -510,17 +573,15 @@ export default function StampDesk() {
                   onClick={onSlotClick(i)}
                 >
                   <span className={styles.well} />
-                  {held !== i && <StampTop d={d} load={l} />}
+                  {held !== i && <StampTop d={d} load={l} hex={hexOf(l.inkId)} />}
                 </button>
                 <div className={styles.slotLabel}>
                   <span>{d.name}</span>
-                  <span className={styles.slotJp}>{d.kanji}駅</span>
                   <span className={styles.meter} aria-hidden="true">
                     {[0, 1, 2].map((k) => (
                       <i
                         key={k}
-                        data-on={k < dots || undefined}
-                        style={{ background: k < dots ? l.color : undefined }}
+                        style={{ background: k < dots ? hexOf(l.inkId) : undefined }}
                       />
                     ))}
                   </span>
@@ -530,10 +591,6 @@ export default function StampDesk() {
           })}
         </section>
       </div>
-
-      <p className={styles.keys}>
-        Scroll or R to turn it · Esc puts it back
-      </p>
 
       {/* ------------------------------------------------ in the hand */}
       {held !== null && (
@@ -555,7 +612,11 @@ export default function StampDesk() {
           />
           <motion.div className={styles.contactShadow} style={{ opacity: contactO }} />
           <motion.div className={styles.held} style={{ scale, rotate: rotS }}>
-            <StampTop d={designs[held]} load={loads[held]} />
+            <StampTop
+              d={designs[held]}
+              load={loads[held]}
+              hex={hexOf(loads[held].inkId)}
+            />
           </motion.div>
         </motion.div>
       )}
@@ -565,47 +626,18 @@ export default function StampDesk() {
 
 /* ------------------------------------------------------------------ */
 
-const guideAt = (i: number) => ({ x: 0.125 + i * 0.25, y: 0.3 });
-
-function Guide({
-  d,
-  i,
-  w,
-  face,
-}: {
-  d: StampDesign;
-  i: number;
-  w: number;
-  face: number;
-}) {
-  const g = guideAt(i);
-  return (
-    <div
-      className={styles.guide}
-      style={{ left: g.x * w, top: g.y * w - face / 2, width: face }}
-    >
-      <svg
-        viewBox="-4 -4 208 208"
-        style={{ width: face, height: face }}
-        className={styles.guideShape}
-        dangerouslySetInnerHTML={{ __html: d.outline }}
-      />
-      <div className={styles.guideLabel}>
-        <span>{d.name}</span>
-        <span className={styles.guideJp}>{d.kanji}駅</span>
-      </div>
-    </div>
-  );
-}
-
 const PrintMark = memo(function PrintMark({
   p,
   w,
   face,
+  color,
+  floor,
 }: {
   p: Print;
   w: number;
   face: number;
+  color: string;
+  floor: number;
 }) {
   const m = `m${p.id}`;
   return (
@@ -616,8 +648,8 @@ const PrintMark = memo(function PrintMark({
         top: p.y * w,
         width: face,
         height: face,
-        color: p.color,
-        opacity: 0.62 + 0.36 * Math.min(1, p.ink),
+        color,
+        opacity: floor + (1 - floor) * Math.min(1, p.ink),
         transform: `translate(-50%, -50%) rotate(${p.rot}deg)`,
       }}
     >
@@ -637,7 +669,7 @@ const PrintMark = memo(function PrintMark({
 });
 
 /** The stamp seen from above: the handle, its rim, the label on the knob. */
-function StampTop({ d, load }: { d: StampDesign; load: Load }) {
+function StampTop({ d, load, hex }: { d: StampDesign; load: Load; hex: string }) {
   const u = useId().replace(/[^a-zA-Z0-9]/g, "");
   const inked = load.ink >= DRY;
   return (
@@ -659,13 +691,13 @@ function StampTop({ d, load }: { d: StampDesign; load: Load }) {
         cx="50"
         cy="50"
         r="49.6"
-        fill={inked ? load.color : "#2a2928"}
+        fill={inked ? hex : "#2a2928"}
         opacity={inked ? 0.45 + 0.55 * load.ink : 1}
       />
       <circle cx="50" cy="50" r="47.6" fill={`url(#b${u})`} />
-      <text className={styles.topText} fill="#a8a39a" fontSize="4.1" letterSpacing="1.05">
+      <text className={styles.topText} fill="#a8a39a" fontSize="4.1" letterSpacing="1.2">
         <textPath href={`#t${u}`}>
-          {`${d.name.toUpperCase()} STATION · ${d.kanji}駅 · EKI STAMP · 2026 · ${d.id.slice(0, 3).toUpperCase()}-01 ·`}
+          {`${d.name.toUpperCase()} STATION · EKI STAMP · JAPAN · 2026 · ${d.id.slice(0, 3).toUpperCase()}-01 ·`}
         </textPath>
       </text>
       <circle cx="50" cy="50" r="31" fill="#080808" />

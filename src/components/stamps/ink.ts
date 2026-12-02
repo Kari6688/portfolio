@@ -55,7 +55,28 @@ const smooth = (e0: number, e1: number, x: number) => {
 
 let canvas: HTMLCanvasElement | null = null;
 
-export function inkMask(ink: number, seed: number): string {
+export type Grain = {
+  /** How much ink the press drives into the paper, 1 is a firm hand. */
+  pressure: number;
+  /** Size of the felt's blotches, in mask pixels. */
+  blotch: number;
+  /** How much the paper's tooth breaks the print up, 0–1. */
+  grain: number;
+  /** How much one side of a print outweighs the other, 0–1. */
+  tilt: number;
+  /** Edge of the threshold: low is crisp and dry, high is soft. */
+  softness: number;
+};
+
+export const defaultGrain: Grain = {
+  pressure: 1,
+  blotch: 30,
+  grain: 0.5,
+  tilt: 0.33,
+  softness: 0.13,
+};
+
+export function inkMask(ink: number, seed: number, g: Grain = defaultGrain): string {
   canvas ??= document.createElement("canvas");
   canvas.width = N;
   canvas.height = N;
@@ -71,7 +92,7 @@ export function inkMask(ink: number, seed: number): string {
   const a = rnd() * Math.PI * 2;
   const gx = Math.cos(a);
   const gy = Math.sin(a);
-  const tilt = 0.22 + rnd() * 0.22;
+  const tilt = g.tilt * (0.66 + rnd() * 0.66);
   const ox = rnd() * 50;
   const oy = rnd() * 50;
 
@@ -79,19 +100,19 @@ export function inkMask(ink: number, seed: number): string {
     for (let x = 0; x < N; x++) {
       const u = (x / N - 0.5) * 2;
       const v = (y / N - 0.5) * 2;
-      const pressure = ink * (1 + tilt * (u * gx + v * gy));
+      const pressure = ink * g.pressure * (1 + tilt * (u * gx + v * gy));
       const n =
-        0.55 * felt(ox + x / 30, oy + y / 30) +
+        0.55 * felt(ox + x / g.blotch, oy + y / g.blotch) +
         0.3 * pore(x / 9, y / 9) +
-        0.15 * grain(x / 2.2, y / 2.2);
-      let alpha = smooth(0, 0.13, pressure * 1.32 - n - 0.06);
+        0.3 * g.grain * grain(x / 2.2, y / 2.2);
+      let alpha = smooth(0, g.softness, pressure * 1.32 - n - 0.06 + 0.15 * (0.5 - g.grain));
       /* Specks where the paper's tooth stood proud of the ink. */
-      if (grain(x * 0.9 + 300, y * 0.9) > 0.93) alpha *= 0.25;
-      const g = Math.round(alpha * 255);
+      if (grain(x * 0.9 + 300, y * 0.9) > 1 - 0.14 * g.grain) alpha *= 0.25;
+      const lum = Math.round(alpha * 255);
       const i = (y * N + x) * 4;
-      img.data[i] = g;
-      img.data[i + 1] = g;
-      img.data[i + 2] = g;
+      img.data[i] = lum;
+      img.data[i + 1] = lum;
+      img.data[i + 2] = lum;
       img.data[i + 3] = 255;
     }
   }
@@ -107,4 +128,5 @@ export function inkMask(ink: number, seed: number): string {
  * third barely anything — which is the sequence anyone who has used one
  * at a station expects.
  */
-export const afterPress = (ink: number) => (ink < 0.03 ? 0 : ink * 0.36);
+export const afterPress = (ink: number, keep = 0.36) =>
+  ink < 0.03 ? 0 : ink * keep;
