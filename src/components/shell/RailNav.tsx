@@ -9,14 +9,14 @@ import styles from "./shell.module.css";
 /*
   Three places.
 
-  Playground is back, and it is the calendar: /25 is the only thing
+  Playground is back, and it is the calendar: /31 is the only thing
   behind the word, so the word goes straight there rather than to a
   landing page whose one job would be to point at it.
 */
 const PAGES = [
   { label: "Work", href: "/" },
   { label: "About", href: "/about" },
-  { label: "Playground", href: "/25" },
+  { label: "Playground", href: "/31" },
   { label: "Stamps", href: "/stamps" },
 ];
 

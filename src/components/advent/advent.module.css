@@ -385,17 +385,30 @@
   overflow: hidden;
   border-radius: var(--corner);
   background: var(--paper);
-  box-shadow: 0 0 0 1px var(--chip-line);
+  /* Set from the wall's dials; see depth() in AdventSurface. */
+  box-shadow: var(--tile-shadow, 0 0 0 1px var(--chip-line));
   transition:
     transform 420ms var(--ease-out),
-    box-shadow 420ms var(--ease-out);
+    box-shadow 420ms var(--ease-out),
+    opacity 200ms var(--ease-out);
 }
 
 .tile:hover .tileArt {
-  transform: translateY(-0.1875rem);
-  box-shadow:
-    0 0 0 1px var(--chip-line),
-    0 1rem 2rem -1rem rgba(20, 18, 40, 0.3);
+  transform: translateY(var(--tile-lift, -0.1875rem));
+  box-shadow: var(--tile-shadow-hover);
+}
+
+/* Pressed: it gives a little before it comes up. */
+.tile:active .tileArt {
+  transform: translateY(0) scale(0.98);
+  box-shadow: var(--tile-shadow);
+  transition-duration: 120ms;
+}
+
+/* Up in the panel, so not on the wall as well. */
+.cell[data-up] .tileArt {
+  opacity: 0;
+  transition-duration: 0ms;
 }
 
 .tile:focus-visible {
@@ -403,9 +416,7 @@
 }
 
 .tile:focus-visible .tileArt {
-  box-shadow:
-    0 0 0 2px var(--blue),
-    0 1rem 2rem -1rem rgba(20, 18, 40, 0.3);
+  box-shadow: var(--tile-focus);
 }
 
 /*
@@ -527,7 +538,7 @@
   place-items: center;
   padding: clamp(1.25rem, 5vh, 3rem);
   padding-bottom: clamp(4rem, 10vh, 6.5rem);
-  animation: lampIn 300ms var(--ease-out) both;
+  animation: lampIn var(--lamp-fade, 300ms) var(--ease-out) both;
 }
 
 @keyframes lampIn {
@@ -579,11 +590,15 @@
   overflow: hidden;
   border-radius: 0.625rem;
   background: var(--paper);
-  box-shadow:
+  box-shadow: var(
+    --card-shadow,
     0 0 0 1px var(--chip-line),
     0 0.5rem 1.5rem -0.75rem rgba(20, 18, 40, 0.14),
-    0 2.5rem 5rem -1.75rem rgba(20, 18, 40, 0.38);
-  animation: lampUp 360ms var(--ease-out) both;
+    0 2.5rem 5rem -1.75rem rgba(20, 18, 40, 0.38)
+  );
+  /* The way in and out is animated from AdventSurface, out of and back
+     into the tile that was pressed. */
+  will-change: transform;
 }
 
 .lampScroll {
@@ -593,13 +608,6 @@
 
 .lampScroll::-webkit-scrollbar {
   display: none;
-}
-
-@keyframes lampUp {
-  from {
-    opacity: 0;
-    transform: translateY(0.75rem) scale(0.985);
-  }
 }
 
 .lampArt {
