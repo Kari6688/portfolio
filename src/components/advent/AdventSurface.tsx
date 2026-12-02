@@ -1,7 +1,14 @@
 "use client";
 
 import { useDialKit } from "dialkit";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import NavBar from "@/components/shell/NavBar";
 import RailNav from "@/components/shell/RailNav";
 import {
@@ -33,6 +40,33 @@ const shortDate = (day: number) =>
     month: "short",
     day: "numeric",
   });
+
+/*
+  A shadow as a depth, not as a list of offsets.
+
+  One number for how far off the wall a thing stands, and one for how
+  dark the room is. Three layers under the hairline: a tight contact
+  shadow that keeps the edge sitting on the page, a middle one for the
+  body, and a wide soft one that is only there when it is lifted — the
+  way a card held over a table throws a sharp shadow at its foot and a
+  blur everywhere else. A single layer of the same size reads as a grey
+  smudge round the thing rather than as height.
+*/
+const INK = "20, 18, 40";
+const px = (n: number) => `${Math.round(n * 100) / 100}px`;
+function depth(d: number, dark: number, ring = "0 0 0 1px var(--chip-line)") {
+  if (d <= 0 || dark <= 0) return ring;
+  return [
+    ring,
+    `0 ${px(Math.min(d * 0.08, 1.5))} ${px(Math.min(d * 0.2, 3))} rgba(${INK}, ${(dark * 0.55).toFixed(3)})`,
+    `0 ${px(d * 0.35)} ${px(d * 0.8)} ${px(-d * 0.15)} rgba(${INK}, ${(dark * 0.6).toFixed(3)})`,
+    `0 ${px(d)} ${px(d * 2)} ${px(-d * 0.5)} rgba(${INK}, ${dark.toFixed(3)})`,
+  ].join(", ");
+}
+
+const reducedMotion = () =>
+  typeof window !== "undefined" &&
+  window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /** hh:mm:ss, zero-padded, for the last day before a tile opens. */
 function clockTo(ms: number) {
@@ -110,6 +144,29 @@ export default function AdventSurface({ open: from }: { open?: number }) {
         caption: [0.75, 0.5, 1.5, 0.0625],
         /* The big number on a shut tile, as a share of the tile. */
         number: [17, 8, 60, 1],
+      },
+      /* How a tile becomes the panel and goes back again. */
+      open: {
+        /* Grow the panel out of the tile that was pressed, or just
+           lift it into place in the middle of the page. */
+        fromTile: true,
+        duration: [520, 120, 1400, 10],
+        /* Past 0 the panel overshoots and settles; 0 is a plain ease. */
+        overshoot: [0.14, 0, 0.6, 0.01],
+        /* How long the blur takes to come up, in ms. */
+        backdrop: [340, 0, 1200, 10],
+        close: [320, 0, 1200, 10],
+      },
+      shadow: {
+        /* How far off the wall a tile stands at rest and under the
+           pointer, in px, and how dark its shadow is. */
+        rest: [4, 0, 32, 0.5],
+        hover: [18, 0, 64, 1],
+        lift: [3, 0, 12, 0.5],
+        tile: [0.14, 0, 0.6, 0.01],
+        /* The panel over the blurred page. */
+        panel: [44, 0, 120, 1],
+        panelDark: [0.3, 0, 0.8, 0.01],
       },
       arrange: {
         _collapsed: true,
@@ -235,22 +292,128 @@ export default function AdventSurface({ open: from }: { open?: number }) {
      it would be a page load to open a lightbox. */
   const show = useCallback((day: number | null) => {
     setOpen(day);
-    window.history.pushState(null, "", day === null ? "/25" : `/25/${day}`);
+    window.history.pushState(null, "", day === null ? "/31" : `/31/${day}`);
   }, []);
 
   useEffect(() => {
     const onPop = () => {
-      const m = window.location.pathname.match(/^\/25\/(\d+)/);
+      const m = window.location.pathname.match(/^\/31\/(\d+)/);
       setOpen(m ? Number(m[1]) : null);
     };
     window.addEventListener("popstate", onPop);
     return () => window.removeEventListener("popstate", onPop);
   }, []);
 
+  /*
+    Opening: the panel comes out of the tile.
+
+    The tile's box is taken when it is pressed and the panel is laid
+    out where it will end up; the first frame then puts it back over
+    the tile — moved and shrunk to the tile's width — and lets it go.
+    A transform and an opacity and nothing else, so it is the
+    compositor's work and the demo inside is laid out once, at full
+    size, rather than every frame on the way up.
+
+    Reached any other way — a link straight to a day, the back button —
+    there is no tile to come out of, and it lifts into place instead.
+  */
+  const originRef = useRef<DOMRect | null>(null);
+  const bodyRef = useRef<HTMLDivElement>(null);
+  const lampRef = useRef<HTMLDivElement>(null);
+  const closingRef = useRef(false);
+  const isOpen = open !== null;
+  const motion = dials.open;
+
+  const tileBox = (day: number) =>
+    wallRef.current
+      ?.querySelector<HTMLElement>(`[data-day="${day}"] [data-art]`)
+      ?.getBoundingClientRect() ?? null;
+
+  /* Where the panel would have to be, from where it is, to sit over a
+     box on the wall. Matched on width and centred, so a landscape
+     panel over a portrait tile is a strip across its middle that
+     grows — and fades in on the way, so the mismatch is never seen. */
+  const over = (to: DOMRect, from: DOMRect) => {
+    const s = to.width / from.width;
+    const dx = to.left + to.width / 2 - (from.left + from.width / 2);
+    const dy = to.top + to.height / 2 - (from.top + from.height / 2);
+    return `translate(${dx}px, ${dy}px) scale(${s})`;
+  };
+
+  useLayoutEffect(() => {
+    const body = bodyRef.current;
+    const origin = originRef.current;
+    originRef.current = null;
+    closingRef.current = false;
+    if (!isOpen || !body) return;
+    const quick = reducedMotion();
+    const ms = quick ? 1 : motion.duration;
+    const ease = `cubic-bezier(0.2, ${(1 + motion.overshoot).toFixed(2)}, 0.3, 1)`;
+    const at = body.getBoundingClientRect();
+    const start =
+      origin && motion.fromTile
+        ? over(origin, at)
+        : "translateY(0.875rem) scale(0.97)";
+    const a = body.animate(
+      [{ transform: start }, { transform: "none" }],
+      { duration: ms, easing: ease },
+    );
+    const b = body.animate([{ opacity: 0 }, { opacity: 1 }], {
+      duration: Math.max(1, ms * 0.4),
+      easing: "ease-out",
+    });
+    return () => {
+      a.cancel();
+      b.cancel();
+    };
+    /* Only on the way in: stepping to the next day swaps what is in
+       the panel, not the panel. */
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isOpen]);
+
+  /* Closing runs the same flight backwards, into the tile it is for,
+     and the page is put back only once it has landed. */
+  const close = useCallback(() => {
+    const body = bodyRef.current;
+    const lamp = lampRef.current;
+    if (open === null || !body || !lamp || closingRef.current) {
+      if (!closingRef.current) show(null);
+      return;
+    }
+    if (reducedMotion() || motion.close <= 0) {
+      show(null);
+      return;
+    }
+    closingRef.current = true;
+    const to = motion.fromTile ? tileBox(open) : null;
+    const at = body.getBoundingClientRect();
+    const ms = motion.close;
+    const ease = "cubic-bezier(0.32, 0.72, 0, 1)";
+    body.animate(
+      [
+        { transform: "none" },
+        { transform: to ? over(to, at) : "translateY(0.5rem) scale(0.97)" },
+      ],
+      { duration: ms, easing: ease, fill: "forwards" },
+    );
+    body.animate([{ opacity: 1 }, { opacity: 0 }], {
+      duration: ms * 0.6,
+      delay: ms * 0.4,
+      easing: "ease-in",
+      fill: "forwards",
+    });
+    const fade = lamp.animate([{ opacity: 1 }, { opacity: 0 }], {
+      duration: ms,
+      easing: "ease-out",
+      fill: "forwards",
+    });
+    fade.onfinish = () => show(null);
+  }, [open, show, motion.close, motion.fromTile]);
+
   useEffect(() => {
     if (open === null) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") show(null);
+      if (e.key === "Escape") close();
       if (e.key === "ArrowRight" && open < lastDay) show(open + 1);
       if (e.key === "ArrowLeft" && open > 1) show(open - 1);
     };
@@ -262,7 +425,7 @@ export default function AdventSurface({ open: from }: { open?: number }) {
       window.removeEventListener("keydown", onKey);
       document.body.style.overflow = had;
     };
-  }, [open, show]);
+  }, [open, show, close]);
 
   const lit = open === null ? undefined : doorFor(open);
   const Lit = lit ? demoFor(lit.day) : null;
@@ -340,6 +503,20 @@ export default function AdventSurface({ open: from }: { open?: number }) {
               ["--corner" as string]: `${dials.size.corner}px`,
               ["--say-size" as string]: `${dials.type.caption}rem`,
               ["--num-size" as string]: `${dials.type.number}cqw`,
+              ["--tile-shadow" as string]: depth(
+                dials.shadow.rest,
+                dials.shadow.tile,
+              ),
+              ["--tile-shadow-hover" as string]: depth(
+                dials.shadow.hover,
+                dials.shadow.tile * 1.4,
+              ),
+              ["--tile-focus" as string]: depth(
+                dials.shadow.hover,
+                dials.shadow.tile * 1.4,
+                "0 0 0 2px var(--blue)",
+              ),
+              ["--tile-lift" as string]: `${-dials.shadow.lift}px`,
             }}
           >
             {doors.map((door) => {
@@ -353,6 +530,10 @@ export default function AdventSurface({ open: from }: { open?: number }) {
                 <div
                   className={styles.cell}
                   key={door.day}
+                  data-day={door.day}
+                  /* The tile that is up in the panel is not also on
+                     the wall: it has been picked up. */
+                  data-up={open === door.day ? "" : undefined}
                   data-held={
                     dragRef.current?.day === door.day ? "" : undefined
                   }
@@ -389,16 +570,18 @@ export default function AdventSurface({ open: from }: { open?: number }) {
                         swallowRef.current = false;
                         return;
                       }
+                      originRef.current = tileBox(door.day);
                       show(door.day);
                     }}
                     onKeyDown={(e) => {
                       if (e.key === "Enter" || e.key === " ") {
                         e.preventDefault();
+                        originRef.current = tileBox(door.day);
                         show(door.day);
                       }
                     }}
                   >
-                    <span className={styles.tileArt}>
+                    <span className={styles.tileArt} data-art>
                       {/* Shut: frosted, with nothing behind it to make
                           out. Open and built: the thing itself, small.
                           Open and not built: the same frost, which is
@@ -463,7 +646,15 @@ export default function AdventSurface({ open: from }: { open?: number }) {
       */}
       {lit ? (
         <div
+          ref={lampRef}
           className={styles.lamp}
+          style={{
+            ["--lamp-fade" as string]: `${motion.backdrop}ms`,
+            ["--card-shadow" as string]: depth(
+              dials.shadow.panel,
+              dials.shadow.panelDark,
+            ),
+          }}
           role="dialog"
           aria-modal="true"
           /* A shut door does not say what is behind it, by name or by
@@ -479,17 +670,17 @@ export default function AdventSurface({ open: from }: { open?: number }) {
             type="button"
             className={styles.lampBack}
             aria-label="Close"
-            onClick={() => show(null)}
+            onClick={close}
           />
 
-          <div className={styles.lampBody}>
+          <div ref={bodyRef} className={styles.lampBody}>
             {/* Inside the card, not loose in the corner of the window:
                 it closes this, so it belongs to this. Outside the
                 scroller, so it stays put while the card scrolls. */}
             <button
               type="button"
               className={styles.lampX}
-              onClick={() => show(null)}
+              onClick={close}
             >
               <span aria-hidden="true">×</span>
               <span className="visually-hidden">Close</span>
