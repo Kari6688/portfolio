@@ -336,9 +336,6 @@ export default function Shelf() {
           <p className={styles.detailAuthor}>{library[open ?? front].author}</p>
           <p className={styles.detailNote}>{library[open ?? front].note}</p>
         </div>
-        <p className={`${styles.sheetHint} bit`}>
-          Drag a book, or tap one to pull it out
-        </p>
       </div>
 
       {/* On a phone, the books are a stack of bodies instead. Mounted only
