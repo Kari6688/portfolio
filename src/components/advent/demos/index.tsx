@@ -41,8 +41,23 @@ export const previews: Partial<Record<number, () => ReactNode>> = {
   2: LibraryStack,
 };
 
-export const demoFor = (day: number) => demos[day] ?? null;
-export const previewFor = (day: number) => previews[day] ?? demos[day] ?? null;
+/**
+ * The days Karima has said are done, and only those.
+ *
+ * Built is not the same as ready. A day stays shut and says "Coming
+ * soon" — on its date and after it — until its number is added here by
+ * hand, however finished the demo above looks. Nothing opens on its own.
+ */
+export const released: ReadonlySet<number> = new Set([1, 2]);
 
-/** How many are actually built, which the wall is honest about. */
-export const builtCount = Object.keys(demos).length;
+export const isReleased = (day: number) => released.has(day) && !!demos[day];
+
+export const demoFor = (day: number) =>
+  isReleased(day) ? (demos[day] ?? null) : null;
+export const previewFor = (day: number) =>
+  isReleased(day) ? (previews[day] ?? demos[day] ?? null) : null;
+
+/** How many are out, which the wall is honest about. */
+export const builtCount = Object.keys(demos).filter((d) =>
+  isReleased(Number(d)),
+).length;

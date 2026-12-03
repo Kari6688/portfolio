@@ -781,7 +781,11 @@ export default function AdventSurface({ open: from }: { open?: number }) {
                   <div
                     role="button"
                     tabIndex={0}
-                    aria-label={`${door.day} of ${dayCount} — ${door.title}`}
+                    aria-label={
+                      st.open
+                        ? `${door.day} of ${dayCount} — ${door.title}`
+                        : `${door.day} of ${dayCount} — ${st.label}`
+                    }
                     className={styles.tile}
                     data-shut={st.open ? undefined : ""}
                     onPointerDown={onTileDown(door.day)}
@@ -885,7 +889,7 @@ export default function AdventSurface({ open: from }: { open?: number }) {
              any other means. The day and when it opens is all there is
              to announce, which is all there is to see. */
           aria-label={
-            litOpen
+            litOpen && Lit
               ? `${lit.day} of ${dayCount} — ${lit.title}`
               : `${lit.day} of ${dayCount} — opens ${openDate(lit.day)}`
           }
