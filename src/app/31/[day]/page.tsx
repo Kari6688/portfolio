@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import AdventSurface from "@/components/advent/AdventSurface";
 import { dayCount, doors, doorFor } from "@/data/advent";
 import { share } from "@/lib/meta";
+import { isReleased } from "@/components/advent/demos";
 
 type Props = { params: Promise<{ day: string }> };
 
@@ -18,6 +19,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
      the premise is the line worth reading before the thing itself.
 
      In search with the wall it belongs to — see the note there. */
+  /* A day that is not out yet does not say what is behind it, in a
+     link card any more than on the wall. */
+  if (!isReleased(door.day)) {
+    return share(
+      `${door.day}/${dayCount} — Coming soon`,
+      "Thirty-one interactions, one a day through December.",
+    );
+  }
   return share(`${door.day}/${dayCount} — ${door.title}`, door.premise);
 }
 
