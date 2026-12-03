@@ -197,9 +197,9 @@ export const doors: Door[] = [
   {
     day: 23,
     kind: "Gesture",
-    title: "A scrubber with a preview",
+    title: "A letter sealed with wax",
     premise:
-      "Dragging a playhead blind is a lottery. A frame under the finger turns scrubbing into reading.",
+      "Write a short letter, fold it into the envelope and press and hold on the flap: wax pours for as long as you hold, and letting go brings the stamp down on whatever is there. Send it as a link, and whoever opens it has to hold the seal until it gives. Nothing is stored — the letter, and the exact seal it was closed with, travel in the link itself.",
   },
   {
     day: 24,
