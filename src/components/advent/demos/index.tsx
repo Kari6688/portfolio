@@ -26,6 +26,8 @@ export const demos: Partial<Record<number, () => ReactNode>> = {
      "A number that arrives", which was here, is still in
      ./ArrivingNumber.tsx, waiting for a day of its own. */
   9: SaidSwitch,
+  /* 23 is the wax-sealed letter, at /letter. A first version is up;
+     it stays shut until it is done. */
 };
 
 /**
