@@ -225,6 +225,10 @@ export default function PhysicsStack({
   const onDown = (k: number) => (e: React.PointerEvent<HTMLDivElement>) => {
     const w = world.current;
     if (!w || press.current || e.button !== 0) return;
+    /* The book's, not whatever the stack stands in: on /about the stack is
+       a card that can itself be dragged, and grabbing a book must not
+       also pick up the card. */
+    e.stopPropagation();
     const body = w.bodies[k];
     const p = local(e);
     Matter.Sleeping.set(body, false);
@@ -252,6 +256,7 @@ export default function PhysicsStack({
   const onMove = (e: React.PointerEvent<HTMLDivElement>) => {
     const d = press.current;
     if (!d || d.id !== e.pointerId) return;
+    e.stopPropagation();
     const p = local(e);
     if (Math.hypot(p.x - d.x, p.y - d.y) > TAP_SLOP) d.moved = true;
     d.grip.pointA = p;
@@ -261,6 +266,7 @@ export default function PhysicsStack({
     const d = press.current;
     const w = world.current;
     if (!d || d.id !== e.pointerId || !w) return;
+    e.stopPropagation();
     press.current = null;
     Matter.Composite.remove(w.engine.world, d.grip);
     const tap = !d.moved && performance.now() - d.t < TAP_MS;

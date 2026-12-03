@@ -1,53 +1,59 @@
 "use client";
 
 import Link from "next/link";
+import { useMemo, useState } from "react";
 import { library } from "@/data/library";
-import { spine } from "@/components/library/spine";
+import { arrange } from "@/components/library/shelf-order";
+import { curve, eased } from "@/components/library/motion-curve";
+import PhysicsStack, { type StackTune } from "@/components/library/PhysicsStack";
 import styles from "./about.module.css";
 
+/* The library's own defaults, as the dials on /library leave them. */
+const TUNE: StackTune = {
+  gravity: 1,
+  friction: 0.4,
+  bounce: 0.05,
+  pullDistance: 145,
+  pull: curve(
+    { type: "spring", stiffness: 121, damping: 32, mass: 3.7 },
+    eased(1.2, [0.3, 1.1, 0.4, 1]),
+  ),
+};
+
 /**
- * The library, as a pile of books seen edge-on.
- *
- * Every spine is drawn from its own row — the page count sets the
- * thickness, the title sits on the jacket in the book's own colours, and
- * nothing lands squarely on the book below it. The pile bounces under
- * the pointer, one book after another from the top down.
+ * The library, as the stack from its phone layout: every book a body
+ * with weight and grip. Drag one, or tap one to pull it out, and the
+ * ones lying on it come down. The label under it goes to /library.
  */
 export default function BookStack() {
-  const books = library.slice(-8).reverse();
+  const shelf = useMemo(() => arrange(library), []);
+  const [selected, setSelected] = useState(() =>
+    Math.max(
+      0,
+      library.findIndex((b) => b.status === "reading"),
+    ),
+  );
+  const [restack, setRestack] = useState(0);
 
   return (
-    <Link
-      href="/library"
-      className={styles.stackCard}
-      draggable={false}
-      aria-label={`Library — ${library.length} books`}
-    >
-      <span className={styles.stack}>
-        {books.map((book, i) => {
-          const s = spine(book, 1.15);
-          return (
-            <span
-              key={book.slug}
-              className={styles.book}
-              style={{
-                background: book.ground,
-                color: book.ink,
-                ["--i" as string]: String(i),
-                ["--h" as string]: `${s.h}px`,
-                ["--w" as string]: `${s.w}%`,
-                fontFamily: s.serif ? "var(--font-display)" : "var(--font-text)",
-              }}
-            >
-              <span className={styles.bookTitle}>{book.title}</span>
-            </span>
-          );
-        })}
-      </span>
-      <span className={`${styles.stackLabel} bit`}>
+    <div className={styles.stackCard}>
+      <PhysicsStack
+        className={styles.stackBox}
+        shelf={shelf}
+        selected={selected}
+        onSelect={setSelected}
+        tune={TUNE}
+        restack={restack}
+        onTidy={() => setRestack((n) => n + 1)}
+      />
+      <Link
+        href="/library"
+        className={`${styles.stackLabel} bit`}
+        draggable={false}
+      >
         <span>Library</span>
         <span>{library.length} books</span>
-      </span>
-    </Link>
+      </Link>
+    </div>
   );
 }
