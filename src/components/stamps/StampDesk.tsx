@@ -20,6 +20,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { createPortal } from "react-dom";
 import BackLink from "@/components/shell/BackLink";
 import { designs, inks, outline, type StampDesign } from "./art";
 import { afterPress, inkMask, type Grain } from "./ink";
@@ -126,7 +127,12 @@ function scatter(w: number, mess: number, jitter = false): Record<Key, Spot> {
  * Drag a stamp straight onto the page and letting go is the press. Esc
  * puts it back where it was. The wheel, or R, turns it in the hand.
  */
-export default function StampDesk() {
+/**
+ * `embedded` puts the desk inside something else (the day 3 panel on the
+ * challenge wall): it fills its box instead of the window and leaves the
+ * page's title and back link to the page.
+ */
+export default function StampDesk({ embedded = false }: { embedded?: boolean } = {}) {
   /*
     The numbers, live: the print, the pigment, the hand and the table.
     Shown in development or behind ?dials; shut, these are the defaults.
@@ -884,7 +890,11 @@ export default function StampDesk() {
         ArrowDown: [0, step],
       };
       const turn = dialsRef.current.hand.turn * 2.5;
-      if (e.key === "Escape") return putBack();
+      if (e.key === "Escape") {
+        /* Taken here, so a panel around the desk does not close too. */
+        e.preventDefault();
+        return putBack();
+      }
       if (move[e.key]) {
         e.preventDefault();
         px.set(px.get() + move[e.key][0]);
@@ -914,7 +924,7 @@ export default function StampDesk() {
   return (
     <div
       ref={deskRef}
-      className={styles.desk}
+      className={`${styles.desk}${embedded ? ` ${styles.embedded}` : ""}`}
       data-holding={held !== null || undefined}
       data-zoomed={zoom > 1.01 || undefined}
       style={
@@ -1086,14 +1096,19 @@ export default function StampDesk() {
         })}
       </div>
 
-      <header className={styles.head} data-ui="">
-        <BackLink href="/31/3" />
-        <h1 className={styles.title}>Karima&rsquo;s stamps from Japan</h1>
-      </header>
+      {!embedded && (
+        <header className={styles.head} data-ui="">
+          <BackLink href="/31/3" />
+          <h1 className={styles.title}>Karima&rsquo;s stamps from Japan</h1>
+        </header>
+      )}
 
 
       {/* ------------------------------------------------ in the hand */}
-      {held !== null && (
+      {/* In the body, so it follows the pointer in window coordinates even
+          when the desk sits inside a panel that is itself moved or scaled. */}
+      {held !== null &&
+        createPortal(
         <motion.div
           className={styles.hand}
           style={{
@@ -1122,8 +1137,9 @@ export default function StampDesk() {
               />
             </motion.div>
           </motion.div>
-        </motion.div>
-      )}
+        </motion.div>,
+          document.body,
+        )}
     </div>
   );
 }

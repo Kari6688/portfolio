@@ -1157,7 +1157,20 @@
   }
 }
 
-/* Day 3: the stamp desk's prints, and the way to it. */
+/* Day 3: the stamp desk itself in the panel, as big as the panel's
+   picture area allows. */
+.stampDesk {
+  width: 100%;
+  height: min(70svh, 40rem);
+}
+
+@media (max-width: 760px) {
+  .stampDesk {
+    height: min(66svh, 34rem);
+  }
+}
+
+/* Day 3 on the wall: the stamp desk's prints. */
 .stampDoor {
   display: grid;
   justify-items: center;
@@ -1189,8 +1202,3 @@
   height: 100%;
 }
 
-.stampGo {
-  color: inherit;
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
-}
