@@ -42,9 +42,9 @@ const face = (id: string, name: string, shape: Shape): StampDesign => ({
 
 export const designs: StampDesign[] = [
   face("shibuya", "Shibuya", "round"),
-  face("osaka", "Osaka", "square"),
-  face("okayama", "Okayama", "octagon"),
-  face("kamakura", "Kamakura", "scallop"),
+  face("osaka", "Osaka", "round"),
+  face("okayama", "Okayama", "round"),
+  face("kamakura", "Kamakura", "round"),
 ];
 
 const f = (n: number) => n.toFixed(2);
