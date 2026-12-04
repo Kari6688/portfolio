@@ -23,7 +23,7 @@ import {
 import BackLink from "@/components/shell/BackLink";
 import { designs, inks, outline, type StampDesign } from "./art";
 import { afterPress, inkMask, type Grain } from "./ink";
-import { play, wake } from "./sound";
+import { play, playIfAllowed, wake } from "./sound";
 import styles from "./stamps.module.css";
 
 type Load = { ink: number; inkId: string };
@@ -410,6 +410,7 @@ export default function StampDesk() {
         m.r.jump(r + turn);
         m.s.jump(sc);
         if (entering) {
+          if (nth === 0) void playIfAllowed("slide", dialsRef.current.sound.volume);
           const enter = {
             type: "spring" as const,
             stiffness: 110,
