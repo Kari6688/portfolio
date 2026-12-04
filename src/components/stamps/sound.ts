@@ -9,11 +9,13 @@
  * decoded once.
  */
 
-export type Sound = "ink" | "stamp";
+export type Sound = "ink" | "stamp" | "slide";
 
 const FILES: Record<Sound, string> = {
   ink: "/stamps/sounds/ink.mp3",
   stamp: "/stamps/sounds/stamp.mp3",
+  /* Paper over paper, for things arriving on the table. */
+  slide: "/stamps/sounds/slide.mp3",
 };
 
 let ctx: AudioContext | null = null;
@@ -60,4 +62,19 @@ export function play(k: Sound, volume = 1, vary = 0) {
   gain.gain.value = volume;
   src.connect(gain).connect(ctx.destination);
   src.start();
+}
+
+/**
+ * Play a clip as soon as it is loaded, if the browser lets the page make
+ * sound without a press yet. It does after a click that brought you here
+ * within the site (the advent door, say); on a cold load it usually does
+ * not, and then this stays quiet rather than playing late.
+ */
+export async function playIfAllowed(k: Sound, volume = 1, within = 900) {
+  const t0 = performance.now();
+  wake();
+  if (!ctx || !loading) return;
+  await loading;
+  if (ctx.state !== "running" || performance.now() - t0 > within) return;
+  play(k, volume);
 }
