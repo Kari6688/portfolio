@@ -44,11 +44,10 @@
   opacity: 1;
 }
 
-/* Inside a panel: as big as the box it is given, with its corners. */
+/* Inside a panel: as big as the box it is given. */
 .embedded {
   height: 100%;
   min-height: 0;
-  border-radius: 0.5rem;
 }
 
 .desk[data-holding] {
