@@ -53,7 +53,7 @@ type Mv = {
   s: MotionValue<number>;
 };
 
-const DRY = 0.03;
+const DRY = 0.06;
 let serial = 0;
 
 const STAMP_KEYS = designs.map((_, i) => `s${i}` as Key);
@@ -137,7 +137,7 @@ export default function StampDesk() {
         /* How much ink a press drives into the paper. */
         pressure: [1.34, 0.4, 1.8, 0.01],
         /* What is left on the rubber after a print, as a share. */
-        falloff: [0.82, 0.05, 0.9, 0.01],
+        carry: [0.55, 0.05, 0.9, 0.01],
         /* How much one side of a print outweighs the other. */
         lean: [0.33, 0, 1, 0.01],
         /* How long the rubber stays down, in ms. */
@@ -581,7 +581,7 @@ export default function StampDesk() {
         ]);
         setLoad(d, {
           ...load,
-          ink: afterPress(load.ink, dialsRef.current.press.falloff),
+          ink: afterPress(load.ink, dialsRef.current.press.carry),
         });
       }
     },
