@@ -70,27 +70,40 @@ const NARROW = 760;
  * Where things fall when they are put down without care. The turns are
  * multiplied by the mess dial, so 0 is a tidy desk and 2 is a student's.
  */
-function scatter(w: number, mess: number): Record<Key, Spot> {
+function scatter(w: number, mess: number, jitter = false): Record<Key, Spot> {
   const narrow = w < NARROW;
+  /* The book in the middle; the pad and the stamps around it, clear of
+     its pages, two on each side. */
   const base: Record<string, Spot> = narrow
     ? {
         book: { x: 0.5, y: 0.36, r: -1.5 },
-        pad: { x: 0.26, y: 0.7, r: 5 },
+        pad: { x: 0.26, y: 0.72, r: 5 },
         s0: { x: 0.63, y: 0.66, r: 12 },
-        s1: { x: 0.86, y: 0.64, r: -9 },
-        s2: { x: 0.64, y: 0.81, r: 18 },
-        s3: { x: 0.87, y: 0.8, r: -14 },
+        s1: { x: 0.86, y: 0.65, r: -9 },
+        s2: { x: 0.65, y: 0.84, r: 18 },
+        s3: { x: 0.87, y: 0.83, r: -14 },
       }
     : {
-        book: { x: 0.5, y: 0.54, r: -2.2 },
-        pad: { x: 0.125, y: 0.36, r: 6 },
-        s0: { x: 0.84, y: 0.25, r: 14 },
-        s1: { x: 0.89, y: 0.55, r: -9 },
-        s2: { x: 0.8, y: 0.82, r: 22 },
-        s3: { x: 0.14, y: 0.79, r: -17 },
+        book: { x: 0.5, y: 0.53, r: -2 },
+        pad: { x: 0.115, y: 0.34, r: 7 },
+        s0: { x: 0.865, y: 0.23, r: 14 },
+        s1: { x: 0.885, y: 0.56, r: -9 },
+        s2: { x: 0.85, y: 0.86, r: 22 },
+        s3: { x: 0.12, y: 0.8, r: -17 },
       };
+  /* A little different every time the page opens, as a desk is. Never
+     the book: it is the one thing that is put down square-ish on purpose. */
+  const wobble = (k: string, n: number) =>
+    jitter && k !== "book" ? (Math.random() - 0.5) * 2 * n : 0;
   return Object.fromEntries(
-    Object.entries(base).map(([k, s]) => [k, { ...s, r: s.r * mess }]),
+    Object.entries(base).map(([k, s]) => [
+      k,
+      {
+        x: s.x + wobble(k, 0.018),
+        y: s.y + wobble(k, 0.025),
+        r: (s.r + wobble(k, 8)) * mess,
+      },
+    ]),
   ) as Record<Key, Spot>;
 }
 
@@ -339,7 +352,7 @@ export default function StampDesk() {
       /* The first measure is the real table: lay it out for that size. */
       if (first) {
         first = false;
-        setSpots(scatter(width, dialsRef.current.table.mess));
+        setSpots(scatter(width, dialsRef.current.table.mess, true));
       }
     });
     ro.observe(el);
@@ -398,8 +411,12 @@ export default function StampDesk() {
       if (!item || !target || !table) return null;
       const t = table.getBoundingClientRect();
       const m = mv[key];
-      const dx = cx - t.left - m.x.get();
-      const dy = cy - t.top - m.y.get();
+      /* The thing turns about its own centre, which is where its margins
+         put it relative to the point it is placed at. */
+      const ox = (parseFloat(item.style.marginLeft) || 0) + item.offsetWidth / 2;
+      const oy = (parseFloat(item.style.marginTop) || 0) + item.offsetHeight / 2;
+      const dx = cx - t.left - m.x.get() - ox;
+      const dy = cy - t.top - m.y.get() - oy;
       const a = (m.r.get() * Math.PI) / 180;
       const s = m.s.get() || 1;
       let lx = (dx * Math.cos(a) + dy * Math.sin(a)) / s + item.offsetWidth / 2;
@@ -908,10 +925,6 @@ export default function StampDesk() {
                 </div>
               ))}
             </div>
-            <div className={styles.padLabel}>
-              <span>Stamp pad</span>
-              <span>{ink.name}</span>
-            </div>
           </div>
 
           <div
@@ -969,18 +982,6 @@ export default function StampDesk() {
               className={styles.book}
               style={{ width: bookW, height: bookH }}
             >
-              {designs.map((d, i) => (
-                <div
-                  key={d.id}
-                  className={styles.guide}
-                  style={{
-                    left: (0.125 + i * 0.25) * bookW,
-                    top: 0.31 * bookW,
-                    width: face,
-                    height: face,
-                  }}
-                />
-              ))}
 
               <div className={styles.prints} style={{ filter: printFilter }}>
                 {prints.map((p) => (
@@ -1040,13 +1041,6 @@ export default function StampDesk() {
         <h1 className={styles.title}>Karima&rsquo;s stamps from Japan</h1>
       </header>
 
-      <p className={styles.hint} aria-hidden="true">
-        {held !== null
-          ? "Ink on the pad · press on the page · anywhere else puts it down · wheel turns it"
-          : zoom > 1.01
-            ? "Click the book or the table to sit back"
-            : "Pick up a stamp · drag the book or the pad · click the book to lean in"}
-      </p>
 
       {/* ------------------------------------------------ in the hand */}
       {held !== null && (
@@ -1159,7 +1153,7 @@ function StampTop({ d, load, hex }: { d: StampDesign; load: Load; hex: string })
       <circle cx="50" cy="50" r="47.6" fill={`url(#b${u})`} />
       <text className={styles.topText} fill="#b4aea4" fontSize="4.1" letterSpacing="1.2">
         <textPath href={`#t${u}`}>
-          {`${d.name.toUpperCase()} STATION · EKI STAMP · JAPAN · 2026 · ${d.id.slice(0, 3).toUpperCase()}-01 ·`}
+          {`${d.name.toUpperCase()} STATION · EKI STAMP · JAPAN · 2026 ·`}
         </textPath>
       </text>
       <circle cx="50" cy="50" r="31" fill="#080808" />

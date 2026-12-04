@@ -73,22 +73,6 @@
   color: var(--desk-text);
 }
 
-.hint {
-  position: absolute;
-  left: 50%;
-  bottom: 1rem;
-  z-index: 70;
-  transform: translateX(-50%);
-  width: max-content;
-  max-width: calc(100% - 2rem);
-  text-align: center;
-  font-family: var(--mono);
-  font-size: 0.625rem;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--desk-muted);
-  pointer-events: none;
-}
 
 /* ------------------------------------------------------------ table */
 
@@ -117,7 +101,7 @@
 /* ---------------------------------------------------------- ink pad */
 
 .padCase {
-  padding: 0.8rem 0.8rem 0;
+  padding: 0.8rem;
   border-radius: 1.1rem;
   background: linear-gradient(160deg, #2b2a28, #1a1918 60%, #141312);
   box-shadow:
@@ -168,19 +152,6 @@
   height: 100%;
 }
 
-.padLabel {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 0.5rem;
-  white-space: nowrap;
-  padding: 0.7rem 0.15rem 0.75rem;
-  font-family: var(--mono);
-  font-size: 0.5625rem;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: #8a857c;
-}
 
 .swatches {
   display: grid;
@@ -338,13 +309,6 @@
   mix-blend-mode: multiply;
 }
 
-.guide {
-  position: absolute;
-  transform: translate(-50%, -50%);
-  border-radius: 50%;
-  border: 1px dashed #cfc7b8;
-  pointer-events: none;
-}
 
 .prints {
   position: absolute;
@@ -437,16 +401,6 @@
 
 
 @media (max-width: 760px) {
-  .hint {
-    font-size: 0.5rem;
-    letter-spacing: 0.12em;
-  }
-
-  .padLabel {
-    font-size: 0.4375rem;
-    letter-spacing: 0.12em;
-  }
-
   .swatches {
     gap: 0.3rem;
   }
