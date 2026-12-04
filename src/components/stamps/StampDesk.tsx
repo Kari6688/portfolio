@@ -6,6 +6,7 @@ import {
   motion,
   motionValue,
   useMotionValue,
+  useReducedMotion,
   useSpring,
   useTransform,
   type MotionValue,
@@ -359,6 +360,7 @@ export default function StampDesk() {
       /* The first measure is the real table: lay it out for that size. */
       if (first) {
         first = false;
+        measured.current = true;
         setSpots(scatter(width, dialsRef.current.table.mess, true));
       }
     });
@@ -370,8 +372,18 @@ export default function StampDesk() {
      straight there; the rest settle on a spring. The book, leaned into,
      comes to the middle of the table, squares up and grows. */
   const placed = useRef(false);
+  const measured = useRef(false);
+  const entered = useRef(false);
+  const still = useReducedMotion();
   useEffect(() => {
     const k = dials.table.settle;
+    /* On open, everything comes onto the table from just off it: the
+       book up from below, the rest in from whichever side is nearer,
+       one after another. Until the table is measured, it all waits
+       out of sight. */
+    const entering = measured.current && !entered.current && !still;
+    const waiting = !measured.current && !still;
+    let nth = 0;
     const spring = { type: "spring" as const, stiffness: k, damping: Math.sqrt(k) * 1.6 };
     const zt = Math.min(1, Math.max(0, (zoom - 1) / Math.max(0.01, dials.table.zoom - 1)));
     for (const key of ALL_KEYS) {
@@ -387,7 +399,28 @@ export default function StampDesk() {
         sc = zoom;
       }
       const m = mv[key];
-      if (!placed.current || dragKey.current === key) {
+      if (waiting || entering) {
+        const from =
+          key === "book"
+            ? { x, y: y + size.h * 0.85 }
+            : { x: x + (s.x < 0.5 ? -1 : 1) * size.w * 0.55, y: y + size.h * 0.08 };
+        const turn = key === "book" ? -6 : s.x < 0.5 ? -25 : 25;
+        m.x.jump(from.x);
+        m.y.jump(from.y);
+        m.r.jump(r + turn);
+        m.s.jump(sc);
+        if (entering) {
+          const enter = {
+            type: "spring" as const,
+            stiffness: 110,
+            damping: 17,
+            delay: 0.1 + 0.09 * nth++,
+          };
+          animate(m.x, x, enter);
+          animate(m.y, y, enter);
+          animate(m.r, r, enter);
+        }
+      } else if (!placed.current || dragKey.current === key) {
         m.x.jump(x);
         m.y.jump(y);
         m.r.jump(r);
@@ -400,7 +433,8 @@ export default function StampDesk() {
       }
     }
     placed.current = true;
-  }, [spots, size, zoom, narrow, mv, dials.table.settle, dials.table.zoom]);
+    if (entering) entered.current = true;
+  }, [spots, size, zoom, narrow, mv, still, dials.table.settle, dials.table.zoom]);
 
   const front = useCallback((k: Key) => {
     setOrder((o) => [...o.filter((x) => x !== k), k]);
