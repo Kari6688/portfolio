@@ -5,6 +5,7 @@ import LibraryShelf from "./LibraryShelf";
 import LibraryStack from "./LibraryStack";
 import SaidSwitch from "./SaidSwitch";
 import StampDoor from "./StampDoor";
+import StampPrints from "./StampPrints";
 
 /**
  * What is behind each door, by day.
@@ -39,6 +40,7 @@ export const demos: Partial<Record<number, () => ReactNode>> = {
 export const previews: Partial<Record<number, () => ReactNode>> = {
   1: CoffeeMapTile,
   2: LibraryStack,
+  3: StampPrints,
 };
 
 /**

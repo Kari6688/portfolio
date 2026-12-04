@@ -619,6 +619,9 @@ export default function AdventSurface({ open: from }: { open?: number }) {
   useEffect(() => {
     if (open === null) return;
     const onKey = (e: KeyboardEvent) => {
+      /* A demo that used the key itself (the stamp desk moving a stamp
+         with the arrows) has the last word. */
+      if (e.defaultPrevented) return;
       if (e.key === "Escape") close();
       if (e.key === "ArrowRight" && open < lastDay) show(open + 1);
       if (e.key === "ArrowLeft" && open > 1) show(open - 1);

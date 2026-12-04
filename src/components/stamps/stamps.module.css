@@ -44,6 +44,13 @@
   opacity: 1;
 }
 
+/* Inside a panel: as big as the box it is given, with its corners. */
+.embedded {
+  height: 100%;
+  min-height: 0;
+  border-radius: 0.5rem;
+}
+
 .desk[data-holding] {
   cursor: none;
 }
@@ -373,7 +380,8 @@
   position: fixed;
   left: 0;
   top: 0;
-  z-index: 50;
+  /* Over the page's own header, and over a panel the desk sits in. */
+  z-index: 90;
   pointer-events: none;
 }
 
