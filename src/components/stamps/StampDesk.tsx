@@ -20,8 +20,9 @@ import {
   useState,
 } from "react";
 import BackLink from "@/components/shell/BackLink";
-import { designs, inks, type StampDesign } from "./art";
+import { designs, inks, outline, type StampDesign } from "./art";
 import { afterPress, inkMask, type Grain } from "./ink";
+import { play, wake } from "./sound";
 import styles from "./stamps.module.css";
 
 type Load = { ink: number; inkId: string };
@@ -186,9 +187,15 @@ export default function StampDesk() {
         zoom: [1.44, 1.1, 2.6, 0.01],
         /* Springiness of things settling. */
         settle: [150, 60, 800, 10],
-        top: "#151413",
+        top: "#ebe6dc",
         paper: "#f6f3ed",
         tidy: { type: "action" },
+      },
+      sound: {
+        /* Loudness of the pad and the page. 0 is silent. */
+        volume: [0.8, 0, 1.5, 0.01],
+        /* How much each press's pitch wanders, as a share. */
+        vary: [0.06, 0, 0.3, 0.01],
       },
       page: {
         clear: { type: "action" },
@@ -535,7 +542,9 @@ export default function StampDesk() {
       const load = loadsRef.current[d];
       const hit = surfaceAt(x, y);
 
+      const { volume, vary } = dialsRef.current.sound;
       if (hit?.kind === "pad") {
+        play("ink", volume, vary);
         setLoad(d, { ink: 1, inkId: inks[inkRef.current].id });
         setGhosts((g) =>
           [
@@ -552,6 +561,8 @@ export default function StampDesk() {
         return;
       }
 
+      /* Dry or not, rubber on paper makes the sound. */
+      if (hit?.kind === "book") play("stamp", volume, vary);
       if (hit?.kind === "book" && load.ink >= DRY) {
         const seed = Math.floor(Math.random() * 1e6);
         setPrints((p) => [
@@ -679,6 +690,7 @@ export default function StampDesk() {
     if (e.button !== 0) return;
     e.stopPropagation();
     e.preventDefault();
+    wake();
     if (returningRef.current) return;
     if (heldRef.current !== null) {
       /* Holding another one: put that one down here instead. */
@@ -707,6 +719,7 @@ export default function StampDesk() {
   };
 
   const onDown = (e: React.PointerEvent) => {
+    wake();
     if (e.button !== 0 || returningRef.current) return;
     const target = e.target as HTMLElement;
     if (target.closest("a, [data-ui]")) return;
@@ -822,6 +835,7 @@ export default function StampDesk() {
     };
     const key = (e: KeyboardEvent) => {
       if ((e.target as HTMLElement)?.closest?.("input, textarea, [contenteditable]")) return;
+      wake();
       if (heldRef.current === null) {
         if (e.key === "z" || e.key === "Z") toggleZoom();
         return;
@@ -1143,14 +1157,12 @@ function StampTop({ d, load, hex }: { d: StampDesign; load: Load; hex: string })
         </radialGradient>
         <path id={`t${u}`} d="M50,50 m-39,0 a39,39 0 1,1 78,0 a39,39 0 1,1 -78,0" />
       </defs>
-      <circle
-        cx="50"
-        cy="50"
-        r="49.6"
+      <path
+        d={outline(d.shape, 49.6)}
         fill={inked ? hex : "#3a3836"}
         opacity={inked ? 0.45 + 0.55 * load.ink : 1}
       />
-      <circle cx="50" cy="50" r="47.6" fill={`url(#b${u})`} />
+      <path d={outline(d.shape, 47.6)} fill={`url(#b${u})`} />
       <text className={styles.topText} fill="#b4aea4" fontSize="4.1" letterSpacing="1.2">
         <textPath href={`#t${u}`}>
           {`${d.name.toUpperCase()} STATION · EKI STAMP · JAPAN · 2026 ·`}

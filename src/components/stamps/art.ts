@@ -26,21 +26,57 @@ export type StampDesign = {
   name: string;
   /** The drawing, 200 × 200. */
   art: (uid: string) => string;
+  /** The outline of the wooden handle. The rubber face is round on all. */
+  shape: Shape;
 };
 
-const face = (id: string, name: string): StampDesign => ({
+export type Shape = "round" | "square" | "octagon" | "scallop";
+
+const face = (id: string, name: string, shape: Shape): StampDesign => ({
   id,
   name,
+  shape,
   art: (uid) =>
     `<defs><mask id="f${uid}" maskUnits="userSpaceOnUse" x="0" y="0" width="200" height="200" style="mask-type:luminance"><image href="/stamps/${id}.png" x="0" y="0" width="200" height="200"/></mask></defs><rect x="0" y="0" width="200" height="200" fill="currentColor" mask="url(#f${uid})"/>`,
 });
 
 export const designs: StampDesign[] = [
-  face("shibuya", "Shibuya"),
-  face("osaka", "Osaka"),
-  face("okayama", "Okayama"),
-  face("kamakura", "Kamakura"),
+  face("shibuya", "Shibuya", "round"),
+  face("osaka", "Osaka", "square"),
+  face("okayama", "Okayama", "octagon"),
+  face("kamakura", "Kamakura", "scallop"),
 ];
+
+const f = (n: number) => n.toFixed(2);
+
+/** A handle outline of half-width r around (50, 50), as an SVG path. */
+export function outline(shape: Shape, r: number): string {
+  const c = 50;
+  if (shape === "square") {
+    const k = r * 0.3;
+    const a = c - r;
+    const b = c + r;
+    return `M${f(a + k)},${f(a)}H${f(b - k)}Q${f(b)},${f(a)} ${f(b)},${f(a + k)}V${f(b - k)}Q${f(b)},${f(b)} ${f(b - k)},${f(b)}H${f(a + k)}Q${f(a)},${f(b)} ${f(a)},${f(b - k)}V${f(a + k)}Q${f(a)},${f(a)} ${f(a + k)},${f(a)}Z`;
+  }
+  const pts: string[] = [];
+  if (shape === "octagon") {
+    /* Corners a touch past r, so it reads about as big as the round one. */
+    const R = r * 1.04;
+    for (let i = 0; i < 8; i++) {
+      const t = Math.PI / 8 + (i * Math.PI) / 4;
+      pts.push(`${f(c + R * Math.cos(t))},${f(c + R * Math.sin(t))}`);
+    }
+  } else if (shape === "scallop") {
+    for (let i = 0; i < 144; i++) {
+      const t = (i / 144) * Math.PI * 2;
+      const q = r * (0.94 + 0.06 * Math.abs(Math.cos(6 * t)));
+      pts.push(`${f(c + q * Math.cos(t))},${f(c + q * Math.sin(t))}`);
+    }
+  } else {
+    return `M${c - r},${c}a${r},${r} 0 1,1 ${2 * r},0a${r},${r} 0 1,1 ${-2 * r},0Z`;
+  }
+  return `M${pts.join("L")}Z`;
+}
 
 /* -------------------------------------------------------------- Inks */
 
