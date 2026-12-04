@@ -193,7 +193,7 @@ export default function StampDesk() {
       },
       sound: {
         /* Loudness of the pad and the page. 0 is silent. */
-        volume: [0.8, 0, 1.5, 0.01],
+        volume: [0.64, 0, 1.5, 0.01],
         /* How much each press's pitch wanders, as a share. */
         vary: [0.06, 0, 0.3, 0.01],
       },
