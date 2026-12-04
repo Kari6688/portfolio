@@ -929,7 +929,9 @@ export default function StampDesk({ embedded = false }: { embedded?: boolean } =
       data-zoomed={zoom > 1.01 || undefined}
       style={
         {
-          "--top": dials.table.top,
+          /* In the challenge wall's panel the table is the panel's
+             colour; on its own page it is the dial's. */
+          "--top": embedded ? "#dedeeb" : dials.table.top,
           "--paper": dials.table.paper,
           "--wet": pigment.wet,
         } as React.CSSProperties
@@ -1191,7 +1193,7 @@ const PrintMark = memo(function PrintMark({
 });
 
 /** The stamp seen from above: the handle, its rim, the face on the knob. */
-function StampTop({ d, load, hex }: { d: StampDesign; load: Load; hex: string }) {
+export function StampTop({ d, load, hex }: { d: StampDesign; load: Load; hex: string }) {
   const u = useId().replace(/[^a-zA-Z0-9]/g, "");
   const inked = load.ink >= DRY;
   return (
