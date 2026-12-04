@@ -544,7 +544,8 @@ export default function StampDesk() {
 
       const { volume, vary } = dialsRef.current.sound;
       if (hit?.kind === "pad") {
-        play("ink", volume, vary);
+        /* The pad sits a little under the page. */
+        play("ink", volume * 0.9, vary);
         setLoad(d, { ink: 1, inkId: inks[inkRef.current].id });
         setGhosts((g) =>
           [
