@@ -148,5 +148,5 @@ export function inkMask(ink: number, seed: number, g: Grain = defaultGrain): str
  * third barely anything — which is the sequence anyone who has used one
  * at a station expects.
  */
-export const afterPress = (ink: number, keep = 0.36) =>
-  ink < 0.03 ? 0 : ink * keep;
+export const afterPress = (ink: number, keep = 0.55) =>
+  ink < 0.06 ? 0 : ink * keep;
