@@ -190,6 +190,7 @@ export default function SketchRoom() {
   }, [on]);
   const glowing = useTransform(() => charge.get() * (1 - l.get()) ** 3);
   const lightOpacity = useTransform(l, (v) => v * dials.light.strength);
+  const footShadow = useTransform(l, (v) => 0.45 + 0.5 * v);
 
   const reach = `translate(${SOURCE.x} ${SOURCE.y}) scale(${dials.light.reach}) translate(${-SOURCE.x} ${-SOURCE.y})`;
   const lamp = { x: LAMP.x, y: LAMP.y, width: CROP.w * LAMP.scale, height: CROP.h * LAMP.scale };
@@ -247,6 +248,9 @@ export default function SketchRoom() {
             <filter id={`${id}-off`} colorInterpolationFilters="sRGB">
               <feColorMatrix type="matrix" values={`${u} 0 0 0 0  0 ${u} 0 0 0  0 0 ${u} 0 0  0 0 0 1 0`} />
             </filter>
+            <filter id={`${id}-foot`} filterUnits="userSpaceOnUse" x="0" y="0" width={W} height={H}>
+              <feGaussianBlur stdDeviation="7" />
+            </filter>
             <filter id={`${id}-shadow`} filterUnits="userSpaceOnUse" x="0" y="0" width={W} height={H}>
               <feGaussianBlur stdDeviation="3.5" />
             </filter>
@@ -297,6 +301,21 @@ export default function SketchRoom() {
               }
             }}
           >
+            {/* Where the foot meets the table: a soft shadow, wider and
+                fainter round the edge, darker right underneath. With the
+                lamp on, the table round it is lit and the shadow reads
+                harder against it. */}
+            <g filter={`url(#${id}-foot)`} aria-hidden="true">
+              <ellipse cx={SOURCE.x} cy={TABLE + 2} rx="128" ry="16" fill="#000" opacity="0.55" />
+              <motion.ellipse
+                cx={SOURCE.x}
+                cy={TABLE + 1}
+                rx="94"
+                ry="7"
+                fill="#000"
+                style={{ opacity: footShadow }}
+              />
+            </g>
             <image href="/lamps/drawn/lamp.webp" {...lamp} filter={`url(#${id}-off)`} />
             <motion.g style={{ opacity: l }}>
               <image href="/lamps/drawn/lamp.webp" {...lamp} filter={`url(#${id}-on)`} />
