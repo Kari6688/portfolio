@@ -185,44 +185,45 @@ export function setClicks(level: number) {
 }
 
 /**
- * A rocker switch: the press, and a lighter release just after it.
- * Going on sits a little higher than going off, the way a real switch
- * sounds different from each side.
+ * The switch, kept soft: a muffled tap and two round notes, rising for
+ * on and falling for off.
  */
 export function click(on: boolean) {
   if (!room) return;
   const { ctx, clicks } = room;
   const t = ctx.currentTime + 0.005;
-  const hit = (at: number, pitch: number, level: number) => {
-    const len = Math.floor(ctx.sampleRate * 0.04);
-    const buf = ctx.createBuffer(1, len, ctx.sampleRate);
-    const d = buf.getChannelData(0);
-    for (let i = 0; i < len; i++) {
-      d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 6);
-    }
-    const n = ctx.createBufferSource();
-    n.buffer = buf;
-    const bp = ctx.createBiquadFilter();
-    bp.type = "bandpass";
-    bp.frequency.value = pitch;
-    bp.Q.value = 1.4;
-    const g = ctx.createGain();
-    g.gain.value = level;
-    n.connect(bp).connect(g).connect(clicks);
-    n.start(at);
 
-    /* The body of the switch: a short low knock under the tick. */
+  /* A felted tap: a little breath of low noise, no tick, so it reads as
+     a soft switch under a thumb rather than a click. */
+  const len = Math.floor(ctx.sampleRate * 0.08);
+  const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+  const d = buf.getChannelData(0);
+  for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 4);
+  const n = ctx.createBufferSource();
+  n.buffer = buf;
+  const lp = ctx.createBiquadFilter();
+  lp.type = "lowpass";
+  lp.frequency.value = 900;
+  const ng = ctx.createGain();
+  ng.gain.value = 0.18;
+  n.connect(lp).connect(ng).connect(clicks);
+  n.start(t);
+
+  /* Then two round notes, a fifth apart: up as the light comes on, down
+     as it goes. Sine only, a slow-ish attack and a long soft tail. */
+  const note = (at: number, f: number, level: number) => {
     const o = ctx.createOscillator();
-    o.frequency.setValueAtTime(pitch / 14, at);
-    o.frequency.exponentialRampToValueAtTime(pitch / 30, at + 0.05);
-    const og = ctx.createGain();
-    og.gain.setValueAtTime(level * 0.6, at);
-    og.gain.exponentialRampToValueAtTime(0.0001, at + 0.06);
-    o.connect(og).connect(clicks);
+    o.type = "sine";
+    o.frequency.value = f;
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, at);
+    g.gain.exponentialRampToValueAtTime(level, at + 0.018);
+    g.gain.exponentialRampToValueAtTime(0.0001, at + 0.42);
+    o.connect(g).connect(clicks);
     o.start(at);
-    o.stop(at + 0.07);
+    o.stop(at + 0.45);
   };
-  const pitch = on ? 3200 : 2400;
-  hit(t, pitch, 0.9);
-  hit(t + 0.055, pitch * 1.35, 0.35);
+  const [a1, a2] = on ? [440, 659.25] : [659.25, 440];
+  note(t, a1, 0.22);
+  note(t + 0.07, a2, 0.16);
 }

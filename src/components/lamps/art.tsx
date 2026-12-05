@@ -59,21 +59,69 @@ export type LampDef = {
   light: Spot[];
   /** What can still be seen with the lamp off, like a moonlit window. */
   night?: Spot[];
+  /** Its own settings, where they differ from TUNE. */
+  tune?: Partial<Tune>;
   /** What it is, shown once it is on. */
   info: { year: string; designer: string; text: string; source: { label: string; href: string } };
+};
+
+/**
+ * Everything about one lamp that can be tuned by eye, each lamp with its
+ * own panel of dials. These are where every lamp starts; a lamp's own
+ * `tune` overrides any of them.
+ */
+export type Tune = {
+  /* The lamp: a scale about its foot, and a nudge, in room pixels. */
+  size: number;
+  x: number;
+  y: number;
+  /* The shadow under its foot. */
+  shadowOpacity: number;
+  shadowWidth: number;
+  shadowDepth: number;
+  shadowBlur: number;
+  shadowY: number;
+  /* The light. */
+  reach: number;
+  ambient: number;
+  haze: number;
+  unlit: number;
+  bloom: number;
+  color?: string;
+  /* Film grain over the whole room. */
+  grain: number;
+};
+
+export const TUNE: Tune = {
+  size: 1,
+  x: 0,
+  y: 0,
+  shadowOpacity: 0.55,
+  shadowWidth: 1,
+  shadowDepth: 0.22,
+  shadowBlur: 5,
+  shadowY: 0,
+  reach: 1,
+  ambient: 0.06,
+  haze: 0.12,
+  unlit: 0.14,
+  bloom: 28,
+  grain: 0.08,
 };
 
 export const lamps: LampDef[] = [
   {
     id: "bauhaus",
     name: "Bauhaus Table Lamp",
-    room: "/lamps/room-shelf.webp",
-    lamp: { src: "/lamps/icon-bauhaus.webp", w: 429, h: 886, x: 745, floor: 752, height: 330 },
-    foot: { x: 745, rx: 80 },
-    lift: 110,
-    source: [743, 483],
+    room: "/lamps/room-table.webp",
+    lamp: { src: "/lamps/icon-bauhaus.webp", w: 429, h: 886, x: 760, floor: 592, height: 300 },
+    foot: { x: 760, rx: 73 },
+    source: [758, 347],
     color: "#ffe2b5",
-    light: [{ cx: 745, cy: 500, rx: 860, ry: 640, core: 0.25 }],
+    light: [
+      { cx: 760, cy: 260, rx: 720, ry: 560, core: 0.25 },
+      { cx: 760, cy: 580, rx: 560, ry: 170, core: 0.3 },
+    ],
     info: {
       year: "1923–24",
       designer: "Wilhelm Wagenfeld and Carl Jakob Jucker",
@@ -181,17 +229,15 @@ export const lamps: LampDef[] = [
   {
     id: "panthella",
     name: "Panthella",
-    room: "/lamps/room-living.webp",
-    lamp: { src: "/lamps/icon-panthella.webp", w: 650, h: 900, x: 757, floor: 516, height: 380 },
-    foot: { x: 757, rx: 89 },
-    source: [757, 303],
-    color: "#ffbf73",
+    room: "/lamps/room-wallshelf.webp",
+    lamp: { src: "/lamps/icon-panthella.webp", w: 650, h: 900, x: 760, floor: 545, height: 250 },
+    foot: { x: 760, rx: 59 },
+    source: [760, 405],
+    color: "#ffd08a",
     light: [
-      { cx: 740, cy: 180, rx: 420, ry: 420, core: 0.3 },
-      { cx: 757, cy: 760, rx: 700, ry: 360, peak: 0.95, core: 0.25 },
-      { cx: 900, cy: 420, rx: 900, ry: 700, peak: 0.6, core: 0.1 },
+      { cx: 760, cy: 420, rx: 760, ry: 520, core: 0.25 },
+      { cx: 760, cy: 740, rx: 640, ry: 200, peak: 0.7, core: 0.2 },
     ],
-    night: [{ cx: 180, cy: 250, rx: 220, ry: 300, peak: 0.55, core: 0.3 }],
     info: {
       year: "1971",
       designer: "Verner Panton",
@@ -203,15 +249,15 @@ export const lamps: LampDef[] = [
     id: "tizio",
     name: "Tizio",
     room: "/lamps/room-drafting.webp",
-    lamp: { src: "/lamps/icon-tizio.webp", w: 747, h: 900, x: 803, floor: 590, height: 560 },
-    foot: { x: 640, rx: 40 },
-    focus: 818,
-    lift: 0,
-    source: [996, 73],
+    lamp: { src: "/lamps/icon-tizio.webp", w: 747, h: 900, x: 787, floor: 650, height: 470 },
+    foot: { x: 650, rx: 34 },
+    focus: 800,
+    lift: 40,
+    source: [949, 216],
     color: "#fff0cc",
     light: [
-      { cx: 1000, cy: 540, rx: 660, ry: 300, core: 0.3 },
-      { cx: 960, cy: 300, rx: 760, ry: 560, peak: 0.5, core: 0.1 },
+      { cx: 990, cy: 540, rx: 660, ry: 300, core: 0.3 },
+      { cx: 950, cy: 330, rx: 760, ry: 560, peak: 0.5, core: 0.1 },
     ],
     info: {
       year: "1972",
