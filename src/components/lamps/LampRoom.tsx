@@ -42,10 +42,10 @@ export default function LampRoom({ embedded = false }: { embedded?: boolean } = 
       /* ms from the click to full light. */
       warmUp: [620, 80, 2000, 10],
       /* ms for the glow to die after the click. */
-      coolDown: [480, 60, 2000, 10],
+      coolDown: [730, 60, 2000, 10],
     },
     sound: {
-      music: [0.6, 0, 1, 0.01],
+      music: [0.44, 0, 1, 0.01],
       clicks: [0.7, 0, 1, 0.01],
     },
   });
