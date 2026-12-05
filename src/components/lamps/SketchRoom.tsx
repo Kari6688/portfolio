@@ -8,12 +8,12 @@ import { click, setClicks, setMusic, wake } from "./sound";
 import styles from "./lamps.module.css";
 
 /**
- * Day 4, drawn: Karima's own lamp, and a light made for it.
+ * Day 4: Karima's orange dome lamp, and a light made for it.
  *
- * The lamp is her pastel drawing. The light is built here rather than
+ * The lamp is the photo she chose, cut out. The light is built here rather than
  * drawn: a glow on the wall round the shade, a cone down from the open
  * rim, and a pool where it meets the table, with grain through it so it
- * sits beside the pastel. The page is black, and the light is the only
+ * keeps a little texture. The page is black, and the light is the only
  * place anything can be seen. Four ideas for what it shows, side by side
  * so they can be compared:
  *
@@ -36,10 +36,10 @@ const LABEL: Record<Version, string> = {
 /* The room, in its own units: sliced to the window, lamp in the middle. */
 const W = 1600;
 const H = 1000;
-/* Her drawing, cropped to 686 x 840 and scaled so the lamp stands 400
-   tall: shade from y 250 to its rim at 408, foot on the table at 650. */
-const CROP = { w: 686, h: 840 };
-const LAMP = { scale: 0.5226, x: 621, y: 232 };
+/* The lamp, cut out (743 x 1037) and scaled so it stands 400 tall:
+   shade from y 250 to its rim at 404, foot on the table at 650. */
+const CROP = { w: 743, h: 1037 };
+const LAMP = { scale: 0.3857, x: 656.7, y: 250 };
 /* Where the light comes from: just under the rim of the shade. */
 const SOURCE = { x: 800, y: 400 };
 const TABLE = 650;
@@ -57,8 +57,8 @@ export default function SketchRoom() {
       strength: [0.85, 0.2, 1, 0.01],
       /* How much brighter the pool on the table is than the wall. */
       pool: [1, 0, 1.5, 0.01],
-      /* Grain in the light, so it sits with the pastel drawing. */
-      grain: [0.35, 0, 1, 0.01],
+      /* Grain in the light, so it is not a flat gradient. */
+      grain: [0.2, 0, 1, 0.01],
       color: "#ffc964",
       /* How much light is left on the lamp when it is off. */
       unlit: [0.32, 0, 1, 0.01],
@@ -205,8 +205,8 @@ export default function SketchRoom() {
                 <Light id={`${id}-mk`} color="#ffffff" pool={1} />
               </g>
             </mask>
-            {/* Grain: the light is broken up a little, like pastel on
-                paper, rather than a smooth gradient beside a drawing. */}
+            {/* Grain: the light is broken up a little, so it reads as
+                light in a room rather than a smooth gradient. */}
             <filter id={`${id}-grain`} filterUnits="userSpaceOnUse" x="0" y="0" width={W} height={H}>
               <feTurbulence type="fractalNoise" baseFrequency="0.75" numOctaves="2" seed="9" result="n" />
               <feColorMatrix
