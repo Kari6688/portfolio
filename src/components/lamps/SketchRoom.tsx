@@ -1,0 +1,448 @@
+"use client";
+
+import { useDialKit } from "dialkit";
+import { animate, motion, useMotionValue, useReducedMotion, useTransform } from "motion/react";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
+import BackLink from "@/components/shell/BackLink";
+import { click, setClicks, setMusic, wake } from "./sound";
+import styles from "./lamps.module.css";
+
+/**
+ * Day 4, drawn: Karima's own lamp and Karima's own light.
+ *
+ * Both come from one canvas of hers, so they already sit where she drew
+ * them relative to each other: the orange lamp, and a yellow patch of
+ * light painted over it. The page is black, and the light is the only
+ * place anything can be seen. Four ideas for what it shows, side by side
+ * so they can be compared:
+ *
+ *  - glow:   the light charges glow-in-the-dark paint; switch it off and
+ *            the dark shows what the light gave it.
+ *  - words:  a message written on the wall, only there in the light.
+ *  - shadow: something between the lamp and the wall throws a shadow.
+ *  - work:   a note on the wall with the work on it, as links.
+ */
+
+const VERSIONS = ["glow", "words", "shadow", "work"] as const;
+type Version = (typeof VERSIONS)[number];
+const LABEL: Record<Version, string> = {
+  glow: "Glow",
+  words: "Words",
+  shadow: "Shadow",
+  work: "Work",
+};
+
+/* The room, in its own units: sliced to the window, lamp in the middle. */
+const W = 1600;
+const H = 1000;
+/* The two drawings share a 686 x 840 crop of one canvas. The lamp is
+   scaled so it stands 400 tall; the light is the same drawing scaled up
+   about its own middle, so it spills past the lamp. */
+const CROP = { w: 686, h: 840 };
+const LAMP = { scale: 0.5226, x: 621, y: 232 };
+const LIGHT_CENTRE = { x: 800, y: 420 };
+/* The middle of the painted patch, in crop pixels. */
+const PATCH = { x: 337, y: 483 };
+/* The lamp's outline, for the hit area. */
+const HIT = { x: 650, y: 240, width: 300, height: 415 };
+
+const SOUND_KEY = "lamps:sound";
+
+export default function SketchRoom() {
+  const dials = useDialKit("Drawn lamp", {
+    light: {
+      /* How far the painted light spreads past the lamp. */
+      spread: [2.6, 1, 3.5, 0.01],
+      /* How strong the painted light is at full. */
+      strength: [0.95, 0.2, 1, 0.01],
+      /* How much light is left on the lamp when it is off. */
+      unlit: [0.32, 0, 1, 0.01],
+    },
+    switch: {
+      flicker: true,
+      warmUp: [620, 80, 2000, 10],
+      coolDown: [480, 60, 2000, 10],
+    },
+    paint: {
+      charge: [3500, 300, 10000, 50],
+      fade: [9000, 1000, 30000, 100],
+    },
+    sound: {
+      music: [0.6, 0, 1, 0.01],
+      clicks: [0.7, 0, 1, 0.01],
+    },
+  });
+
+  const [version, setVersion] = useState<Version>("glow");
+  const [on, setOn] = useState(false);
+  const [touched, setTouched] = useState(false);
+  const [sound, setSound] = useState(true);
+  const page = useRef<HTMLDivElement>(null);
+  const reduce = useReducedMotion();
+  const raw = useId();
+  const id = `s${raw.replace(/[^a-zA-Z0-9]/g, "")}`;
+
+  /* Read after mount: the server has neither storage nor a query string. */
+  useEffect(() => {
+    try {
+      if (localStorage.getItem(SOUND_KEY) === "off") setSound(false);
+    } catch {}
+    const v = new URLSearchParams(window.location.search).get("v");
+    if (v && (VERSIONS as readonly string[]).includes(v)) setVersion(v as Version);
+  }, []);
+
+  const pick = (v: Version) => {
+    setVersion(v);
+    const url = new URL(window.location.href);
+    url.searchParams.set("v", v);
+    window.history.replaceState(null, "", url);
+  };
+
+  /* Sound: the same room as the photographed lamps. */
+  const soundRef = useRef(sound);
+  soundRef.current = sound;
+  const musicRef = useRef(dials.sound.music);
+  musicRef.current = dials.sound.music;
+  useEffect(() => {
+    const start = () => {
+      if (!soundRef.current) return;
+      wake();
+      setMusic(musicRef.current, 3);
+    };
+    window.addEventListener("pointerdown", start, { once: true });
+    window.addEventListener("keydown", start, { once: true });
+    return () => {
+      window.removeEventListener("pointerdown", start);
+      window.removeEventListener("keydown", start);
+      setMusic(0, 0.4);
+    };
+  }, []);
+  useEffect(() => {
+    setMusic(sound ? dials.sound.music : 0, sound ? 1.2 : 0.6);
+  }, [sound, dials.sound.music]);
+  useEffect(() => setClicks(dials.sound.clicks), [dials.sound.clicks]);
+
+  const toggleSound = () => {
+    const next = !sound;
+    setSound(next);
+    if (next) wake();
+    try {
+      localStorage.setItem(SOUND_KEY, next ? "on" : "off");
+    } catch {}
+  };
+
+  const toggle = useCallback(() => {
+    setOn((o) => {
+      if (soundRef.current) {
+        wake();
+        click(!o);
+      }
+      return !o;
+    });
+    setTouched(true);
+  }, []);
+
+  /* The light. */
+  const l = useMotionValue(0);
+  const first = useRef(true);
+  useEffect(() => {
+    const set = (v: number) => page.current?.style.setProperty("--l", v.toFixed(3));
+    set(l.get());
+    return l.on("change", set);
+  }, [l]);
+  useEffect(() => {
+    if (first.current) {
+      first.current = false;
+      return;
+    }
+    const c = reduce
+      ? animate(l, on ? 1 : 0, { duration: 0.15 })
+      : on && dials.switch.flicker
+        ? animate(l, [l.get(), 0.72, 0.18, 0.9, 0.55, 1], {
+            duration: dials.switch.warmUp / 1000,
+            times: [0, 0.08, 0.17, 0.3, 0.42, 1],
+            ease: "easeOut",
+          })
+        : animate(l, on ? 1 : 0, {
+            duration: (on ? dials.switch.warmUp : dials.switch.coolDown) / 1000,
+            ease: on ? [0.3, 0.7, 0.3, 1] : [0.15, 0, 0.1, 1],
+          });
+    return () => c.stop();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [on]);
+
+  /* Glow paint: charged while the lamp is on, given back once it is off. */
+  const charge = useMotionValue(0);
+  useEffect(() => {
+    const c = on
+      ? animate(charge, 1, { duration: (dials.paint.charge / 1000) * (1 - charge.get()), ease: "linear" })
+      : animate(charge, 0, {
+          duration: (dials.paint.fade / 1000) * charge.get(),
+          ease: [0.05, 0.7, 0.3, 1],
+        });
+    return () => c.stop();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [on]);
+  const glowing = useTransform(() => charge.get() * (1 - l.get()) ** 3);
+  const lightOpacity = useTransform(l, (v) => v * dials.light.strength);
+
+  const s = dials.light.spread * LAMP.scale;
+  const light = {
+    width: CROP.w * s,
+    height: CROP.h * s,
+    x: LIGHT_CENTRE.x - PATCH.x * s,
+    y: LIGHT_CENTRE.y - PATCH.y * s,
+  };
+  const lamp = { x: LAMP.x, y: LAMP.y, width: CROP.w * LAMP.scale, height: CROP.h * LAMP.scale };
+  const u = dials.light.unlit;
+
+  return (
+    <div className={styles.page} ref={page}>
+      <div className={styles.stage}>
+        <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid slice" className={styles.svg}>
+          <defs>
+            {/* The painted light, as a mask: its own alpha, pushed so the
+                middle of the patch is fully open. */}
+            <filter id={`${id}-open`}>
+              <feComponentTransfer>
+                <feFuncA type="linear" slope="1.8" />
+              </feComponentTransfer>
+            </filter>
+            <mask id={`${id}-m`} maskUnits="userSpaceOnUse" x="0" y="0" width={W} height={H} style={{ maskType: "alpha" }}>
+              <image href="/lamps/drawn/light.webp" {...light} filter={`url(#${id}-open)`} />
+            </mask>
+            {/* Pastel: a little wobble in the edge and grain in the fill,
+                so what is drawn in code sits beside what was drawn by hand. */}
+            <filter id={`${id}-chalk`} x="-5%" y="-5%" width="110%" height="110%">
+              <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="4" result="n" />
+              <feDisplacementMap in="SourceGraphic" in2="n" scale="5" xChannelSelector="R" yChannelSelector="G" result="d" />
+              <feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.8 1.75" result="grain" />
+              <feComposite in="d" in2="grain" operator="in" />
+            </filter>
+            <filter id={`${id}-phos`} x="-20%" y="-50%" width="140%" height="200%">
+              <feGaussianBlur in="SourceGraphic" stdDeviation="7" result="halo" />
+              <feMerge>
+                <feMergeNode in="halo" />
+                <feMergeNode in="halo" />
+                <feMergeNode in="SourceGraphic" />
+              </feMerge>
+            </filter>
+            <filter id={`${id}-off`} colorInterpolationFilters="sRGB">
+              <feColorMatrix type="matrix" values={`${u} 0 0 0 0  0 ${u} 0 0 0  0 0 ${u} 0 0  0 0 0 1 0`} />
+            </filter>
+            <filter id={`${id}-shadow`} filterUnits="userSpaceOnUse" x="0" y="0" width={W} height={H}>
+              <feGaussianBlur stdDeviation="3.5" />
+            </filter>
+          </defs>
+
+          <rect width={W} height={H} fill="#0a0806" />
+
+          {/* The wall, where the light falls: her yellow. */}
+          <motion.image
+            href="/lamps/drawn/light.webp"
+            {...light}
+            filter={`url(#${id}-open)`}
+            style={{ opacity: lightOpacity }}
+          />
+
+          {/* Whatever is on the wall, seen only through the light. */}
+          <motion.g mask={`url(#${id}-m)`} style={{ opacity: l }}>
+            <g filter={`url(#${id}-chalk)`}>
+              <Wall version={version} />
+            </g>
+          </motion.g>
+
+          {/* Glow paint, which needs the dark to be seen. */}
+          {version === "glow" && (
+            <motion.g style={{ opacity: glowing }} filter={`url(#${id}-phos)`} aria-hidden="true">
+              <GlowPaint fill="#c8ffd8" />
+            </motion.g>
+          )}
+
+          {version === "shadow" && (
+            <motion.g mask={`url(#${id}-m)`} style={{ opacity: l }} aria-hidden="true">
+              <Cat filter={`url(#${id}-shadow)`} reduce={!!reduce} />
+            </motion.g>
+          )}
+
+          <g
+            className={styles.lamp}
+            role="button"
+            tabIndex={0}
+            aria-pressed={on}
+            aria-label={`Lamp, ${on ? "on" : "off"}`}
+            onClick={toggle}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                toggle();
+              }
+            }}
+          >
+            <image href="/lamps/drawn/lamp.webp" {...lamp} filter={`url(#${id}-off)`} />
+            <motion.image href="/lamps/drawn/lamp.webp" {...lamp} style={{ opacity: l }} />
+            <rect {...HIT} fill="transparent" />
+          </g>
+
+          {/* The work note's links, above everything so they can be
+              pressed, and only once the light is on to read them. */}
+          {version === "work" && <WorkLinks lit={on} />}
+        </svg>
+      </div>
+
+      <header className={styles.head}>
+        <BackLink href="/31/4" />
+      </header>
+
+      <nav className={`${styles.versions} bit`} aria-label="Versions">
+        {VERSIONS.map((v) => (
+          <button key={v} type="button" aria-pressed={version === v} onClick={() => pick(v)}>
+            {LABEL[v]}
+          </button>
+        ))}
+      </nav>
+
+      <button type="button" className={`${styles.sound} bit`} aria-pressed={sound} onClick={toggleSound}>
+        <svg viewBox="0 0 20 16" aria-hidden="true">
+          <path d="M2 5.5h3.2L9.5 2v12L5.2 10.5H2z" fill="currentColor" />
+          {sound ? (
+            <>
+              <path d="M12.5 5.2a4 4 0 0 1 0 5.6" />
+              <path d="M15 3a7 7 0 0 1 0 10" />
+            </>
+          ) : (
+            <path d="M12.5 5.5l5 5m0-5l-5 5" />
+          )}
+        </svg>
+        <span>{sound ? "Sound on" : "Sound off"}</span>
+      </button>
+
+      <p className={`${styles.hint} bit`} data-gone={touched ? "" : undefined} aria-hidden="true">
+        {version === "glow" ? "Turn it on, wait, turn it off" : "Tap the lamp"}
+      </p>
+    </div>
+  );
+}
+
+const INK = "#4a2a08";
+
+/* What is on the wall in the light, for each version. */
+function Wall({ version }: { version: Version }) {
+  if (version === "glow") {
+    /* In the light the paint is only a pale mark: a hint, if you look. */
+    return (
+      <g opacity="0.3">
+        <GlowPaint fill="#fff7dc" />
+      </g>
+    );
+  }
+  if (version === "words") {
+    return (
+      <g fill={INK} fontFamily="var(--font-display)" textAnchor="middle">
+        <text x="800" y="168" fontSize="40" transform="rotate(-2 800 168)">
+          leave a light
+        </text>
+        <text x="800" y="214" fontSize="40" transform="rotate(-2 800 214)">
+          on for me
+        </text>
+        <path d="M905 205 c6 -10 18 -6 14 4 c-3 8 -14 14 -14 14 c0 0 -11 -6 -14 -14 c-4 -10 8 -14 14 -4z" />
+        <text x="1005" y="520" fontSize="20" transform="rotate(6 1005 520)" opacity="0.8">
+          — k.
+        </text>
+      </g>
+    );
+  }
+  if (version === "work") {
+    return (
+      <g transform="rotate(-2 800 170)">
+        <rect x="660" y="92" width="280" height="150" fill="#fbf1d6" opacity="0.9" />
+        <rect x="770" y="84" width="60" height="16" fill="#e3c77a" opacity="0.8" />
+        <text x="680" y="128" fontSize="22" fontFamily="var(--font-display)" fill={INK}>
+          things I made:
+        </text>
+      </g>
+    );
+  }
+  return null;
+}
+
+const WORK = [
+  { label: "Rebates", href: "/work/rebates" },
+  { label: "Claims", href: "/work/claims" },
+  { label: "Protection", href: "/work/protection" },
+];
+
+function WorkLinks({ lit }: { lit: boolean }) {
+  return (
+    <g
+      transform="rotate(-2 800 170)"
+      style={{ opacity: lit ? 1 : 0, transition: "opacity 0.6s ease", pointerEvents: lit ? "auto" : "none" }}
+    >
+      {WORK.map((w, i) => (
+        <a key={w.href} href={w.href} tabIndex={lit ? 0 : -1}>
+          <text
+            x="690"
+            y={162 + i * 28}
+            fontSize="22"
+            fontFamily="var(--font-display)"
+            fill={INK}
+            textDecoration="underline"
+          >
+            {w.label} ↗
+          </text>
+        </a>
+      ))}
+    </g>
+  );
+}
+
+/* The glow-in-the-dark paint: a line over the lamp and a few stars. */
+const STARS: [number, number, number][] = [
+  [560, 330, 9], [620, 520, 6], [540, 620, 7], [1040, 300, 8], [1000, 470, 6], [1060, 640, 9],
+  [660, 160, 5], [950, 120, 6],
+];
+
+function starPath(x: number, y: number, r: number) {
+  const pts = Array.from({ length: 10 }, (_, i) => {
+    const a = -Math.PI / 2 + (i * Math.PI) / 5;
+    const k = i % 2 ? r * 0.45 : r;
+    return `${(x + Math.cos(a) * k).toFixed(1)},${(y + Math.sin(a) * k).toFixed(1)}`;
+  });
+  return `M${pts.join("L")}Z`;
+}
+
+function GlowPaint({ fill }: { fill: string }) {
+  return (
+    <g fill={fill} fontFamily="var(--font-display)" textAnchor="middle">
+      <text x="800" y="168" fontSize="36" transform="rotate(-2 800 168)">
+        the dark keeps
+      </text>
+      <text x="800" y="212" fontSize="36" transform="rotate(-2 800 212)">
+        what the light gave it
+      </text>
+      {STARS.map(([x, y, r], i) => (
+        <path key={i} d={starPath(x, y, r * 1.6)} />
+      ))}
+    </g>
+  );
+}
+
+/* A cat sat between the lamp and the wall, so it is only ever a shadow.
+   Its tail goes now and then. */
+function Cat({ filter, reduce }: { filter: string; reduce: boolean }) {
+  return (
+    <g transform="translate(585 125) scale(0.95)" fill="#2a1a06" opacity="0.82" filter={filter}>
+      <path d="M40 210 C20 210 10 190 14 160 C18 125 30 100 38 80 C30 70 26 55 28 42 L22 10 L42 27 C50 23 60 23 68 27 L86 9 L82 42 C86 56 82 72 72 82 C88 110 100 150 98 185 C97 200 90 210 80 210 Z" />
+      <motion.path
+        d="M88 206 C118 208 136 188 128 160"
+        fill="none"
+        stroke="#2a1a06"
+        strokeWidth="11"
+        strokeLinecap="round"
+        style={{ originX: "88px", originY: "206px" }}
+        animate={reduce ? undefined : { rotate: [0, -14, 0, -6, 0] }}
+        transition={{ duration: 3.2, repeat: Infinity, repeatDelay: 1.6, ease: "easeInOut" }}
+      />
+    </g>
+  );
+}

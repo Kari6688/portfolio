@@ -11,7 +11,7 @@ import {
 } from "motion/react";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import BackLink from "@/components/shell/BackLink";
-import { lamps, ROOM_H, ROOM_W, type LampDef, type Spot } from "./art";
+import { lamps, ROOM_H, ROOM_W, type Glow, type LampDef, type Spot } from "./art";
 import { click, setClicks, setMusic, wake } from "./sound";
 import styles from "./lamps.module.css";
 
@@ -21,6 +21,9 @@ type Dials = {
   haze: number;
   unlit: number;
   bloom: number;
+  charge: number;
+  fade: number;
+  glow: number;
   flicker: boolean;
   warmUp: number;
   coolDown: number;
@@ -49,6 +52,14 @@ export default function LampRoom() {
       unlit: [0.14, 0, 1, 0.01],
       /* How far the glow off the shade spreads, in room pixels. */
       bloom: [28, 0, 80, 1],
+    },
+    paint: {
+      /* ms of light to charge the glow paint fully. */
+      charge: [3500, 300, 10000, 50],
+      /* ms for the glow to die away once the lamp is off. */
+      fade: [9000, 1000, 30000, 100],
+      /* How bright it glows at full charge. */
+      glow: [1, 0, 1, 0.01],
     },
     switch: {
       /* A bulb that catches rather than fading up. */
@@ -176,7 +187,7 @@ export default function LampRoom() {
             lamp={lamp}
             on={!!on[lamp.id]}
             dir={dir}
-            dials={{ ...dials.light, ...dials.switch }}
+            dials={{ ...dials.light, ...dials.switch, ...dials.paint }}
             page={page}
             onToggle={() => {
               if (!dragged.current) toggleLamp();
@@ -309,6 +320,28 @@ function Room({
     return l.on("change", set);
   }, [l, sx, sy, dials.reach]);
   const dark = useTransform(l, (v) => 1 - v);
+
+  /* Glow paint. The lamp charges it while it is on, and it gives the
+     charge back once it is off: fast at first, then a long tail, the
+     way the real thing fades. Under the lamp it cannot be seen at all —
+     it is only the dark that shows it. */
+  const charge = useMotionValue(0);
+  useEffect(() => {
+    const c = on
+      ? animate(charge, 1, {
+          duration: (dials.charge / 1000) * (1 - charge.get()),
+          ease: "linear",
+        })
+      : animate(charge, 0, {
+          duration: (dials.fade / 1000) * charge.get(),
+          ease: [0.05, 0.7, 0.3, 1],
+        });
+    return () => c.stop();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [on]);
+  const glowing = useTransform(() => charge.get() * (1 - l.get()) ** 3 * dials.glow);
+  /* Lit, the paint is just a pale mark on the wall: a hint, if you look. */
+  const painted = useTransform(l, (v) => v * 0.07);
   const a = Math.round(dials.ambient * 255);
 
   const { src, w, h, x, floor, height } = lamp.lamp;
@@ -380,11 +413,26 @@ function Room({
             <feComposite in="tint" in2="bright" operator="in" result="glow" />
             <feGaussianBlur in="glow" stdDeviation={dials.bloom} />
           </filter>
+          {/* Phosphor: the paint, and a soft green halo off it. */}
+          <filter id={`${id}-phos`} x="-20%" y="-50%" width="140%" height="200%">
+            <feGaussianBlur in="SourceGraphic" stdDeviation="9" result="halo" />
+            <feMerge>
+              <feMergeNode in="halo" />
+              <feMergeNode in="halo" />
+              <feMergeNode in="SourceGraphic" />
+            </feMerge>
+          </filter>
         </defs>
 
         <g mask={`url(#${id}-m)`}>
           <image href={lamp.room} width={ROOM_W} height={ROOM_H} preserveAspectRatio="none" />
         </g>
+        <motion.g style={{ opacity: painted }} aria-hidden="true">
+          <GlowPaint glow={lamp.glow} fill="#efe6d2" />
+        </motion.g>
+        <motion.g style={{ opacity: glowing }} filter={`url(#${id}-phos)`} aria-hidden="true">
+          <GlowPaint glow={lamp.glow} fill="#c8ffd8" />
+        </motion.g>
         <g opacity={dials.haze} style={{ mixBlendMode: "screen" }}>
           <motion.g style={{ opacity: l }} ref={hazeSpread}>
             {spots(lamp.light, lamp.color, "h")}
@@ -428,5 +476,38 @@ function Room({
         </g>
       </svg>
     </motion.div>
+  );
+}
+
+/* A five-pointed star, the stick-on kind. */
+function starPath(x: number, y: number, r: number) {
+  const pts = Array.from({ length: 10 }, (_, i) => {
+    const a = -Math.PI / 2 + (i * Math.PI) / 5;
+    const k = i % 2 ? r * 0.45 : r;
+    return `${(x + Math.cos(a) * k).toFixed(1)},${(y + Math.sin(a) * k).toFixed(1)}`;
+  });
+  return `M${pts.join("L")}Z`;
+}
+
+function GlowPaint({ glow, fill }: { glow: Glow; fill: string }) {
+  return (
+    <g fill={fill}>
+      {glow.lines.map((t, i) => (
+        <text
+          key={i}
+          x={t.x}
+          y={t.y}
+          fontSize={t.size}
+          textAnchor="middle"
+          fontFamily="var(--font-display)"
+          transform={t.rotate ? `rotate(${t.rotate} ${t.x} ${t.y})` : undefined}
+        >
+          {t.text}
+        </text>
+      ))}
+      {glow.stars?.map(([x, y, r], i) => (
+        <path key={i} d={starPath(x, y, r * 1.6)} />
+      ))}
+    </g>
   );
 }
