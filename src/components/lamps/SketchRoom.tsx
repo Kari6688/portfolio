@@ -8,12 +8,11 @@ import { click, setClicks, setMusic, wake } from "./sound";
 import styles from "./lamps.module.css";
 
 /**
- * Day 4: Karima's orange dome lamp, and a light made for it.
+ * Day 4, drawn: Karima's own lamp and Karima's own light.
  *
- * The lamp is the photo she chose, cut out. The light is built here rather than
- * drawn: a glow on the wall round the shade, a cone down from the open
- * rim, and a pool where it meets the table, with grain through it so it
- * keeps a little texture. The page is black, and the light is the only
+ * Both come from one canvas of hers, so they already sit where she drew
+ * them relative to each other: the orange lamp, and a yellow patch of
+ * light painted over it. The page is black, and the light is the only
  * place anything can be seen. Four ideas for what it shows, side by side
  * so they can be compared:
  *
@@ -36,13 +35,14 @@ const LABEL: Record<Version, string> = {
 /* The room, in its own units: sliced to the window, lamp in the middle. */
 const W = 1600;
 const H = 1000;
-/* The lamp, cut out (743 x 1037) and scaled so it stands 400 tall:
-   shade from y 250 to its rim at 404, foot on the table at 650. */
-const CROP = { w: 743, h: 1037 };
-const LAMP = { scale: 0.3857, x: 656.7, y: 250 };
-/* Where the light comes from: just under the rim of the shade. */
-const SOURCE = { x: 800, y: 400 };
-const TABLE = 650;
+/* The two drawings share a 686 x 840 crop of one canvas. The lamp is
+   scaled so it stands 400 tall; the light is the same drawing scaled up
+   about its own middle, so it spills past the lamp. */
+const CROP = { w: 686, h: 840 };
+const LAMP = { scale: 0.5226, x: 621, y: 232 };
+const LIGHT_CENTRE = { x: 800, y: 420 };
+/* The middle of the painted patch, in crop pixels. */
+const PATCH = { x: 337, y: 483 };
 /* The lamp's outline, for the hit area. */
 const HIT = { x: 650, y: 240, width: 300, height: 415 };
 
@@ -51,15 +51,10 @@ const SOUND_KEY = "lamps:sound";
 export default function SketchRoom() {
   const dials = useDialKit("Drawn lamp", {
     light: {
-      /* How far the light carries, as a scale on its throw. */
-      reach: [1, 0.5, 1.8, 0.01],
-      /* How strong the light on the wall is at full. */
-      strength: [0.85, 0.2, 1, 0.01],
-      /* How much brighter the pool on the table is than the wall. */
-      pool: [1, 0, 1.5, 0.01],
-      /* Grain in the light, so it is not a flat gradient. */
-      grain: [0.2, 0, 1, 0.01],
-      color: "#ffc964",
+      /* How far the painted light spreads past the lamp. */
+      spread: [2.6, 1, 3.5, 0.01],
+      /* How strong the painted light is at full. */
+      strength: [0.95, 0.2, 1, 0.01],
       /* How much light is left on the lamp when it is off. */
       unlit: [0.32, 0, 1, 0.01],
     },
@@ -190,9 +185,14 @@ export default function SketchRoom() {
   }, [on]);
   const glowing = useTransform(() => charge.get() * (1 - l.get()) ** 3);
   const lightOpacity = useTransform(l, (v) => v * dials.light.strength);
-  const footShadow = useTransform(l, (v) => 0.45 + 0.5 * v);
 
-  const reach = `translate(${SOURCE.x} ${SOURCE.y}) scale(${dials.light.reach}) translate(${-SOURCE.x} ${-SOURCE.y})`;
+  const s = dials.light.spread * LAMP.scale;
+  const light = {
+    width: CROP.w * s,
+    height: CROP.h * s,
+    x: LIGHT_CENTRE.x - PATCH.x * s,
+    y: LIGHT_CENTRE.y - PATCH.y * s,
+  };
   const lamp = { x: LAMP.x, y: LAMP.y, width: CROP.w * LAMP.scale, height: CROP.h * LAMP.scale };
   const u = dials.light.unlit;
 
@@ -201,34 +201,16 @@ export default function SketchRoom() {
       <div className={styles.stage}>
         <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid slice" className={styles.svg}>
           <defs>
-            <mask id={`${id}-m`} maskUnits="userSpaceOnUse" x="0" y="0" width={W} height={H}>
-              <g transform={reach}>
-                <Light id={`${id}-mk`} color="#ffffff" pool={1} />
-              </g>
+            {/* The painted light, as a mask: its own alpha, pushed so the
+                middle of the patch is fully open. */}
+            <filter id={`${id}-open`}>
+              <feComponentTransfer>
+                <feFuncA type="linear" slope="1.8" />
+              </feComponentTransfer>
+            </filter>
+            <mask id={`${id}-m`} maskUnits="userSpaceOnUse" x="0" y="0" width={W} height={H} style={{ maskType: "alpha" }}>
+              <image href="/lamps/drawn/light.webp" {...light} filter={`url(#${id}-open)`} />
             </mask>
-            {/* Grain: the light is broken up a little, so it reads as
-                light in a room rather than a smooth gradient. */}
-            <filter id={`${id}-grain`} filterUnits="userSpaceOnUse" x="0" y="0" width={W} height={H}>
-              <feTurbulence type="fractalNoise" baseFrequency="0.75" numOctaves="2" seed="9" result="n" />
-              <feColorMatrix
-                in="n"
-                type="matrix"
-                values={`0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 ${-2.4 * dials.light.grain} ${1 + 1.1 * dials.light.grain}`}
-                result="g"
-              />
-              <feComposite in="SourceGraphic" in2="g" operator="in" />
-            </filter>
-            {/* Lit from inside: the shade goes paler and warmer. */}
-            <filter id={`${id}-on`} colorInterpolationFilters="sRGB">
-              <feColorMatrix type="matrix" values="1.08 0 0 0 0.06  0 1.08 0 0 0.08  0 0 1.05 0 0.05  0 0 0 1 0" />
-            </filter>
-            {/* Bloom: only the bright of the lamp, blurred and tinted. */}
-            <filter id={`${id}-bloom`} filterUnits="userSpaceOnUse" x="0" y="0" width={W} height={H} colorInterpolationFilters="sRGB">
-              <feColorMatrix in="SourceGraphic" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0.4 0.4 0.2 0 -0.45" result="bright" />
-              <feFlood floodColor={dials.light.color} result="tint" />
-              <feComposite in="tint" in2="bright" operator="in" result="glow" />
-              <feGaussianBlur in="glow" stdDeviation="26" />
-            </filter>
             {/* Pastel: a little wobble in the edge and grain in the fill,
                 so what is drawn in code sits beside what was drawn by hand. */}
             <filter id={`${id}-chalk`} x="-5%" y="-5%" width="110%" height="110%">
@@ -248,9 +230,6 @@ export default function SketchRoom() {
             <filter id={`${id}-off`} colorInterpolationFilters="sRGB">
               <feColorMatrix type="matrix" values={`${u} 0 0 0 0  0 ${u} 0 0 0  0 0 ${u} 0 0  0 0 0 1 0`} />
             </filter>
-            <filter id={`${id}-foot`} filterUnits="userSpaceOnUse" x="0" y="0" width={W} height={H}>
-              <feGaussianBlur stdDeviation="7" />
-            </filter>
             <filter id={`${id}-shadow`} filterUnits="userSpaceOnUse" x="0" y="0" width={W} height={H}>
               <feGaussianBlur stdDeviation="3.5" />
             </filter>
@@ -258,14 +237,13 @@ export default function SketchRoom() {
 
           <rect width={W} height={H} fill="#0a0806" />
 
-          {/* The light on the wall and the table. */}
-          <motion.g style={{ opacity: lightOpacity }}>
-            <g filter={`url(#${id}-grain)`}>
-              <g transform={reach}>
-                <Light id={`${id}-lt`} color={dials.light.color} pool={dials.light.pool} />
-              </g>
-            </g>
-          </motion.g>
+          {/* The wall, where the light falls: her yellow. */}
+          <motion.image
+            href="/lamps/drawn/light.webp"
+            {...light}
+            filter={`url(#${id}-open)`}
+            style={{ opacity: lightOpacity }}
+          />
 
           {/* Whatever is on the wall, seen only through the light. */}
           <motion.g mask={`url(#${id}-m)`} style={{ opacity: l }}>
@@ -301,28 +279,8 @@ export default function SketchRoom() {
               }
             }}
           >
-            {/* Where the foot meets the table: a soft shadow, wider and
-                fainter round the edge, darker right underneath. With the
-                lamp on, the table round it is lit and the shadow reads
-                harder against it. */}
-            <g filter={`url(#${id}-foot)`} aria-hidden="true">
-              <ellipse cx={SOURCE.x} cy={TABLE + 2} rx="128" ry="16" fill="#000" opacity="0.55" />
-              <motion.ellipse
-                cx={SOURCE.x}
-                cy={TABLE + 1}
-                rx="94"
-                ry="7"
-                fill="#000"
-                style={{ opacity: footShadow }}
-              />
-            </g>
             <image href="/lamps/drawn/lamp.webp" {...lamp} filter={`url(#${id}-off)`} />
-            <motion.g style={{ opacity: l }}>
-              <image href="/lamps/drawn/lamp.webp" {...lamp} filter={`url(#${id}-on)`} />
-            </motion.g>
-            <motion.g style={{ opacity: l, mixBlendMode: "screen" }}>
-              <image href="/lamps/drawn/lamp.webp" {...lamp} filter={`url(#${id}-bloom)`} />
-            </motion.g>
+            <motion.image href="/lamps/drawn/lamp.webp" {...lamp} style={{ opacity: l }} />
             <rect {...HIT} fill="transparent" />
           </g>
 
@@ -367,46 +325,6 @@ export default function SketchRoom() {
 }
 
 const INK = "#4a2a08";
-
-/*
- * The light a dome lamp throws, in one colour: white for the mask the
- * wall is seen through, the lamp's own colour for what is drawn.
- *
- * Three parts: the wall behind, lit all round the shade and fading out;
- * the cone the open rim throws down; and the pool where that cone meets
- * the table, which is the brightest thing in the room after the shade.
- */
-function Light({ id, color, pool }: { id: string; color: string; pool: number }) {
-  return (
-    <>
-      <radialGradient id={`${id}-wall`} cx="0.5" cy="0.5" r="0.5">
-        <stop offset="0" stopColor={color} stopOpacity="0.95" />
-        <stop offset="0.25" stopColor={color} stopOpacity="0.7" />
-        <stop offset="0.6" stopColor={color} stopOpacity="0.25" />
-        <stop offset="1" stopColor={color} stopOpacity="0" />
-      </radialGradient>
-      <linearGradient id={`${id}-cone`} x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stopColor={color} stopOpacity="0.55" />
-        <stop offset="1" stopColor={color} stopOpacity="0.15" />
-      </linearGradient>
-      <radialGradient id={`${id}-pool`} cx="0.5" cy="0.5" r="0.5">
-        <stop offset="0" stopColor={color} stopOpacity={Math.min(1, pool)} />
-        <stop offset="0.5" stopColor={color} stopOpacity={Math.min(1, 0.6 * pool)} />
-        <stop offset="1" stopColor={color} stopOpacity="0" />
-      </radialGradient>
-      <filter id={`${id}-soft`} x="-30%" y="-30%" width="160%" height="160%">
-        <feGaussianBlur stdDeviation="24" />
-      </filter>
-      <ellipse cx={SOURCE.x} cy={SOURCE.y - 40} rx="560" ry="470" fill={`url(#${id}-wall)`} />
-      <path
-        d={`M${SOURCE.x - 140} ${SOURCE.y + 4} L${SOURCE.x + 140} ${SOURCE.y + 4} L${SOURCE.x + 330} ${TABLE} L${SOURCE.x - 330} ${TABLE} Z`}
-        fill={`url(#${id}-cone)`}
-        filter={`url(#${id}-soft)`}
-      />
-      <ellipse cx={SOURCE.x} cy={TABLE + 4} rx="360" ry="54" fill={`url(#${id}-pool)`} />
-    </>
-  );
-}
 
 /* What is on the wall in the light, for each version. */
 function Wall({ version }: { version: Version }) {
