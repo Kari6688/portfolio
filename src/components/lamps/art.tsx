@@ -122,6 +122,7 @@ export const lamps: LampDef[] = [
       { cx: 760, cy: 260, rx: 720, ry: 560, core: 0.25 },
       { cx: 760, cy: 580, rx: 560, ry: 170, core: 0.3 },
     ],
+    tune: { size: 1.01, shadowOpacity: 0.39, shadowWidth: 0.84, shadowDepth: 0.21, shadowBlur: 3, shadowY: -10, reach: 0.91, ambient: 0.15, unlit: 0.11, bloom: 23, grain: 0.25, color: "#fee9c8" },
     info: {
       year: "1923–24",
       designer: "Wilhelm Wagenfeld and Carl Jakob Jucker",
@@ -141,6 +142,7 @@ export const lamps: LampDef[] = [
       { cx: 700, cy: 320, rx: 560, ry: 460, peak: 0.85, core: 0.15 },
       { cx: 640, cy: 740, rx: 640, ry: 260, core: 0.35 },
     ],
+    tune: { x: 59, shadowWidth: 0.91, shadowBlur: 3, shadowY: -5, reach: 0.88, ambient: 0.19, haze: 0.17, bloom: 15, grain: 0.21 },
     info: {
       year: "1932",
       designer: "George Carwardine",
@@ -161,6 +163,7 @@ export const lamps: LampDef[] = [
       { cx: 768, cy: 480, rx: 900, ry: 700, core: 0.25 },
       { cx: 768, cy: 780, rx: 620, ry: 220, core: 0.3 },
     ],
+    tune: { shadowOpacity: 0.22, shadowWidth: 1.02, shadowDepth: 0.2, shadowBlur: 4.5, shadowY: -15, reach: 1.12, ambient: 0.09, haze: 0, unlit: 0.2 },
     info: {
       year: "1951",
       designer: "Isamu Noguchi",
@@ -219,6 +222,7 @@ export const lamps: LampDef[] = [
       { cx: 768, cy: 280, rx: 720, ry: 560, core: 0.25 },
       { cx: 768, cy: 500, rx: 520, ry: 170, core: 0.3 },
     ],
+    tune: { shadowOpacity: 0.21, shadowWidth: 0.97, shadowDepth: 0.24, reach: 0.72 },
     info: {
       year: "1965",
       designer: "Vico Magistretti",
@@ -238,6 +242,7 @@ export const lamps: LampDef[] = [
       { cx: 760, cy: 420, rx: 760, ry: 520, core: 0.25 },
       { cx: 760, cy: 740, rx: 640, ry: 200, peak: 0.7, core: 0.2 },
     ],
+    tune: { shadowOpacity: 0.43, shadowDepth: 0.28, shadowBlur: 18.5, shadowY: -24, reach: 0.9, ambient: 0.11, haze: 0, unlit: 0.18 },
     info: {
       year: "1971",
       designer: "Verner Panton",
@@ -259,6 +264,7 @@ export const lamps: LampDef[] = [
       { cx: 990, cy: 540, rx: 660, ry: 300, core: 0.3 },
       { cx: 950, cy: 330, rx: 760, ry: 560, peak: 0.5, core: 0.1 },
     ],
+    tune: { size: 0.93, x: -41, shadowOpacity: 0.52, shadowWidth: 1.35, shadowDepth: 0.24, shadowBlur: 10, shadowY: -7, ambient: 0.1, haze: 0.06 },
     info: {
       year: "1972",
       designer: "Richard Sapper",
@@ -278,6 +284,7 @@ export const lamps: LampDef[] = [
       { cx: 768, cy: 330, rx: 720, ry: 520, core: 0.2 },
       { cx: 768, cy: 700, rx: 780, ry: 210, core: 0.3 },
     ],
+    tune: { shadowDepth: 0.24, shadowBlur: 6.5, shadowY: -6 },
     info: {
       year: "1977",
       designer: "Vico Magistretti",
