@@ -64,9 +64,9 @@ export const doors: Door[] = [
   {
     day: 4,
     kind: "Feedback",
-    title: "A lamp that shows you the room",
+    title: "Ten lamps, switched on",
     premise:
-      "Light is feedback before it is decoration: switch a lamp on and the room answers. So the page is dark and the lamp is the only control on it, and what it says back is not a state change but everything that was there all along — a note on the wall, a shelf of books, the corner of a room.",
+      "Light is feedback before it is decoration: switch a lamp on and the room answers. Ten lamps that changed what a lamp looks like, from the Bauhaus table lamp to Zettel’z, each in a dark room of its own. Turn one on and the room comes back, and with it who made the lamp and why it mattered.",
   },
   {
     day: 5,

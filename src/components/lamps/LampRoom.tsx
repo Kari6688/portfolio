@@ -32,7 +32,9 @@ const SOUND_KEY = "lamps:sound";
  * what decides how much of it you get. Once it is on, what the lamp is
  * shows underneath. Swipe, or the arrows, for the next lamp.
  */
-export default function LampRoom() {
+/* `embedded` puts the room inside something else (the day 4 panel on
+   the advent wall), which has its own way back. */
+export default function LampRoom({ embedded = false }: { embedded?: boolean } = {}) {
   const dials = useDialKit("Lamps", {
     switch: {
       /* A bulb that catches rather than fading up. */
@@ -150,7 +152,7 @@ export default function LampRoom() {
   };
 
   return (
-    <div className={styles.page} ref={page}>
+    <div className={`${styles.page}${embedded ? ` ${styles.embedded}` : ""}`} ref={page}>
       <div
         className={styles.stage}
         onPointerDown={onPointerDown}
@@ -174,9 +176,11 @@ export default function LampRoom() {
         </AnimatePresence>
       </div>
 
-      <header className={styles.head}>
-        <BackLink href="/31/4" />
-      </header>
+      {!embedded && (
+        <header className={styles.head}>
+          <BackLink href="/31/4" />
+        </header>
+      )}
 
       <button
         type="button"
