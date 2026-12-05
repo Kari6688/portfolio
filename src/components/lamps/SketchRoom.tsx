@@ -65,6 +65,39 @@ export default function SketchRoom() {
       /* How much light is left on the lamp when it is off. */
       unlit: [0.32, 0, 1, 0.01],
     },
+    lamp: {
+      /* Size, as a scale about the foot, and where it stands. The light
+         and the shadow move with it. */
+      size: [1, 0.6, 1.4, 0.01],
+      x: [0, -300, 300, 1],
+      y: [0, -150, 150, 1],
+    },
+    shadow: {
+      /* The soft shadow round the foot. y is from the middle of the
+         footprint: up is further behind the base. */
+      opacity: [0.6, 0, 1, 0.01],
+      width: [122, 60, 260, 1],
+      depth: [22, 4, 80, 1],
+      y: [-6, -40, 30, 1],
+      blur: [7, 0, 30, 0.5],
+      /* The dark line where the rim touches the table. */
+      contact: [1, 0, 1.5, 0.01],
+      contactWidth: [96, 60, 160, 1],
+      contactDepth: [11, 2, 30, 1],
+    },
+    wall: {
+      background: "#0a0806",
+      /* The writing on the wall (glow line, words, note): size and height. */
+      textSize: [1, 0.5, 2, 0.01],
+      textY: [0, -120, 200, 1],
+      stars: [1, 0, 2.5, 0.01],
+      cat: {
+        x: [585, 300, 1100, 1],
+        y: [125, 0, 400, 1],
+        size: [0.95, 0.4, 2, 0.01],
+        opacity: [0.82, 0, 1, 0.01],
+      },
+    },
     switch: {
       flicker: true,
       warmUp: [620, 80, 2000, 10],
@@ -73,6 +106,9 @@ export default function SketchRoom() {
     paint: {
       charge: [3500, 300, 10000, 50],
       fade: [9000, 1000, 30000, 100],
+      /* How bright the paint is in the dark, and its colour. */
+      glow: [1, 0, 2, 0.01],
+      color: "#c8ffd8",
     },
     sound: {
       music: [0.6, 0, 1, 0.01],
@@ -182,7 +218,10 @@ export default function SketchRoom() {
   const charge = useMotionValue(0);
   useEffect(() => {
     const c = on
-      ? animate(charge, 1, { duration: (dials.paint.charge / 1000) * (1 - charge.get()), ease: "linear" })
+      ? animate(charge, 1, {
+          duration: (dials.paint.charge / 1000) * (1 - charge.get()),
+          ease: "linear",
+        })
       : animate(charge, 0, {
           duration: (dials.paint.fade / 1000) * charge.get(),
           ease: [0.05, 0.7, 0.3, 1],
@@ -192,11 +231,26 @@ export default function SketchRoom() {
   }, [on]);
   const glowing = useTransform(() => charge.get() * (1 - l.get()) ** 3);
   const lightOpacity = useTransform(l, (v) => v * dials.light.strength);
-  const footShadow = useTransform(l, (v) => 0.45 + 0.5 * v);
+  const sh = dials.shadow;
+  const footShadow = useTransform(l, (v) => Math.min(1, (0.45 + 0.5 * v) * sh.contact));
+  const glowPaint = useTransform(glowing, (v) => Math.min(1, v * dials.paint.glow));
 
   const reach = `translate(${SOURCE.x} ${SOURCE.y}) scale(${dials.light.reach}) translate(${-SOURCE.x} ${-SOURCE.y})`;
-  const lamp = { x: LAMP.x, y: LAMP.y, width: CROP.w * LAMP.scale, height: CROP.h * LAMP.scale };
+  const lamp = {
+    x: LAMP.x,
+    y: LAMP.y,
+    width: CROP.w * LAMP.scale,
+    height: CROP.h * LAMP.scale,
+  };
   const u = dials.light.unlit;
+  /* The lamp's place: moved, then sized about its own foot. */
+  const move = `translate(${dials.lamp.x} ${dials.lamp.y})`;
+  const size = `translate(${SOURCE.x} ${TABLE}) scale(${dials.lamp.size}) translate(${-SOURCE.x} ${-TABLE})`;
+  const writing = {
+    textT: `translate(0 ${dials.wall.textY}) translate(800 190) scale(${dials.wall.textSize}) translate(-800 -190)`,
+    stars: dials.wall.stars,
+  };
+  const cat = dials.wall.cat;
 
   return (
     <div className={styles.page} ref={page}>
@@ -204,7 +258,7 @@ export default function SketchRoom() {
         <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid slice" className={styles.svg}>
           <defs>
             <mask id={`${id}-m`} maskUnits="userSpaceOnUse" x="0" y="0" width={W} height={H}>
-              <g transform={reach}>
+              <g transform={`${move} ${reach}`}>
                 <Light id={`${id}-mk`} color="#ffffff" pool={1} />
               </g>
             </mask>
@@ -251,19 +305,19 @@ export default function SketchRoom() {
               <feColorMatrix type="matrix" values={`${u} 0 0 0 0  0 ${u} 0 0 0  0 0 ${u} 0 0  0 0 0 1 0`} />
             </filter>
             <filter id={`${id}-foot`} filterUnits="userSpaceOnUse" x="0" y="0" width={W} height={H}>
-              <feGaussianBlur stdDeviation="7" />
+              <feGaussianBlur stdDeviation={sh.blur} />
             </filter>
             <filter id={`${id}-shadow`} filterUnits="userSpaceOnUse" x="0" y="0" width={W} height={H}>
               <feGaussianBlur stdDeviation="3.5" />
             </filter>
           </defs>
 
-          <rect width={W} height={H} fill="#0a0806" />
+          <rect width={W} height={H} fill={dials.wall.background} />
 
           {/* The light on the wall and the table. */}
           <motion.g style={{ opacity: lightOpacity }}>
             <g filter={`url(#${id}-grain)`}>
-              <g transform={reach}>
+              <g transform={`${move} ${reach}`}>
                 <Light id={`${id}-lt`} color={dials.light.color} pool={dials.light.pool} />
               </g>
             </g>
@@ -272,24 +326,30 @@ export default function SketchRoom() {
           {/* Whatever is on the wall, seen only through the light. */}
           <motion.g mask={`url(#${id}-m)`} style={{ opacity: l }}>
             <g filter={`url(#${id}-chalk)`}>
-              <Wall version={version} />
+              <Wall version={version} writing={writing} />
             </g>
           </motion.g>
 
           {/* Glow paint, which needs the dark to be seen. */}
           {version === "glow" && (
-            <motion.g style={{ opacity: glowing }} filter={`url(#${id}-phos)`} aria-hidden="true">
-              <GlowPaint fill="#c8ffd8" />
+            <motion.g style={{ opacity: glowPaint }} filter={`url(#${id}-phos)`} aria-hidden="true">
+              <GlowPaint fill={dials.paint.color} {...writing} />
             </motion.g>
           )}
 
           {version === "shadow" && (
             <motion.g mask={`url(#${id}-m)`} style={{ opacity: l }} aria-hidden="true">
-              <Cat filter={`url(#${id}-shadow)`} reduce={!!reduce} />
+              <Cat
+                filter={`url(#${id}-shadow)`}
+                reduce={!!reduce}
+                transform={`translate(${cat.x} ${cat.y}) scale(${cat.size})`}
+                opacity={cat.opacity}
+              />
             </motion.g>
           )}
 
           <g
+            transform={`${move} ${size}`}
             className={styles.lamp}
             role="button"
             tabIndex={0}
@@ -311,12 +371,12 @@ export default function SketchRoom() {
                 contact line right where the rim touches. With the lamp on,
                 the table round it is lit and the shadow reads harder. */}
             <g filter={`url(#${id}-foot)`} aria-hidden="true">
-              <ellipse cx={SOURCE.x} cy={FOOT - 6} rx="122" ry="22" fill="#000" opacity="0.6" />
+              <ellipse cx={SOURCE.x} cy={FOOT + sh.y} rx={sh.width} ry={sh.depth} fill="#000" opacity={sh.opacity} />
               <motion.ellipse
                 cx={SOURCE.x}
                 cy={FOOT + 2}
-                rx="96"
-                ry="11"
+                rx={sh.contactWidth}
+                ry={sh.contactDepth}
                 fill="#000"
                 style={{ opacity: footShadow }}
               />
@@ -333,7 +393,7 @@ export default function SketchRoom() {
 
           {/* The work note's links, above everything so they can be
               pressed, and only once the light is on to read them. */}
-          {version === "work" && <WorkLinks lit={on} />}
+          {version === "work" && <WorkLinks lit={on} transform={writing.textT} />}
         </svg>
       </div>
 
@@ -414,18 +474,20 @@ function Light({ id, color, pool }: { id: string; color: string; pool: number })
 }
 
 /* What is on the wall in the light, for each version. */
-function Wall({ version }: { version: Version }) {
+type Writing = { textT: string; stars: number };
+
+function Wall({ version, writing }: { version: Version; writing: Writing }) {
   if (version === "glow") {
     /* In the light the paint is only a pale mark: a hint, if you look. */
     return (
       <g opacity="0.3">
-        <GlowPaint fill="#fff7dc" />
+        <GlowPaint fill="#fff7dc" {...writing} />
       </g>
     );
   }
   if (version === "words") {
     return (
-      <g fill={INK} fontFamily="var(--font-display)" textAnchor="middle">
+      <g fill={INK} fontFamily="var(--font-display)" textAnchor="middle" transform={writing.textT}>
         <text x="800" y="168" fontSize="40" transform="rotate(-2 800 168)">
           leave a light
         </text>
@@ -441,7 +503,7 @@ function Wall({ version }: { version: Version }) {
   }
   if (version === "work") {
     return (
-      <g transform="rotate(-2 800 170)">
+      <g transform={`${writing.textT} rotate(-2 800 170)`}>
         <rect x="660" y="92" width="280" height="150" fill="#fbf1d6" opacity="0.9" />
         <rect x="770" y="84" width="60" height="16" fill="#e3c77a" opacity="0.8" />
         <text x="680" y="128" fontSize="22" fontFamily="var(--font-display)" fill={INK}>
@@ -459,11 +521,15 @@ const WORK = [
   { label: "Protection", href: "/work/protection" },
 ];
 
-function WorkLinks({ lit }: { lit: boolean }) {
+function WorkLinks({ lit, transform }: { lit: boolean; transform: string }) {
   return (
     <g
-      transform="rotate(-2 800 170)"
-      style={{ opacity: lit ? 1 : 0, transition: "opacity 0.6s ease", pointerEvents: lit ? "auto" : "none" }}
+      transform={`${transform} rotate(-2 800 170)`}
+      style={{
+        opacity: lit ? 1 : 0,
+        transition: "opacity 0.6s ease",
+        pointerEvents: lit ? "auto" : "none",
+      }}
     >
       {WORK.map((w, i) => (
         <a key={w.href} href={w.href} tabIndex={lit ? 0 : -1}>
@@ -498,27 +564,37 @@ function starPath(x: number, y: number, r: number) {
   return `M${pts.join("L")}Z`;
 }
 
-function GlowPaint({ fill }: { fill: string }) {
+function GlowPaint({ fill, textT, stars }: { fill: string } & Writing) {
   return (
     <g fill={fill} fontFamily="var(--font-display)" textAnchor="middle">
-      <text x="800" y="168" fontSize="36" transform="rotate(-2 800 168)">
-        the dark keeps
-      </text>
-      <text x="800" y="212" fontSize="36" transform="rotate(-2 800 212)">
-        what the light gave it
-      </text>
-      {STARS.map(([x, y, r], i) => (
-        <path key={i} d={starPath(x, y, r * 1.6)} />
-      ))}
+      <g transform={textT}>
+        <text x="800" y="168" fontSize="36" transform="rotate(-2 800 168)">
+          the dark keeps
+        </text>
+        <text x="800" y="212" fontSize="36" transform="rotate(-2 800 212)">
+          what the light gave it
+        </text>
+      </g>
+      {stars > 0 && STARS.map(([x, y, r], i) => <path key={i} d={starPath(x, y, r * 1.6 * stars)} />)}
     </g>
   );
 }
 
 /* A cat sat between the lamp and the wall, so it is only ever a shadow.
    Its tail goes now and then. */
-function Cat({ filter, reduce }: { filter: string; reduce: boolean }) {
+function Cat({
+  filter,
+  reduce,
+  transform,
+  opacity,
+}: {
+  filter: string;
+  reduce: boolean;
+  transform: string;
+  opacity: number;
+}) {
   return (
-    <g transform="translate(585 125) scale(0.95)" fill="#2a1a06" opacity="0.82" filter={filter}>
+    <g transform={transform} fill="#2a1a06" opacity={opacity} filter={filter}>
       <path d="M40 210 C20 210 10 190 14 160 C18 125 30 100 38 80 C30 70 26 55 28 42 L22 10 L42 27 C50 23 60 23 68 27 L86 9 L82 42 C86 56 82 72 72 82 C88 110 100 150 98 185 C97 200 90 210 80 210 Z" />
       <motion.path
         d="M88 206 C118 208 136 188 128 160"
@@ -528,7 +604,12 @@ function Cat({ filter, reduce }: { filter: string; reduce: boolean }) {
         strokeLinecap="round"
         style={{ originX: "88px", originY: "206px" }}
         animate={reduce ? undefined : { rotate: [0, -14, 0, -6, 0] }}
-        transition={{ duration: 3.2, repeat: Infinity, repeatDelay: 1.6, ease: "easeInOut" }}
+        transition={{
+          duration: 3.2,
+          repeat: Infinity,
+          repeatDelay: 1.6,
+          ease: "easeInOut",
+        }}
       />
     </g>
   );
