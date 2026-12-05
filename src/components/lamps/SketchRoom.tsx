@@ -43,6 +43,8 @@ const LAMP = { scale: 0.3857, x: 656.7, y: 250 };
 /* Where the light comes from: just under the rim of the shade. */
 const SOURCE = { x: 800, y: 400 };
 const TABLE = 650;
+/* The middle of the foot's footprint: the widest row of the base. */
+const FOOT = 638;
 /* The lamp's outline, for the hit area. */
 const HIT = { x: 650, y: 240, width: 300, height: 415 };
 
@@ -301,17 +303,20 @@ export default function SketchRoom() {
               }
             }}
           >
-            {/* Where the foot meets the table: a soft shadow, wider and
-                fainter round the edge, darker right underneath. With the
-                lamp on, the table round it is lit and the shadow reads
-                harder against it. */}
+            {/* Where the foot meets the table. The base is a disc seen
+                from a little above, so its footprint is an ellipse whose
+                middle sits up behind the front rim (FOOT). The shadow is
+                centred there, tucked behind the base, and only spills out
+                round the back and sides: a wide soft one, and a dark
+                contact line right where the rim touches. With the lamp on,
+                the table round it is lit and the shadow reads harder. */}
             <g filter={`url(#${id}-foot)`} aria-hidden="true">
-              <ellipse cx={SOURCE.x} cy={TABLE + 2} rx="128" ry="16" fill="#000" opacity="0.55" />
+              <ellipse cx={SOURCE.x} cy={FOOT - 6} rx="122" ry="22" fill="#000" opacity="0.6" />
               <motion.ellipse
                 cx={SOURCE.x}
-                cy={TABLE + 1}
-                rx="94"
-                ry="7"
+                cy={FOOT + 2}
+                rx="96"
+                ry="11"
                 fill="#000"
                 style={{ opacity: footShadow }}
               />
