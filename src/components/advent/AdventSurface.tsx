@@ -168,6 +168,9 @@ export default function AdventSurface({ open: from }: { open?: number }) {
     {
       id: "advent-wall",
       persist: true,
+      /* Opened straight onto a day, the wall's dials fold away so the
+         day's own (the lamps' lighting, say) are the ones in reach. */
+      defaultCollapsed: from !== undefined,
       onAction: (path: string) => {
         if (path.endsWith("reset")) setPlaced({});
         if (path.endsWith("copy")) copyPlaced();
@@ -257,6 +260,9 @@ export default function AdventSurface({ open: from }: { open?: number }) {
     {
       id: "advent-card",
       persist: true,
+      /* Opened straight onto a day, the wall's dials fold away so the
+         day's own (the lamps' lighting, say) are the ones in reach. */
+      defaultCollapsed: from !== undefined,
       onAction: (path: string) => {
         if (path.endsWith("replay")) replayRef.current();
       },
