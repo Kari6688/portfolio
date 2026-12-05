@@ -7,10 +7,11 @@ import {
   motion,
   useMotionValue,
   useReducedMotion,
+  useTransform,
 } from "motion/react";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import BackLink from "@/components/shell/BackLink";
-import { lamps, type LampDef } from "./art";
+import { lamps, ROOM_H, ROOM_W, type LampDef, type Spot } from "./art";
 import { click, setClicks, setMusic, wake } from "./sound";
 import styles from "./lamps.module.css";
 
@@ -18,6 +19,8 @@ type Dials = {
   reach: number;
   ambient: number;
   haze: number;
+  unlit: number;
+  bloom: number;
   flicker: boolean;
   warmUp: number;
   coolDown: number;
@@ -28,10 +31,11 @@ const SOUND_KEY = "lamps:sound";
 /**
  * Day 4 — ambient light.
  *
- * A dark room with one lamp in the middle of it. Turning the lamp on is
- * the only thing to do, and what it shows is the point: the room was
- * there the whole time, and light is what decides how much of it you
- * get. Swipe, or the arrows, for the next lamp and the next room.
+ * Ten lamps that changed what a lamp looks like, each in a dark room of
+ * its own. Turning the lamp on is the only thing to do, and what it
+ * shows is the point: the room was there the whole time, and light is
+ * what decides how much of it you get. Once it is on, what the lamp is
+ * shows underneath. Swipe, or the arrows, for the next lamp.
  */
 export default function LampRoom() {
   const dials = useDialKit("Lamps", {
@@ -39,9 +43,20 @@ export default function LampRoom() {
       /* How far the light carries, as a scale on each lamp's throw. */
       reach: [1, 0.5, 1.6, 0.01],
       /* How much of the room shows with every lamp off. */
-      ambient: [0.025, 0, 0.2, 0.005],
+      ambient: [0.06, 0, 0.3, 0.005],
       /* Light caught in the air, in the lamp's colour. */
-      haze: [0.22, 0, 0.8, 0.01],
+      haze: [0.12, 0, 0.8, 0.01],
+      /* How much light is left on the lamp itself when it is off. */
+      unlit: [0.14, 0, 1, 0.01],
+      /* How far the glow off the shade spreads, in room pixels. */
+      bloom: [28, 0, 80, 1],
+    },
+    shadow: {
+      /* The shadow where a standing lamp meets its surface. */
+      opacity: [0.55, 0, 1, 0.01],
+      width: [1, 0.3, 2.5, 0.01],
+      depth: [0.22, 0.05, 0.8, 0.01],
+      blur: [5, 0, 20, 0.5],
     },
     switch: {
       /* A bulb that catches rather than fading up. */
@@ -170,6 +185,7 @@ export default function LampRoom() {
             on={!!on[lamp.id]}
             dir={dir}
             dials={{ ...dials.light, ...dials.switch }}
+            shadow={dials.shadow}
             page={page}
             onToggle={() => {
               if (!dragged.current) toggleLamp();
@@ -201,6 +217,10 @@ export default function LampRoom() {
         </svg>
         <span>{sound ? "Sound on" : "Sound off"}</span>
       </button>
+
+      <AnimatePresence mode="wait" initial={false}>
+        <Info key={lamp.id} lamp={lamp} on={!!on[lamp.id]} />
+      </AnimatePresence>
 
       <nav className={styles.nav} aria-label="Lamps">
         <button type="button" className={styles.arrow} onClick={() => go(-1)} aria-label="Previous lamp">
@@ -234,11 +254,39 @@ const slide = {
   exit: (dir: number) => ({ opacity: 0, x: dir * -70 }),
 };
 
+/* What the lamp is, under it once it is on. It comes up with the light
+   and goes with it, and its link only works while it can be read. */
+function Info({ lamp, on }: { lamp: LampDef; on: boolean }) {
+  const { year, designer, text, source } = lamp.info;
+  return (
+    <motion.section
+      className={styles.info}
+      data-on={on ? "" : undefined}
+      aria-hidden={!on}
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.25 }}
+    >
+      <p className={`${styles.meta} bit`}>
+        {year} · {designer}
+      </p>
+      <p className={styles.text}>{text}</p>
+      <a className={`${styles.source} bit`} href={source.href} target="_blank" rel="noreferrer" tabIndex={on ? 0 : -1}>
+        {source.label} ↗
+      </a>
+    </motion.section>
+  );
+}
+
+type Shadow = { opacity: number; width: number; depth: number; blur: number };
+
 function Room({
   lamp,
   on,
   dir,
   dials,
+  shadow,
   page,
   onToggle,
 }: {
@@ -246,11 +294,13 @@ function Room({
   on: boolean;
   dir: number;
   dials: Dials;
+  shadow: Shadow;
   page: React.RefObject<HTMLDivElement | null>;
   onToggle: () => void;
 }) {
   const id = `l${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
   const l = useMotionValue(on ? 1 : 0);
+  const view = useView(lamp);
   const reduce = useReducedMotion();
   const first = useRef(true);
 
@@ -288,9 +338,43 @@ function Room({
   }, [on]);
 
   const [sx, sy] = lamp.source;
-  const reach = `translate(${sx} ${sy}) scale(${dials.reach}) translate(${-sx} ${-sy})`;
+  /* The light opens outward as it comes up, rather than only fading in. */
+  const maskSpread = useRef<SVGGElement>(null);
+  const hazeSpread = useRef<SVGGElement>(null);
+  useEffect(() => {
+    const set = (v: number) => {
+      const k = dials.reach * (0.55 + 0.45 * Math.sqrt(Math.max(0, v)));
+      const t = `translate(${sx} ${sy}) scale(${k}) translate(${-sx} ${-sy})`;
+      maskSpread.current?.setAttribute("transform", t);
+      hazeSpread.current?.setAttribute("transform", t);
+    };
+    set(l.get());
+    return l.on("change", set);
+  }, [l, sx, sy, dials.reach]);
+  const dark = useTransform(l, (v) => 1 - v);
+
   const a = Math.round(dials.ambient * 255);
-  const { Lamp, Scene, Light, Night } = lamp;
+
+  const { src, w, h, x, floor, height } = lamp.lamp;
+  const lw = (w / h) * height;
+  const box = { x: x - lw / 2, y: floor - height, width: lw, height };
+
+  const spots = (list: Spot[], color: string, key: string) =>
+    list.map((s, i) => {
+      const peak = s.peak ?? 1;
+      const core = s.core ?? 0.15;
+      return (
+        <g key={`${key}${i}`}>
+          <radialGradient id={`${id}-${key}${i}`}>
+            <stop offset="0" stopColor={color} stopOpacity={peak} />
+            <stop offset={core} stopColor={color} stopOpacity={peak * 0.92} />
+            <stop offset="0.6" stopColor={color} stopOpacity={peak * 0.35} />
+            <stop offset="1" stopColor={color} stopOpacity="0" />
+          </radialGradient>
+          <ellipse cx={s.cx} cy={s.cy} rx={s.rx} ry={s.ry} fill={`url(#${id}-${key}${i})`} />
+        </g>
+      );
+    });
 
   return (
     <motion.div
@@ -302,24 +386,69 @@ function Room({
       exit="exit"
       transition={{ duration: reduce ? 0 : 0.5, ease: [0.2, 0.7, 0.2, 1] }}
     >
-      <svg viewBox="0 0 1200 1000" preserveAspectRatio="xMidYMid slice" className={styles.svg}>
+      <svg
+        viewBox={view}
+        preserveAspectRatio="xMidYMid slice"
+        className={styles.svg}
+      >
         <defs>
-          <mask id={`${id}-m`} maskUnits="userSpaceOnUse" x="0" y="0" width="1200" height="1000">
-            <rect width="1200" height="1000" fill={`rgb(${a},${a},${a})`} />
-            <motion.g style={{ opacity: l }} transform={reach}>
-              <Light id={`${id}-mk`} color="#ffffff" />
+          <mask id={`${id}-m`} maskUnits="userSpaceOnUse" x="0" y="0" width={ROOM_W} height={ROOM_H}>
+            <rect width={ROOM_W} height={ROOM_H} fill={`rgb(${a},${a},${a})`} />
+            {lamp.night && <motion.g style={{ opacity: dark }}>{spots(lamp.night, "#fff", "n")}</motion.g>}
+            <motion.g style={{ opacity: l }} ref={maskSpread}>
+              {spots(lamp.light, "#fff", "m")}
             </motion.g>
           </mask>
+          {/* The lamp in a dark room: the same photo, most of the light
+              taken out of it. */}
+          <filter id={`${id}-off`} colorInterpolationFilters="sRGB">
+            <feColorMatrix
+              type="matrix"
+              values={`${dials.unlit} 0 0 0 0  0 ${dials.unlit} 0 0 0  0 0 ${dials.unlit * 1.05} 0 0  0 0 0 1 0`}
+            />
+          </filter>
+          {/* Lit: warmed, the way a white shade goes in its own light. */}
+          <filter id={`${id}-on`} colorInterpolationFilters="sRGB">
+            <feColorMatrix type="matrix" values="1.06 0 0 0 0.02  0 0.98 0 0 0.01  0 0 0.84 0 0  0 0 0 1 0" />
+          </filter>
+          {/* The bloom: only what is bright in the lamp, blurred out and
+              coloured by the light. */}
+          <filter id={`${id}-bloom`} x="-60%" y="-60%" width="220%" height="220%" colorInterpolationFilters="sRGB">
+            <feColorMatrix
+              in="SourceGraphic"
+              type="matrix"
+              values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0.33 0.33 0.33 0 -0.62"
+              result="bright"
+            />
+            <feFlood floodColor={lamp.color} result="tint" />
+            <feComposite in="tint" in2="bright" operator="in" result="glow" />
+            <feGaussianBlur in="glow" stdDeviation={dials.bloom} />
+          </filter>
+          {/* The shadow under the foot, soft at the edge. */}
+          <filter id={`${id}-foot`} filterUnits="userSpaceOnUse" x="0" y="0" width={ROOM_W} height={ROOM_H}>
+            <feGaussianBlur stdDeviation={shadow.blur} />
+          </filter>
         </defs>
+
         <g mask={`url(#${id}-m)`}>
-          <Scene id={`${id}-sc`} />
+          <image href={lamp.room} width={ROOM_W} height={ROOM_H} preserveAspectRatio="none" />
         </g>
-        {Night && <Night id={`${id}-nt`} l={l} />}
+        {/* The floor of the photo goes into the dark, so what is written
+            under the lamp sits on black and the photo has no hard edge
+            where a phone lifts it. */}
+        <linearGradient id={`${id}-floor`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#060505" stopOpacity="0" />
+          <stop offset="0.6" stopColor="#060505" stopOpacity="0.85" />
+          <stop offset="1" stopColor="#060505" stopOpacity="1" />
+        </linearGradient>
+        <rect x={-ROOM_W} y={ROOM_H - 200} width={ROOM_W * 3} height="200" fill={`url(#${id}-floor)`} />
+        <rect x={-ROOM_W} y={ROOM_H} width={ROOM_W * 3} height="400" fill="#060505" />
         <g opacity={dials.haze} style={{ mixBlendMode: "screen" }}>
-          <motion.g style={{ opacity: l }} transform={reach}>
-            <Light id={`${id}-hz`} color={lamp.color} />
+          <motion.g style={{ opacity: l }} ref={hazeSpread}>
+            {spots(lamp.light, lamp.color, "h")}
           </motion.g>
         </g>
+
         <g
           className={styles.lamp}
           role="button"
@@ -334,12 +463,64 @@ function Room({
             }
           }}
         >
-          <Lamp id={`${id}-lp`} l={l} />
-          {/* A plain box over the lamp, so the hit area is the lamp's
-              whole outline and not just its painted pixels. */}
-          <rect x="470" y="320" width="260" height="325" fill="transparent" />
+          {/* Its foot on the surface, so it stands rather than floats;
+              or, for a lamp that hangs, the cord it hangs from. */}
+          {lamp.foot && (
+            <ellipse
+              cx={lamp.foot.x}
+              cy={floor - 3}
+              rx={lamp.foot.rx * 1.25 * shadow.width}
+              ry={Math.max(4, lamp.foot.rx * shadow.depth * shadow.width)}
+              fill="#000"
+              opacity={shadow.opacity}
+              filter={`url(#${id}-foot)`}
+            />
+          )}
+          {lamp.hang !== undefined && (
+            <line
+              x1={x}
+              x2={x}
+              y1={lamp.hang}
+              y2={floor - height + 4}
+              stroke="#8a8378"
+              strokeWidth="2"
+              filter={`url(#${id}-off)`}
+            />
+          )}
+          <image href={src} {...box} filter={`url(#${id}-off)`} />
+          <motion.g style={{ opacity: l }}>
+            <image href={src} {...box} filter={`url(#${id}-on)`} />
+          </motion.g>
+          <motion.g style={{ opacity: l, mixBlendMode: "screen" }}>
+            <image href={src} {...box} filter={`url(#${id}-bloom)`} />
+            <image href={src} {...box} filter={`url(#${id}-bloom)`} opacity="0.6" />
+          </motion.g>
+          {/* A plain box over the lamp, so the hit area is its whole
+              outline and not just its painted pixels. */}
+          <rect {...box} fill="transparent" />
         </g>
       </svg>
     </motion.div>
   );
+}
+
+/* Which part of the room to show. A wide window shows all of it across;
+   a narrower one only shows the middle, so it moves sideways towards the
+   lamp's own middle (an Arco's shade is a long way from its foot) as far
+   as the photo allows, and on a phone held upright it also lifts the
+   room a little, so the writing under it sits on the dark floor. */
+function useView(lamp: LampDef) {
+  const [aspect, setAspect] = useState(ROOM_W / ROOM_H);
+  useEffect(() => {
+    const read = () => setAspect(window.innerWidth / Math.max(1, window.innerHeight));
+    read();
+    window.addEventListener("resize", read);
+    return () => window.removeEventListener("resize", read);
+  }, []);
+  const seen = Math.min(ROOM_W, ROOM_H * aspect);
+  const slack = (ROOM_W - seen) / 2;
+  const focus = lamp.focus ?? ROOM_W / 2;
+  const dx = Math.max(-slack, Math.min(slack, focus - ROOM_W / 2));
+  const dy = aspect < 1 ? (lamp.lift ?? 70) : 0;
+  return `${dx.toFixed(1)} ${dy} ${ROOM_W} ${ROOM_H}`;
 }
