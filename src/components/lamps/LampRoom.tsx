@@ -11,16 +11,11 @@ import {
 } from "motion/react";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import BackLink from "@/components/shell/BackLink";
-import { lamps, ROOM_H, ROOM_W, type LampDef, type Spot } from "./art";
+import { lamps, ROOM_H, ROOM_W, TUNE, type LampDef, type Spot, type Tune } from "./art";
 import { click, setClicks, setMusic, wake } from "./sound";
 import styles from "./lamps.module.css";
 
 type Dials = {
-  reach: number;
-  ambient: number;
-  haze: number;
-  unlit: number;
-  bloom: number;
   flicker: boolean;
   warmUp: number;
   coolDown: number;
@@ -39,25 +34,6 @@ const SOUND_KEY = "lamps:sound";
  */
 export default function LampRoom() {
   const dials = useDialKit("Lamps", {
-    light: {
-      /* How far the light carries, as a scale on each lamp's throw. */
-      reach: [1, 0.5, 1.6, 0.01],
-      /* How much of the room shows with every lamp off. */
-      ambient: [0.06, 0, 0.3, 0.005],
-      /* Light caught in the air, in the lamp's colour. */
-      haze: [0.12, 0, 0.8, 0.01],
-      /* How much light is left on the lamp itself when it is off. */
-      unlit: [0.14, 0, 1, 0.01],
-      /* How far the glow off the shade spreads, in room pixels. */
-      bloom: [28, 0, 80, 1],
-    },
-    shadow: {
-      /* The shadow where a standing lamp meets its surface. */
-      opacity: [0.55, 0, 1, 0.01],
-      width: [1, 0.3, 2.5, 0.01],
-      depth: [0.22, 0.05, 0.8, 0.01],
-      blur: [5, 0, 20, 0.5],
-    },
     switch: {
       /* A bulb that catches rather than fading up. */
       flicker: true,
@@ -80,6 +56,10 @@ export default function LampRoom() {
   const page = useRef<HTMLDivElement>(null);
 
   const lamp = lamps[index];
+  /* Each lamp's own dials, as they stand: read by the room it is in. */
+  const [tunes, setTunes] = useState<Record<string, Tune>>({});
+  const tune = tunes[lamp.id] ?? { ...TUNE, ...lamp.tune };
+  const onTune = useCallback((id: string, t: Tune) => setTunes((all) => ({ ...all, [id]: t })), []);
 
   /* Read after mount: the server has no storage. */
   useEffect(() => {
@@ -184,8 +164,8 @@ export default function LampRoom() {
             lamp={lamp}
             on={!!on[lamp.id]}
             dir={dir}
-            dials={{ ...dials.light, ...dials.switch }}
-            shadow={dials.shadow}
+            dials={dials.switch}
+            tune={tune}
             page={page}
             onToggle={() => {
               if (!dragged.current) toggleLamp();
@@ -217,6 +197,8 @@ export default function LampRoom() {
         </svg>
         <span>{sound ? "Sound on" : "Sound off"}</span>
       </button>
+
+      <LampDials key={lamp.id} lamp={lamp} onChange={onTune} />
 
       <AnimatePresence mode="wait" initial={false}>
         <Info key={lamp.id} lamp={lamp} on={!!on[lamp.id]} />
@@ -279,14 +261,74 @@ function Info({ lamp, on }: { lamp: LampDef; on: boolean }) {
   );
 }
 
-type Shadow = { opacity: number; width: number; depth: number; blur: number };
+/*
+ * One panel of dials for the lamp on screen, named after it, starting
+ * from its own settings. A new lamp brings its own panel; what was set
+ * on the last one is kept while the page is open, and "Copy parameters"
+ * gives the numbers to make it stick.
+ */
+function LampDials({ lamp, onChange }: { lamp: LampDef; onChange: (id: string, t: Tune) => void }) {
+  const t = { ...TUNE, ...lamp.tune };
+  const d = useDialKit(lamp.name, {
+    lamp: {
+      size: [t.size, 0.4, 1.8, 0.01],
+      x: [t.x, -400, 400, 1],
+      y: [t.y, -300, 300, 1],
+    },
+    shadow: {
+      opacity: [t.shadowOpacity, 0, 1, 0.01],
+      width: [t.shadowWidth, 0.2, 3, 0.01],
+      depth: [t.shadowDepth, 0.05, 1, 0.01],
+      blur: [t.shadowBlur, 0, 30, 0.5],
+      y: [t.shadowY, -60, 60, 1],
+    },
+    light: {
+      /* How far the light carries, as a scale on the lamp's throw. */
+      reach: [t.reach, 0.4, 1.8, 0.01],
+      /* How much of the room shows with the lamp off. */
+      ambient: [t.ambient, 0, 0.4, 0.005],
+      /* Light caught in the air, in the lamp's colour. */
+      haze: [t.haze, 0, 0.8, 0.01],
+      /* How much light is left on the lamp itself when it is off. */
+      unlit: [t.unlit, 0, 1, 0.01],
+      /* How far the glow off the shade spreads, in room pixels. */
+      bloom: [t.bloom, 0, 80, 1],
+      color: t.color ?? lamp.color,
+    },
+    film: {
+      grain: [t.grain, 0, 0.6, 0.01],
+    },
+  });
+  const tune: Tune = {
+    size: d.lamp.size,
+    x: d.lamp.x,
+    y: d.lamp.y,
+    shadowOpacity: d.shadow.opacity,
+    shadowWidth: d.shadow.width,
+    shadowDepth: d.shadow.depth,
+    shadowBlur: d.shadow.blur,
+    shadowY: d.shadow.y,
+    reach: d.light.reach,
+    ambient: d.light.ambient,
+    haze: d.light.haze,
+    unlit: d.light.unlit,
+    bloom: d.light.bloom,
+    color: d.light.color,
+    grain: d.film.grain,
+  };
+  const key = JSON.stringify(tune);
+  useEffect(() => {
+    onChange(lamp.id, JSON.parse(key));
+  }, [key, lamp.id, onChange]);
+  return null;
+}
 
 function Room({
   lamp,
   on,
   dir,
   dials,
-  shadow,
+  tune,
   page,
   onToggle,
 }: {
@@ -294,7 +336,7 @@ function Room({
   on: boolean;
   dir: number;
   dials: Dials;
-  shadow: Shadow;
+  tune: Tune;
   page: React.RefObject<HTMLDivElement | null>;
   onToggle: () => void;
 }) {
@@ -343,21 +385,28 @@ function Room({
   const hazeSpread = useRef<SVGGElement>(null);
   useEffect(() => {
     const set = (v: number) => {
-      const k = dials.reach * (0.55 + 0.45 * Math.sqrt(Math.max(0, v)));
-      const t = `translate(${sx} ${sy}) scale(${k}) translate(${-sx} ${-sy})`;
+      const k = tune.reach * (0.55 + 0.45 * Math.sqrt(Math.max(0, v)));
+      const t = `translate(${tune.x} ${tune.y}) translate(${sx} ${sy}) scale(${k}) translate(${-sx} ${-sy})`;
       maskSpread.current?.setAttribute("transform", t);
       hazeSpread.current?.setAttribute("transform", t);
     };
     set(l.get());
     return l.on("change", set);
-  }, [l, sx, sy, dials.reach]);
+  }, [l, sx, sy, tune.reach, tune.x, tune.y]);
   const dark = useTransform(l, (v) => 1 - v);
+  const unlitLamp = useTransform(l, (v) => 1 - Math.max(0, v) ** 3);
 
-  const a = Math.round(dials.ambient * 255);
+  const a = Math.round(tune.ambient * 255);
+  const color = tune.color ?? lamp.color;
 
   const { src, w, h, x, floor, height } = lamp.lamp;
   const lw = (w / h) * height;
   const box = { x: x - lw / 2, y: floor - height, width: lw, height };
+  /* The dials move the lamp and size it about its own foot, so it stays
+     standing on whatever it stands on. */
+  const fx = lamp.foot?.x ?? x;
+  const place = `translate(${tune.x} ${tune.y}) translate(${fx} ${floor}) scale(${tune.size}) translate(${-fx} ${-floor})`;
+  const top = floor - height * tune.size + tune.y;
 
   const spots = (list: Spot[], color: string, key: string) =>
     list.map((s, i) => {
@@ -404,7 +453,7 @@ function Room({
           <filter id={`${id}-off`} colorInterpolationFilters="sRGB">
             <feColorMatrix
               type="matrix"
-              values={`${dials.unlit} 0 0 0 0  0 ${dials.unlit} 0 0 0  0 0 ${dials.unlit * 1.05} 0 0  0 0 0 1 0`}
+              values={`${tune.unlit} 0 0 0 0  0 ${tune.unlit} 0 0 0  0 0 ${tune.unlit * 1.05} 0 0  0 0 0 1 0`}
             />
           </filter>
           {/* Lit: warmed, the way a white shade goes in its own light. */}
@@ -420,13 +469,19 @@ function Room({
               values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0.33 0.33 0.33 0 -0.62"
               result="bright"
             />
-            <feFlood floodColor={lamp.color} result="tint" />
+            <feFlood floodColor={color} result="tint" />
             <feComposite in="tint" in2="bright" operator="in" result="glow" />
-            <feGaussianBlur in="glow" stdDeviation={dials.bloom} />
+            <feGaussianBlur in="glow" stdDeviation={tune.bloom} />
           </filter>
           {/* The shadow under the foot, soft at the edge. */}
           <filter id={`${id}-foot`} filterUnits="userSpaceOnUse" x="0" y="0" width={ROOM_W} height={ROOM_H}>
-            <feGaussianBlur stdDeviation={shadow.blur} />
+            <feGaussianBlur stdDeviation={tune.shadowBlur} />
+          </filter>
+          {/* Film grain, laid over the room so it reads as a photograph
+              and the dark is not a flat black. */}
+          <filter id={`${id}-grain`} filterUnits="userSpaceOnUse" x="0" y="0" width={ROOM_W} height={ROOM_H}>
+            <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="3" />
+            <feColorMatrix type="saturate" values="0" />
           </filter>
         </defs>
 
@@ -443,9 +498,9 @@ function Room({
         </linearGradient>
         <rect x={-ROOM_W} y={ROOM_H - 200} width={ROOM_W * 3} height="200" fill={`url(#${id}-floor)`} />
         <rect x={-ROOM_W} y={ROOM_H} width={ROOM_W * 3} height="400" fill="#060505" />
-        <g opacity={dials.haze} style={{ mixBlendMode: "screen" }}>
+        <g opacity={tune.haze} style={{ mixBlendMode: "screen" }}>
           <motion.g style={{ opacity: l }} ref={hazeSpread}>
-            {spots(lamp.light, lamp.color, "h")}
+            {spots(lamp.light, color, "h")}
           </motion.g>
         </g>
 
@@ -463,42 +518,59 @@ function Room({
             }
           }}
         >
-          {/* Its foot on the surface, so it stands rather than floats;
-              or, for a lamp that hangs, the cord it hangs from. */}
-          {lamp.foot && (
-            <ellipse
-              cx={lamp.foot.x}
-              cy={floor - 3}
-              rx={lamp.foot.rx * 1.25 * shadow.width}
-              ry={Math.max(4, lamp.foot.rx * shadow.depth * shadow.width)}
-              fill="#000"
-              opacity={shadow.opacity}
-              filter={`url(#${id}-foot)`}
-            />
-          )}
+          {/* A lamp that hangs: the cord it hangs from, from the ceiling
+              to wherever the lamp has been moved. */}
           {lamp.hang !== undefined && (
             <line
-              x1={x}
-              x2={x}
+              x1={x + tune.x}
+              x2={x + tune.x}
               y1={lamp.hang}
-              y2={floor - height + 4}
+              y2={top + 4}
               stroke="#8a8378"
               strokeWidth="2"
               filter={`url(#${id}-off)`}
             />
           )}
-          <image href={src} {...box} filter={`url(#${id}-off)`} />
-          <motion.g style={{ opacity: l }}>
-            <image href={src} {...box} filter={`url(#${id}-on)`} />
-          </motion.g>
-          <motion.g style={{ opacity: l, mixBlendMode: "screen" }}>
-            <image href={src} {...box} filter={`url(#${id}-bloom)`} />
-            <image href={src} {...box} filter={`url(#${id}-bloom)`} opacity="0.6" />
-          </motion.g>
-          {/* A plain box over the lamp, so the hit area is its whole
-              outline and not just its painted pixels. */}
-          <rect {...box} fill="transparent" />
+          <g transform={place}>
+            {/* Its foot on the surface, so it stands rather than floats. */}
+            {lamp.foot && (
+              <ellipse
+                cx={lamp.foot.x}
+                cy={floor - 3 + tune.shadowY}
+                rx={lamp.foot.rx * 1.25 * tune.shadowWidth}
+                ry={Math.max(2, lamp.foot.rx * tune.shadowDepth * tune.shadowWidth)}
+                fill="#000"
+                opacity={tune.shadowOpacity}
+                filter={`url(#${id}-foot)`}
+              />
+            )}
+            {/* Unlit, it goes as the lit one comes, or its dark edge
+                would show round the lit one as a rim. */}
+            <motion.g style={{ opacity: unlitLamp }}>
+              <image href={src} {...box} filter={`url(#${id}-off)`} />
+            </motion.g>
+            <motion.g style={{ opacity: l }}>
+              <image href={src} {...box} filter={`url(#${id}-on)`} />
+            </motion.g>
+            <motion.g style={{ opacity: l, mixBlendMode: "screen" }}>
+              <image href={src} {...box} filter={`url(#${id}-bloom)`} />
+              <image href={src} {...box} filter={`url(#${id}-bloom)`} opacity="0.6" />
+            </motion.g>
+            {/* A plain box over the lamp, so the hit area is its whole
+                outline and not just its painted pixels. */}
+            <rect {...box} fill="transparent" />
+          </g>
         </g>
+        {tune.grain > 0 && (
+          <rect
+            width={ROOM_W}
+            height={ROOM_H}
+            filter={`url(#${id}-grain)`}
+            opacity={tune.grain}
+            style={{ mixBlendMode: "overlay", pointerEvents: "none" }}
+            aria-hidden="true"
+          />
+        )}
       </svg>
     </motion.div>
   );
