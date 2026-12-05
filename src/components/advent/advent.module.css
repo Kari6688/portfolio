@@ -1160,35 +1160,54 @@
 /* Day 3: the stamp desk itself, filling the whole window. No margin
    round the card and no padding inside it: the tabletop is the panel.
    The close button and the before/after pill sit over it. */
-.lamp:has(.stampDesk) {
+.lamp:has(.stampDesk),
+.lamp:has(.lampDoor) {
   padding: 0;
 }
 
-.lamp:has(.stampDesk) .lampBody {
+.lamp:has(.stampDesk) .lampBody,
+.lamp:has(.lampDoor) .lampBody {
   width: 100%;
   height: 100%;
   border-radius: 0;
 }
 
-.lamp:has(.stampDesk) .lampScroll {
+.lamp:has(.stampDesk) .lampScroll,
+.lamp:has(.lampDoor) .lampScroll {
   display: flex;
   flex: 1;
   min-height: 0;
   overflow: hidden;
 }
 
-.lamp:has(.stampDesk) .lampArt {
+.lamp:has(.stampDesk) .lampArt,
+.lamp:has(.lampDoor) .lampArt {
   flex: 1;
   min-height: 0;
   padding: 0;
   border-radius: 0;
 }
 
-.lamp:has(.stampDesk) .lampNav {
+.lamp:has(.stampDesk) .lampNav,
+.lamp:has(.lampDoor) .lampNav {
   z-index: 3;
 }
 
-.stampDesk {
+.stampDesk,
+.lampDoor {
+  width: 100%;
+  height: 100%;
+}
+
+/* Day 4 on the wall: the first lamp on, in its room, edge to edge. */
+.lampTile {
+  position: absolute;
+  inset: 0;
+  background: #060505;
+}
+
+.lampTile svg {
+  display: block;
   width: 100%;
   height: 100%;
 }

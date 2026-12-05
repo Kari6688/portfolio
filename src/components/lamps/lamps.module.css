@@ -19,6 +19,12 @@
   font-family: var(--font-text);
 }
 
+/* In the day 4 panel: as big as the panel, not the window. */
+.page.embedded {
+  height: 100%;
+  min-height: 0;
+}
+
 /* All the small type on the page (labels, the count, the hint, sound,
    back) in Neue Montreal, not the pixel face the rest of the site uses
    for it. */
@@ -268,4 +274,29 @@
 .source {
   color: inherit;
   text-underline-offset: 0.3em;
+}
+
+/* ------------------------------------------------------------ embedded */
+
+/* In the day 4 panel the panel's own close button takes the top right
+   corner and its before/after pill the bottom middle, so the sound
+   moves left of the close button and everything at the bottom rises
+   above the pill. */
+.embedded .sound {
+  right: 4rem;
+}
+
+.embedded .nav,
+.embedded .info {
+  bottom: calc(clamp(1.25rem, 5svh, 2.75rem) + 3.5rem);
+}
+
+.embedded .hint {
+  bottom: calc(clamp(1.25rem, 5svh, 2.75rem) + 7.75rem);
+}
+
+@media (max-width: 880px) {
+  .embedded .info {
+    bottom: calc(clamp(1.25rem, 5svh, 2.75rem) + 7.75rem);
+  }
 }

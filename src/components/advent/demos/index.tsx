@@ -2,6 +2,8 @@ import type { ReactNode } from "react";
 import CoffeeMapBoard from "./CoffeeMapBoard";
 import CoffeeMapTile from "./CoffeeMapTile";
 import LibraryShelf from "./LibraryShelf";
+import LampDoor from "./LampDoor";
+import LampTile from "./LampTile";
 import LibraryStack from "./LibraryStack";
 import SaidSwitch from "./SaidSwitch";
 import StampDoor from "./StampDoor";
@@ -22,7 +24,7 @@ export const demos: Partial<Record<number, () => ReactNode>> = {
   1: CoffeeMapBoard,
   2: LibraryShelf,
   3: StampDoor,
-  /* 4 is the lamp room, at /lamps. It stays shut until it is done. */
+  4: LampDoor,
   /* 5 is the candle, at /candle. It stays shut until it is done.
      "A number that arrives", which was here, is still in
      ./ArrivingNumber.tsx, waiting for a day of its own. */
@@ -41,6 +43,7 @@ export const previews: Partial<Record<number, () => ReactNode>> = {
   1: CoffeeMapTile,
   2: LibraryStack,
   3: StampPrints,
+  4: LampTile,
 };
 
 /**
@@ -50,7 +53,7 @@ export const previews: Partial<Record<number, () => ReactNode>> = {
  * soon" — on its date and after it — until its number is added here by
  * hand, however finished the demo above looks. Nothing opens on its own.
  */
-export const released: ReadonlySet<number> = new Set([1, 2, 3]);
+export const released: ReadonlySet<number> = new Set([1, 2, 3, 4]);
 
 export const isReleased = (day: number) => released.has(day) && !!demos[day];
 
