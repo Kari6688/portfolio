@@ -185,45 +185,53 @@ export function setClicks(level: number) {
 }
 
 /**
- * The switch, kept soft: a muffled tap and two round notes, rising for
- * on and falling for off.
+ * The switch: a real one, not a chime. A lamp's push switch makes two
+ * sounds a few hundredths of a second apart, the catch as it gives and
+ * the snap as it seats, each a tick of bright noise over a short knock
+ * from the plastic body. On is the crisper of the two; off is lower and
+ * duller, the way a switch sounds pushed back.
  */
 export function click(on: boolean) {
   if (!room) return;
   const { ctx, clicks } = room;
   const t = ctx.currentTime + 0.005;
 
-  /* A felted tap: a little breath of low noise, no tick, so it reads as
-     a soft switch under a thumb rather than a click. */
-  const len = Math.floor(ctx.sampleRate * 0.08);
-  const buf = ctx.createBuffer(1, len, ctx.sampleRate);
-  const d = buf.getChannelData(0);
-  for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 4);
-  const n = ctx.createBufferSource();
-  n.buffer = buf;
-  const lp = ctx.createBiquadFilter();
-  lp.type = "lowpass";
-  lp.frequency.value = 900;
-  const ng = ctx.createGain();
-  ng.gain.value = 0.18;
-  n.connect(lp).connect(ng).connect(clicks);
-  n.start(t);
+  const tick = (at: number, freq: number, level: number, body: number) => {
+    /* The tick: a few milliseconds of noise through a narrow band. */
+    const len = Math.floor(ctx.sampleRate * 0.025);
+    const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+    const d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 8);
+    const n = ctx.createBufferSource();
+    n.buffer = buf;
+    const bp = ctx.createBiquadFilter();
+    bp.type = "bandpass";
+    bp.frequency.value = freq;
+    bp.Q.value = 1.4;
+    const ng = ctx.createGain();
+    ng.gain.value = level;
+    n.connect(bp).connect(ng).connect(clicks);
+    n.start(at);
 
-  /* Then two round notes, a fifth apart: up as the light comes on, down
-     as it goes. Sine only, a slow-ish attack and a long soft tail. */
-  const note = (at: number, f: number, level: number) => {
+    /* The knock: the housing ringing for a moment, low and quick. */
     const o = ctx.createOscillator();
     o.type = "sine";
-    o.frequency.value = f;
+    o.frequency.setValueAtTime(body, at);
+    o.frequency.exponentialRampToValueAtTime(body * 0.6, at + 0.04);
     const g = ctx.createGain();
     g.gain.setValueAtTime(0.0001, at);
-    g.gain.exponentialRampToValueAtTime(level, at + 0.018);
-    g.gain.exponentialRampToValueAtTime(0.0001, at + 0.42);
+    g.gain.exponentialRampToValueAtTime(level * 0.5, at + 0.002);
+    g.gain.exponentialRampToValueAtTime(0.0001, at + 0.05);
     o.connect(g).connect(clicks);
     o.start(at);
-    o.stop(at + 0.45);
+    o.stop(at + 0.06);
   };
-  const [a1, a2] = on ? [440, 659.25] : [659.25, 440];
-  note(t, a1, 0.22);
-  note(t + 0.07, a2, 0.16);
+
+  if (on) {
+    tick(t, 2600, 0.35, 210);
+    tick(t + 0.032, 3400, 0.5, 240);
+  } else {
+    tick(t, 1900, 0.3, 170);
+    tick(t + 0.045, 2300, 0.42, 150);
+  }
 }
