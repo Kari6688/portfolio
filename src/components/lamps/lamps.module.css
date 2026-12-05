@@ -168,3 +168,36 @@
     animation: none;
   }
 }
+
+/* ------------------------------------------------------------ versions */
+
+/* Where the lamp page has arrows, the drawn one has its versions. */
+.versions {
+  position: absolute;
+  left: 50%;
+  bottom: clamp(1.25rem, 5svh, 2.75rem);
+  z-index: 10;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 0.25rem;
+}
+
+.versions button {
+  padding: 0.625rem 0.625rem;
+  border: 0;
+  background: none;
+  color: var(--text);
+  opacity: 0.55;
+  cursor: pointer;
+  transition: opacity 0.2s ease;
+}
+
+.versions button:hover,
+.versions button[aria-pressed="true"] {
+  opacity: 1;
+}
+
+.versions button[aria-pressed="true"] {
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+}

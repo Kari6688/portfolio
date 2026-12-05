@@ -46,6 +46,14 @@ export type LampDef = {
   light: Spot[];
   /** What can still be seen with the lamp off, like a moonlit window. */
   night?: Spot[];
+  /** Glow-in-the-dark paint: charged by the lamp, seen only once it is
+      off. Lines of text and a few painted stars, in the room's pixels. */
+  glow: Glow;
+};
+
+export type Glow = {
+  lines: { text: string; x: number; y: number; size: number; rotate?: number }[];
+  stars?: [number, number, number][];
 };
 
 export const lamps: LampDef[] = [
@@ -60,6 +68,12 @@ export const lamps: LampDef[] = [
       { cx: 768, cy: 420, rx: 760, ry: 560, peak: 0.95, core: 0.2 },
       { cx: 768, cy: 760, rx: 620, ry: 240, core: 0.35 },
     ],
+    glow: {
+      lines: [{ text: "the dark keeps", x: 768, y: 96, size: 62, rotate: -2 }],
+      stars: [
+        [600, 330, 5], [940, 360, 4], [560, 210, 3], [990, 230, 5], [700, 40, 3], [860, 300, 3],
+      ],
+    },
   },
   {
     id: "globe",
@@ -69,6 +83,10 @@ export const lamps: LampDef[] = [
     source: [745, 560],
     color: "#ffe2b5",
     light: [{ cx: 745, cy: 520, rx: 860, ry: 640, core: 0.25 }],
+    glow: {
+      lines: [{ text: "what the light", x: 745, y: 300, size: 60, rotate: 1.5 }],
+      stars: [[600, 220, 4], [890, 380, 5], [580, 400, 3], [905, 225, 3]],
+    },
   },
   {
     id: "pleated",
@@ -83,5 +101,13 @@ export const lamps: LampDef[] = [
       { cx: 900, cy: 420, rx: 900, ry: 700, peak: 0.6, core: 0.1 },
     ],
     night: [{ cx: 180, cy: 250, rx: 220, ry: 300, peak: 0.55, core: 0.3 }],
+    glow: {
+      lines: [{ text: "gave it.", x: 915, y: 470, size: 50, rotate: -3 }],
+      /* The stick-on stars every bedroom ceiling had. */
+      stars: [
+        [520, 60, 9], [610, 140, 6], [700, 40, 7], [840, 70, 10], [950, 150, 6], [560, 300, 5],
+        [990, 300, 8], [480, 200, 6], [1040, 60, 7], [905, 250, 4], [630, 420, 5],
+      ],
+    },
   },
 ];
