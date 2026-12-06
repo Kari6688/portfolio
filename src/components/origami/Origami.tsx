@@ -5,8 +5,9 @@ import { useReducedMotion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import BackLink from "@/components/shell/BackLink";
-import { PaperMesh, side, type Paper } from "./fold";
+import { PaperMesh, side } from "./fold";
 import { Folder } from "./folder";
+import { Bloom as Petals } from "./sculpt";
 import { arrange, backOf, grainTexture, leaf, paperFor, paperMaterial, papers, stem, vase } from "./paper";
 import { recipeFor, recipes, type Recipe } from "./recipes";
 import { crease, crinkle, rustle, setLevel, wake } from "./sound";
@@ -242,6 +243,9 @@ export default function Origami() {
     scene.add(pivot);
     const sheet = new PaperMesh(material);
     flip.add(sheet.group);
+    /* The petals that take over from the flat sheet at the end. */
+    let bloom: Petals | null = null;
+    let bloomFor: unknown = null;
 
     /* The dashed crease to fold on, and the arrow for which way. */
     const guideMat = new THREE.LineDashedMaterial({
@@ -262,9 +266,15 @@ export default function Origami() {
     flip.add(guide, arrow, head);
     let guideFor: unknown = null;
 
+    /* The petals show colour on both faces: by the time the paper is
+       pulled inside out, the white is folded away inside the layers. */
+    const petalShade = (hex: string) => "#" + new THREE.Color(hex).lerp(new THREE.Color("#fff6ee"), 0.22).getHexString();
+    const petalMat = paperMaterial(papers[0].hex, petalShade(papers[0].hex), grain, 0.5);
     live.current.colour = (hex: string) => {
       material.color.set(hex);
       (material.userData.backColor as THREE.Color).set(backOf(hex));
+      petalMat.color.set(hex);
+      (petalMat.userData.backColor as THREE.Color).set(petalShade(hex));
     };
 
     /* Pointer to paper: where a ray from the camera meets the sheet's
@@ -292,7 +302,7 @@ export default function Origami() {
     bunchRoot.add(floor, pot);
     let parts: { dispose: () => void }[] = [];
     let entering: { group: THREE.Group; at: number } | null = null;
-    const finishedCache = new Map<string, Paper>();
+    const finishedCache = new Map<string, Folder>();
     live.current.rebuild = (list: Bloom[], fresh: boolean) => {
       parts.forEach((p) => p.dispose());
       parts = [];
@@ -309,8 +319,16 @@ export default function Origami() {
         const hex = paperFor(b.paper).hex;
         const mat = paperMaterial(hex, backOf(hex), grain, 0.5);
         const m = new PaperMesh(mat, "#000", 0.12);
-        const fp = folded;
-        m.draw(fp, (vi) => fp.verts[vi].p, (f) => f.stack ?? 0, 0.0025);
+        const fp = folded.paper;
+        if (r.finale) {
+          mat.dispose();
+          const pm = paperMaterial(hex, "#" + new THREE.Color(hex).lerp(new THREE.Color("#fff6ee"), 0.22).getHexString(), grain, 0.5);
+          parts.push({ dispose: () => pm.dispose() });
+          const bl = new Petals(r.finale, pm);
+          bl.pose(r.finale.rings.map(() => 1));
+          m.group.add(bl.mesh);
+          parts.push({ dispose: () => bl.dispose() });
+        } else m.draw(fp, (vi) => fp.verts[vi].p, (f) => f.stack ?? 0, 0.0025);
         const s = spots[i];
         const holder = new THREE.Group();
         holder.position.set(s.x, s.y, s.z);
@@ -437,7 +455,21 @@ export default function Origami() {
       const cur = F.current;
       const p = cur?.kind === "turn" ? 0 : Math.max(-0.02, Math.min(1.02, L.p));
       flip.rotation.y = cur?.kind === "turn" ? Math.max(0, Math.min(1, L.p)) * Math.PI : 0;
-      sheet.draw(
+      const blooming = F.blooming && !!F.recipe.finale;
+      if (blooming && bloomFor !== F) {
+        bloom?.mesh.removeFromParent();
+        bloom?.dispose();
+        bloom = new Petals(F.recipe.finale!, petalMat);
+        flip.add(bloom.mesh);
+        bloomFor = F;
+      }
+      if (bloom) bloom.mesh.visible = blooming;
+      sheet.group.visible = !blooming;
+      if (blooming && bloom) {
+        const ringNow = cur?.kind === "lift" ? cur.ring : -1;
+        bloom.pose(F.recipe.finale!.rings.map((_, i) => (i === ringNow ? Math.max(0, L.p) : (F.open[i] ?? 0))));
+      }
+      if (!blooming) sheet.draw(
         F.paper,
         (i) => F.at(i, p),
         (f, fi) => F.layerAt(f, fi, p),
@@ -482,7 +514,7 @@ export default function Origami() {
 
       /* ---- standing up: the first pull tips it back, and it stays */
       const lifting = cur?.kind === "lift";
-      const wantTilt = F.is3d || F.done ? 1 : lifting ? Math.min(1, Math.max(0, L.p) * 1.5) : 0;
+      const wantTilt = F.open.some((o) => o > 0) || F.done ? 1 : lifting ? Math.min(1, Math.max(0, L.p) * 1.5) : 0;
       tilt += (wantTilt - tilt) * (1 - Math.exp(-dt * 4));
       pivot.rotation.x = -F.recipe.tilt * D * tilt;
       pivot.position.y = 0;

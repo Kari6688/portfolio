@@ -2,7 +2,6 @@ import * as THREE from "three";
 import { Paper, rotateAbout, side, type Facet, type Snapshot } from "./fold";
 import type { Move, Recipe } from "./recipes";
 
-const D = Math.PI / 180;
 
 type Group = { facets: number[]; verts: number[]; a: THREE.Vector3; k: THREE.Vector3; angle: number };
 
@@ -34,7 +33,9 @@ export class Folder {
   step = 0;
   move = 0;
   prep: Prepared | null = null;
-  private history: { snap: Snapshot; step: number; move: number }[] = [];
+  /* How far each ring of the finale is open. */
+  open: number[] = [];
+  private history: { snap: Snapshot; step: number; move: number; open: number[] }[] = [];
   private tmp = new THREE.Vector3();
 
   constructor(readonly recipe: Recipe) {
@@ -56,8 +57,9 @@ export class Folder {
     return this.done ? null : { at: this.move + 1, of: this.recipe.steps[this.step].moves.length };
   }
 
-  get is3d() {
-    return this.recipe.steps.slice(0, this.step).some((s) => s.moves.some((m) => m.kind === "lift"));
+  /** Past the flat folding, into the petals. */
+  get blooming() {
+    return this.done ? !!this.recipe.finale : this.current?.kind === "lift" || this.open.some((o) => o > 0);
   }
 
   prepare() {
@@ -145,31 +147,14 @@ export class Folder {
         owner: new Map(),
       };
     } else {
-      const picked = P.facets.map((f, i) => (m.pick(f) ? i : -1)).filter((i) => i >= 0);
-      const groups: Group[] = [];
-      for (const comp of components(P, picked)) {
-        const h = P.hinge(comp);
-        if (!h) continue;
-        const k = h.b.clone().sub(h.a).normalize();
-        P.tear(comp, (q) => q.clone().sub(h.a).cross(k).length() < 1e-4);
-        const verts = P.vertsOf(comp);
-        /* Which way round: test where the flap's middle goes. */
-        const c = new THREE.Vector3();
-        verts.forEach((v) => c.add(P.verts[v].p));
-        c.divideScalar(verts.length);
-        const plus = rotateAbout(c, h.a, k, 0.05, new THREE.Vector3()).z - c.z;
-        const sign = (m.way === "up" ? plus > 0 : plus < 0) ? 1 : -1;
-        groups.push({ facets: comp, verts, a: h.a, k, angle: sign * m.angle * D });
-      }
-      const base = new Map<number, THREE.Vector3>();
-      groups.forEach((g) => g.verts.forEach((v) => base.set(v, P.verts[v].p.clone())));
+      /* A ring of petals opening: nothing happens to the flat paper. */
       this.prep = {
         move: m,
-        moving: new Set(groups.flatMap((g) => g.facets)),
+        moving: new Set(),
         from: new Map(),
         to: new Map(),
-        base,
-        groups,
+        base: new Map(),
+        groups: [],
         guide: null,
         arrow: null,
         reach: 1,
@@ -204,7 +189,7 @@ export class Folder {
     const pr = this.prep;
     const m = this.current;
     if (!pr || !m) return;
-    this.history.push({ snap: this.paper.snapshot(), step: this.step, move: this.move });
+    this.history.push({ snap: this.paper.snapshot(), step: this.step, move: this.move, open: [...this.open] });
     const P = this.paper;
     if (m.kind === "fold" && !m.unfold) {
       for (const g of pr.groups)
@@ -227,10 +212,8 @@ export class Folder {
       for (const v of P.verts) v.p.set(-v.p.x, v.p.y, -v.p.z);
       for (const f of P.facets) f.layer = -f.layer;
       P.restack();
-    } else {
-      for (const g of pr.groups)
-        for (const v of g.verts) P.verts[v].p.copy(rotateAbout(pr.base.get(v)!, g.a, g.k, g.angle, new THREE.Vector3()));
-      for (const fi of pr.moving) P.facets[fi].tags.push(m.id);
+    } else if (m.kind === "lift") {
+      this.open[m.ring] = 1;
     }
     this.move++;
     if (this.move >= this.recipe.steps[this.step].moves.length) {
@@ -245,6 +228,7 @@ export class Folder {
     const h = this.history.pop();
     if (!h) return false;
     this.paper.restore(h.snap);
+    this.open = h.open;
     this.step = h.step;
     this.move = h.move;
     this.prepare();
@@ -260,32 +244,6 @@ export class Folder {
     const f = new Folder(recipe);
     let guard = 0;
     while (!f.done && guard++ < 500) f.commit();
-    return f.paper;
+    return f;
   }
-}
-
-/** Facets that touch along an edge, grouped. */
-function components(P: Paper, list: number[]) {
-  const edgeOwner = new Map<string, number[]>();
-  list.forEach((fi) => {
-    const vs = P.facets[fi].vs;
-    for (let k = 0; k < vs.length; k++) {
-      const a = vs[k];
-      const b = vs[(k + 1) % vs.length];
-      const key = a < b ? `${a}:${b}` : `${b}:${a}`;
-      const arr = edgeOwner.get(key) ?? [];
-      arr.push(fi);
-      edgeOwner.set(key, arr);
-    }
-  });
-  const parent = new Map<number, number>(list.map((i) => [i, i]));
-  const find = (i: number): number => (parent.get(i) === i ? i : find(parent.get(i)!));
-  for (const owners of edgeOwner.values())
-    for (let k = 1; k < owners.length; k++) parent.set(find(owners[k]), find(owners[0]));
-  const out = new Map<number, number[]>();
-  list.forEach((i) => {
-    const r = find(i);
-    out.set(r, [...(out.get(r) ?? []), i]);
-  });
-  return [...out.values()];
 }
