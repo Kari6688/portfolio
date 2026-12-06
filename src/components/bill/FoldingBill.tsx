@@ -663,7 +663,8 @@ export function FoldingBill({
   }
 
   /* the box keeps the bill's proportion but never runs wider than
-     its column or taller than the screen, so it always fits whole
-     and sits in the middle of the page */
-  return <div ref={host} className="fbill" style={{ width: `min(${boxW}px, 100%, calc((100svh - 48px) * ${boxW / boxH}))`, aspectRatio: `${boxW} / ${boxH}` }} />;
+     its column or taller than its container (a size container: the
+     /bill stage or the wall's panel; with none, the screen), so it
+     always fits whole */
+  return <div ref={host} className="fbill" style={{ width: `min(${boxW}px, 100%, calc(100cqh * ${boxW / boxH}))`, aspectRatio: `${boxW} / ${boxH}` }} />;
 }

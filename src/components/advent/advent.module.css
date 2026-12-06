@@ -1161,19 +1161,22 @@
    round the card and no padding inside it: the tabletop is the panel.
    The close button and the before/after pill sit over it. */
 .lamp:has(.stampDesk),
-.lamp:has(.lampDoor) {
+.lamp:has(.lampDoor),
+.lamp:has(.billDoor) {
   padding: 0;
 }
 
 .lamp:has(.stampDesk) .lampBody,
-.lamp:has(.lampDoor) .lampBody {
+.lamp:has(.lampDoor) .lampBody,
+.lamp:has(.billDoor) .lampBody {
   width: 100%;
   height: 100%;
   border-radius: 0;
 }
 
 .lamp:has(.stampDesk) .lampScroll,
-.lamp:has(.lampDoor) .lampScroll {
+.lamp:has(.lampDoor) .lampScroll,
+.lamp:has(.billDoor) .lampScroll {
   display: flex;
   flex: 1;
   min-height: 0;
@@ -1181,7 +1184,8 @@
 }
 
 .lamp:has(.stampDesk) .lampArt,
-.lamp:has(.lampDoor) .lampArt {
+.lamp:has(.lampDoor) .lampArt,
+.lamp:has(.billDoor) .lampArt {
   flex: 1;
   min-height: 0;
   padding: 0;
@@ -1189,14 +1193,43 @@
 }
 
 .lamp:has(.stampDesk) .lampNav,
-.lamp:has(.lampDoor) .lampNav {
+.lamp:has(.lampDoor) .lampNav,
+.lamp:has(.billDoor) .lampNav {
   z-index: 3;
 }
 
 .stampDesk,
-.lampDoor {
+.lampDoor,
+.billDoor {
   width: 100%;
   height: 100%;
+}
+
+/* Day 5 in the panel: the bill in the middle, sized to the panel.
+   A size container, so the bill can fit its height as well as its
+   width; overflow hidden, so its spilled canvas stops at the panel. */
+.billDoor {
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  overflow: hidden;
+  container-type: size;
+  background: var(--paper, #fbfbfb);
+}
+
+/* Day 5 on the wall: a still of the bill at rest. */
+.billTile {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: var(--paper, #fbfbfb);
+}
+
+.billTile img {
+  display: block;
+  width: 92%;
+  height: auto;
 }
 
 /* Day 4 on the wall: the first lamp on, in its room, edge to edge. */
