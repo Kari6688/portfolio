@@ -15,6 +15,8 @@ export default function BillStage() {
     height: [B.height, 200, 1100, 1],
     /* the glass's tint */
     colour: { type: "color", default: B.colour },
+    /* the cut lines, when printed */
+    lines: { type: "color", default: B.lines },
     /* bend springs: paper at 100, silk at 0 */
     stiffness: [B.stiffness, 0, 100, 1],
     /* how hard the sheet is pulled back flat once let go */
@@ -24,7 +26,7 @@ export default function BillStage() {
   return (
     <main className="fbill-stage">
       <BackLink className="fbill-back" />
-      <FoldingBill width={d.width} height={d.height} color={d.colour} stiffness={d.stiffness} settle={d.settle} print={d.printed ? "Print" : "Plain"} />
+      <FoldingBill width={d.width} height={d.height} color={d.colour} lines={d.lines} stiffness={d.stiffness} settle={d.settle} print={d.printed ? "Print" : "Plain"} />
     </main>
   );
 }

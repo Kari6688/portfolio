@@ -18,6 +18,7 @@ export default function BillDoor() {
         width={B.width}
         height={B.height}
         color={B.colour}
+        lines={B.lines}
         stiffness={B.stiffness}
         settle={B.settle}
         print={B.printed ? "Print" : "Plain"}
