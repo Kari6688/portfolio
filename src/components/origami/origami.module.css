@@ -1,0 +1,296 @@
+/* Paper on a dark table, one light over it. The type is quiet and warm
+   so the paper is the only colour on the page. */
+
+.page {
+  --dim: #7b746a;
+  --text: #efe6d8;
+  --ink: var(--text);
+  position: relative;
+  height: 100svh;
+  min-height: 32rem;
+  overflow: hidden;
+  background: #0a0908;
+  color: var(--text);
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  font-family: var(--font-text);
+}
+
+.page :global(.bit) {
+  font-family: var(--font-text);
+  font-weight: 500;
+  font-size: 0.75rem;
+  letter-spacing: 0.02em;
+}
+
+.stage {
+  position: absolute;
+  inset: 0;
+  touch-action: none;
+  outline: none;
+  cursor: grab;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.stage:active {
+  cursor: grabbing;
+}
+
+.canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.noGl {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  padding: 2rem;
+  color: var(--dim);
+  text-align: center;
+}
+
+/* ------------------------------------------------------------- chrome */
+
+.head {
+  position: absolute;
+  top: 1.25rem;
+  left: clamp(1rem, 3vw, 2.5rem);
+  z-index: 10;
+}
+
+.sound {
+  position: absolute;
+  top: 1rem;
+  right: clamp(0.5rem, 3vw, 2rem);
+  z-index: 10;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.625rem;
+  border: 0;
+  background: none;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.sound svg {
+  width: 1.125rem;
+  height: 0.875rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+}
+
+.sound[aria-pressed="false"] {
+  opacity: 0.7;
+}
+
+.foot {
+  position: absolute;
+  left: 50%;
+  bottom: clamp(1.25rem, 4.5svh, 2.5rem);
+  z-index: 10;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.875rem;
+  width: max-content;
+  max-width: calc(100vw - 2rem);
+  pointer-events: none;
+}
+
+.foot > * {
+  pointer-events: auto;
+}
+
+.say {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.375rem;
+  margin: 0;
+  text-align: center;
+  pointer-events: none;
+}
+
+.count {
+  color: var(--dim);
+}
+
+.line {
+  font-size: clamp(1.0625rem, 2.4vw, 1.375rem);
+  letter-spacing: -0.005em;
+  animation: arrive 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(0.35rem);
+    filter: blur(3px);
+  }
+}
+
+.pick {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.375rem;
+}
+
+.chip {
+  min-height: 2.25rem;
+  padding: 0 0.875rem;
+  border: 1px solid color-mix(in oklab, var(--text) 22%, transparent);
+  border-radius: 999px;
+  background: none;
+  color: var(--dim);
+  cursor: pointer;
+  transition:
+    color 0.2s ease,
+    border-color 0.2s ease,
+    background-color 0.2s ease;
+}
+
+.chip:hover {
+  color: var(--text);
+}
+
+.chip[aria-checked="true"] {
+  border-color: color-mix(in oklab, var(--text) 70%, transparent);
+  background: color-mix(in oklab, var(--text) 8%, transparent);
+  color: var(--text);
+}
+
+.swatches {
+  display: flex;
+  gap: 0.625rem;
+}
+
+/* A folded corner of each paper, so the swatch is a sheet and not a dot. */
+.swatch {
+  position: relative;
+  width: 1.75rem;
+  height: 1.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: 2px;
+  background: linear-gradient(225deg, color-mix(in oklab, var(--paper), #f6f0e4 55%) 0 28%, var(--paper) 28%);
+  box-shadow: 0 1px 0 rgb(0 0 0 / 0.4);
+  cursor: pointer;
+  transition: transform 0.2s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.swatch::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  transition: border-color 0.2s ease;
+}
+
+.swatch:hover {
+  transform: translateY(-2px) rotate(-3deg);
+}
+
+.swatch[aria-checked="true"]::after {
+  border-color: color-mix(in oklab, var(--text) 70%, transparent);
+}
+
+.hint {
+  margin: 0;
+  color: var(--dim);
+  animation: breathe 3.2s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.hint[data-calm] {
+  animation: none;
+  opacity: 0.6;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.button {
+  min-height: 2.75rem;
+  padding: 0 1.125rem;
+  border: 1px solid color-mix(in oklab, var(--text) 30%, transparent);
+  border-radius: 999px;
+  background: none;
+  color: var(--text);
+  cursor: pointer;
+  transition:
+    border-color 0.2s ease,
+    transform 0.2s ease,
+    background-color 0.2s ease;
+}
+
+.button:hover {
+  border-color: var(--text);
+}
+
+.button:active {
+  transform: scale(0.97);
+}
+
+.button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.primary {
+  border-color: transparent;
+  background: var(--text);
+  color: #14110f;
+}
+
+.primary:hover {
+  background: #fff;
+}
+
+.link {
+  padding: 0.25rem 0.5rem;
+  border: 0;
+  background: none;
+  color: var(--dim);
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.link:hover {
+  color: var(--text);
+}
+
+@keyframes breathe {
+  50% {
+    opacity: 0.45;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hint,
+  .line {
+    animation: none;
+  }
+}

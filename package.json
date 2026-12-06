@@ -9,12 +9,14 @@
     "lint": "eslint ."
   },
   "dependencies": {
+    "@types/three": "^0.170.0",
     "dialkit": "^2.2.1",
     "matter-js": "^0.20.0",
     "motion": "^11.15.0",
     "next": "^15.1.6",
     "react": "^19.0.0",
-    "react-dom": "^19.0.0"
+    "react-dom": "^19.0.0",
+    "three": "^0.170.0"
   },
   "devDependencies": {
     "@mapbox/vector-tile": "^2.0.5",

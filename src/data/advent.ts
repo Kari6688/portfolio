@@ -71,9 +71,9 @@ export const doors: Door[] = [
   {
     day: 5,
     kind: "Gesture",
-    title: "A candle you blow out",
+    title: "Paper that folds into a flower",
     premise:
-      "Breath is the oldest way there is to put out a light, and every phone has something that can hear it. Blow at the screen and the flame leans away, gutters and goes out, and the smoke comes off the wick. No microphone, and pressing and holding is the breath — the same candle, the same wish.",
+      "A screen is a flat surface and so is a sheet of paper, and one of them can be folded. Drag up and the sheet folds along the line it shows you — a crease, a lift, a curl — until it stands up off the table as a lily or a tulip. Fold a few in different papers and the vase at the end is a bouquet you made.",
   },
   {
     day: 6,
