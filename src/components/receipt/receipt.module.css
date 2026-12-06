@@ -1,0 +1,784 @@
+/* A table seen from above on a warm page, and the receipt beside it.
+   The receipt is paper; everything on the table is a plate. */
+
+.page {
+  --text: #1c1b19;
+  --dim: #8a857c;
+  --line: rgba(28, 27, 25, 0.14);
+  --paper: #fbfaf6;
+  position: relative;
+  min-height: 100svh;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 21rem;
+  gap: 2.5rem;
+  align-items: center;
+  padding: 4.5rem 3rem 3rem;
+  background: var(--cloth, #e9e4d8);
+  color: var(--text);
+  font-family: var(--font-text);
+}
+
+.back {
+  position: absolute;
+  top: 24px;
+  left: 24px;
+}
+
+.room {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  min-width: 0;
+}
+
+.head {
+  width: 100%;
+  max-width: 46rem;
+  text-align: center;
+}
+
+.title {
+  margin: 0 0 0.375rem;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(1.75rem, 3vw, 2.5rem);
+  letter-spacing: -0.02em;
+}
+
+.hint {
+  min-height: 2rem;
+  margin: 0;
+  color: var(--dim);
+  font-size: 0.9375rem;
+  line-height: 1.4;
+}
+
+.hint b {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.coarse {
+  display: none;
+}
+
+@media (hover: none) {
+  .fine {
+    display: none;
+  }
+  .coarse {
+    display: inline;
+  }
+}
+
+.done {
+  margin-left: 0.5rem;
+  padding: 0.25rem 0.75rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--text);
+  color: #f6f4ef;
+  font: inherit;
+  font-size: 0.8125rem;
+  cursor: pointer;
+}
+
+/* ── the table ──────────────────────────────────────────────── */
+
+.table {
+  /* how far out from the middle the seats and the plates sit */
+  --seat-x: 46%;
+  --seat-y: 45%;
+  --plate-x: 29%;
+  --plate-y: 26%;
+  position: relative;
+  width: min(100%, 46rem);
+  aspect-ratio: 1.38;
+}
+
+.top {
+  position: absolute;
+  inset: 9% 8%;
+  border-radius: 50%;
+  background:
+    radial-gradient(120% 90% at 35% 25%, rgba(255, 255, 255, 0.22), transparent 55%),
+    repeating-linear-gradient(97deg, rgba(0, 0, 0, 0.035) 0 2px, transparent 2px 9px),
+    var(--wood, #c98f5a);
+  box-shadow:
+    inset 0 0 0 6px rgba(0, 0, 0, 0.06),
+    inset 0 -10px 24px rgba(0, 0, 0, 0.12),
+    0 18px 40px -18px rgba(60, 34, 10, 0.55);
+}
+
+.middle {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 34%;
+  min-height: 30%;
+  gap: 0.5rem;
+  padding: 0.75rem 0.75rem 0.875rem;
+  transform: translate(-50%, -50%);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.45);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  transition:
+    background 160ms ease,
+    box-shadow 160ms ease;
+}
+
+.middle[data-over] {
+  background: rgba(255, 255, 255, 0.36);
+  box-shadow: inset 0 0 0 2px #fff;
+}
+
+.middle > .label {
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.label {
+  font-family: var(--font-bit);
+  font-size: 1rem;
+  line-height: 1;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+
+.cluster {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.375rem;
+}
+
+.plates {
+  position: absolute;
+  left: calc(50% + var(--c) * var(--plate-x));
+  top: calc(50% + var(--s) * var(--plate-y));
+  max-width: 30%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.375rem;
+}
+
+/* A plate: a white dish, the name and the price on it. */
+.plate {
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.0625rem;
+  padding: 0.4375rem 0.75rem 0.375rem;
+  border: 0;
+  border-radius: 999px;
+  background: #fffdf8;
+  box-shadow:
+    inset 0 0 0 3px #f1ece1,
+    0 2px 0 rgba(0, 0, 0, 0.06),
+    0 6px 14px -6px rgba(40, 20, 0, 0.45);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.8125rem;
+  line-height: 1.15;
+  white-space: nowrap;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    box-shadow 160ms ease,
+    opacity 160ms ease;
+}
+
+.plate[data-picked] {
+  box-shadow:
+    inset 0 0 0 3px #f1ece1,
+    0 0 0 2.5px var(--text),
+    0 10px 20px -8px rgba(40, 20, 0, 0.5);
+}
+
+.plate[data-lifted] {
+  opacity: 0.25;
+}
+
+.plate[data-nobody] {
+  background: #fff6ea;
+  box-shadow:
+    inset 0 0 0 1.5px #d8732c,
+    0 6px 14px -6px rgba(40, 20, 0, 0.45);
+}
+
+.plate:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+
+.dname {
+  font-weight: 500;
+}
+
+.price {
+  color: var(--dim);
+  font-size: 0.75rem;
+}
+
+.eaters {
+  display: flex;
+  gap: 2px;
+  margin-top: 0.125rem;
+  color: #d8732c;
+  font-size: 0.6875rem;
+}
+
+.eaters i {
+  display: grid;
+  place-items: center;
+  width: 1rem;
+  height: 1rem;
+  border-radius: 50%;
+  background: var(--text);
+  color: #fff;
+  font-style: normal;
+  font-size: 0.5625rem;
+  font-weight: 600;
+}
+
+.ghost {
+  position: fixed;
+  z-index: 50;
+  padding: 0.6875rem 0.875rem;
+  border-radius: 999px;
+  background: #fffdf8;
+  box-shadow:
+    inset 0 0 0 3px #f1ece1,
+    0 20px 30px -10px rgba(40, 20, 0, 0.5);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  text-align: center;
+  white-space: nowrap;
+  pointer-events: none;
+  transform: rotate(-3deg) scale(1.06);
+}
+
+/* A seat: the name, and what they owe, at the edge of the table. */
+.seat {
+  position: absolute;
+  left: calc(50% + var(--c) * var(--seat-x));
+  top: calc(50% + var(--s) * var(--seat-y));
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 5.25rem;
+  padding: 0.5rem 0.875rem;
+  transform: translate(-50%, -50%);
+  border: 0;
+  border-radius: 1rem;
+  background: var(--paper);
+  box-shadow:
+    inset 0 0 0 1px var(--line),
+    0 6px 16px -10px rgba(0, 0, 0, 0.4);
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background 160ms ease,
+    color 160ms ease,
+    box-shadow 160ms ease,
+    transform 200ms cubic-bezier(0.2, 1.3, 0.4, 1);
+}
+
+.seat:hover,
+.seat[data-over] {
+  transform: translate(-50%, -50%) scale(1.06);
+}
+
+.seat[data-over] {
+  box-shadow:
+    inset 0 0 0 2px var(--text),
+    0 10px 20px -10px rgba(0, 0, 0, 0.5);
+}
+
+.table[data-picking] .seat {
+  box-shadow:
+    inset 0 0 0 1.5px var(--text),
+    0 6px 16px -10px rgba(0, 0, 0, 0.4);
+}
+
+.seat[data-eats],
+.seat[data-open] {
+  background: var(--text);
+  color: #f6f4ef;
+}
+
+.seat:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 3px;
+}
+
+.who {
+  max-width: 7rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.8125rem;
+  opacity: 0.7;
+}
+
+.total {
+  display: block;
+  font-size: 1.0625rem;
+  font-weight: 600;
+}
+
+.total::before {
+  content: "$";
+  font-weight: 400;
+  opacity: 0.55;
+}
+
+/* The pass: what nobody has claimed, kept in view. */
+.pass {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.625rem;
+  width: min(100%, 34rem);
+  min-height: 5rem;
+  padding: 0.875rem 1rem 1rem;
+  border-radius: 1rem;
+  background: rgba(216, 115, 44, 0.08);
+  box-shadow: inset 0 0 0 1.5px rgba(216, 115, 44, 0.55);
+  transition:
+    background 160ms ease,
+    box-shadow 160ms ease;
+}
+
+.pass > .label {
+  color: #b85a19;
+}
+
+.pass[data-empty] {
+  min-height: 0;
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.pass[data-empty] > .label {
+  color: var(--dim);
+}
+
+.pass[data-over] {
+  background: rgba(216, 115, 44, 0.18);
+  box-shadow: inset 0 0 0 2px #d8732c;
+}
+
+.unclaim {
+  padding: 0.3125rem 0.75rem;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  box-shadow: inset 0 0 0 1px #d8732c;
+  color: #b85a19;
+  font: inherit;
+  font-size: 0.8125rem;
+  cursor: pointer;
+}
+
+/* ── the receipt ────────────────────────────────────────────── */
+
+.receipt {
+  align-self: center;
+  padding: 1.5rem 1.375rem 2rem;
+  background: var(--paper);
+  box-shadow: 0 18px 40px -24px rgba(40, 20, 0, 0.5);
+  /* a torn bottom edge */
+  --tooth: 10px;
+  mask:
+    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / var(--tooth) 100%;
+  padding-bottom: calc(2rem + var(--tooth));
+}
+
+.rhead {
+  margin: 0 0 0.5rem;
+  font-family: var(--font-bit);
+  font-weight: 400;
+  font-size: 1.125rem;
+  text-transform: uppercase;
+  color: var(--dim);
+}
+
+.rhead + .rows,
+.rhead + .people {
+  margin-top: 0;
+}
+
+.rows,
+.people {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 4.75rem 1.5rem;
+  align-items: center;
+  gap: 0.25rem;
+  border-bottom: 1px dashed var(--line);
+}
+
+.row[data-unclaimed] .name {
+  color: #b85a19;
+}
+
+.name,
+.amount,
+.pname,
+.pct input {
+  min-width: 0;
+  padding: 0.4375rem 0.25rem;
+  border: 0;
+  border-radius: 0.375rem;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 0.9375rem;
+}
+
+.amount {
+  text-align: right;
+}
+
+.name:focus,
+.amount:focus,
+.pname:focus,
+.pct input:focus {
+  outline: none;
+  background: rgba(28, 27, 25, 0.06);
+}
+
+.x {
+  width: 1.5rem;
+  height: 1.5rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--dim);
+  font-size: 1rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.x:hover {
+  background: rgba(28, 27, 25, 0.06);
+  color: var(--text);
+}
+
+.add {
+  margin: 0.375rem 0 1.25rem;
+  padding: 0.3125rem 0.25rem;
+  border: 0;
+  background: none;
+  color: var(--dim);
+  font: inherit;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+.add:hover {
+  color: var(--text);
+}
+
+.people {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+  margin-bottom: 0.75rem;
+}
+
+.people .add {
+  margin: 0;
+  padding: 0.4375rem 0.5rem;
+}
+
+.person {
+  display: inline-flex;
+  align-items: center;
+  padding-right: 0.25rem;
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.pname {
+  padding-left: 0.75rem;
+  border-radius: 999px;
+}
+
+.sums {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  row-gap: 0.25rem;
+  margin: 0.5rem 0 1.25rem;
+  padding-top: 0.75rem;
+  border-top: 1px dashed var(--line);
+  font-size: 0.9375rem;
+}
+
+.sums dt {
+  color: var(--dim);
+}
+
+.sums dd {
+  margin: 0;
+  text-align: right;
+}
+
+.sums .grand {
+  padding-top: 0.5rem;
+  color: var(--text);
+  font-weight: 600;
+  font-size: 1.0625rem;
+}
+
+.pct {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 0.25rem;
+  padding-right: 0.375rem;
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 1px var(--line);
+  color: var(--dim);
+  font-size: 0.8125rem;
+}
+
+.pct input {
+  padding: 0.1875rem 0.0625rem 0.1875rem 0.5rem;
+  font-size: 0.8125rem;
+  text-align: right;
+}
+
+.actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.625rem 1rem;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.6);
+  box-shadow: inset 0 0 0 1px var(--line);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+.primary {
+  flex: 1;
+  background: var(--text);
+  box-shadow: none;
+  color: #f6f4ef;
+}
+
+.button:focus-visible,
+.add:focus-visible,
+.x:focus-visible,
+.done:focus-visible,
+.unclaim:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+
+/* ── one person's share, worked out ─────────────────────────── */
+
+.scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  background: rgba(28, 27, 25, 0.28);
+  animation: fade 180ms ease;
+}
+
+.sheet {
+  width: min(100%, 23rem);
+  padding: 1.25rem 1.25rem 1rem;
+  border-radius: 1.25rem;
+  background: var(--paper);
+  box-shadow: 0 30px 60px -20px rgba(0, 0, 0, 0.45);
+  animation: rise 260ms cubic-bezier(0.2, 1.2, 0.4, 1);
+}
+
+.sheet > .button {
+  width: 100%;
+  margin-top: 1rem;
+}
+
+.shead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 0.75rem;
+}
+
+.shead h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 1.75rem;
+}
+
+.big {
+  font-size: 1.5rem;
+  font-weight: 600;
+}
+
+.big::before {
+  content: "$";
+  font-weight: 400;
+  opacity: 0.5;
+}
+
+.math {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9375rem;
+}
+
+.math td {
+  padding: 0.375rem 0;
+  vertical-align: top;
+}
+
+.math td:last-child {
+  text-align: right;
+}
+
+.math small {
+  display: block;
+  color: var(--dim);
+  font-size: 0.75rem;
+}
+
+.math .rule td {
+  border-top: 1px dashed var(--line);
+  font-weight: 600;
+}
+
+.empty {
+  color: var(--dim);
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes rise {
+  from {
+    transform: translateY(16px) scale(0.97);
+    opacity: 0;
+  }
+}
+
+/* ── a phone: the table, then the receipt under it ──────────── */
+
+@media (max-width: 900px) {
+  .room {
+    gap: 0.5rem;
+  }
+
+  .page {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+    padding: 4.25rem 0.75rem 2rem;
+    align-items: start;
+  }
+
+  .table {
+    --seat-x: 38%;
+    --seat-y: 45%;
+    --plate-x: 24%;
+    --plate-y: 31%;
+    aspect-ratio: 0.92;
+  }
+
+  .top {
+    inset: 10% 11%;
+  }
+
+  .middle {
+    width: 60%;
+    min-height: 0;
+    gap: 0.375rem;
+    padding: 0.5rem 0.375rem 0.625rem;
+    border-radius: 2rem;
+  }
+
+  .plates {
+    max-width: 36%;
+  }
+
+  .plate {
+    padding: 0.3125rem 0.5625rem 0.25rem;
+    font-size: 0.6875rem;
+  }
+
+  .price {
+    font-size: 0.625rem;
+  }
+
+  .seat {
+    min-width: 4.25rem;
+    padding: 0.375rem 0.625rem;
+  }
+
+  .who {
+    font-size: 0.6875rem;
+  }
+
+  .total {
+    font-size: 0.9375rem;
+  }
+
+  .receipt {
+    width: 100%;
+    max-width: 30rem;
+    justify-self: center;
+  }
+
+  /* 16px, so iOS does not zoom in when a field takes focus. */
+  .name,
+  .amount,
+  .pname,
+  .pct input {
+    font-size: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scrim,
+  .sheet {
+    animation: none;
+  }
+}
