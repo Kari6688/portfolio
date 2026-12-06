@@ -1,0 +1,754 @@
+/* A light, quiet page in the system's own type: the bar is the
+   object, everything that floats over it is a thin glass. */
+
+.page {
+  --ink: #1d1d1f;
+  --dim: #6e6e73;
+  --faint: #aeaeb2;
+  --hair: rgba(0, 0, 0, 0.08);
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", var(--font-text), system-ui, sans-serif;
+  position: relative;
+  min-height: 100svh;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  gap: 1.5rem;
+  padding: 4.5rem 1.25rem max(2.5rem, env(safe-area-inset-bottom));
+  background:
+    radial-gradient(60rem 30rem at 15% 105%, rgba(10, 132, 255, 0.09), transparent 60%),
+    radial-gradient(50rem 30rem at 90% 100%, rgba(191, 90, 242, 0.08), transparent 60%),
+    #f5f5f7;
+  color: var(--ink);
+  font-family: var(--font);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.back {
+  position: absolute;
+  top: 24px;
+  left: 24px;
+}
+
+/* ------------------------------------------------------------- header */
+.head {
+  width: 100%;
+  max-width: 40rem;
+  text-align: center;
+}
+
+.eyebrow {
+  margin: 0 0 0.5rem;
+  color: var(--dim);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+}
+
+.title {
+  margin: 0 0 0.75rem;
+  font-size: clamp(1.75rem, 3.4vw, 2.5rem);
+  font-weight: 600;
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+.lede {
+  margin: 0 auto 1.25rem;
+  max-width: 34rem;
+  color: var(--dim);
+  font-size: 1rem;
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+
+.keys {
+  white-space: nowrap;
+}
+
+.page kbd {
+  display: inline-block;
+  min-width: 1.4em;
+  padding: 0.05em 0.35em;
+  border-radius: 5px;
+  background: rgba(0, 0, 0, 0.05);
+  box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.08);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.8em;
+  font-weight: 500;
+  text-align: center;
+}
+
+.page kbd + kbd {
+  margin-left: 2px;
+}
+
+/* the segmented control */
+.segment {
+  display: inline-flex;
+  padding: 2px;
+  border-radius: 9px;
+  background: rgba(118, 118, 128, 0.12);
+}
+
+.segItem {
+  position: relative;
+  min-width: 5.5rem;
+  padding: 0.375rem 0.875rem;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.segItem[aria-checked="true"] {
+  font-weight: 600;
+}
+
+.segThumb {
+  position: absolute;
+  inset: 0;
+  border-radius: 7px;
+  background: #fff;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.12), 0 0 0 0.5px rgba(0, 0, 0, 0.04);
+}
+
+.segLabel {
+  position: relative;
+}
+
+/* ------------------------------------------------------------- thread */
+.thread {
+  width: 100%;
+  max-width: 40rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: center;
+  min-height: 0;
+}
+
+.tries {
+  display: flex;
+  transition: opacity 200ms ease;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.try {
+  padding: 0.5rem 0.875rem;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.7);
+  box-shadow: 0 0 0 0.5px var(--hair);
+  color: var(--dim);
+  font: inherit;
+  font-size: 0.8125rem;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 100ms ease-out, color 150ms;
+}
+
+.try:hover {
+  color: var(--ink);
+}
+
+.try:active {
+  transform: scale(0.97);
+}
+
+.bubble {
+  align-self: flex-end;
+  max-width: 85%;
+  padding: 0.75rem 1rem;
+  border-radius: 20px 20px 6px 20px;
+  background: #0a84ff;
+  color: #fff;
+  font-size: 1rem;
+  line-height: 1.4;
+}
+
+.bubbleChips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+  margin-top: 0.5rem;
+}
+
+.bubbleChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.25rem 0.5rem 0.25rem 0.25rem;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.2);
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+
+/* -------------------------------------------------------------- stage */
+.stage {
+  position: relative;
+  width: 100%;
+  max-width: 40rem;
+}
+
+.above {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 100%;
+  z-index: 70;
+  padding-bottom: 12px;
+  pointer-events: none;
+}
+
+.above > * {
+  pointer-events: auto;
+}
+
+/* ----------------------------------------------------------- composer */
+.composer {
+  position: relative;
+  z-index: 60;
+  overflow: hidden;
+  border-radius: 26px;
+  background: #fff;
+  box-shadow:
+    0 0 0 0.5px rgba(0, 0, 0, 0.08),
+    0 2px 6px rgba(0, 0, 0, 0.04),
+    0 14px 40px rgba(0, 0, 0, 0.08);
+}
+
+.field {
+  display: grid;
+}
+
+.mirror,
+.input {
+  grid-area: 1 / 1;
+  margin: 0;
+  padding: 1rem 1.25rem 0.25rem;
+  border: 0;
+  font-family: var(--font);
+  font-size: 1.0625rem;
+  line-height: 1.5;
+  letter-spacing: -0.01em;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  word-break: normal;
+}
+
+.mirror {
+  color: var(--ink);
+  pointer-events: none;
+}
+
+.input {
+  resize: none;
+  overflow: hidden;
+  min-height: 0;
+  height: 100%;
+  background: transparent;
+  color: transparent;
+  caret-color: #0a84ff;
+  outline: none;
+}
+
+.input::placeholder {
+  color: var(--faint);
+}
+
+.input::selection {
+  background: rgba(10, 132, 255, 0.22);
+  color: transparent;
+}
+
+/* a keyword in the line */
+.mark {
+  position: relative;
+  border-radius: 5px;
+  background: var(--fill);
+  box-shadow: 0 0 0 2px var(--fill);
+  color: var(--tint);
+  font-weight: inherit;
+  animation: markIn 260ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@keyframes markIn {
+  from {
+    background: transparent;
+    box-shadow: 0 0 0 2px transparent;
+    color: var(--ink);
+  }
+}
+
+/* still being typed: shows where it is heading, without committing */
+.tentative {
+  background: none;
+  box-shadow: none;
+  color: var(--ink);
+  text-decoration: underline dotted var(--tint);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+  animation: none;
+}
+
+.off {
+  background: none;
+  box-shadow: none;
+  color: var(--ink);
+  animation: none;
+}
+
+.taken {
+  text-decoration: none;
+}
+
+.fakeCaret {
+  display: inline-block;
+  width: 2px;
+  height: 1.15em;
+  margin: 0 -2px -0.2em 1px;
+  border-radius: 1px;
+  background: #0a84ff;
+  animation: blink 1s steps(1) infinite;
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.375rem 0.625rem 0.625rem 1.25rem;
+}
+
+.status {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-width: 0;
+  color: var(--faint);
+  font-size: 0.8125rem;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.statusHint {
+  overflow: hidden;
+  color: var(--dim);
+  text-overflow: ellipsis;
+}
+
+.send {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 50%;
+  background: #0a84ff;
+  color: #fff;
+  cursor: pointer;
+  transition: transform 100ms ease-out, background 150ms, opacity 150ms;
+}
+
+.send:active {
+  transform: scale(0.92);
+}
+
+.send:disabled {
+  background: rgba(118, 118, 128, 0.18);
+  cursor: default;
+}
+
+/* attachments that have been added */
+.chips {
+  overflow: hidden;
+}
+
+.chipsInner {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+  padding: 0.75rem 0.875rem 0;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4375rem;
+  padding: 0.25rem 0.25rem 0.25rem 0.25rem;
+  border-radius: 10px;
+  background: #f2f2f7;
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+
+.chipX {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--dim);
+  font-size: 0.9375rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.chipX:hover {
+  background: rgba(0, 0, 0, 0.06);
+}
+
+/* -------------------------------------------------------------- glyph */
+.glyph {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 9px;
+  background: var(--tint);
+  color: #fff;
+  font-size: 0.875rem;
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  line-height: 1;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+
+.glyphSmall {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  font-size: 0.625rem;
+}
+
+/* --------------------------------------------------------------- card */
+.card {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 0.625rem 0.75rem 0.625rem 0.625rem;
+  border: 0;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.72);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  backdrop-filter: blur(24px) saturate(180%);
+  box-shadow:
+    0 0 0 0.5px rgba(0, 0, 0, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.7),
+    0 10px 30px rgba(0, 0, 0, 0.1);
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.card:active {
+  filter: brightness(0.97);
+}
+
+.cardTentative {
+  cursor: default;
+}
+
+.cardText {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+}
+
+.cardTitle {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.cardDetail {
+  overflow: hidden;
+  color: var(--dim);
+  font-size: 0.8125rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cardSide {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.125rem;
+  flex: none;
+}
+
+.kind {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.from {
+  max-width: 7rem;
+  overflow: hidden;
+  color: var(--faint);
+  font-size: 0.75rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tab {
+  font-size: 0.6875rem;
+}
+
+.cardX {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 22px;
+  height: 22px;
+  margin-left: -0.25rem;
+  border-radius: 50%;
+  color: var(--faint);
+  font-size: 1rem;
+  line-height: 1;
+}
+
+.cardX:hover {
+  background: rgba(0, 0, 0, 0.06);
+  color: var(--dim);
+}
+
+/* -------------------------------------------------------------- stack */
+.stack {
+  position: relative;
+  width: min(100%, 26rem);
+  height: 62px;
+  margin: 0 auto;
+}
+
+.stack .card {
+  position: absolute;
+  background: rgba(255, 255, 255, 0.9);
+  left: 0;
+  bottom: 0;
+  transform-origin: 50% 0%;
+}
+
+.more {
+  position: absolute;
+  left: 50%;
+  bottom: 62px;
+  translate: -50% 0;
+  padding: 0.125rem 0.5rem;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--dim);
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+/* ------------------------------------------------------------- tether */
+.tether {
+  position: relative;
+  height: 62px;
+}
+
+.tetherBox {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+}
+
+.cardTether {
+  position: relative;
+}
+
+.dots {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 8px);
+  translate: -50% 0;
+  display: flex;
+  gap: 6px;
+}
+
+.dot {
+  width: 7px;
+  height: 7px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.16);
+  cursor: pointer;
+}
+
+.stalk {
+  position: absolute;
+  top: 100%;
+  height: 12px;
+  width: 2px;
+  margin-left: -1px;
+  border-radius: 1px;
+  opacity: 0.55;
+}
+
+/* -------------------------------------------------------------- shelf */
+.shelf {
+  overflow: hidden;
+  border-bottom: 0.5px solid var(--hair);
+  background: #fafafc;
+}
+
+.shelfInner {
+  display: flex;
+  gap: 0.375rem;
+  padding: 0.625rem 0.75rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.pill {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 0.4375rem;
+  padding: 0.25rem 0.625rem 0.25rem 0.25rem;
+  border: 0;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 0 0 0.5px var(--hair), 0 1px 2px rgba(0, 0, 0, 0.04);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.pillActive {
+  box-shadow: 0 0 0 1.5px var(--tint), 0 2px 8px rgba(0, 0, 0, 0.06);
+}
+
+.pillTentative {
+  box-shadow: 0 0 0 1px var(--hair);
+  background: transparent;
+  cursor: default;
+}
+
+.pillTitle {
+  white-space: nowrap;
+}
+
+/* ------------------------------------------------------------- phones */
+@media (max-width: 640px) {
+  .page {
+    padding-top: 4rem;
+    padding-left: 0.75rem;
+    padding-right: 0.75rem;
+  }
+
+  .lede .keys {
+    display: none;
+  }
+
+  .segItem {
+    min-width: 4.75rem;
+  }
+
+  .from {
+    display: none;
+  }
+
+  /* one swipeable row instead of a column of three */
+  .tries {
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    width: calc(100% + 1.5rem);
+    margin: 0 -0.75rem;
+    padding: 0 0.75rem;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .try {
+    flex: none;
+    max-width: 16rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .lede {
+    margin-bottom: 1rem;
+    font-size: 0.9375rem;
+  }
+
+  .eyebrow {
+    display: none;
+  }
+
+  .title {
+    font-size: 1.625rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .page {
+    gap: 1rem;
+    padding-top: 3.75rem;
+  }
+}
+
+@media (hover: none) {
+  .statusHint {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .card {
+    background: #fff;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mark {
+    animation: none;
+  }
+}
+
+/* the starters step back once something is being written */
+.quiet {
+  opacity: 0;
+  pointer-events: none;
+}
+
+@media (max-width: 640px) {
+  .quietPhone {
+    opacity: 0;
+    pointer-events: none;
+  }
+}

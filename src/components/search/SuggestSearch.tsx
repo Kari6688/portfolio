@@ -1,0 +1,736 @@
+"use client";
+
+import { useDialKit } from "dialkit";
+import { AnimatePresence, LayoutGroup, motion, useReducedMotion, type Transition } from "motion/react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import BackLink from "@/components/shell/BackLink";
+import { BY_ID, KIND_LABEL, PROMPTS, findHits, type Kind, type Suggestion } from "./catalogue";
+import styles from "./search.module.css";
+
+/**
+ * Search that answers back.
+ *
+ * In an agent's prompt bar you type what you want, and only after you
+ * send it do you find out which of your skills, files and connectors
+ * it knew to use. Here the bar reads along. A word that points at
+ * something lights up in the line as soon as it is finished, and the
+ * thing it points at rises out of that word to sit above the bar. Tab
+ * (or a tap) adds it, and the card flies down into the bar as an
+ * attachment. Esc puts it away.
+ *
+ * Three ways of showing it, picked on the page or on the dials:
+ *   Stack   cards pile up above the bar like notifications, newest in
+ *           front; hover or tap the pile to fan it out.
+ *   Tether  one card at a time, hung over the word that called it and
+ *           sliding along the line to the next one.
+ *   Shelf   a row of small pills on the bar's own top edge, in the
+ *           order the words come.
+ *
+ * Built to the apple-design skill in .claude/skills: springs with no
+ * bounce by default, cards that enter and leave along the same path
+ * (out of the word, back into it), a light translucent material for
+ * what floats, and feedback on key-down with no debounce.
+ */
+
+type Variation = "stack" | "tether" | "shelf";
+const VARIATIONS: Variation[] = ["stack", "tether", "shelf"];
+
+const TINT: Record<Kind, string> = {
+  skill: "#0a84ff",
+  asset: "#ff9f0a",
+  connector: "#30b350",
+  template: "#bf5af2",
+};
+
+type Live = Suggestion & { tentative: boolean; word: string; last: number };
+type Anchor = { x: number; y: number };
+type Sent = { id: number; text: string; chips: string[] };
+
+const hexA = (hex: string, a: number) => {
+  const n = parseInt(hex.slice(1), 16);
+  return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${a})`;
+};
+
+export default function SuggestSearch() {
+  const d = useDialKit("Search that answers back", {
+    variation: { type: "select", options: VARIATIONS, default: "stack" },
+    /* show a keyword while it is still being typed, from 3 letters */
+    eager: true,
+    /* how strongly a keyword is filled in the line, 0 to 1 */
+    highlight: [0.16, 0, 0.5, 0.01],
+    /* how a card moves; Apple's default is no bounce */
+    spring: { type: "spring", visualDuration: 0.38, bounce: 0 },
+    /* blur a card comes in through, px: a material arriving, not a fade */
+    blur: [8, 0, 24, 1],
+    /* cards visible in the pile before the rest tuck behind */
+    pile: [3, 1, 6, 1],
+    /* the page types prompts to itself until you touch it */
+    demo: true,
+    /* ms per letter when it types */
+    typing: [55, 15, 160, 1],
+  });
+
+  const reduce = useReducedMotion();
+  const [variation, setVariation] = useState<Variation>(d.variation as Variation);
+  useEffect(() => setVariation(d.variation as Variation), [d.variation]);
+
+  const [text, setText] = useState("");
+  const [caret, setCaret] = useState(0);
+  const [accepted, setAccepted] = useState<string[]>([]);
+  const [dismissed, setDismissed] = useState<string[]>([]);
+  const [pick, setPick] = useState<string | null>(null);
+  const [fanned, setFanned] = useState(false);
+  const [sent, setSent] = useState<Sent | null>(null);
+  const [autoplay, setAutoplay] = useState<{ prompt: number; loop: boolean } | null>(null);
+
+  const field = useRef<HTMLTextAreaElement>(null);
+  const stage = useRef<HTMLDivElement>(null);
+  const mirror = useRef<HTMLDivElement>(null);
+  const [anchors, setAnchors] = useState<Record<string, Anchor>>({});
+  const [stageW, setStageW] = useState(0);
+
+  /* ------------------------------------------------------------ the read */
+  const hits = useMemo(() => findHits(text, caret, d.eager), [text, caret, d.eager]);
+
+  /* One entry per suggestion, in the order its first word appears.
+     `last` is where its latest word ends, so the one being written
+     about now can be told from the rest. */
+  const live = useMemo(() => {
+    const m = new Map<string, Live>();
+    for (const h of hits) {
+      const word = text.slice(h.start, h.end);
+      const prev = m.get(h.id);
+      if (prev) {
+        prev.tentative = prev.tentative && h.tentative;
+        prev.last = Math.max(prev.last, h.end);
+        if (!h.tentative) prev.word = word;
+      } else m.set(h.id, { ...BY_ID[h.id], tentative: h.tentative, word, last: h.end });
+    }
+    return [...m.values()];
+  }, [hits, text]);
+
+  const offered = live.filter((s) => !accepted.includes(s.id) && !dismissed.includes(s.id));
+
+  /* What Tab adds: the one you moved to, or the one nearest behind the
+     caret, or failing that the newest. */
+  const nearest = useMemo(() => {
+    const before = offered.filter((s) => s.last <= caret).sort((a, b) => b.last - a.last);
+    return before[0] ?? [...offered].sort((a, b) => b.last - a.last)[0] ?? null;
+  }, [offered, caret]);
+  const active = offered.find((s) => s.id === pick) ?? nearest;
+
+  /* A word that leaves the text frees its suggestion to come back. */
+  useEffect(() => {
+    const ids = new Set(live.map((s) => s.id));
+    setDismissed((x) => (x.some((id) => !ids.has(id)) ? x.filter((id) => ids.has(id)) : x));
+  }, [live]);
+
+  /* ----------------------------------------------- where each word sits */
+  useLayoutEffect(() => {
+    const st = stage.current;
+    const mi = mirror.current;
+    if (!st || !mi) return;
+    const base = st.getBoundingClientRect();
+    const next: Record<string, Anchor> = {};
+    mi.querySelectorAll<HTMLElement>("mark[data-id]").forEach((el) => {
+      const r = el.getBoundingClientRect();
+      /* the latest occurrence wins: it is the one being written about */
+      next[el.dataset.id!] = { x: r.left + r.width / 2 - base.left, y: r.top - base.top };
+    });
+    setStageW(base.width);
+    setAnchors((prev) => (JSON.stringify(prev) === JSON.stringify(next) ? prev : next));
+  }, [hits, accepted, sent]);
+
+  useEffect(() => {
+    const onResize = () => setStageW(stage.current?.getBoundingClientRect().width ?? 0);
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, []);
+
+  /* --------------------------------------------------------- the actions */
+  const accept = useCallback((id: string) => {
+    setAccepted((a) => (a.includes(id) ? a : [...a, id]));
+    setPick(null);
+  }, []);
+  const dismiss = useCallback((id: string) => {
+    setDismissed((x) => [...x, id]);
+    setPick(null);
+  }, []);
+  const send = useCallback(() => {
+    if (!text.trim()) return;
+    setSent({ id: Date.now(), text, chips: accepted });
+    setText("");
+    setCaret(0);
+    setAccepted([]);
+    setDismissed([]);
+    setPick(null);
+  }, [text, accepted]);
+
+  /* ------------------------------------------------------------ the demo */
+  const touched = useRef(false);
+  useEffect(() => {
+    if (d.demo && !touched.current) setAutoplay({ prompt: 0, loop: true });
+    if (!d.demo) setAutoplay((a) => (a?.loop ? null : a));
+  }, [d.demo]);
+
+  useEffect(() => {
+    if (!autoplay) return;
+    const target = PROMPTS[autoplay.prompt];
+    let i = 0;
+    let t: ReturnType<typeof setTimeout>;
+    setText("");
+    setCaret(0);
+    setAccepted([]);
+    setDismissed([]);
+    setSent(null);
+    const tick = () => {
+      i++;
+      const s = target.slice(0, i);
+      setText(s);
+      setCaret(s.length);
+      if (i < target.length) {
+        /* a person slows down after a space, and sometimes mid-word */
+        const pause = target[i - 1] === " " ? 2.2 : Math.random() < 0.08 ? 3 : 1;
+        t = setTimeout(tick, d.typing * pause * (0.7 + Math.random() * 0.6));
+      } else if (autoplay.loop) {
+        t = setTimeout(() => setAutoplay({ prompt: (autoplay.prompt + 1) % PROMPTS.length, loop: true }), 3200);
+      } else {
+        t = setTimeout(() => setAutoplay(null), 0);
+      }
+    };
+    t = setTimeout(tick, 700);
+    return () => clearTimeout(t);
+    // d.typing read live through the closure is fine for a demo
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [autoplay]);
+
+  const takeOver = () => {
+    touched.current = true;
+    if (autoplay) setAutoplay(null);
+  };
+
+  /* ---------------------------------------------------------- the keys */
+  const onKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
+    takeOver();
+    if (e.key === "Tab" && !e.shiftKey && active && !active.tentative) {
+      e.preventDefault();
+      accept(active.id);
+    } else if (e.key === "Escape" && active) {
+      e.preventDefault();
+      dismiss(active.id);
+    } else if (e.altKey && (e.key === "ArrowUp" || e.key === "ArrowDown") && offered.length > 1 && active) {
+      e.preventDefault();
+      const i = offered.findIndex((s) => s.id === active.id);
+      const step = e.key === "ArrowUp" ? -1 : 1;
+      setPick(offered[(i + step + offered.length) % offered.length].id);
+    } else if (e.key === "Enter" && !e.shiftKey) {
+      e.preventDefault();
+      send();
+    }
+  };
+  const syncCaret = () => setCaret(field.current?.selectionEnd ?? 0);
+
+  /* ------------------------------------------------------------ motion */
+  const spring = (reduce ? { duration: 0.18 } : d.spring) as Transition;
+  const blur = reduce ? 0 : d.blur;
+
+  /* A card comes out of its word and goes back into it. */
+  const fromWord = (id: string, restX = stageW / 2): { opacity: number; x?: number; y?: number; scale?: number; filter?: string } => {
+    const a = anchors[id];
+    const dx = a ? a.x - restX : 0;
+    return reduce ? { opacity: 0 } : { opacity: 0, x: dx, y: 28, scale: 0.6, filter: `blur(${blur}px)` };
+  };
+
+  /* --------------------------------------------------------- rendering */
+  const mirrorText = useMemo(() => {
+    const out: ReactNode[] = [];
+    let at = 0;
+    const seen: Record<string, number> = {};
+    for (const h of hits) {
+      if (h.start < at) continue;
+      if (h.start > at) out.push(text.slice(at, h.start));
+      const s = BY_ID[h.id];
+      const n = (seen[h.id] = (seen[h.id] ?? 0) + 1);
+      const off = dismissed.includes(h.id);
+      out.push(
+        <mark
+          key={`${h.id}-${n}`}
+          data-id={h.id}
+          className={`${styles.mark} ${h.tentative ? styles.tentative : ""} ${off ? styles.off : ""} ${accepted.includes(h.id) ? styles.taken : ""}`}
+          style={{ "--tint": TINT[s.kind], "--fill": hexA(TINT[s.kind], d.highlight) } as CSSProperties}
+        >
+          {text.slice(h.start, h.end)}
+        </mark>,
+      );
+      at = h.end;
+    }
+    out.push(text.slice(at));
+    return out;
+  }, [hits, text, dismissed, accepted, d.highlight]);
+
+  const showCaret = !!autoplay;
+
+  return (
+    <main className={styles.page}>
+      <BackLink className={styles.back} />
+
+      <header className={styles.head}>
+        <p className={styles.eyebrow}>Interaction study</p>
+        <h1 className={styles.title}>What if search answered while you typed?</h1>
+        <p className={styles.lede}>
+          Write what you want. Words that point at a skill, a file or a connector light up, and the thing itself rises above the bar.{" "}
+          <span className={styles.keys}>
+            <kbd>Tab</kbd> adds it, <kbd>Esc</kbd> puts it away, <kbd>⌥</kbd>
+            <kbd>↑</kbd> moves between them.
+          </span>
+        </p>
+
+        <div className={styles.segment} role="radiogroup" aria-label="Variation">
+          {VARIATIONS.map((v) => (
+            <button key={v} role="radio" aria-checked={variation === v} className={styles.segItem} onClick={() => setVariation(v)}>
+              {variation === v && <motion.span layoutId="seg" className={styles.segThumb} transition={{ type: "spring", visualDuration: 0.3, bounce: 0 }} />}
+              <span className={styles.segLabel}>{v[0].toUpperCase() + v.slice(1)}</span>
+            </button>
+          ))}
+        </div>
+      </header>
+
+      <section className={styles.thread} aria-live="polite">
+        <AnimatePresence mode="popLayout">
+          {sent && (
+            <motion.div
+              key={sent.id}
+              className={styles.bubble}
+              initial={reduce ? { opacity: 0 } : { opacity: 0, y: 60, scale: 0.96 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0 }}
+              transition={spring}
+            >
+              <p>{sent.text}</p>
+              {sent.chips.length > 0 && (
+                <div className={styles.bubbleChips}>
+                  {sent.chips.map((id) => (
+                    <span key={id} className={styles.bubbleChip}>
+                      <Glyph s={BY_ID[id]} small />
+                      {BY_ID[id].title}
+                    </span>
+                  ))}
+                </div>
+              )}
+            </motion.div>
+          )}
+        </AnimatePresence>
+        {!sent && (
+          <div className={`${styles.tries} ${text ? (autoplay ? styles.quietPhone : styles.quiet) : ""}`}>
+            {PROMPTS.map((p, i) => (
+              <button
+                key={p}
+                className={styles.try}
+                onClick={() => {
+                  touched.current = true;
+                  setAutoplay({ prompt: i, loop: false });
+                }}
+              >
+                {p}
+              </button>
+            ))}
+          </div>
+        )}
+      </section>
+
+      <LayoutGroup>
+        <div className={styles.stage} ref={stage}>
+          {/* ------------------------------------------ what floats above */}
+          <div className={styles.above}>
+            {variation === "stack" && (
+              <Stack
+                items={offered}
+                active={active?.id ?? null}
+                pile={d.pile}
+                fanned={fanned}
+                setFanned={setFanned}
+                spring={spring}
+                fromWord={fromWord}
+                onAccept={accept}
+                onDismiss={dismiss}
+                reduce={!!reduce}
+              />
+            )}
+            {variation === "tether" && (
+              <Tether item={active} others={offered} anchors={anchors} stageW={stageW} spring={spring} fromWord={fromWord} onAccept={accept} onDismiss={dismiss} onPick={setPick} />
+            )}
+          </div>
+
+          {/* --------------------------------------------------- the bar */}
+          <motion.div layout="size" transition={spring} className={styles.composer} onPointerDown={takeOver}>
+            {variation === "shelf" && (
+              <Shelf items={offered} active={active?.id ?? null} spring={spring} fromWord={fromWord} onAccept={accept} />
+            )}
+
+            <AnimatePresence initial={false}>
+              {accepted.length > 0 && (
+                <motion.div
+                  key="chips"
+                  className={styles.chips}
+                  initial={{ height: 0, opacity: 0 }}
+                  animate={{ height: "auto", opacity: 1 }}
+                  exit={{ height: 0, opacity: 0 }}
+                  transition={spring}
+                >
+                  <div className={styles.chipsInner}>
+                    {accepted.map((id) => (
+                      <motion.span key={id} layoutId={`s-${id}`} transition={spring} className={styles.chip} style={{ "--tint": TINT[BY_ID[id].kind] } as CSSProperties}>
+                        <Glyph s={BY_ID[id]} small />
+                        <span>{BY_ID[id].title}</span>
+                        <button aria-label={`Remove ${BY_ID[id].title}`} className={styles.chipX} onClick={() => setAccepted((a) => a.filter((x) => x !== id))}>
+                          ×
+                        </button>
+                      </motion.span>
+                    ))}
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
+
+            <div className={styles.field}>
+              <div ref={mirror} className={styles.mirror} aria-hidden="true">
+                {mirrorText}
+                {showCaret && <span className={styles.fakeCaret} />}
+                {"​"}
+              </div>
+              <textarea
+                ref={field}
+                className={styles.input}
+                rows={1}
+                value={text}
+                placeholder="Ask for anything… try “a pitch deck with our logo”"
+                aria-label="Prompt"
+                spellCheck={false}
+                onChange={(e) => {
+                  takeOver();
+                  setText(e.target.value);
+                  setCaret(e.target.selectionEnd);
+                  setPick(null);
+                }}
+                onSelect={syncCaret}
+                onKeyUp={syncCaret}
+                onFocus={takeOver}
+                onKeyDown={onKeyDown}
+              />
+            </div>
+
+            <div className={styles.bar}>
+              <span className={styles.status}>
+                {offered.length > 0 ? (
+                  <>
+                    {offered.filter((s) => !s.tentative).length || "…"} found
+                    {active && !active.tentative && (
+                      <span className={styles.statusHint}>
+                        <kbd>Tab</kbd> to add {active.title}
+                      </span>
+                    )}
+                  </>
+                ) : accepted.length ? (
+                  `${accepted.length} attached`
+                ) : (
+                  "Suggests as you type"
+                )}
+              </span>
+              <button className={styles.send} disabled={!text.trim()} onClick={send} aria-label="Send">
+                <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true">
+                  <path d="M10 16V4M4.5 9.5 10 4l5.5 5.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              </button>
+            </div>
+          </motion.div>
+        </div>
+      </LayoutGroup>
+    </main>
+  );
+}
+
+/* ================================================================ parts */
+
+function Glyph({ s, small }: { s: Suggestion; small?: boolean }) {
+  return (
+    <span className={`${styles.glyph} ${small ? styles.glyphSmall : ""}`} style={{ "--tint": TINT[s.kind] } as CSSProperties} aria-hidden="true">
+      {s.glyph}
+    </span>
+  );
+}
+
+type CardProps = {
+  s: Live;
+  isActive: boolean;
+  onAccept: (id: string) => void;
+  onDismiss?: (id: string) => void;
+};
+
+function CardBody({ s, isActive, onDismiss }: CardProps) {
+  return (
+    <>
+      <Glyph s={s} />
+      <span className={styles.cardText}>
+        <span className={styles.cardTitle}>{s.title}</span>
+        <span className={styles.cardDetail}>{s.detail}</span>
+      </span>
+      <span className={styles.cardSide}>
+        <span className={styles.kind} style={{ color: TINT[s.kind] }}>
+          {KIND_LABEL[s.kind]}
+        </span>
+        {s.tentative ? (
+          <span className={styles.from}>“{s.word}…”</span>
+        ) : isActive ? (
+          <kbd className={styles.tab}>Tab</kbd>
+        ) : (
+          <span className={styles.from}>“{s.word}”</span>
+        )}
+      </span>
+      {onDismiss && !s.tentative && (
+        <span
+          role="button"
+          tabIndex={-1}
+          aria-label={`Hide ${s.title}`}
+          className={styles.cardX}
+          onClick={(e) => {
+            e.stopPropagation();
+            onDismiss(s.id);
+          }}
+        >
+          ×
+        </span>
+      )}
+    </>
+  );
+}
+
+type Pose = { opacity: number; x?: number; y?: number; scale?: number; filter?: string };
+type FromWord = (id: string, restX?: number) => Pose;
+
+/* ------------------------------------------------------------- Stack */
+function Stack({
+  items,
+  active,
+  pile,
+  fanned,
+  setFanned,
+  spring,
+  fromWord,
+  onAccept,
+  onDismiss,
+  reduce,
+}: {
+  items: Live[];
+  active: string | null;
+  pile: number;
+  fanned: boolean;
+  setFanned: (b: boolean) => void;
+  spring: Transition;
+  fromWord: FromWord;
+  onAccept: (id: string) => void;
+  onDismiss: (id: string) => void;
+  reduce: boolean;
+}) {
+  /* newest word first: it goes in front */
+  const order = [...items].sort((a, b) => b.last - a.last);
+  const open = fanned && order.length > 1;
+  return (
+    <div
+      className={styles.stack}
+      onPointerEnter={(e) => e.pointerType === "mouse" && setFanned(true)}
+      onPointerLeave={(e) => e.pointerType === "mouse" && setFanned(false)}
+    >
+      <AnimatePresence>
+        {order.map((s, i) => {
+          const depth = Math.min(i, pile);
+          const hidden = !open && i >= pile;
+          const y = open ? -i * 72 : -depth * 10;
+          const scale = open || reduce ? 1 : 1 - depth * 0.05;
+          return (
+            <motion.button
+              key={s.id}
+              layoutId={`s-${s.id}`}
+              className={`${styles.card} ${s.tentative ? styles.cardTentative : ""}`}
+              style={{ zIndex: 50 - i }}
+              initial={fromWord(s.id)}
+              animate={{ opacity: hidden ? 0 : s.tentative ? 0.62 : 1, x: 0, y, scale, filter: "blur(0px)" }}
+              exit={{ ...fromWord(s.id), transition: { ...spring, opacity: { duration: 0.15 } } }}
+              transition={spring}
+              onClick={() => {
+                if (!open && order.length > 1 && i > 0) return setFanned(true);
+                if (!s.tentative) onAccept(s.id);
+              }}
+              aria-label={`Add ${s.title}`}
+              tabIndex={-1}
+            >
+              <CardBody s={s} isActive={s.id === active} onAccept={onAccept} onDismiss={onDismiss} />
+            </motion.button>
+          );
+        })}
+      </AnimatePresence>
+      <AnimatePresence>
+        {order.length > 1 && (
+          <motion.button
+            key="count"
+            className={styles.more}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1, y: open ? -(order.length - 1) * 72 - 6 : -Math.min(order.length - 1, pile) * 10 - 6 }}
+            exit={{ opacity: 0 }}
+            transition={spring}
+            onClick={() => setFanned(!fanned)}
+            tabIndex={-1}
+          >
+            {open ? "Show less" : `${order.length} suggestions`}
+          </motion.button>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------ Tether */
+const TETHER_W = 288;
+function Tether({
+  item,
+  others,
+  anchors,
+  stageW,
+  spring,
+  fromWord,
+  onAccept,
+  onDismiss,
+  onPick,
+}: {
+  item: Live | null;
+  others: Live[];
+  anchors: Record<string, Anchor>;
+  stageW: number;
+  spring: Transition;
+  fromWord: FromWord;
+  onAccept: (id: string) => void;
+  onDismiss: (id: string) => void;
+  onPick: (id: string) => void;
+}) {
+  const a = item ? anchors[item.id] : undefined;
+  const w = Math.min(TETHER_W, stageW - 16);
+  const left = a ? Math.max(8, Math.min(stageW - w - 8, a.x - w / 2)) : 8;
+  /* the stalk drops from the card to the bar right over the word,
+     wherever the card had to stop against the edge */
+  const stalkX = a ? Math.max(18, Math.min(w - 18, a.x - left)) : w / 2;
+  return (
+    <div className={styles.tether}>
+      <AnimatePresence>
+        {item && (
+          <motion.div
+            key="tether"
+            className={styles.tetherBox}
+            style={{ width: w }}
+            initial={(() => {
+              const f = fromWord(item.id, left + w / 2);
+              return { ...f, x: left + (f.x ?? 0) };
+            })()}
+            animate={{ opacity: item.tentative ? 0.62 : 1, x: left, y: 0, scale: 1, filter: "blur(0px)" }}
+            exit={{ opacity: 0, scale: 0.6, y: 28, filter: "blur(6px)", transition: { ...spring, opacity: { duration: 0.15 } } }}
+            transition={spring}
+          >
+            <AnimatePresence mode="popLayout" initial={false}>
+              <motion.button
+                key={item.id}
+                layoutId={`s-${item.id}`}
+                className={`${styles.card} ${styles.cardTether} ${item.tentative ? styles.cardTentative : ""}`}
+                initial={{ opacity: 0, y: 8, filter: "blur(4px)" }}
+                animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                exit={{ opacity: 0, y: -8, filter: "blur(4px)" }}
+                transition={spring}
+                onClick={() => !item.tentative && onAccept(item.id)}
+                tabIndex={-1}
+              >
+                <CardBody s={item} isActive onAccept={onAccept} onDismiss={onDismiss} />
+              </motion.button>
+            </AnimatePresence>
+            {others.length > 1 && (
+              <div className={styles.dots}>
+                {others.map((o) => (
+                  <button
+                    key={o.id}
+                    aria-label={o.title}
+                    className={styles.dot}
+                    style={{ background: o.id === item.id ? TINT[o.kind] : undefined }}
+                    onClick={() => onPick(o.id)}
+                    tabIndex={-1}
+                  />
+                ))}
+              </div>
+            )}
+            <motion.span
+              className={styles.stalk}
+              animate={{ left: stalkX }}
+              transition={spring}
+              style={{ background: TINT[item.kind] }}
+            />
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------- Shelf */
+function Shelf({
+  items,
+  active,
+  spring,
+  fromWord,
+  onAccept,
+}: {
+  items: Live[];
+  active: string | null;
+  spring: Transition;
+  fromWord: FromWord;
+  onAccept: (id: string) => void;
+}) {
+  const row = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = row.current?.querySelector<HTMLElement>(`[data-id="${active}"]`);
+    el?.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "smooth" });
+  }, [active, items.length]);
+  return (
+    <AnimatePresence initial={false}>
+      {items.length > 0 && (
+        <motion.div
+          key="shelf"
+          className={styles.shelf}
+          initial={{ height: 0, opacity: 0 }}
+          animate={{ height: "auto", opacity: 1 }}
+          exit={{ height: 0, opacity: 0 }}
+          transition={spring}
+        >
+          <div className={styles.shelfInner} ref={row}>
+            <AnimatePresence mode="popLayout">
+              {items.map((s) => (
+                <motion.button
+                  key={s.id}
+                  data-id={s.id}
+                  layout
+                  layoutId={`s-${s.id}`}
+                  className={`${styles.pill} ${s.id === active ? styles.pillActive : ""} ${s.tentative ? styles.pillTentative : ""}`}
+                  style={{ "--tint": TINT[s.kind] } as CSSProperties}
+                  initial={{ ...fromWord(s.id), x: 0, y: 12 }}
+                  animate={{ opacity: s.tentative ? 0.6 : 1, x: 0, y: 0, scale: 1, filter: "blur(0px)" }}
+                  exit={{ opacity: 0, scale: 0.8, filter: "blur(4px)" }}
+                  transition={spring}
+                  onClick={() => !s.tentative && onAccept(s.id)}
+                  tabIndex={-1}
+                >
+                  <Glyph s={s} small />
+                  <span className={styles.pillTitle}>{s.title}</span>
+                  {s.id === active && !s.tentative && <kbd className={styles.tab}>Tab</kbd>}
+                </motion.button>
+              ))}
+            </AnimatePresence>
+          </div>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
+}
