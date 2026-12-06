@@ -191,10 +191,13 @@ function studio(THREE: Three, pmrem: InstanceType<Three["PMREMGenerator"]>) {
 export function FoldingBill({
   stiffness = 40,
   settle = 0,
+  size = 1,
   print = "Plain",
 }: {
   stiffness?: number;
   settle?: number;
+  /* the box as a multiple of BILL_W × BILL_H */
+  size?: number;
   /* Plain glass, or the note's engraving etched into it */
   print?: string;
 }) {
@@ -252,6 +255,19 @@ export function FoldingBill({
       left: `${(-(SPILL - 1) / 2) * 100}%`, top: `${(-(SPILL - 1) / 2) * 100}%`,
     });
     el.appendChild(cv);
+    /* ── drawn at the size it is shown ─────────────────────────
+       The box grows and shrinks with the Size dial and with a narrow
+       screen, so the canvas is re-sized to it rather than drawn at
+       BILL_W and stretched: bigger stays sharp, smaller costs less.
+       The camera's aspect is the box's and never changes. */
+    const fit = () => {
+      const w = el.clientWidth;
+      if (!w) return;
+      renderer.setSize(w * SPILL, (w * spec.fh / spec.fw) * SPILL, false);
+      if (!running) renderer.render(scene, camera);
+    };
+    const ro = new ResizeObserver(fit);
+    ro.observe(el);
 
     const scene = new THREE.Scene();
     const pmrem = new THREE.PMREMGenerator(renderer);
@@ -565,6 +581,7 @@ export function FoldingBill({
     return () => {
       cancelAnimationFrame(raf);
       io.disconnect();
+      ro.disconnect();
       cv.removeEventListener("pointerdown", down);
       cv.removeEventListener("pointermove", move);
       cv.removeEventListener("pointerup", up);
@@ -578,5 +595,5 @@ export function FoldingBill({
 
   /* the box keeps the bill's proportion but never runs wider than
      its column, so a phone gets the whole bill, scaled down */
-  return <div ref={host} className="fbill" style={{ width: spec.fw, maxWidth: "100%", aspectRatio: `${spec.fw} / ${spec.fh}` }} />;
+  return <div ref={host} className="fbill" style={{ width: spec.fw * size, maxWidth: "100%", aspectRatio: `${spec.fw} / ${spec.fh}` }} />;
 }
