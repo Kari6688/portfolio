@@ -258,3 +258,16 @@ a {
     transform: none;
   }
 }
+
+/* ══ Heat word ═════════════════════════════════════════════ */
+/* Bencho's heat map (MIT, bencho.dev/licence), for HeatMap in
+   src/components/type. */
+.heat {
+  position: relative;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;}
+
+.heat-canvas { display: block; }

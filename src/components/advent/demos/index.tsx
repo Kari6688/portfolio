@@ -25,9 +25,10 @@ export const demos: Partial<Record<number, () => ReactNode>> = {
   2: LibraryShelf,
   3: StampDoor,
   4: LampDoor,
-  /* 5 is digital origami, at /origami. It stays shut until it is done.
-     "A number that arrives", which was here before, is still in
-     ./ArrivingNumber.tsx, waiting for a day of its own. */
+  /* 5 is the type playground, at /type. It stays shut until it is
+     done. The digital origami that was day 5 is still at /origami,
+     waiting for a day of its own, and so is "A number that arrives",
+     in ./ArrivingNumber.tsx. */
   9: SaidSwitch,
 };
 
