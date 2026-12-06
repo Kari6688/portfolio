@@ -35,6 +35,9 @@ const EPS = 1e-7;
 
 export type Line = { a: THREE.Vector2; d: THREE.Vector2 };
 
+/** Which facets a fold takes, when it is not all of them on its side. */
+export type Pick = (f: Facet, paper: Paper) => boolean;
+
 /** A line through two points, in the plane of the paper. */
 export const through = (x0: number, y0: number, x1: number, y1: number): Line => ({
   a: new THREE.Vector2(x0, y0),
@@ -51,14 +54,24 @@ export class Paper {
   verts: Vtx[] = [];
   facets: Facet[] = [];
 
-  constructor(size = 1, whiteUp = false) {
+  constructor(size = 1, whiteUp = false, diamond = false) {
     const s = size;
-    const corners = [
-      [-s, -s],
-      [s, -s],
-      [s, s],
-      [-s, s],
-    ];
+    /* A diamond is the same square turned a quarter of the way round,
+       corners up and down, as most diagrams that start with a square
+       base draw it. */
+    const corners = diamond
+      ? [
+          [0, -s],
+          [s, 0],
+          [0, s],
+          [-s, 0],
+        ]
+      : [
+          [-s, -s],
+          [s, -s],
+          [s, s],
+          [-s, s],
+        ];
     corners.forEach(([u, v]) => this.verts.push({ u, v, p: new THREE.Vector3(whiteUp ? -u : u, v, 0) }));
     /* White side up is the same square seen from behind: mirrored, so
        its winding faces away. */
@@ -119,8 +132,8 @@ export class Paper {
           right.push(n);
         }
       }
-      if (left.length >= 3) out.push({ vs: left, layer: f.layer, tags: [...f.tags] });
-      if (right.length >= 3) out.push({ vs: right, layer: f.layer, tags: [...f.tags] });
+      if (left.length >= 3) out.push({ vs: left, layer: f.layer, stack: f.stack, tags: [...f.tags] });
+      if (right.length >= 3) out.push({ vs: right, layer: f.layer, stack: f.stack, tags: [...f.tags] });
     }
     this.facets = out;
   }
@@ -132,14 +145,67 @@ export class Paper {
   }
 
   /** The facets on the left of a line, that pass a test if there is one. */
-  moving(l: Line, pick?: (f: Facet, i: number) => boolean) {
+  moving(l: Line, pick?: Pick) {
     const c = new THREE.Vector3();
     const list: number[] = [];
     this.facets.forEach((f, i) => {
       this.centroid(f, c);
-      if (side(l, c.x, c.y) > 1e-5 && (!pick || pick(f, i))) list.push(i);
+      if (side(l, c.x, c.y) > 1e-5 && (!pick || pick(f, this))) list.push(i);
     });
     return list;
+  }
+
+  /** Where a facet was on the square before any folding. */
+  origin(f: Facet) {
+    let u = 0;
+    let v = 0;
+    for (const i of f.vs) {
+      u += this.verts[i].u;
+      v += this.verts[i].v;
+    }
+    return [u / f.vs.length, v / f.vs.length] as const;
+  }
+
+  /**
+   * The flap you get hold of at a point: the top layer there (or the
+   * one `under` it), and all the paper joined to it on that side of the
+   * line, since paper that is joined comes with it.
+   */
+  flap(l: Line, at: [number, number], under = 0, pick?: Pick) {
+    const c = new THREE.Vector3();
+    const left = this.facets.map((f) => side(l, this.centroid(f, c).x, c.y) > 1e-5 && (!pick || pick(f, this)));
+    const here = this.facets
+      .map((f, i) => i)
+      .filter((i) => left[i] && inside(this.facets[i].vs.map((v) => this.verts[v].p), at[0], at[1]))
+      .sort((a, b) => this.facets[b].layer - this.facets[a].layer);
+    const seed = here[Math.min(under, here.length - 1)];
+    if (seed === undefined) return [];
+    const onLine = (v: number) => Math.abs(side(l, this.verts[v].p.x, this.verts[v].p.y)) < 1e-6;
+    const byEdge = new Map<string, number[]>();
+    const key = (a: number, b: number) => (a < b ? `${a}:${b}` : `${b}:${a}`);
+    this.facets.forEach((f, i) =>
+      f.vs.forEach((a, k) => {
+        const b = f.vs[(k + 1) % f.vs.length];
+        if (onLine(a) && onLine(b)) return;
+        const kk = key(a, b);
+        if (!byEdge.has(kk)) byEdge.set(kk, []);
+        byEdge.get(kk)!.push(i);
+      }),
+    );
+    const seen = new Set([seed]);
+    const todo = [seed];
+    while (todo.length) {
+      const i = todo.pop()!;
+      const f = this.facets[i];
+      f.vs.forEach((a, k) => {
+        for (const j of byEdge.get(key(a, f.vs[(k + 1) % f.vs.length])) ?? [])
+          if (!seen.has(j) && left[j]) {
+            seen.add(j);
+            todo.push(j);
+          }
+      });
+    }
+    return [...seen];
   }
 
   /** Every vertex that belongs to one of these facets. */
@@ -245,6 +311,20 @@ export class Paper {
       });
     }
   }
+}
+
+/* A point inside a convex polygon, either winding. */
+function inside(P: THREE.Vector3[], x: number, y: number) {
+  let pos = false;
+  let neg = false;
+  for (let k = 0; k < P.length; k++) {
+    const p = P[k];
+    const q = P[(k + 1) % P.length];
+    const c = (q.x - p.x) * (y - p.y) - (q.y - p.y) * (x - p.x);
+    if (c > 1e-9) pos = true;
+    if (c < -1e-9) neg = true;
+  }
+  return !(pos && neg);
 }
 
 /* Two convex polygons overlap (more than touching), by separating axes. */
