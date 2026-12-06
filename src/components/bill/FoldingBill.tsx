@@ -110,7 +110,30 @@ function offFrame(x: number, y: number, W: number, H: number) {
    polished sheet — so they read even where no highlight crosses them.
    The scan is put through levels first, so its paper goes clean and
    only the line work carries. */
-function etching(img: HTMLImageElement): { color: HTMLCanvasElement; rough: HTMLCanvasElement } {
+/* ── in the print's own colours ─────────────────────────────
+   For this project the lines are not darkened glass but the print's
+   cuts: the colour map is painted glass where there is no ink and
+   lines where there is, so the sheet reads like the linocut (blue
+   with white cuts) rather than grey glass with grey lines. The ink is
+   kept so a colour turned on a dial only repaints, it never re-reads
+   the picture. */
+type Etch = { color: HTMLCanvasElement; rough: HTMLCanvasElement; ink: Float32Array };
+function paint(e: Etch, glass: number, lines: number) {
+  const g = e.color.getContext("2d")!;
+  const out = g.createImageData(e.color.width, e.color.height);
+  const gr = (glass >> 16) & 255, gg = (glass >> 8) & 255, gb = glass & 255;
+  const lr = (lines >> 16) & 255, lg = (lines >> 8) & 255, lb = lines & 255;
+  for (let p = 0; p < e.ink.length; p++) {
+    const t = e.ink[p], i = p * 4;
+    out.data[i] = gr + (lr - gr) * t;
+    out.data[i + 1] = gg + (lg - gg) * t;
+    out.data[i + 2] = gb + (lb - gb) * t;
+    out.data[i + 3] = 255;
+  }
+  g.putImageData(out, 0, 0);
+}
+
+function etching(img: HTMLImageElement): Etch {
   const W = img.naturalWidth, H = img.naturalHeight;
   const make = () => {
     const c = document.createElement("canvas");
@@ -123,9 +146,11 @@ function etching(img: HTMLImageElement): { color: HTMLCanvasElement; rough: HTML
   const color = make(), rough = make();
   const cg = color.getContext("2d")!, rg = rough.getContext("2d")!;
   const cd = cg.createImageData(W, H), rd = rg.createImageData(W, H);
+  const inks = new Float32Array(W * H);
   for (let i = 0; i < d.data.length; i += 4) {
     const p = i / 4;
     const ink = offFrame(p % W, Math.floor(p / W), W, H) ? 0 : Math.min(1, Math.max(0, (255 - d.data[i] - 70) / 160));
+    inks[p] = ink;
     const v = 255 * (1 - 0.26 * ink);
     cd.data[i] = cd.data[i + 1] = cd.data[i + 2] = v; cd.data[i + 3] = 255;
     const r = 255 * (0.2 + 0.4 * ink);
@@ -133,7 +158,7 @@ function etching(img: HTMLImageElement): { color: HTMLCanvasElement; rough: HTML
   }
   cg.putImageData(cd, 0, 0);
   rg.putImageData(rd, 0, 0);
-  return { color, rough };
+  return { color, rough, ink: inks };
 }
 
 /* with no image it is the plain sheet: the puffed rim and nothing on it */
@@ -216,6 +241,7 @@ export function FoldingBill({
   width,
   height,
   color = "#dde8f0",
+  lines = "#ffffff",
   print = "Plain",
 }: {
   stiffness?: number;
@@ -229,17 +255,19 @@ export function FoldingBill({
   height?: number;
   /* the glass's tint, any CSS colour; ICE is Bencho's */
   color?: string;
+  /* the cut lines' colour when printed, any CSS colour */
+  lines?: string;
   /* Plain glass, or the note's engraving etched into it */
   print?: string;
 }) {
   const host = useRef<HTMLDivElement | null>(null);
-  const live = useRef({ stiffness, settle, print, color });
-  live.current = { stiffness, settle, print, color };
+  const live = useRef({ stiffness, settle, print, color, lines });
+  live.current = { stiffness, settle, print, color, lines };
   const boxW = width ?? spec0.fw * size, boxH = height ?? spec0.fh * size;
   /* set by the bill once it is drawn: wakes a sleeping one so a dial
      turned while it is still shows straight away */
   const poke = useRef(() => {});
-  useEffect(() => { poke.current(); }, [stiffness, settle, print, color, boxW, boxH]);
+  useEffect(() => { poke.current(); }, [stiffness, settle, print, color, lines, boxW, boxH]);
 
   useEffect(() => {
     const el = host.current;
@@ -371,7 +399,10 @@ export function FoldingBill({
       color: new THREE.Color().setHex(tint(live.current.color || ""), THREE.SRGBColorSpace),
       /* glossy enough to read as glass, quiet enough that the
          engraving is what you see rather than the room it reflects */
-      metalness: 0.3,
+      /* Bencho's is 0.3; a metal takes its colour from what it
+         reflects, and this studio is dark, so a coloured bill went
+         grey. Nearly dielectric, the tint is the bill's own. */
+      metalness: 0.05,
       roughness: 0.2,
       clearcoat: 0.45,
       clearcoatRoughness: 0.12,
@@ -393,6 +424,8 @@ export function FoldingBill({
     let ink: InstanceType<Three["CanvasTexture"]> | null = null;
     let frost: InstanceType<Three["CanvasTexture"]> | null = null;
     let fetching = false;
+    let etch: Etch | null = null;
+    let painted = "";
     let shown = "";
     const dress = () => {
       const want = live.current.print === "Print" ? "Print" : "Plain";
@@ -408,7 +441,9 @@ export function FoldingBill({
               bump = new THREE.CanvasTexture(engraving(img));
               bump.colorSpace = THREE.NoColorSpace;
               bump.anisotropy = plain.anisotropy;
-              const { color, rough } = etching(img);
+              etch = etching(img);
+              painted = "";
+              const { color, rough } = etch;
               ink = new THREE.CanvasTexture(color);
               ink.colorSpace = THREE.SRGBColorSpace;
               ink.anisotropy = plain.anisotropy;
@@ -608,7 +643,14 @@ export function FoldingBill({
       last = now;
       clock += dt;
       dress();
-      mat.color.setHex(tint(live.current.color || ""), THREE.SRGBColorSpace);
+      /* printed, the colours are in the map and the material is
+         white; plain, the material is the glass colour */
+      const glass = tint(live.current.color || ""), cuts = tint(live.current.lines || "#fff");
+      if (mat.map && etch && ink) {
+        const key = glass + "|" + cuts;
+        if (key !== painted) { paint(etch, glass, cuts); ink.needsUpdate = true; painted = key; }
+        mat.color.setHex(0xffffff);
+      } else mat.color.setHex(glass, THREE.SRGBColorSpace);
       if (held >= 0) touched = now;
       const idle = (now - touched) / 1000;
       flutter = Math.max(0, Math.min(1, 1 - (idle - GRACE) / 1.5));
