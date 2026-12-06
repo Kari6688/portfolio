@@ -701,6 +701,26 @@ export default function AdventSurface({ open: from }: { open?: number }) {
         </div>
 
         <div className={styles.bodyMain}>
+          {/* What the month is for, and where it is posted day by day. */}
+          <header className={styles.head}>
+            <h1 className={`${styles.title} display`}>
+              Exploring interactions and bringing tactile elements to the web.
+            </h1>
+            <p className={styles.blurb}>
+              Follow me on{" "}
+              <a
+                className={styles.follow}
+                href="https://x.com/karima_svg"
+                target="_blank"
+                rel="noreferrer"
+              >
+                X <span aria-hidden="true">↗</span>
+                <span className="visually-hidden"> (opens in a new tab)</span>
+              </a>{" "}
+              for daily updates
+            </p>
+          </header>
+
           <div className={styles.controls}>
             <p className={`${styles.state} bit`} aria-live="polite">
               <span className={styles.stateOn}>{openCount} open</span>

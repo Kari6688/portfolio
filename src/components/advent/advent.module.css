@@ -70,9 +70,12 @@
   color: var(--muted);
 }
 
+/* A sentence rather than a word, so a size under the other pages'
+   one-word titles and a measure that breaks it into a few lines. */
 .title {
-  margin-top: 0.5rem;
-  font-size: clamp(2.5rem, 5.2vw, 4.75rem);
+  max-width: 20ch;
+  font-size: clamp(2rem, 3.6vw, 3.5rem);
+  text-wrap: balance;
 }
 
 .blurb {
@@ -82,6 +85,23 @@
   line-height: 1.58;
   color: var(--muted-5);
   text-wrap: pretty;
+}
+
+.follow {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+  text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
+  transition: text-decoration-color 0.2s ease;
+}
+
+.follow:hover {
+  text-decoration-color: currentColor;
+}
+
+.head + .controls {
+  margin-top: clamp(1.5rem, 4vh, 2.5rem);
 }
 
 /* What is open, what is coming, and how much of it exists. */
@@ -1086,7 +1106,7 @@
   color: var(--muted);
   text-decoration: underline;
   text-underline-offset: 0.2em;
-  text-decoration-color: var(--chip-line);
+  text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
 }
 
 .demoLink:hover {
@@ -1119,6 +1139,10 @@
 
   .controls {
     gap: 0.5rem 1rem;
+  }
+
+  .head {
+    padding-top: 0;
   }
 
   /* The card is most of the screen here; the art does not also need a
