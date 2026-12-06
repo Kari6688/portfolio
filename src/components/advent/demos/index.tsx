@@ -1,4 +1,6 @@
 import type { ReactNode } from "react";
+import BillDoor from "./BillDoor";
+import BillTile from "./BillTile";
 import CoffeeMapBoard from "./CoffeeMapBoard";
 import CoffeeMapTile from "./CoffeeMapTile";
 import LibraryShelf from "./LibraryShelf";
@@ -25,10 +27,11 @@ export const demos: Partial<Record<number, () => ReactNode>> = {
   2: LibraryShelf,
   3: StampDoor,
   4: LampDoor,
-  /* 5 is the type playground, at /type. It stays shut until it is
-     done. The digital origami that was day 5 is still at /origami,
-     waiting for a day of its own, and so is "A number that arrives",
-     in ./ArrivingNumber.tsx. */
+  /* 5 is the folding bill, also at /bill with its dials. The type
+     playground that was day 5 is at /type, and the digital origami
+     before it at /origami, each waiting for a day of its own, and so
+     is "A number that arrives", in ./ArrivingNumber.tsx. */
+  5: BillDoor,
   9: SaidSwitch,
 };
 
@@ -45,6 +48,7 @@ export const previews: Partial<Record<number, () => ReactNode>> = {
   2: LibraryStack,
   3: StampPrints,
   4: LampTile,
+  5: BillTile,
 };
 
 /**
@@ -54,7 +58,7 @@ export const previews: Partial<Record<number, () => ReactNode>> = {
  * soon" — on its date and after it — until its number is added here by
  * hand, however finished the demo above looks. Nothing opens on its own.
  */
-export const released: ReadonlySet<number> = new Set([1, 2, 3, 4]);
+export const released: ReadonlySet<number> = new Set([1, 2, 3, 4, 5]);
 
 export const isReleased = (day: number) => released.has(day) && !!demos[day];
 

@@ -70,10 +70,10 @@ export const doors: Door[] = [
   },
   {
     day: 5,
-    kind: "Controls",
-    title: "Type that answers back",
+    kind: "Gesture",
+    title: "A bill you can fold",
     premise:
-      "A blank page and one instruction: start typing. Whatever you write is set as big as it fits, and then a setting decides what the letters do — a heat map that wakes only where your hand is, letters that soften and run down the page, letters that stand up off it in 3D. Save a still, or record a take and download it.",
+      "A sheet of glass with a linocut etched into it, the size and curl of a bill out of a wallet. Take hold of it anywhere: it bends after your hand, a corner folds over and creases, and when you let go it eases itself flat and floats back. Nothing about folding is written down; the sheet is cloth whose springs will not stretch.",
   },
   {
     day: 6,

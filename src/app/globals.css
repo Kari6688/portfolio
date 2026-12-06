@@ -279,6 +279,7 @@ a {
   place-items: center;
   padding: 24px;
   overflow: hidden;
+  container-type: size;
 }
 
 .fbill-back {
