@@ -127,6 +127,25 @@ export default function AdventSurface({ open: from }: { open?: number }) {
       grid: {
         columns: [4, 2, 8, 1],
       },
+      /* The sentence over the wall and the follow line under it. */
+      title: {
+        /* Largest it gets, in rem, and how fast it gets there, in vw.
+           A phone floors at 2rem whatever these say. */
+        size: [3.5, 1.5, 6, 0.0625],
+        scale: [3.6, 1, 8, 0.1],
+        leading: [0.98, 0.8, 1.4, 0.01],
+        /* Letter spacing, in em. */
+        tracking: [-0.015, -0.08, 0.05, 0.001],
+        /* Line length, in characters. */
+        measure: [20, 10, 40, 0.5],
+        /* Air above the title, between it and the follow line, and
+           between the follow line and the row over the wall, in rem. */
+        above: [2.25, 0, 6, 0.125],
+        gap: [1.25, 0, 4, 0.0625],
+        below: [2.25, 0, 6, 0.125],
+        /* The follow line's size, in rem. */
+        follow: [1.0625, 0.75, 1.75, 0.0625],
+      },
       size: {
         /* Width over height. Portrait below 1, landscape above. */
         shape: [0.9, 0.5, 1.6, 0.02],
@@ -700,7 +719,21 @@ export default function AdventSurface({ open: from }: { open?: number }) {
           <RailNav />
         </div>
 
-        <div className={styles.bodyMain}>
+        <div
+          className={styles.bodyMain}
+          /* On the column, not the header: the row under it reads one. */
+          style={{
+            ["--title-size" as string]: `${dials.title.size}rem`,
+            ["--title-scale" as string]: `${dials.title.scale}vw`,
+            ["--title-leading" as string]: String(dials.title.leading),
+            ["--title-tracking" as string]: `${dials.title.tracking}em`,
+            ["--title-measure" as string]: `${dials.title.measure}ch`,
+            ["--title-above" as string]: `${dials.title.above}rem`,
+            ["--title-gap" as string]: `${dials.title.gap}rem`,
+            ["--title-below" as string]: `${dials.title.below}rem`,
+            ["--follow-size" as string]: `${dials.title.follow}rem`,
+          }}
+        >
           {/* What the month is for, and where it is posted day by day. */}
           <header className={styles.head}>
             <h1 className={`${styles.title} display`}>
