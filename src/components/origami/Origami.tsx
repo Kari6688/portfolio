@@ -7,7 +7,7 @@ import * as THREE from "three";
 import BackLink from "@/components/shell/BackLink";
 import { PaperMesh, side } from "./fold";
 import { Folder } from "./folder";
-import { Bloom as Petals } from "./sculpt";
+import { sculpt, stages, type Sculpture } from "./sculpt";
 import { arrange, backOf, grainTexture, leaf, paperFor, paperMaterial, papers, stem, vase } from "./paper";
 import { recipeFor, recipes, type Recipe } from "./recipes";
 import { crease, crinkle, rustle, setLevel, wake } from "./sound";
@@ -244,7 +244,7 @@ export default function Origami() {
     const sheet = new PaperMesh(material);
     flip.add(sheet.group);
     /* The petals that take over from the flat sheet at the end. */
-    let bloom: Petals | null = null;
+    let bloom: Sculpture | null = null;
     let bloomFor: unknown = null;
 
     /* The dashed crease to fold on, and the arrow for which way. */
@@ -324,8 +324,8 @@ export default function Origami() {
           mat.dispose();
           const pm = paperMaterial(hex, "#" + new THREE.Color(hex).lerp(new THREE.Color("#fff6ee"), 0.22).getHexString(), grain, 0.5);
           parts.push({ dispose: () => pm.dispose() });
-          const bl = new Petals(r.finale, pm);
-          bl.pose(r.finale.rings.map(() => 1));
+          const bl = sculpt(r.finale, pm);
+          bl.pose(Array.from({ length: stages(r.finale) }, () => 1));
           m.group.add(bl.mesh);
           parts.push({ dispose: () => bl.dispose() });
         } else m.draw(fp, (vi) => fp.verts[vi].p, (f) => f.stack ?? 0, 0.0025);
@@ -339,7 +339,9 @@ export default function Origami() {
         }
         /* The flower's own axis is the paper's normal: stand it up. */
         const stand = new THREE.Group();
-        stand.rotation.set(-Math.PI / 2, 0, s.spin);
+        /* A trumpet already stands along its own up. */
+        if (r.finale?.kind === "trumpet") stand.rotation.set(0, s.spin, 0);
+        else stand.rotation.set(-Math.PI / 2, 0, s.spin);
         stand.scale.setScalar(0.42);
         stand.add(m.group);
         holder.add(stand);
@@ -459,7 +461,7 @@ export default function Origami() {
       if (blooming && bloomFor !== F) {
         bloom?.mesh.removeFromParent();
         bloom?.dispose();
-        bloom = new Petals(F.recipe.finale!, petalMat);
+        bloom = sculpt(F.recipe.finale!, petalMat);
         flip.add(bloom.mesh);
         bloomFor = F;
       }
@@ -467,7 +469,11 @@ export default function Origami() {
       sheet.group.visible = !blooming;
       if (blooming && bloom) {
         const ringNow = cur?.kind === "lift" ? cur.ring : -1;
-        bloom.pose(F.recipe.finale!.rings.map((_, i) => (i === ringNow ? Math.max(0, L.p) : (F.open[i] ?? 0))));
+        bloom.pose(
+          Array.from({ length: stages(F.recipe.finale!) }, (_, i) =>
+            i === ringNow ? Math.max(0, L.p) : (F.open[i] ?? 0),
+          ),
+        );
       }
       if (!blooming) sheet.draw(
         F.paper,
@@ -525,7 +531,11 @@ export default function Origami() {
       if (L.view === "fold") {
         if (F.done) L.yaw += L.yawVel * dt;
         else L.yaw *= Math.pow(0.02, dt);
-        spin.rotation.z = L.yaw;
+        /* A flower that stands up turns about its stem; one that faces
+           you, about the middle of its face. */
+        const upright = F.recipe.finale?.kind === "trumpet";
+        spin.rotation.z = upright ? 0 : L.yaw;
+        spin.rotation.y = upright ? L.yaw : 0;
       } else {
         if (!L.drag) L.yawVel += ((L.reduce ? 0 : vw.turntable * 0.06) - L.yawVel) * Math.min(1, dt * 1.2);
         L.bunchYaw += L.yawVel * dt;
@@ -555,6 +565,9 @@ export default function Origami() {
       if (L.view === "fold") {
         let r = 0.3;
         for (const v of F.paper.verts) r = Math.max(r, Math.hypot(v.p.x, v.p.y), Math.abs(v.p.z));
+        /* Once it opens, the flower is bigger than the folded paper. */
+        const fin = F.recipe.finale;
+        if (fin && F.blooming) r = Math.max(r, fin.kind === "fan" ? fin.length * 1.05 : fin.kind === "trumpet" ? fin.length * 0.75 : 0);
         extent += (r * 1.08 - extent) * (1 - Math.exp(-dt * 2.5));
         const half = extent;
         const dist = Math.max(half / Math.tan(hfov), (half * 1.5) / Math.tan(vfov));
