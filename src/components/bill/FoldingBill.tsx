@@ -168,6 +168,25 @@ function engraving(img: HTMLImageElement | null): HTMLCanvasElement {
   return out;
 }
 
+/* ── any CSS colour ──────────────────────────────────────────
+   three.js reads hex, rgb() and hsl() but not oklch(), which is what a
+   colour picker hands over now. The browser reads them all, so the
+   tint is painted onto one pixel and read back as sRGB. */
+const tints = new Map<string, number>();
+function tint(css: string): number {
+  const hit = tints.get(css);
+  if (hit !== undefined) return hit;
+  const g = document.createElement("canvas").getContext("2d", { willReadFrequently: true })!;
+  g.canvas.width = g.canvas.height = 1;
+  g.fillStyle = "#" + ICE.toString(16);
+  g.fillStyle = css; // an unreadable colour leaves the ice in place
+  g.fillRect(0, 0, 1, 1);
+  const [r, gr, b] = g.getImageData(0, 0, 1, 1).data;
+  const v = (r << 16) | (gr << 8) | b;
+  tints.set(css, v);
+  return v;
+}
+
 /* a studio for the glass to reflect: dark room, soft boxes */
 function studio(THREE: Three, pmrem: InstanceType<Three["PMREMGenerator"]>) {
   const room = new THREE.Scene();
@@ -288,6 +307,29 @@ export function FoldingBill({
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
       mesh.scale.x = (w / h) / (spec.fw / spec.fh);
+      /* ── in the middle ─────────────────────────────────────────
+         Tipped and turned, the sheet's near side draws larger than its
+         far one, and its resting curl lifts one end toward the camera,
+         so its outline sits off the box's centre — by a few per cent of
+         its width, more as it widens. The resting shape's rim is
+         projected and the sheet is slid so it centres in the box. */
+      mesh.position.set(0, 0, 0);
+      const v = new THREE.Vector3();
+      const half = Math.tan((camera.fov * Math.PI) / 360) * spec.cam;
+      /* a few passes: sliding it changes the perspective a little in turn */
+      for (let pass = 0; pass < 3; pass++) {
+        mesh.updateMatrixWorld();
+        let mx = Infinity, Mx = -Infinity, my = Infinity, My = -Infinity;
+        for (let n = 0; n < N; n++) {
+          const rx = rest[n * 3], ry = rest[n * 3 + 1];
+          /* the same resting wave the sheet settles into (see step) */
+          v.set(rx, ry, Math.sin(rx * 1.25 + 0.6) * 0.16 + Math.cos(ry * 2.2) * 0.04).applyMatrix4(mesh.matrixWorld).project(camera);
+          mx = Math.min(mx, v.x); Mx = Math.max(Mx, v.x); my = Math.min(my, v.y); My = Math.max(My, v.y);
+        }
+        mesh.position.x -= ((mx + Mx) / 2) * half * camera.aspect;
+        mesh.position.y -= ((my + My) / 2) * half;
+      }
+      mesh.updateMatrixWorld();
       if (!running) renderer.render(scene, camera);
     };
     const ro = new ResizeObserver(fit);
@@ -326,7 +368,7 @@ export function FoldingBill({
       }
 
     const mat = new THREE.MeshPhysicalMaterial({
-      color: new THREE.Color(live.current.color || ICE),
+      color: new THREE.Color().setHex(tint(live.current.color || ""), THREE.SRGBColorSpace),
       /* glossy enough to read as glass, quiet enough that the
          engraving is what you see rather than the room it reflects */
       metalness: 0.3,
@@ -566,7 +608,7 @@ export function FoldingBill({
       last = now;
       clock += dt;
       dress();
-      mat.color.set(live.current.color || ICE);
+      mat.color.setHex(tint(live.current.color || ""), THREE.SRGBColorSpace);
       if (held >= 0) touched = now;
       const idle = (now - touched) / 1000;
       flutter = Math.max(0, Math.min(1, 1 - (idle - GRACE) / 1.5));
@@ -621,6 +663,7 @@ export function FoldingBill({
   }
 
   /* the box keeps the bill's proportion but never runs wider than
-     its column, so a phone gets the whole bill, scaled down */
-  return <div ref={host} className="fbill" style={{ width: boxW, maxWidth: "100%", aspectRatio: `${boxW} / ${boxH}` }} />;
+     its column or taller than the screen, so it always fits whole
+     and sits in the middle of the page */
+  return <div ref={host} className="fbill" style={{ width: `min(${boxW}px, 100%, calc((100svh - 48px) * ${boxW / boxH}))`, aspectRatio: `${boxW} / ${boxH}` }} />;
 }

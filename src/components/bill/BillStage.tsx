@@ -10,10 +10,10 @@ export default function BillStage() {
   const d = useDialKit("Folding bill", {
     /* the bill's box in px; a phone caps the width at the screen and
        keeps the proportion. Off the note's 560:395 the sheet stretches */
-    width: [896, 300, 1600, 1],
-    height: [632, 200, 1100, 1],
+    width: [944, 300, 1600, 1],
+    height: [915, 200, 1100, 1],
     /* the glass's tint */
-    colour: { type: "color", default: "#dde8f0" },
+    colour: { type: "color", default: "oklch(0.9566 0.0109 239.12)" },
     /* bend springs: paper at 100, silk at 0 */
     stiffness: [40, 0, 100, 1],
     /* how hard the sheet is pulled back flat once let go */

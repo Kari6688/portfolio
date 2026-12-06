@@ -274,7 +274,7 @@ a {
 
 /* the page the bill is shown on: the bill alone, in the middle */
 .fbill-stage {
-  min-height: 100svh;
+  height: 100svh;
   display: grid;
   place-items: center;
   padding: 24px;
