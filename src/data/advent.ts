@@ -70,10 +70,10 @@ export const doors: Door[] = [
   },
   {
     day: 5,
-    kind: "Gesture",
-    title: "Paper that folds into a flower",
+    kind: "Controls",
+    title: "Type that answers back",
     premise:
-      "A screen is a flat surface and so is a sheet of paper, and one of them can be folded. Drag up and the sheet folds along the line it shows you — a crease, a lift, a curl — until it stands up off the table as a lily or a tulip. Fold a few in different papers and the vase at the end is a bouquet you made.",
+      "A blank page and one instruction: start typing. Whatever you write is set as big as it fits, and then a setting decides what the letters do — a heat map that wakes only where your hand is, letters that soften and run down the page, letters that stand up off it in 3D. Save a still, or record a take and download it.",
   },
   {
     day: 6,
