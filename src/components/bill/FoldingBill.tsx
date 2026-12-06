@@ -188,23 +188,39 @@ function studio(THREE: Three, pmrem: InstanceType<Three["PMREMGenerator"]>) {
   return pmrem.fromScene(room, 0.03).texture;
 }
 
+const spec0 = SPEC;
+
 export function FoldingBill({
   stiffness = 40,
   settle = 0,
   size = 1,
+  width,
+  height,
+  color = "#dde8f0",
   print = "Plain",
 }: {
   stiffness?: number;
   settle?: number;
   /* the box as a multiple of BILL_W × BILL_H */
   size?: number;
+  /* or the box in pixels, each on its own: a width or height that
+     breaks the note's proportion stretches the sheet (and its print)
+     to fill it, rather than leaving air round it */
+  width?: number;
+  height?: number;
+  /* the glass's tint, any CSS colour; ICE is Bencho's */
+  color?: string;
   /* Plain glass, or the note's engraving etched into it */
   print?: string;
 }) {
   const host = useRef<HTMLDivElement | null>(null);
-  const live = useRef({ stiffness, settle, print });
-  live.current = { stiffness, settle, print };
-  const spec = SPEC;
+  const live = useRef({ stiffness, settle, print, color });
+  live.current = { stiffness, settle, print, color };
+  const boxW = width ?? spec0.fw * size, boxH = height ?? spec0.fh * size;
+  /* set by the bill once it is drawn: wakes a sleeping one so a dial
+     turned while it is still shows straight away */
+  const poke = useRef(() => {});
+  useEffect(() => { poke.current(); }, [stiffness, settle, print, color, boxW, boxH]);
 
   useEffect(() => {
     const el = host.current;
@@ -218,10 +234,10 @@ export function FoldingBill({
       undo = mount(THREE, el);
     });
     return () => { gone = true; undo(); };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   function mount(THREE: Three, el: HTMLDivElement) {
+    const spec = spec0;
     /* ── ON A PHONE IT IS LIGHTER, AND IT SLEEPS ───────────────
        The bill used to simulate and redraw every frame for as long
        as it was on screen: its idle flutter meant it never settled,
@@ -260,10 +276,18 @@ export function FoldingBill({
        screen, so the canvas is re-sized to it rather than drawn at
        BILL_W and stretched: bigger stays sharp, smaller costs less.
        The camera's aspect is the box's and never changes. */
+    /* ── and in any proportion ────────────────────────────────
+       The camera keeps its height, so the box's height sets the
+       scale; a box wider for its height than the note's widens the
+       sheet to match (its own x only, so the cloth is the same grid
+       and folds the same, just drawn wider). */
     const fit = () => {
-      const w = el.clientWidth;
-      if (!w) return;
-      renderer.setSize(w * SPILL, (w * spec.fh / spec.fw) * SPILL, false);
+      const w = el.clientWidth, h = el.clientHeight;
+      if (!w || !h) return;
+      renderer.setSize(w * SPILL, h * SPILL, false);
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      mesh.scale.x = (w / h) / (spec.fw / spec.fh);
       if (!running) renderer.render(scene, camera);
     };
     const ro = new ResizeObserver(fit);
@@ -302,7 +326,7 @@ export function FoldingBill({
       }
 
     const mat = new THREE.MeshPhysicalMaterial({
-      color: ICE,
+      color: new THREE.Color(live.current.color || ICE),
       /* glossy enough to read as glass, quiet enough that the
          engraving is what you see rather than the room it reflects */
       metalness: 0.3,
@@ -542,6 +566,7 @@ export function FoldingBill({
       last = now;
       clock += dt;
       dress();
+      mat.color.set(live.current.color || ICE);
       if (held >= 0) touched = now;
       const idle = (now - touched) / 1000;
       flutter = Math.max(0, Math.min(1, 1 - (idle - GRACE) / 1.5));
@@ -576,11 +601,13 @@ export function FoldingBill({
       if (seen) wake();
     });
     io.observe(el);
+    poke.current = () => { calm = 0; wake(); };
     wake();
 
     return () => {
       cancelAnimationFrame(raf);
       io.disconnect();
+      poke.current = () => {};
       ro.disconnect();
       cv.removeEventListener("pointerdown", down);
       cv.removeEventListener("pointermove", move);
@@ -595,5 +622,5 @@ export function FoldingBill({
 
   /* the box keeps the bill's proportion but never runs wider than
      its column, so a phone gets the whole bill, scaled down */
-  return <div ref={host} className="fbill" style={{ width: spec.fw * size, maxWidth: "100%", aspectRatio: `${spec.fw} / ${spec.fh}` }} />;
+  return <div ref={host} className="fbill" style={{ width: boxW, maxWidth: "100%", aspectRatio: `${boxW} / ${boxH}` }} />;
 }

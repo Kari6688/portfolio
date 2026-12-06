@@ -8,8 +8,12 @@ import { FoldingBill } from "./FoldingBill";
    Its two knobs are on the dials panel (?dials on a deployed build). */
 export default function BillStage() {
   const d = useDialKit("Folding bill", {
-    /* the bill's width as a multiple of 560px; a phone caps it at the screen */
-    size: [1.6, 0.6, 2.4, 0.05],
+    /* the bill's box in px; a phone caps the width at the screen and
+       keeps the proportion. Off the note's 560:395 the sheet stretches */
+    width: [896, 300, 1600, 1],
+    height: [632, 200, 1100, 1],
+    /* the glass's tint */
+    colour: { type: "color", default: "#dde8f0" },
     /* bend springs: paper at 100, silk at 0 */
     stiffness: [40, 0, 100, 1],
     /* how hard the sheet is pulled back flat once let go */
@@ -19,7 +23,7 @@ export default function BillStage() {
   return (
     <main className="fbill-stage">
       <BackLink className="fbill-back" />
-      <FoldingBill size={d.size} stiffness={d.stiffness} settle={d.settle} print={d.printed ? "Print" : "Plain"} />
+      <FoldingBill width={d.width} height={d.height} color={d.colour} stiffness={d.stiffness} settle={d.settle} print={d.printed ? "Print" : "Plain"} />
     </main>
   );
 }
