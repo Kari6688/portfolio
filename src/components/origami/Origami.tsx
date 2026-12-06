@@ -5,18 +5,10 @@ import { useReducedMotion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import BackLink from "@/components/shell/BackLink";
-import { modelFor, models, paperFor, papers, type Model } from "./models";
-import {
-  arrange,
-  backOf,
-  finished,
-  grainTexture,
-  leaf,
-  PaperFlower,
-  stem,
-  vase,
-  type Pose,
-} from "./paper";
+import { PaperMesh, side, type Paper } from "./fold";
+import { Folder } from "./folder";
+import { arrange, backOf, grainTexture, leaf, paperFor, paperMaterial, papers, stem, vase } from "./paper";
+import { recipeFor, recipes, type Recipe } from "./recipes";
 import { crease, crinkle, rustle, setLevel, wake } from "./sound";
 import styles from "./origami.module.css";
 
@@ -24,51 +16,61 @@ type Bloom = { model: string; paper: string };
 type View = "fold" | "bouquet";
 
 const SOUND_KEY = "origami:sound";
-const BUNCH_KEY = "origami:bouquet";
+const BUNCH_KEY = "origami:bouquet:v2";
 const MAX = 9;
 const D = Math.PI / 180;
+
+/* What the step bar says, from the moves the folder hands it. */
+type Status = {
+  step: number;
+  of: number;
+  n: string;
+  say: string;
+  at: number;
+  moves: number;
+  kind: "fold" | "turn" | "lift" | null;
+  canUndo: boolean;
+  done: boolean;
+};
 
 /**
  * Day 5 — digital origami.
  *
- * A sheet of paper on a table. Drag up and it folds, one step at a time,
- * along the dashed line it shows you: a crease down every point, the
- * points lifted, the tips curled, until it stands up as a flower. Fold a
- * lily, a tulip, a lotus or a bellflower in whatever paper you like, put
- * each one in the vase, and the bouquet is what you made.
+ * A square of paper facing you. Each step of a real diagram is on it as
+ * a dashed line and an arrow; take hold of the flap and drag it over
+ * the line, and the paper folds where your finger is — let go past
+ * half way and it creases flat, short of it and it opens back up. The
+ * last steps pull the folded paper up off the page, and the flat square
+ * tips back and stands up as a flower. Put it in the vase; fold another.
  */
 export default function Origami() {
   const d = useDialKit("Origami", {
     fold: {
-      /* How hard a released fold springs to where it is going. */
-      stiffness: [140, 20, 400, 1],
-      damping: [17, 4, 40, 0.5],
-      /* How far up a drag goes for a whole fold, as a share of the height. */
-      drag: [0.3, 0.1, 0.8, 0.01],
-      /* Past this, letting go finishes the fold rather than undoing it. */
-      commit: [0.42, 0.1, 0.9, 0.01],
-      /* ms for a fold made by a tap. */
-      tap: [900, 200, 2500, 10],
+      stiffness: [160, 20, 400, 1],
+      damping: [18, 4, 40, 0.5],
+      /* Past this share of the way, letting go finishes the fold. */
+      commit: [0.5, 0.15, 0.85, 0.01],
+      /* ms for a fold made with a tap. */
+      tap: [800, 200, 2500, 10],
+      /* Paper thickness, as the gap drawn between layers. */
+      thickness: [0.0025, 0.0005, 0.01, 0.0001],
     },
-    paper: {
-      /* Scales on each kind of fold, against the model's own. */
-      creaseDepth: [1, 0, 1.6, 0.01],
-      liftHeight: [1, 0.5, 1.3, 0.01],
-      curlAmount: [1, 0, 1.6, 0.01],
-      grain: [0.6, 0, 2, 0.01],
+    guide: {
+      line: [0.75, 0, 1, 0.01],
+      arrow: [0.6, 0, 1, 0.01],
+      creases: [0.2, 0, 0.6, 0.01],
     },
     light: {
-      key: [46, 0, 120, 1],
-      fill: [0.55, 0, 2, 0.01],
-      rim: [1.2, 0, 4, 0.01],
-      softness: [6, 1, 20, 0.5],
+      key: [40, 0, 120, 1],
+      fill: [0.7, 0, 2, 0.01],
+      rim: [0.9, 0, 4, 0.01],
+      softness: [5, 1, 20, 0.5],
       exposure: [1, 0.4, 2, 0.01],
+      grain: [0.5, 0, 2, 0.01],
     },
     view: {
-      /* Degrees above the table the camera looks down from. */
-      height: [46, 10, 85, 1],
       /* Turns a minute, once a flower is folded. */
-      turntable: [2.2, 0, 10, 0.1],
+      turntable: [2.5, 0, 10, 0.1],
     },
     sound: {
       level: [0.8, 0, 1, 0.01],
@@ -76,53 +78,83 @@ export default function Origami() {
   });
 
   const [view, setView] = useState<View>("fold");
-  const [modelId, setModelId] = useState(models[0].id);
+  const [recipeId, setRecipeId] = useState(recipes[0].id);
   const [paperId, setPaperId] = useState(papers[0].id);
-  const [step, setStep] = useState(0);
-  const [started, setStarted] = useState(false);
+  const [status, setStatus] = useState<Status | null>(null);
   const [bunch, setBunch] = useState<Bloom[]>([]);
   const [sound, setSound] = useState(true);
   const [noGl, setNoGl] = useState(false);
   const reduce = useReducedMotion();
 
-  const model = modelFor(modelId);
+  const recipe = recipeFor(recipeId);
   const paper = paperFor(paperId);
-  const done = step >= model.steps.length;
 
   const stage = useRef<HTMLDivElement>(null);
-  /* Everything the frame loop and the handlers share. */
   const live = useRef({
     d,
     reduce: false,
     sound: true,
     view: "fold" as View,
-    model: model as Model,
-    step: 0,
-    /* The fold in hand, 0 to 1, with a velocity, and where it is going. */
-    prog: 0,
+    folder: null as Folder | null,
+    /* The move in hand: 0 to 1, a velocity, and where it is headed. */
+    p: 0,
     vel: 0,
     target: 0,
     auto: null as null | { from: number; at: number },
-    drag: null as null | { y: number; x: number; from: number; t: number; id: number; moved: boolean },
-    unfold: 1,
     unfolding: false,
+    drag: null as null | {
+      id: number;
+      x: number;
+      y: number;
+      t: number;
+      moved: boolean;
+      s0: number;
+      from: number;
+    },
     yaw: 0,
     yawVel: 0,
     bunchYaw: 0,
     lastCrinkle: 0,
-    onStep: (() => {}) as (n: number) => void,
+    /* Set by the scene. */
+    hit: (() => null) as (x: number, y: number) => THREE.Vector3 | null,
     rebuild: (() => {}) as (b: Bloom[], fresh: boolean) => void,
-    setPaper: (() => {}) as (front: string) => void,
-    reset: () => {},
+    colour: (() => {}) as (hex: string) => void,
+    report: () => {},
   });
   live.current.d = d;
   live.current.reduce = !!reduce;
   live.current.sound = sound;
   live.current.view = view;
-  live.current.model = model;
-  live.current.onStep = (n: number) => {
-    setStep(n);
-    if (n > 0) setStarted(true);
+
+  const report = () => {
+    const f = live.current.folder;
+    if (!f) return;
+    const s = f.recipe.steps[Math.min(f.step, f.recipe.steps.length - 1)];
+    setStatus({
+      step: f.step,
+      of: f.recipe.steps.length,
+      n: s.n,
+      say: s.say,
+      at: f.move + 1,
+      moves: s.moves.length,
+      kind: f.current?.kind ?? null,
+      canUndo: f.canUndo,
+      done: f.done,
+    });
+  };
+  live.current.report = report;
+
+  const begin = (r: Recipe) => {
+    const L = live.current;
+    L.folder = new Folder(r);
+    L.p = 0;
+    L.vel = 0;
+    L.target = 0;
+    L.auto = null;
+    L.unfolding = false;
+    L.yaw = 0;
+    L.yawVel = 0;
+    report();
   };
 
   /* Read after mount: the server has no storage. */
@@ -171,97 +203,139 @@ export default function Origami() {
     host.appendChild(renderer.domElement);
     renderer.domElement.className = styles.canvas;
 
-    const BG = new THREE.Color("#0a0908");
+    const BG = new THREE.Color("#0b0a09");
     const scene = new THREE.Scene();
     scene.background = BG;
-    scene.fog = new THREE.Fog(BG, 7, 16);
+    const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 80);
 
-    const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 60);
-
-    const hemi = new THREE.HemisphereLight("#fff4e6", "#1a1512", 0.55);
-    scene.add(hemi);
-    const key = new THREE.SpotLight("#ffe9cf", 46, 0, 0.55, 0.85, 2);
-    key.position.set(-2.2, 5.2, 2.4);
-    key.target.position.set(0, 0.6, 0);
+    const hemi = new THREE.HemisphereLight("#fff6ea", "#1c1714", 0.7);
+    const key = new THREE.SpotLight("#ffeedd", 40, 0, 0.6, 0.9, 2);
+    key.position.set(-2.4, 3.2, 5.2);
     key.castShadow = true;
     key.shadow.mapSize.set(2048, 2048);
-    key.shadow.bias = -0.0015;
-    key.shadow.normalBias = 0.045;
-    key.shadow.camera.near = 1;
-    key.shadow.camera.far = 14;
-    scene.add(key, key.target);
-    const rim = new THREE.DirectionalLight("#c9d6ff", 1.2);
-    rim.position.set(2.5, 2.2, -3.5);
-    scene.add(rim);
+    key.shadow.bias = -0.0008;
+    key.shadow.normalBias = 0.01;
+    const rim = new THREE.DirectionalLight("#cdd8ff", 0.9);
+    rim.position.set(3, 3, -2);
+    scene.add(hemi, key, key.target, rim);
 
-    const table = new THREE.Mesh(
-      new THREE.PlaneGeometry(40, 40),
-      new THREE.MeshStandardMaterial({ color: "#1b1715", roughness: 0.96 }),
+    /* A wall behind the paper, close enough to take its shadow, so a
+       flap lifting off it reads as lifting. */
+    const wall = new THREE.Mesh(
+      new THREE.PlaneGeometry(60, 60),
+      new THREE.MeshStandardMaterial({ color: "#1a1613", roughness: 1 }),
     );
-    table.rotation.x = -Math.PI / 2;
-    /* A hair under the paper, so the two never fight over a pixel. */
-    table.position.y = -0.012;
-    table.receiveShadow = true;
-    scene.add(table);
+    wall.position.z = -0.9;
+    wall.receiveShadow = true;
+    scene.add(wall);
 
     const grain = grainTexture();
+    const material = paperMaterial(papers[0].hex, backOf(papers[0].hex), grain, 0.5);
 
-    /* The sheet being folded. */
-    const foldRoot = new THREE.Group();
-    scene.add(foldRoot);
-    let flower: PaperFlower | null = null;
-    let flowerModel: Model | null = null;
-    const ensureFlower = (m: Model, front: string) => {
-      if (flower && flowerModel === m) return;
-      if (flower) {
-        foldRoot.remove(flower.group);
-        flower.dispose();
-      }
-      flower = new PaperFlower(m, front, backOf(front), grain);
-      flowerModel = m;
-      flower.showHint(m.steps[0].moves);
-      foldRoot.add(flower.group);
+    /* pivot tips the flower back once it is 3D; spin turns it on its
+       own axis; flip is the turn-over. */
+    const pivot = new THREE.Group();
+    const spin = new THREE.Group();
+    const flip = new THREE.Group();
+    pivot.add(spin);
+    spin.add(flip);
+    scene.add(pivot);
+    const sheet = new PaperMesh(material);
+    flip.add(sheet.group);
+
+    /* The dashed crease to fold on, and the arrow for which way. */
+    const guideMat = new THREE.LineDashedMaterial({
+      color: "#fffaf0",
+      dashSize: 0.05,
+      gapSize: 0.035,
+      transparent: true,
+      depthTest: false,
+    });
+    const guide = new THREE.Line(new THREE.BufferGeometry(), guideMat);
+    guide.renderOrder = 5;
+    const arrowMat = new THREE.LineBasicMaterial({ color: "#fffaf0", transparent: true, depthTest: false });
+    const arrow = new THREE.Line(new THREE.BufferGeometry(), arrowMat);
+    arrow.renderOrder = 5;
+    const headGeo = new THREE.BufferGeometry();
+    const head = new THREE.Line(headGeo, arrowMat);
+    head.renderOrder = 5;
+    flip.add(guide, arrow, head);
+    let guideFor: unknown = null;
+
+    live.current.colour = (hex: string) => {
+      material.color.set(hex);
+      (material.userData.backColor as THREE.Color).set(backOf(hex));
     };
-    live.current.setPaper = (front: string) => flower?.setColour(front, backOf(front));
+
+    /* Pointer to paper: where a ray from the camera meets the sheet's
+       plane, in the sheet's own coordinates. */
+    const ray = new THREE.Raycaster();
+    const plane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0);
+    live.current.hit = (x: number, y: number) => {
+      const r = host.getBoundingClientRect();
+      ray.setFromCamera(new THREE.Vector2(((x - r.left) / r.width) * 2 - 1, -((y - r.top) / r.height) * 2 + 1), camera);
+      const inv = flip.matrixWorld.clone().invert();
+      const local = ray.ray.clone().applyMatrix4(inv);
+      return local.intersectPlane(plane, new THREE.Vector3());
+    };
 
     /* The bouquet. */
     const bunchRoot = new THREE.Group();
     scene.add(bunchRoot);
+    const floor = new THREE.Mesh(
+      new THREE.PlaneGeometry(60, 60),
+      new THREE.MeshStandardMaterial({ color: "#1a1613", roughness: 1 }),
+    );
+    floor.rotation.x = -Math.PI / 2;
+    floor.receiveShadow = true;
     const pot = vase();
-    bunchRoot.add(pot);
-    let bunchParts: { dispose: () => void }[] = [];
+    bunchRoot.add(floor, pot);
+    let parts: { dispose: () => void }[] = [];
     let entering: { group: THREE.Group; at: number } | null = null;
+    const finishedCache = new Map<string, Paper>();
     live.current.rebuild = (list: Bloom[], fresh: boolean) => {
-      bunchParts.forEach((p) => p.dispose());
-      bunchParts = [];
-      while (bunchRoot.children.length > 1) bunchRoot.remove(bunchRoot.children[1]);
+      parts.forEach((p) => p.dispose());
+      parts = [];
+      while (bunchRoot.children.length > 2) bunchRoot.remove(bunchRoot.children[2]);
       const spots = arrange(list.length);
       const mouth = new THREE.Vector3(0, 1.02, 0);
       list.forEach((b, i) => {
-        const m = modelFor(b.model);
+        const r = recipeFor(b.model);
+        let folded = finishedCache.get(r.id);
+        if (!folded) {
+          folded = Folder.finished(r);
+          finishedCache.set(r.id, folded);
+        }
         const hex = paperFor(b.paper).hex;
-        const f = new PaperFlower(m, hex, backOf(hex), grain);
-        f.showHint(null);
-        f.pose(finished(m));
+        const mat = paperMaterial(hex, backOf(hex), grain, 0.5);
+        const m = new PaperMesh(mat, "#000", 0.12);
+        const fp = folded;
+        m.draw(fp, (vi) => fp.verts[vi].p, (f) => f.stack ?? 0, 0.0025);
         const s = spots[i];
         const holder = new THREE.Group();
         holder.position.set(s.x, s.y, s.z);
-        /* Lean out from the middle, and turn on its own stem. */
-        const out = new THREE.Vector3(s.x, 0, s.z).normalize();
-        const axis = new THREE.Vector3(0, 1, 0).cross(out).normalize();
-        if (axis.lengthSq() > 0) holder.quaternion.setFromAxisAngle(axis, s.lean);
-        f.group.rotation.y = s.spin;
-        f.group.scale.setScalar(0.62);
-        holder.add(f.group);
+        const out = new THREE.Vector3(s.x, 0, s.z);
+        if (out.lengthSq() > 0) {
+          out.normalize();
+          holder.quaternion.setFromAxisAngle(new THREE.Vector3(0, 1, 0).cross(out).normalize(), s.lean);
+        }
+        /* The flower's own axis is the paper's normal: stand it up. */
+        const stand = new THREE.Group();
+        stand.rotation.set(-Math.PI / 2, 0, s.spin);
+        stand.scale.setScalar(0.42);
+        stand.add(m.group);
+        holder.add(stand);
         bunchRoot.add(holder);
         const tip = new THREE.Vector3(s.x, s.y, s.z);
         const bend = tip.clone().lerp(mouth, 0.55).add(new THREE.Vector3(s.x * 0.15, 0, s.z * 0.15));
         const st = stem([tip, bend, mouth, new THREE.Vector3(s.x * 0.1, 0.35, s.z * 0.1)]);
         bunchRoot.add(st);
-        bunchParts.push(f, { dispose: () => { st.geometry.dispose(); (st.material as THREE.Material).dispose(); } });
+        parts.push(
+          { dispose: () => (m.dispose(), mat.dispose()) },
+          { dispose: () => (st.geometry.dispose(), (st.material as THREE.Material).dispose()) },
+        );
         if (fresh && i === list.length - 1) entering = { group: holder, at: performance.now() };
       });
-      /* Three leaves at the mouth of the vase, once there is a bunch. */
       if (list.length) {
         [0.4, 2.5, 4.4].forEach((a, i) => {
           const l = leaf(0.62 - i * 0.06, 0.13, grain);
@@ -269,25 +343,9 @@ export default function Origami() {
           l.rotation.set(0, -a + Math.PI / 2, 0);
           l.rotateX(-0.75);
           bunchRoot.add(l);
-          bunchParts.push({ dispose: () => { l.geometry.dispose(); (l.material as THREE.Material).dispose(); } });
+          parts.push({ dispose: () => (l.geometry.dispose(), (l.material as THREE.Material).dispose()) });
         });
       }
-    };
-
-    live.current.reset = () => {
-      const L = live.current;
-      L.step = 0;
-      L.prog = 0;
-      L.vel = 0;
-      L.target = 0;
-      L.auto = null;
-      L.unfold = 1;
-      L.unfolding = false;
-      L.yaw = 0;
-      L.yawVel = 0;
-      foldRoot.rotation.y = 0;
-      flower?.showHint(L.model.steps[0].moves);
-      L.onStep(0);
     };
 
     let W = 0;
@@ -304,13 +362,13 @@ export default function Origami() {
     const ro = new ResizeObserver(size);
     ro.observe(host);
 
-    /* The camera eases between the table and the vase. */
-    const cam = { target: new THREE.Vector3(0, 0.3, 0), dist: 5, elev: 46 * D };
-    const want = { target: new THREE.Vector3(), dist: 5, elev: 46 * D };
-
+    const cam = { pos: new THREE.Vector3(0, 0, 7), target: new THREE.Vector3() };
+    const want = { pos: new THREE.Vector3(), target: new THREE.Vector3() };
+    let tilt = 0;
+    /* How big the paper is now: it gets smaller as it is folded. */
+    let extent = 1.2;
     let raf = 0;
     let prev = performance.now();
-    const pose: Pose = [];
 
     const frame = () => {
       raf = requestAnimationFrame(frame);
@@ -318,74 +376,124 @@ export default function Origami() {
       const dt = Math.min(0.05, (now - prev) / 1000);
       prev = now;
       const L = live.current;
-      const { fold, paper: pp, light, view: vw } = L.d;
-      const m = L.model;
-      ensureFlower(m, flower ? `#${flower.material.color.getHexString()}` : papers[0].hex);
-      const f = flower!;
+      const F = L.folder;
+      if (!F) return;
+      const { fold, guide: gd, light, view: vw } = L.d;
 
-      /* ---- the fold in hand */
+      /* ---- the move in hand */
       if (L.auto) {
-        const k = Math.min(1, (now - L.auto.at) / (L.reduce ? 250 : fold.tap));
+        const k = Math.max(0, Math.min(1, (now - L.auto.at) / (L.reduce ? 200 : fold.tap)));
         const e = k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
-        const before = L.prog;
-        L.prog = L.auto.from + (1 - L.auto.from) * e;
-        if (L.sound && Math.abs(L.prog - L.lastCrinkle) > 0.07) {
-          crinkle(Math.abs(L.prog - before) / dt / 2);
-          L.lastCrinkle = L.prog;
+        const before = L.p;
+        const goal = L.unfolding ? 0 : 1;
+        L.p = L.auto.from + (goal - L.auto.from) * e;
+        if (L.sound && F.current?.kind !== "turn" && Math.abs(L.p - L.lastCrinkle) > 0.08) {
+          crinkle(Math.min(1, (Math.abs(L.p - before) / dt) * 0.6));
+          L.lastCrinkle = L.p;
         }
         if (k >= 1) {
           L.auto = null;
-          L.target = 1;
+          L.target = goal;
           L.vel = 0;
         }
       } else if (!L.drag) {
-        const a = fold.stiffness * (L.target - L.prog) - fold.damping * L.vel;
+        const a = fold.stiffness * (L.target - L.p) - fold.damping * L.vel;
         L.vel += a * dt;
-        L.prog += L.vel * dt;
-        if (L.target === 0 && L.prog < 0) {
-          L.prog = 0;
+        L.p += L.vel * dt;
+        if (L.target === 0 && L.p < 0) {
+          L.p = 0;
           L.vel = 0;
         }
       }
-      if (L.step < m.steps.length && !L.drag && !L.auto && L.target === 1 && L.prog > 0.985 && Math.abs(L.vel) < 1.2) {
-        L.step += 1;
-        L.prog = 0;
-        L.vel = 0;
-        L.target = 0;
-        if (L.sound) crease();
-        f.showHint(L.step < m.steps.length ? m.steps[L.step].moves : null);
-        L.onStep(L.step);
-      }
-
-      if (L.unfolding) {
-        L.unfold = Math.max(0, L.unfold - dt / (L.reduce ? 0.2 : 0.7));
-        if (L.unfold === 0) L.reset();
-      }
-
-      /* ---- pose: each fold as far as its step has gone */
-      const scaleOf = { lift: pp.liftHeight, crease: pp.creaseDepth, curl: pp.curlAmount };
-      m.sheets.forEach((s, si) => {
-        pose[si] = { lift: 0, crease: 0, curl: 0 };
-        m.steps.forEach((st, k) => {
-          const amt = k < L.step ? 1 : k === L.step ? Math.max(-0.05, Math.min(1.08, L.prog)) : 0;
-          for (const [sheet, move] of st.moves) {
-            if (sheet !== si) continue;
-            pose[si][move] = s[move] * D * amt * scaleOf[move] * L.unfold;
+      const m = F.current;
+      if (m && !L.drag && !L.auto) {
+        const landed = L.target === 1 && L.p > 0.985 && Math.abs(L.vel) < 1.5;
+        if (landed && m.kind === "fold" && m.unfold && !L.unfolding) {
+          /* A crease: pressed flat, then opened again. */
+          if (L.sound) crease();
+          L.unfolding = true;
+          L.auto = { from: L.p, at: now + 150 };
+        } else if (landed && !(m.kind === "fold" && m.unfold)) {
+          F.commit();
+          L.p = 0;
+          L.vel = 0;
+          L.target = 0;
+          if (L.sound) {
+            if (m.kind === "lift") crinkle(0.8);
+            else crease();
           }
-        });
-      });
-      f.pose(pose);
-      const hm = f.hint.material as THREE.LineBasicMaterial;
-      const hintOn = L.view === "fold" && L.step < m.steps.length && !L.unfolding;
-      hm.opacity += ((hintOn ? 0.55 + 0.25 * Math.sin(now / 420) : 0) * (1 - Math.min(1, L.prog * 3)) - hm.opacity) * Math.min(1, dt * 10);
+          L.report();
+        }
+      }
+      if (L.unfolding && !L.auto && L.p <= 0.001) {
+        L.unfolding = false;
+        F.commit();
+        L.p = 0;
+        L.target = 0;
+        L.report();
+      }
 
-      /* ---- turning */
-      const isDone = L.step >= m.steps.length;
+      /* ---- the paper */
+      const cur = F.current;
+      const p = cur?.kind === "turn" ? 0 : Math.max(-0.02, Math.min(1.02, L.p));
+      flip.rotation.y = cur?.kind === "turn" ? Math.max(0, Math.min(1, L.p)) * Math.PI : 0;
+      sheet.draw(
+        F.paper,
+        (i) => F.at(i, p),
+        (f, fi) => F.layerAt(f, fi, p),
+        fold.thickness,
+      );
+      (sheet.edges.material as THREE.LineBasicMaterial).opacity = gd.creases;
+      material.bumpScale = light.grain;
+
+      /* ---- the guide, for a fold */
+      const pr = F.prep;
+      if (pr && pr !== guideFor) {
+        guideFor = pr;
+        if (pr.guide) {
+          guide.geometry.dispose();
+          guide.geometry = new THREE.BufferGeometry().setFromPoints(pr.guide);
+          guide.computeLineDistances();
+        }
+        if (pr.arrow) {
+          const [a, b] = pr.arrow;
+          const mid = a.clone().lerp(b, 0.5);
+          mid.z += a.distanceTo(b) * 0.45;
+          const curve = new THREE.QuadraticBezierCurve3(a, mid, b.clone().lerp(a, 0.12));
+          const pts = curve.getPoints(32);
+          arrow.geometry.dispose();
+          arrow.geometry = new THREE.BufferGeometry().setFromPoints(pts);
+          const end = pts[pts.length - 1];
+          const dir = end.clone().sub(pts[pts.length - 4]).normalize();
+          const sideV = new THREE.Vector3(-dir.y, dir.x, 0).normalize().multiplyScalar(0.06);
+          const back = end.clone().addScaledVector(dir, -0.1);
+          headGeo.setFromPoints([back.clone().add(sideV), end, back.clone().sub(sideV)]);
+        }
+      }
+      const top = Math.max(0, ...F.paper.facets.map((f) => f.stack ?? 0)) * fold.thickness + 0.01;
+      guide.position.z = arrow.position.z = head.position.z = top;
+      const showGuide = L.view === "fold" && cur?.kind === "fold" && !L.unfolding;
+      const fade = 1 - Math.min(1, Math.max(0, L.p) * 2.5);
+      const pulse = 0.75 + 0.25 * Math.sin(now / 380);
+      guideMat.opacity = showGuide && pr?.guide ? gd.line * Math.max(fade, 0.25) : 0;
+      arrowMat.opacity = showGuide && pr?.arrow ? gd.arrow * fade * pulse : 0;
+      guide.visible = guideMat.opacity > 0.01;
+      arrow.visible = head.visible = arrowMat.opacity > 0.01;
+
+      /* ---- standing up: the first pull tips it back, and it stays */
+      const lifting = cur?.kind === "lift";
+      const wantTilt = F.is3d || F.done ? 1 : lifting ? Math.min(1, Math.max(0, L.p) * 1.5) : 0;
+      tilt += (wantTilt - tilt) * (1 - Math.exp(-dt * 4));
+      pivot.rotation.x = -F.recipe.tilt * D * tilt;
+      pivot.position.y = 0;
+
+      if (F.done && L.view === "fold" && !L.drag) {
+        L.yawVel += ((L.reduce ? 0 : vw.turntable * 0.105) - L.yawVel) * Math.min(1, dt * 1.5);
+      } else if (!L.drag) L.yawVel *= Math.pow(0.05, dt);
       if (L.view === "fold") {
-        if (isDone && !L.drag) L.yawVel += ((L.reduce ? 0 : vw.turntable * 0.105) - L.yawVel) * Math.min(1, dt * 1.5);
-        else if (!L.drag) L.yawVel *= Math.pow(0.05, dt);
-        L.yaw += L.yawVel * dt;
-        foldRoot.rotation.y = L.yaw;
+        if (F.done) L.yaw += L.yawVel * dt;
+        else L.yaw *= Math.pow(0.02, dt);
+        spin.rotation.z = L.yaw;
       } else {
         if (!L.drag) L.yawVel += ((L.reduce ? 0 : vw.turntable * 0.06) - L.yawVel) * Math.min(1, dt * 1.2);
         L.bunchYaw += L.yawVel * dt;
@@ -394,50 +502,48 @@ export default function Origami() {
 
       if (entering) {
         const k = Math.min(1, (now - entering.at) / 900);
-        const e = 1 - Math.pow(1 - k, 3);
-        entering.group.scale.setScalar(0.2 + 0.8 * e);
-        entering.group.position.y += 0;
+        entering.group.scale.setScalar(0.2 + 0.8 * (1 - Math.pow(1 - k, 3)));
         if (k >= 1) entering = null;
       }
 
-      foldRoot.visible = L.view === "fold";
+      pivot.visible = L.view === "fold";
+      wall.visible = L.view === "fold";
       bunchRoot.visible = L.view === "bouquet";
-      const enough = bunchRoot.children.length > 1;
-      pot.visible = enough;
+      pot.visible = bunchRoot.children.length > 2;
 
-      /* ---- light */
       key.intensity = light.key;
       key.shadow.radius = light.softness;
       hemi.intensity = light.fill;
       rim.intensity = light.rim;
       renderer.toneMappingExposure = light.exposure;
-      f.material.bumpScale = pp.grain;
 
-      /* ---- camera: fit what is on the table to the window */
-      const aspect = W / H;
+      /* ---- camera: the square fills the middle, above the controls */
       const vfov = (camera.fov * D) / 2;
-      const hfov = Math.atan(Math.tan(vfov) * aspect);
+      const hfov = Math.atan(Math.tan(vfov) * (W / H));
       if (L.view === "fold") {
-        /* Aimed below the paper, so it sits above the controls. */
-        want.target.set(0, isDone ? 0.15 : -0.2, isDone ? 0 : 0.25);
-        const half = isDone ? 1.15 : 1.45;
-        want.dist = Math.max(half / Math.tan(hfov), (half * 1.35) / Math.tan(vfov)) + 0.9;
-        want.elev = (isDone ? Math.max(18, vw.height - 18) : vw.height) * D;
+        let r = 0.3;
+        for (const v of F.paper.verts) r = Math.max(r, Math.hypot(v.p.x, v.p.y), Math.abs(v.p.z));
+        extent += (r * 1.08 - extent) * (1 - Math.exp(-dt * 2.5));
+        const half = extent;
+        const dist = Math.max(half / Math.tan(hfov), (half * 1.5) / Math.tan(vfov));
+        /* Aimed below the paper so it sits above the step bar. */
+        const lift = half * 0.36;
+        want.target.set(0, -lift, 0);
+        want.pos.set(0, -lift + tilt * dist * 0.18, dist);
+        key.target.position.set(0, 0, 0);
       } else {
+        const dist = Math.max(1.4 / Math.tan(hfov), 1.9 / Math.tan(vfov)) + 0.8;
         want.target.set(0, 1.15, 0);
-        want.dist = Math.max(1.4 / Math.tan(hfov), 1.9 / Math.tan(vfov)) + 0.8;
-        want.elev = 16 * D;
+        want.pos.set(0, 1.15 + Math.sin(16 * D) * dist, Math.cos(16 * D) * dist);
+        key.target.position.set(0, 1, 0);
       }
-      const ease = 1 - Math.exp(-dt * 3.2);
+      const ease = 1 - Math.exp(-dt * 3.5);
+      cam.pos.lerp(want.pos, ease);
       cam.target.lerp(want.target, ease);
-      cam.dist += (want.dist - cam.dist) * ease;
-      cam.elev += (want.elev - cam.elev) * ease;
-      camera.position.set(
-        cam.target.x,
-        cam.target.y + Math.sin(cam.elev) * cam.dist,
-        cam.target.z + Math.cos(cam.elev) * cam.dist,
-      );
+      camera.position.copy(cam.pos);
       camera.lookAt(cam.target);
+      if (L.view === "bouquet") key.position.set(-2.6, 5, 3);
+      else key.position.set(-2.4, 3.2, 5.2);
 
       renderer.render(scene, camera);
     };
@@ -446,26 +552,22 @@ export default function Origami() {
     return () => {
       cancelAnimationFrame(raf);
       ro.disconnect();
-      flower?.dispose();
-      bunchParts.forEach((p) => p.dispose());
+      sheet.dispose();
+      parts.forEach((p) => p.dispose());
+      material.dispose();
       grain.dispose();
       renderer.dispose();
       renderer.domElement.remove();
     };
   }, []);
 
-  /* A new model or paper is a new sheet. */
   useEffect(() => {
-    live.current.setPaper(paper.hex);
-  }, [paper.hex]);
-  useEffect(() => {
-    live.current.reset();
-    setStarted(false);
-    /* The flower is rebuilt on the next frame; give it its colour then. */
-    const id = requestAnimationFrame(() => live.current.setPaper(paperFor(paperId).hex));
-    return () => cancelAnimationFrame(id);
+    begin(recipe);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [modelId]);
+  }, [recipeId]);
+  useEffect(() => {
+    live.current.colour(paper.hex);
+  }, [paper.hex]);
   useEffect(() => {
     live.current.rebuild(bunch, false);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -473,71 +575,121 @@ export default function Origami() {
 
   /* ------------------------------------------------------------- input */
 
-  const foldOnce = () => {
+  const auto = () => {
     const L = live.current;
-    if (L.view !== "fold" || L.step >= L.model.steps.length || L.unfolding) return;
+    const F = L.folder;
+    if (L.view !== "fold" || !F || F.done || L.unfolding) return;
     if (L.sound) wake();
-    L.auto = { from: Math.max(0, L.prog), at: performance.now() };
+    L.auto = { from: Math.max(0, L.p), at: performance.now() };
   };
 
   const onPointerDown = (e: React.PointerEvent) => {
     if (e.button !== 0) return;
     const L = live.current;
+    const F = L.folder;
     if (L.sound) wake();
+    if (L.unfolding) return;
     L.auto = null;
-    L.drag = { x: e.clientX, y: e.clientY, from: L.prog, t: performance.now(), id: e.pointerId, moved: false };
+    let s0 = 0;
+    const m = F?.current;
+    if (m?.kind === "fold" && F?.prep) {
+      const q = L.hit(e.clientX, e.clientY);
+      if (q) s0 = side(m.line, q.x, q.y);
+    }
+    L.drag = { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now(), moved: false, s0, from: L.p };
     L.yawVel = 0;
     (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId);
   };
+
   const onPointerMove = (e: React.PointerEvent) => {
     const L = live.current;
     const g = L.drag;
-    if (!g || g.id !== e.pointerId) return;
+    const F = L.folder;
+    if (!g || g.id !== e.pointerId || !F) return;
     const dx = e.clientX - g.x;
     const dy = e.clientY - g.y;
     if (Math.hypot(dx, dy) > 6) g.moved = true;
-    const folding = L.view === "fold" && L.step < L.model.steps.length;
-    if (folding) {
-      const h = (stage.current?.clientHeight ?? 800) * L.d.fold.drag;
-      const before = L.prog;
-      L.prog = Math.max(-0.05, Math.min(1.06, g.from - dy / h));
-      L.vel = 0;
-      if (L.sound && Math.abs(L.prog - L.lastCrinkle) > 0.06) {
-        crinkle(Math.min(1, Math.abs(L.prog - before) * 12));
-        L.lastCrinkle = L.prog;
+    if (!g.moved) return;
+    const m = F.current;
+    const H = stage.current?.clientHeight ?? 800;
+    const W = stage.current?.clientWidth ?? 800;
+    const before = L.p;
+    if (L.view === "fold" && m?.kind === "fold" && F.prep) {
+      /* The point you took hold of follows your finger across the
+         crease: at its own distance from the line it is flat, over the
+         line it stands straight up, past it it lies over. */
+      const q = L.hit(e.clientX, e.clientY);
+      if (q) {
+        const sNow = side(m.line, q.x, q.y);
+        /* Held off the flap: count the drag as if it had been on it. */
+        const held = g.s0 > 0.04;
+        const d0 = held ? g.s0 : F.prep.reach;
+        const s = held ? sNow : d0 + (sNow - g.s0);
+        const ratio = Math.max(-1, Math.min(1, s / d0));
+        L.p = Math.acos(ratio) / Math.PI;
       }
+    } else if (L.view === "fold" && m?.kind === "turn") {
+      L.p = Math.max(0, Math.min(1, g.from + Math.abs(dx) / (W * 0.4)));
+    } else if (L.view === "fold" && m?.kind === "lift") {
+      L.p = Math.max(0, Math.min(1.02, g.from - dy / (H * 0.35)));
     } else {
       /* Turning the flower, or the vase. */
       const turn = (e.movementX || 0) * 0.008;
       if (L.view === "fold") L.yaw += turn;
       else L.bunchYaw += turn;
       L.yawVel = turn / 0.016;
+      return;
+    }
+    L.vel = 0;
+    if (L.sound && m?.kind !== "turn" && Math.abs(L.p - L.lastCrinkle) > 0.06) {
+      crinkle(Math.min(1, Math.abs(L.p - before) * 14));
+      L.lastCrinkle = L.p;
     }
   };
+
   const onPointerUp = (e: React.PointerEvent) => {
     const L = live.current;
     const g = L.drag;
     if (!g || g.id !== e.pointerId) return;
     L.drag = null;
-    const folding = L.view === "fold" && L.step < L.model.steps.length;
-    if (!folding) return;
+    const F = L.folder;
+    if (L.view !== "fold" || !F || F.done) return;
     if (!g.moved && performance.now() - g.t < 350) {
-      foldOnce();
+      auto();
       return;
     }
-    L.target = L.prog > L.d.fold.commit ? 1 : 0;
+    L.target = L.p > L.d.fold.commit ? 1 : 0;
   };
-  const onKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === " " || e.key === "Enter" || e.key === "ArrowUp") {
-      e.preventDefault();
-      foldOnce();
+
+  const undo = () => {
+    const L = live.current;
+    if (!L.folder || L.unfolding) return;
+    L.auto = null;
+    L.p = 0;
+    L.target = 0;
+    L.vel = 0;
+    if (L.folder.undo()) {
+      if (L.sound) {
+        wake();
+        crinkle(0.5);
+      }
+      report();
     }
   };
 
-  const unfold = () => {
+  const onKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === " " || e.key === "Enter" || e.key === "ArrowRight") {
+      e.preventDefault();
+      auto();
+    } else if ((e.key === "z" && (e.metaKey || e.ctrlKey)) || e.key === "Backspace" || e.key === "ArrowLeft") {
+      e.preventDefault();
+      undo();
+    }
+  };
+
+  const startOver = () => {
     if (live.current.sound) wake();
-    live.current.unfolding = true;
-    setStarted(false);
+    begin(recipe);
   };
 
   const addToBouquet = () => {
@@ -545,7 +697,7 @@ export default function Origami() {
       wake();
       rustle();
     }
-    const next = [...bunch, { model: modelId, paper: paperId }].slice(-MAX);
+    const next = [...bunch, { model: recipeId, paper: paperId }].slice(-MAX);
     saveBunch(next);
     live.current.rebuild(next, true);
     live.current.yawVel = 0;
@@ -554,9 +706,7 @@ export default function Origami() {
 
   const foldAnother = () => {
     setView("fold");
-    live.current.reset();
-    setStarted(false);
-    /* A different paper next time, so a bunch comes out mixed. */
+    begin(recipe);
     const i = papers.findIndex((p) => p.id === paperId);
     setPaperId(papers[(i + 1) % papers.length].id);
   };
@@ -568,7 +718,16 @@ export default function Origami() {
   };
 
   const count = bunch.length;
-  const picking = view === "fold" && step === 0 && !started;
+  const st = status;
+  const fresh = !!st && st.step === 0 && st.at === 1 && !st.canUndo;
+  const hint =
+    st?.kind === "fold"
+      ? "Drag the flap over the dashed line, or tap"
+      : st?.kind === "turn"
+        ? "Drag sideways to turn it over, or tap"
+        : st?.kind === "lift"
+          ? "Drag up to pull, or tap"
+          : "";
 
   return (
     <div className={styles.page}>
@@ -580,9 +739,11 @@ export default function Origami() {
         aria-label={
           view === "bouquet"
             ? `A vase with ${count} paper flower${count === 1 ? "" : "s"}. Drag to turn it.`
-            : done
-              ? `A folded paper ${model.name.toLowerCase()}. Drag to turn it.`
-              : `A sheet of paper. Step ${step + 1} of ${model.steps.length}: ${model.steps[step].say}. Drag up, tap, or press Space to fold.`
+            : st?.done
+              ? `A folded paper ${recipe.name.toLowerCase()}. Drag to turn it.`
+              : st
+                ? `Step ${st.n} of ${st.of}: ${st.say}. Drag, tap, or press Space to fold; Left arrow to undo.`
+                : "A sheet of paper"
         }
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
@@ -614,19 +775,20 @@ export default function Origami() {
       </button>
 
       <div className={styles.foot}>
-        {view === "fold" && !done && (
+        {view === "fold" && st && !st.done && (
           <p className={styles.say} aria-live="polite">
             <span className={`${styles.count} bit`}>
-              {step + 1} / {model.steps.length}
+              Step {st.n} of {st.of}
+              {st.moves > 1 ? ` · ${st.at} of ${st.moves}` : ""}
             </span>
-            <span key={`${modelId}${step}`} className={styles.line}>
-              {model.steps[step].say}
+            <span key={`${recipeId}${st.step}`} className={styles.line}>
+              {st.say}
             </span>
           </p>
         )}
-        {view === "fold" && done && (
+        {view === "fold" && st?.done && (
           <p className={styles.say} aria-live="polite">
-            <span className={styles.line}>A {model.name.toLowerCase()}, folded.</span>
+            <span className={styles.line}>A {recipe.name.toLowerCase()}, folded.</span>
           </p>
         )}
         {view === "bouquet" && (
@@ -638,19 +800,19 @@ export default function Origami() {
           </p>
         )}
 
-        {picking && (
+        {view === "fold" && fresh && (
           <div className={styles.pick}>
             <div className={styles.chips} role="radiogroup" aria-label="Flower">
-              {models.map((m) => (
+              {recipes.map((r) => (
                 <button
-                  key={m.id}
+                  key={r.id}
                   type="button"
                   role="radio"
-                  aria-checked={m.id === modelId}
+                  aria-checked={r.id === recipeId}
                   className={`${styles.chip} bit`}
-                  onClick={() => setModelId(m.id)}
+                  onClick={() => setRecipeId(r.id)}
                 >
-                  {m.name}
+                  {r.name}
                 </button>
               ))}
             </div>
@@ -672,27 +834,37 @@ export default function Origami() {
           </div>
         )}
 
-        {view === "fold" && !done && (
-          <p className={`${styles.hint} bit`} data-calm={started ? "" : undefined}>
-            Drag up to fold, or tap
+        {view === "fold" && st && !st.done && (
+          <p className={`${styles.hint} bit`} data-calm={!fresh ? "" : undefined}>
+            {hint}
           </p>
         )}
 
-        {view === "fold" && done && (
+        {view === "fold" && st && !st.done && st.canUndo && (
+          <div className={styles.actions}>
+            <button type="button" className={`${styles.link} bit`} onClick={undo}>
+              Undo
+            </button>
+            <button type="button" className={`${styles.link} bit`} onClick={startOver}>
+              Start again
+            </button>
+            {count > 0 && (
+              <button type="button" className={`${styles.link} bit`} onClick={() => setView("bouquet")}>
+                See the vase ({count})
+              </button>
+            )}
+          </div>
+        )}
+
+        {view === "fold" && st?.done && (
           <div className={styles.actions}>
             <button type="button" className={`${styles.button} ${styles.primary} bit`} onClick={addToBouquet}>
               Put it in the vase
             </button>
-            <button type="button" className={`${styles.button} bit`} onClick={unfold}>
+            <button type="button" className={`${styles.button} bit`} onClick={startOver}>
               Unfold
             </button>
           </div>
-        )}
-
-        {view === "fold" && !done && count > 0 && (
-          <button type="button" className={`${styles.link} bit`} onClick={() => setView("bouquet")}>
-            See the vase ({count})
-          </button>
         )}
 
         {view === "bouquet" && (
