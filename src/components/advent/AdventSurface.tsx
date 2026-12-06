@@ -719,6 +719,7 @@ export default function AdventSurface({ open: from }: { open?: number }) {
           <RailNav />
         </div>
 
+<<<<<<< HEAD
         <div
           className={styles.bodyMain}
           /* On the column, not the header: the row under it reads one. */
@@ -734,6 +735,9 @@ export default function AdventSurface({ open: from }: { open?: number }) {
             ["--follow-size" as string]: `${dials.title.follow}rem`,
           }}
         >
+=======
+        <div className={styles.bodyMain}>
+>>>>>>> 2e5d8ec76f7b6051f4c2e64eb45477d18cef5277
           {/* What the month is for, and where it is posted day by day. */}
           <header className={styles.head}>
             <h1 className={`${styles.title} display`}>
