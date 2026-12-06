@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { through, type Facet, type Line } from "./fold";
+import type { Finale } from "./sculpt";
 
 /**
  * The flowers, as folding instructions.
@@ -27,19 +28,8 @@ export type Fold = {
 
 export type Turn = { kind: "turn" };
 
-/**
- * Lifting flaps up off the paper into the third dimension: the facets a
- * fold left tagged, each connected piece turned about the edge it shares
- * with the rest.
- */
-export type Lift = {
-  kind: "lift";
-  pick: (f: Facet) => boolean;
-  /** How far, in degrees. */
-  angle: number;
-  /** "around" swings a flap from behind out round the edge first. */
-  way: "up" | "around";
-};
+/** Opening one ring of the finale's petals (see ./sculpt.ts). */
+export type Lift = { kind: "lift"; ring: number };
 
 export type Move = (Fold | Turn | Lift) & { id: string };
 
@@ -53,6 +43,8 @@ export type Recipe = {
   steps: Step[];
   /** How far the flower tips back to face you once it is 3D. */
   tilt: number;
+  /** The petals the last steps open. */
+  finale?: Finale;
 };
 
 /** A fold that takes point P onto point Q: the line half way, square to PQ. */
@@ -65,9 +57,9 @@ export function onto(px: number, py: number, qx: number, qy: number) {
   return { a: new THREE.Vector2(mx, my), d: new THREE.Vector2(dx, dy).normalize() };
 }
 
+
 const hasAny = (ids: string[]) => (f: Facet) => ids.some((i) => f.tags.includes(i));
 const not = (p: (f: Facet) => boolean) => (f: Facet) => !p(f);
-const both = (a: (f: Facet) => boolean, b: (f: Facet) => boolean) => (f: Facet) => a(f) && b(f);
 
 const four = (id: string, pts: [number, number][], to: [number, number] = [0, 0]): Move[] =>
   pts.map(([x, y], i) => ({ kind: "fold", id: `${id}${i}`, line: onto(x, y, to[0], to[1]), dir: "valley" }));
@@ -87,6 +79,55 @@ export const waterLily: Recipe = {
   name: "Water lily",
   whiteUp: false,
   tilt: 58,
+  finale: {
+    base: [
+      [0, 0.5],
+      [-0.5, 0],
+      [0, -0.5],
+      [0.5, 0],
+    ],
+    rings: [
+      {
+        /* The four from behind, round the outside edges. */
+        hinges: [
+          [0.5, 0, 0, 0.5],
+          [0, 0.5, -0.5, 0],
+          [-0.5, 0, 0, -0.5],
+          [0, -0.5, 0.5, 0],
+        ],
+        from: -180,
+        to: 58,
+        crease: 34,
+        reach: 1.45,
+      },
+      {
+        /* The next four, between them. */
+        hinges: [
+          [0.25, 0.25, -0.25, 0.25],
+          [-0.25, 0.25, -0.25, -0.25],
+          [-0.25, -0.25, 0.25, -0.25],
+          [0.25, -0.25, 0.25, 0.25],
+        ],
+        from: 180,
+        to: 82,
+        crease: 36,
+        reach: 1.7,
+      },
+      {
+        /* The heart. */
+        hinges: [
+          [0.13, 0, 0, 0.13],
+          [0, 0.13, -0.13, 0],
+          [-0.13, 0, 0, -0.13],
+          [0, -0.13, 0.13, 0],
+        ],
+        from: 180,
+        to: 96,
+        crease: 30,
+        reach: 2.6,
+      },
+    ],
+  },
   steps: [
     {
       n: "1",
@@ -148,27 +189,17 @@ export const waterLily: Recipe = {
     {
       n: "8",
       say: "Pull each flap from behind out and up, inside out",
-      moves: [{ kind: "lift", id: "p0", pick: hasAny(lilyIds("c")), angle: 248, way: "around" }],
+      moves: [{ kind: "lift", id: "p0", ring: 0 }],
     },
     {
       n: "9",
       say: "Pull up the next four, like step 8",
-      moves: [
-        { kind: "lift", id: "p1", pick: both(hasAny(lilyIds("b")), not(hasAny(lilyIds("c")))), angle: 118, way: "up" },
-      ],
+      moves: [{ kind: "lift", id: "p1", ring: 1 }],
     },
     {
       n: "10",
       say: "Lift the last four into the heart",
-      moves: [
-        {
-          kind: "lift",
-          id: "p2",
-          pick: both(hasAny(lilyIds("a")), not(hasAny([...lilyIds("b"), ...lilyIds("c")]))),
-          angle: 70,
-          way: "up",
-        },
-      ],
+      moves: [{ kind: "lift", id: "p2", ring: 2 }],
     },
   ],
 };
