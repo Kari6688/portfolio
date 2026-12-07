@@ -546,7 +546,9 @@ export default function SuggestSearch() {
         </AnimatePresence>
         {sent && sent.chips.length > 0 && <Run key={sent.id} ids={sent.chips} mode={sent.mode} reduce={!!reduce} />}
         {!sent && (
-          <div className={`${styles.tries} ${text ? (autoplay ? styles.quietPhone : styles.quiet) : ""}`}>
+          /* samples dim while something is written, and step out of the
+              way entirely once cards are up (a fanned pile reaches them) */
+          <div className={`${styles.tries} ${shown.length ? styles.gone : text ? (autoplay ? styles.quietPhone : styles.quiet) : ""}`}>
             {PROMPTS[mode].map((p) => (
               <button
                 key={p.full}
