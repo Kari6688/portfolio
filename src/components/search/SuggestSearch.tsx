@@ -35,7 +35,8 @@ import styles from "./search.module.css";
 type Variation = "stack" | "tether" | "shelf";
 const VARIATIONS: Variation[] = ["stack", "tether", "shelf"];
 
-/* How the bar says what it has found while you are still typing:
+/* How the bar says what it has found while you are still typing.
+   Tiles is Karima's pick (2026-12-06); the rest stay on the switch.
      Dots   a ring per find, filled once its card is up
      Tiles  the finds' own icons, overlapped like an avatar stack
      Words  "2 skills · 1 asset", in each kind's colour
@@ -84,7 +85,7 @@ export default function SuggestSearch() {
        tally counts them. 0 shows them as each word lands */
     settle: [700, 0, 2000, 10],
     /* how the bar shows what it has found (also on the page) */
-    found: { type: "select", options: FOUND_STYLES, default: "dots" },
+    found: { type: "select", options: FOUND_STYLES, default: "tiles" },
     /* how long a card takes to come in, s, and the gap between cards
        that come up together, ms */
     reveal: [0.45, 0.1, 1.2, 0.01],
