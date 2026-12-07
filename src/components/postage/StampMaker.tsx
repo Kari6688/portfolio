@@ -1,8 +1,8 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { borders, card, inks, motifs, perforated } from "./art";
-import { PRESS, type Press } from "./defaults";
+import { PRESS, type Press, type StampSettings } from "./defaults";
 import PostageStamp from "./PostageStamp";
 import styles from "./postage.module.css";
 
@@ -22,15 +22,25 @@ const CHIP = "#fbf9f4";
 export default function StampMaker({
   press = PRESS,
   embedded = false,
+  initial,
+  onChange,
 }: {
   press?: Press;
   embedded?: boolean;
+  /** Where to start, for a page that keeps the stamp, such as the letter. */
+  initial?: StampSettings;
+  /** Every new print, as settings rather than a picture. */
+  onChange?: (stamp: StampSettings) => void;
 }) {
   const name = useId();
-  const [b, setB] = useState(0);
-  const [m, setM] = useState(0);
-  const [k, setK] = useState(0);
-  const [seed, setSeed] = useState(1);
+  const [b, setB] = useState(initial?.b ?? 0);
+  const [m, setM] = useState(initial?.m ?? 0);
+  const [k, setK] = useState(initial?.k ?? 0);
+  const [seed, setSeed] = useState(initial?.seed ?? 1);
+  useEffect(() => {
+    onChange?.({ b, m, k, seed });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [b, m, k, seed]);
   const pressAgain = () => setSeed((n) => n + 1);
   const pick = (set: (i: number) => void) => (i: number) => {
     set(i);

@@ -34,3 +34,11 @@ export const PRESS: Press = {
   pitch: 16,
   age: 0.5,
 };
+
+/**
+ * A stamp as settings, not a picture: which border, picture and ink (by
+ * their place in art.ts) and which press. The same four numbers draw the
+ * same print anywhere, so another page — the letter — can carry a stamp
+ * in a link and print it again on the other end.
+ */
+export type StampSettings = { b: number; m: number; k: number; seed: number };
