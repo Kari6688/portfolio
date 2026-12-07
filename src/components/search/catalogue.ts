@@ -24,7 +24,12 @@ export type Suggestion = {
   result: string;
   /* other suggestions that have to finish first, if they are in the run */
   needs?: string[];
+  /* the small picture of what it made, shown when its step is done;
+     inputs that are only read (a logo, a sheet) have none */
+  preview?: Preview;
 };
+
+export type Preview = "deck" | "chart" | "quote" | "email" | "invoice" | "invite" | "checklist" | "doc";
 
 export const KIND_LABEL: Record<Kind, string> = {
   skill: "Skill",
@@ -35,44 +40,155 @@ export const KIND_LABEL: Record<Kind, string> = {
 };
 
 const TOOLS: Suggestion[] = [
-  { id: "deck", kind: "skill", title: "Slide deck", detail: "Builds 16:9 slides from an outline", words: ["deck", "slides", "presentation", "pitch"], glyph: "▭", doing: "Laying out slides", result: "8 slides", needs: ["logo", "chart", "sales"] },
-  { id: "chart", kind: "skill", title: "Charts", detail: "Turns a table into a clean chart", words: ["chart", "graph", "plot"], glyph: "▮", doing: "Drawing the chart", result: "Bar chart, Q3 by month", needs: ["sales"] },
-  { id: "voice", kind: "skill", title: "Brand voice", detail: "Writes in the studio's tone", words: ["tagline", "headline", "copy"], glyph: "“”", doing: "Writing", result: "3 options" },
+  { id: "deck", kind: "skill", title: "Slide deck", detail: "Builds 16:9 slides from an outline", words: ["deck", "slides", "presentation", "pitch"], glyph: "▭", doing: "Laying out slides", result: "8 slides", needs: ["logo", "chart", "sales"], preview: "deck" },
+  { id: "chart", kind: "skill", title: "Charts", detail: "Turns a table into a clean chart", words: ["chart", "graph", "plot"], glyph: "▮", doing: "Drawing the chart", result: "Bar chart, Q3 by month", needs: ["sales"], preview: "chart" },
+  { id: "voice", kind: "skill", title: "Brand voice", detail: "Writes in the studio's tone", words: ["tagline", "headline", "copy"], glyph: "“”", doing: "Writing", result: "3 options", preview: "quote" },
   { id: "logo", kind: "asset", title: "Logo", detail: "6 files · SVG and PNG", words: ["logo", "wordmark"], glyph: "K", doing: "Reading the logo files", result: "SVG picked" },
   { id: "sales", kind: "asset", title: "Q3 sales.csv", detail: "1,204 rows · updated Monday", words: ["sales", "q3", "revenue"], glyph: "⊞", doing: "Reading the sheet", result: "1,204 rows" },
-  { id: "cal", kind: "connector", title: "Calendar", detail: "Your week and who's free", words: ["meeting", "calendar", "schedule", "monday", "tuesday", "wednesday", "thursday", "friday", "tomorrow", "next week"], glyph: "31", doing: "Checking the week", result: "Mon 10am is free", needs: ["deck"] },
-  { id: "mail", kind: "connector", title: "Mail", detail: "Draft, reply and send", words: ["email", "reply", "inbox"], glyph: "✉", doing: "Drafting", result: "Draft saved, not sent", needs: ["invoice", "voice"] },
-  { id: "launch", kind: "template", title: "Launch checklist", detail: "Twelve steps to ship", words: ["launch", "release"], glyph: "✓", doing: "Filling in", result: "12 steps, 3 owners" },
-  { id: "invoice", kind: "template", title: "Invoice", detail: "Numbered, with your bank details", words: ["invoice", "client"], glyph: "№", doing: "Filling in", result: "INV-0142, $2,400" },
+  { id: "cal", kind: "connector", title: "Calendar", detail: "Your week and who's free", words: ["meeting", "calendar", "schedule", "chat", "monday", "tuesday", "wednesday", "thursday", "friday", "tomorrow", "next week"], glyph: "31", doing: "Checking the week", result: "Mon 10am, room booked", needs: ["deck"], preview: "invite" },
+  { id: "mail", kind: "connector", title: "Mail", detail: "Draft, reply and send", words: ["email", "reply", "inbox"], glyph: "✉", doing: "Drafting", result: "Draft saved, not sent", needs: ["invoice", "voice"], preview: "email" },
+  { id: "launch", kind: "template", title: "Launch checklist", detail: "Twelve steps to ship", words: ["launch", "release"], glyph: "✓", doing: "Filling in", result: "12 steps, 3 owners", preview: "checklist" },
+  { id: "invoice", kind: "template", title: "Invoice", detail: "Numbered, with your bank details", words: ["invoice", "bill"], glyph: "№", doing: "Filling in", result: "INV-0142, $2,400", preview: "invoice" },
 ];
 
 const MAKE: Suggestion[] = [
-  { id: "m-deck", kind: "make", title: "Slide deck", detail: "About 8 slides, 16:9", words: ["deck", "slides", "slide", "presentation", "pitch"], glyph: "▭", doing: "Laying out slides", result: "8 slides", needs: ["m-chart", "m-tagline"] },
-  { id: "m-chart", kind: "make", title: "Chart", detail: "From the numbers you name", words: ["chart", "charts", "graph"], glyph: "▮", doing: "Drawing", result: "Bar chart, Q3 by month" },
-  { id: "m-tagline", kind: "make", title: "Tagline", detail: "Three short options", words: ["tagline", "headline", "slogan"], glyph: "“”", doing: "Writing", result: "3 options" },
-  { id: "m-email", kind: "make", title: "Email", detail: "A draft, never sent for you", words: ["email", "e-mail", "announcement", "reply", "message"], glyph: "✉", doing: "Drafting", result: "Draft, 120 words", needs: ["m-tagline", "m-invoice", "m-deck"] },
-  { id: "m-invoice", kind: "make", title: "Invoice", detail: "Numbered, ready to send", words: ["invoice"], glyph: "№", doing: "Filling in", result: "INV-0142, $2,400" },
-  { id: "m-invite", kind: "make", title: "Meeting invite", detail: "Picks a time that works", words: ["invite", "meeting", "call", "sync", "monday", "tuesday", "wednesday", "thursday", "friday", "tomorrow", "next week"], glyph: "31", doing: "Finding a time", result: "Thu 2pm, 30 min" },
-  { id: "m-case", kind: "make", title: "Case study", detail: "Problem, process, outcome", words: ["case study", "write-up"], glyph: "¶", doing: "Writing", result: "Draft, 900 words" },
+  { id: "m-deck", kind: "make", title: "Slide deck", detail: "About 8 slides, 16:9", words: ["deck", "slides", "slide", "presentation", "pitch"], glyph: "▭", doing: "Laying out slides", result: "8 slides", needs: ["m-chart", "m-tagline"], preview: "deck" },
+  { id: "m-chart", kind: "make", title: "Chart", detail: "From the numbers you name", words: ["chart", "charts", "graph"], glyph: "▮", doing: "Drawing", result: "Bar chart, Q3 by month", preview: "chart" },
+  { id: "m-tagline", kind: "make", title: "Tagline", detail: "Three short options", words: ["tagline", "headline", "slogan"], glyph: "“”", doing: "Writing", result: "3 options", preview: "quote" },
+  { id: "m-email", kind: "make", title: "Email", detail: "A draft, never sent for you", words: ["email", "e-mail", "announcement", "reply", "message"], glyph: "✉", doing: "Drafting", result: "Draft, 120 words", needs: ["m-tagline", "m-invoice", "m-deck"], preview: "email" },
+  { id: "m-invoice", kind: "make", title: "Invoice", detail: "Numbered, ready to send", words: ["invoice"], glyph: "№", doing: "Filling in", result: "INV-0142, $2,400", preview: "invoice" },
+  { id: "m-invite", kind: "make", title: "Meeting invite", detail: "Picks a time that works", words: ["invite", "meeting", "call", "chat", "sync", "monday", "tuesday", "wednesday", "thursday", "friday", "tomorrow", "next week"], glyph: "31", doing: "Finding a time", result: "Thu 2pm, 30 min", preview: "invite" },
+  { id: "m-case", kind: "make", title: "Case study", detail: "Problem, process, outcome", words: ["case study", "write-up"], glyph: "¶", doing: "Writing", result: "Draft, 900 words", preview: "doc" },
 ];
 
 export const CATALOGUES: Record<Mode, Suggestion[]> = { tools: TOOLS, make: MAKE };
 export const CATALOGUE = [...TOOLS, ...MAKE];
 export const BY_ID = Object.fromEntries(CATALOGUE.map((s) => [s.id, s])) as Record<string, Suggestion>;
 
-/* Asks a person would actually type: short, two or three things each. */
-export const PROMPTS: Record<Mode, string[]> = {
+/* Asks a person would actually type: short, two or three things each.
+   `typed` is where they stop; the bar sees the rest coming. */
+export type Prompt = { typed: string; full: string };
+export const PROMPTS: Record<Mode, Prompt[]> = {
   tools: [
-    "Turn the Q3 sales into a chart for Monday",
-    "Reply to the client with the invoice",
-    "Put our logo on the launch deck",
+    { typed: "Turn the Q3 sales", full: "Turn the Q3 sales into a chart for Monday's review" },
+    { typed: "Reply to the client", full: "Reply to the client with the October invoice" },
+    { typed: "Put our logo on the launch", full: "Put our logo on the launch deck" },
   ],
   make: [
-    "I need a short deck and a chart for the Q3 review",
-    "Write a tagline and an email for the launch",
-    "Send the client an invoice and a meeting invite",
+    { typed: "I need a short deck", full: "I need a short deck and a chart for Monday's Q3 review" },
+    { typed: "Write a tagline", full: "Write a tagline and an email for Thursday's launch" },
+    { typed: "Set up a chat with the client", full: "Set up a chat with the client and send an invoice" },
   ],
 };
+
+/* ------------------------------------------------------------ foresight
+
+   What the bar knows that the ask doesn't say. Made up for the mock,
+   the way a calendar, an inbox and the project's files would read:
+
+     Calendar  Q3 sales review, Monday 10am, with Dana and Sam
+     Inbox     Dana asked for the October invoice on Friday
+     Files     the launch deck, edited yesterday; launch is Thursday
+
+   Two kinds of guess come out of it:
+     Ahead   the rest of the sentence, in grey after the caret. Its
+             things come up as cards before they are typed. → takes it.
+     Extra   something nobody named that the ask usually needs: a call
+             wants a few slides, an invoice wants a note to go with it. */
+
+/* a part can say on its card why it is there; else the guess's why */
+type Part = { id?: string; say: string; why?: string };
+type Ahead = { when: string[]; lead?: string; parts: Part[]; why: string };
+type Extra = { when: string; add: string; why: string };
+
+const AHEAD: Record<Mode, Ahead[]> = {
+  tools: [
+    { when: ["q3", "sales", "revenue"], lead: "into", parts: [{ id: "chart", say: "a chart", why: "Your Q3 decks always have one" }, { id: "cal", say: "for Monday's review", why: "Q3 review is Mon 10am" }], why: "Q3 sales review is on your calendar, Mon 10am" },
+    { when: ["client"], lead: "with", parts: [{ id: "invoice", say: "the October invoice", why: "Dana asked for it on Friday" }], why: "Dana asked for the October invoice on Friday" },
+    { when: ["launch"], parts: [{ id: "deck", say: "deck", why: "Edited yesterday" }], why: "The launch deck was edited yesterday" },
+  ],
+  make: [
+    { when: ["deck", "slides"], parts: [{ id: "m-chart", say: "and a chart", why: "The Q3 deck has no chart yet" }, { say: "for Monday's Q3 review" }], why: "Q3 review is Monday 10am, and its deck has no chart yet" },
+    { when: ["tagline", "headline"], parts: [{ id: "m-email", say: "and an email", why: "Goes out with Thursday's launch" }, { say: "for Thursday's launch" }], why: "Launch is Thursday. The email goes out with it" },
+    { when: ["client"], parts: [{ id: "m-invoice", say: "and send an invoice", why: "October isn't billed yet" }], why: "October's work for Dana isn't billed yet" },
+  ],
+};
+
+const EXTRA: Record<Mode, Extra[]> = {
+  tools: [
+    { when: "cal", add: "deck", why: "A review usually has slides" },
+    { when: "invoice", add: "mail", why: "Send it as a draft from Mail" },
+    { when: "deck", add: "logo", why: "Studio decks carry the logo" },
+    { when: "launch", add: "voice", why: "Launch copy, in the studio voice" },
+  ],
+  make: [
+    { when: "m-invite", add: "m-deck", why: "A client chat goes better with slides" },
+    { when: "m-chart", add: "m-deck", why: "Charts rarely go out alone" },
+    { when: "m-invoice", add: "m-email", why: "A short note to go with it" },
+    { when: "m-tagline", add: "m-email", why: "So the tagline gets seen" },
+  ],
+};
+
+export type Guess = { id: string; why: string; from: "ahead" | "extra" };
+export type Foresight = { ghost: string; why: string; guesses: Guess[] };
+
+const has = (t: string, w: string) => new RegExp(`\\b${escapeRe(w)}\\b`, "i").test(t);
+function escapeRe(s: string) {
+  return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+const SMALL = new Set(["the", "a", "an", "to", "for", "with", "and", "into", "of", "on", "our", "my"]);
+
+/**
+ * Read ahead of the caret. Returns the rest of the sentence the bar
+ * expects (empty if it has no guess, or the caret isn't at the end),
+ * plus the things that guess and the ask's own finds point to.
+ *
+ * `known` is what is already found or attached, so a guess is never
+ * something already on screen.
+ */
+export function foresee(text: string, caret: number, mode: Mode, known: string[]): Foresight {
+  const out: Foresight = { ghost: "", why: "", guesses: [] };
+  const t = text.toLowerCase();
+  const atEnd = caret === text.length && text.trim().length > 0;
+
+  for (const a of AHEAD[mode]) {
+    if (!atEnd || !a.when.some((w) => has(t, w))) continue;
+    const missing = a.parts.filter((p) => (p.id ? !BY_ID[p.id].words.some((w) => has(t, w)) : !t.includes(p.say.toLowerCase())));
+    if (!missing.length || !missing.some((p) => p.id)) continue;
+    const rest = missing.map((p) => p.say).join(" ");
+    const options = missing.length === a.parts.length && a.lead ? [`${a.lead} ${rest}`, rest] : [rest];
+    /* how much of it is already typed: the longest tail of the text,
+       starting on a word, that the guess starts with */
+    let ghost = "";
+    for (const o of options) {
+      const lo = o.toLowerCase();
+      for (let k = Math.min(lo.length - 1, t.length); k > 0; k--) {
+        const tail = t.slice(t.length - k);
+        if ((t.length === k || /\s/.test(t[t.length - k - 1])) && lo.startsWith(tail)) {
+          if (!ghost || o.length - k < ghost.length) ghost = o.slice(k);
+          break;
+        }
+      }
+    }
+    if (!ghost) {
+      /* nothing of it typed yet: only offer it once a word is finished */
+      const last = t.match(/([\w'-]+)$/)?.[1];
+      if (t.endsWith(" ")) ghost = options[0];
+      else if (last && (SMALL.has(last) || a.when.includes(last) || Object.values(BY_ID).some((s) => s.words.includes(last)))) ghost = " " + options[0];
+    }
+    if (!ghost) continue;
+    out.ghost = ghost;
+    out.why = a.why;
+    for (const p of missing) if (p.id && !known.includes(p.id)) out.guesses.push({ id: p.id, why: p.why ?? a.why, from: "ahead" });
+    break;
+  }
+
+  /* one extra at most, so it reads as a thought rather than a list */
+  const taken = new Set([...known, ...out.guesses.map((g) => g.id)]);
+  const extra = EXTRA[mode].find((x) => known.includes(x.when) && !taken.has(x.add));
+  if (extra) out.guesses.push({ id: extra.add, why: extra.why, from: "extra" });
+  return out;
+}
 
 export type Hit = {
   id: string;
