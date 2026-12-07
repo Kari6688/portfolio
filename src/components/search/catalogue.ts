@@ -1,8 +1,15 @@
-/* What the bar knows about: the skills, assets, connectors and
-   templates a project has to hand. Each one lists the words that
-   should bring it up. All of it is made up for the mock. */
+/* What the bar knows about. Two lists, one per mode:
 
-export type Kind = "skill" | "asset" | "connector" | "template";
+   Tools  what the project already has to hand: skills, assets,
+          connectors and templates. Words in the ask that point at one
+          bring it up to attach.
+   Make   the things the ask wants created: a deck, a chart, an email.
+          Words that name an output bring it up as something to make.
+
+   Everything here is made up for the mock. */
+
+export type Kind = "skill" | "asset" | "connector" | "template" | "make";
+export type Mode = "tools" | "make";
 
 export type Suggestion = {
   id: string;
@@ -11,8 +18,12 @@ export type Suggestion = {
   detail: string;
   /* lower-case; a phrase may have a space in it */
   words: string[];
-  /* a two-letter glyph for the tile, or an emoji-free symbol */
   glyph: string;
+  /* what the step says while it runs, and what it shows when done */
+  doing: string;
+  result: string;
+  /* other suggestions that have to finish first, if they are in the run */
+  needs?: string[];
 };
 
 export const KIND_LABEL: Record<Kind, string> = {
@@ -20,37 +31,48 @@ export const KIND_LABEL: Record<Kind, string> = {
   asset: "Asset",
   connector: "Connector",
   template: "Template",
+  make: "Make",
 };
 
-export const CATALOGUE: Suggestion[] = [
-  { id: "deck", kind: "skill", title: "Slide deck", detail: "Builds 16:9 slides from an outline", words: ["deck", "slides", "presentation", "pitch", "keynote"], glyph: "▭" },
-  { id: "chart", kind: "skill", title: "Charts", detail: "Turns a table into a clean chart", words: ["chart", "graph", "plot", "trend", "metrics"], glyph: "▁▃▅" },
-  { id: "voice", kind: "skill", title: "Brand voice", detail: "Writes in the studio's tone", words: ["copy", "tagline", "headline", "tone", "voice", "caption"], glyph: "“”" },
-  { id: "motion", kind: "skill", title: "Fluid motion", detail: "Springs, gestures and transitions", words: ["animate", "animation", "transition", "spring", "motion", "gesture"], glyph: "∿" },
-  { id: "a11y", kind: "skill", title: "Accessibility check", detail: "Contrast, labels and focus order", words: ["accessible", "accessibility", "contrast", "a11y"], glyph: "◐" },
-
-  { id: "logo", kind: "asset", title: "Logo", detail: "6 files · SVG and PNG", words: ["logo", "wordmark", "brand", "icon"], glyph: "K" },
-  { id: "sales", kind: "asset", title: "Q3 sales.csv", detail: "1,204 rows · updated Monday", words: ["sales", "q3", "revenue", "numbers", "data"], glyph: "⊞" },
-  { id: "mood", kind: "asset", title: "Moodboard", detail: "24 images · winter campaign", words: ["moodboard", "mood", "inspiration", "photos", "imagery", "vibe"], glyph: "▦" },
-  { id: "type", kind: "asset", title: "Type specimen", detail: "Display serif and text sans", words: ["font", "fonts", "typeface", "type", "serif", "typography"], glyph: "Aa" },
-
-  { id: "cal", kind: "connector", title: "Calendar", detail: "Your week and who's free", words: ["meeting", "schedule", "calendar", "friday", "tomorrow", "monday"], glyph: "31" },
-  { id: "design", kind: "connector", title: "Design files", detail: "Onboarding v3 · 18 frames", words: ["mockup", "mockups", "screens", "frames", "prototype", "wireframe"], glyph: "◇" },
-  { id: "mail", kind: "connector", title: "Mail", detail: "Draft, reply and send", words: ["email", "reply", "inbox", "send"], glyph: "✉" },
-
-  { id: "case", kind: "template", title: "Case study", detail: "Problem, process, outcome", words: ["case study", "portfolio", "write-up", "writeup"], glyph: "¶" },
-  { id: "launch", kind: "template", title: "Launch checklist", detail: "Twelve steps to ship", words: ["launch", "release", "ship"], glyph: "✓" },
-  { id: "invoice", kind: "template", title: "Invoice", detail: "Numbered, with your bank details", words: ["invoice", "bill", "client"], glyph: "№" },
+const TOOLS: Suggestion[] = [
+  { id: "deck", kind: "skill", title: "Slide deck", detail: "Builds 16:9 slides from an outline", words: ["deck", "slides", "presentation", "pitch"], glyph: "▭", doing: "Laying out slides", result: "8 slides", needs: ["logo", "chart", "sales"] },
+  { id: "chart", kind: "skill", title: "Charts", detail: "Turns a table into a clean chart", words: ["chart", "graph", "plot"], glyph: "▮", doing: "Drawing the chart", result: "Bar chart, Q3 by month", needs: ["sales"] },
+  { id: "voice", kind: "skill", title: "Brand voice", detail: "Writes in the studio's tone", words: ["tagline", "headline", "copy"], glyph: "“”", doing: "Writing", result: "3 options" },
+  { id: "logo", kind: "asset", title: "Logo", detail: "6 files · SVG and PNG", words: ["logo", "wordmark"], glyph: "K", doing: "Reading the logo files", result: "SVG picked" },
+  { id: "sales", kind: "asset", title: "Q3 sales.csv", detail: "1,204 rows · updated Monday", words: ["sales", "q3", "revenue"], glyph: "⊞", doing: "Reading the sheet", result: "1,204 rows" },
+  { id: "cal", kind: "connector", title: "Calendar", detail: "Your week and who's free", words: ["meeting", "calendar", "friday", "monday"], glyph: "31", doing: "Checking the week", result: "Mon 10am is free", needs: ["deck"] },
+  { id: "mail", kind: "connector", title: "Mail", detail: "Draft, reply and send", words: ["email", "reply", "inbox"], glyph: "✉", doing: "Drafting", result: "Draft saved, not sent", needs: ["invoice", "voice"] },
+  { id: "launch", kind: "template", title: "Launch checklist", detail: "Twelve steps to ship", words: ["launch", "release"], glyph: "✓", doing: "Filling in", result: "12 steps, 3 owners" },
+  { id: "invoice", kind: "template", title: "Invoice", detail: "Numbered, with your bank details", words: ["invoice", "client"], glyph: "№", doing: "Filling in", result: "INV-0142, $2,400" },
 ];
 
+const MAKE: Suggestion[] = [
+  { id: "m-deck", kind: "make", title: "Slide deck", detail: "About 8 slides, 16:9", words: ["deck", "slides", "presentation"], glyph: "▭", doing: "Laying out slides", result: "8 slides", needs: ["m-chart", "m-tagline"] },
+  { id: "m-chart", kind: "make", title: "Chart", detail: "From the numbers you name", words: ["chart", "graph"], glyph: "▮", doing: "Drawing", result: "Bar chart, Q3 by month" },
+  { id: "m-tagline", kind: "make", title: "Tagline", detail: "Three short options", words: ["tagline", "headline", "slogan"], glyph: "“”", doing: "Writing", result: "3 options" },
+  { id: "m-email", kind: "make", title: "Email", detail: "A draft, never sent for you", words: ["email", "announcement", "reply"], glyph: "✉", doing: "Drafting", result: "Draft, 120 words", needs: ["m-tagline", "m-invoice", "m-deck"] },
+  { id: "m-invoice", kind: "make", title: "Invoice", detail: "Numbered, ready to send", words: ["invoice"], glyph: "№", doing: "Filling in", result: "INV-0142, $2,400" },
+  { id: "m-invite", kind: "make", title: "Meeting invite", detail: "Picks a time that works", words: ["invite", "meeting", "call"], glyph: "31", doing: "Finding a time", result: "Thu 2pm, 30 min" },
+  { id: "m-case", kind: "make", title: "Case study", detail: "Problem, process, outcome", words: ["case study", "write-up"], glyph: "¶", doing: "Writing", result: "Draft, 900 words" },
+];
+
+export const CATALOGUES: Record<Mode, Suggestion[]> = { tools: TOOLS, make: MAKE };
+export const CATALOGUE = [...TOOLS, ...MAKE];
 export const BY_ID = Object.fromEntries(CATALOGUE.map((s) => [s.id, s])) as Record<string, Suggestion>;
 
-/* The prompts the demo types, and the ones on the page you can tap. */
-export const PROMPTS = [
-  "Make a pitch deck for the launch with our logo and a chart of the Q3 sales",
-  "Write a case study about the onboarding mockups, with a tagline",
-  "Email the client the invoice and find a meeting slot on Friday",
-];
+/* Asks a person would actually type: short, two or three things each. */
+export const PROMPTS: Record<Mode, string[]> = {
+  tools: [
+    "Turn the Q3 sales into a chart for Monday",
+    "Reply to the client with the invoice",
+    "Put our logo on the launch deck",
+  ],
+  make: [
+    "I need a short deck and a chart for the Q3 review",
+    "Write a tagline and an email for the launch",
+    "Send the client an invoice and a meeting invite",
+  ],
+};
 
 export type Hit = {
   id: string;
@@ -62,11 +84,14 @@ export type Hit = {
 
 const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
-/* Every word in the catalogue, longest first so "case study" wins over
-   a shorter word inside it. */
-const ALL = CATALOGUE.flatMap((s) => s.words.map((w) => ({ w, id: s.id }))).sort((a, b) => b.w.length - a.w.length);
-const RE = new RegExp(`\\b(${ALL.map((a) => escape(a.w)).join("|")})\\b`, "gi");
-const OWNER = new Map(ALL.map((a) => [a.w, a.id]));
+function matcher(list: Suggestion[]) {
+  /* longest first so "case study" wins over a shorter word inside it */
+  const all = list.flatMap((s) => s.words.map((w) => ({ w, id: s.id }))).sort((a, b) => b.w.length - a.w.length);
+  const re = new RegExp(`\\b(${all.map((a) => escape(a.w)).join("|")})\\b`, "gi");
+  const owner = new Map(all.map((a) => [a.w, a.id]));
+  return { all, re, owner };
+}
+const MATCHERS = { tools: matcher(TOOLS), make: matcher(MAKE) };
 
 /**
  * Find the keywords in what has been typed.
@@ -74,30 +99,50 @@ const OWNER = new Map(ALL.map((a) => [a.w, a.id]));
  * A word only counts once it is finished, so a match needs something
  * after it, or the caret somewhere else. The word under the caret is
  * tried as the start of a keyword instead (three letters or more) and
- * comes back tentative: the bar can show where it is heading before
- * the word is done.
+ * comes back tentative.
  */
-export function findHits(text: string, caret: number, eager: boolean): Hit[] {
+export function findHits(text: string, caret: number, eager: boolean, mode: Mode = "tools"): Hit[] {
+  const { all, re, owner } = MATCHERS[mode];
   const hits: Hit[] = [];
-  /* the word the caret is in the middle or at the end of */
   let ws = caret;
   while (ws > 0 && /[\w-]/.test(text[ws - 1])) ws--;
   let we = caret;
   while (we < text.length && /[\w-]/.test(text[we])) we++;
   const typing = caret === we && we > ws;
 
-  for (const m of text.matchAll(RE)) {
+  for (const m of text.matchAll(re)) {
     const start = m.index!;
     const end = start + m[0].length;
     if (typing && end === we) continue; /* not finished yet */
-    hits.push({ id: OWNER.get(m[0].toLowerCase())!, start, end, tentative: false });
+    hits.push({ id: owner.get(m[0].toLowerCase())!, start, end, tentative: false });
   }
 
   if (eager && typing && we - ws >= 3) {
     const word = text.slice(ws, we).toLowerCase();
-    const full = OWNER.get(word);
-    const prefix = full ?? ALL.find((a) => !a.w.includes(" ") && a.w.startsWith(word))?.id;
+    const full = owner.get(word);
+    const prefix = full ?? all.find((a) => !a.w.includes(" ") && a.w.startsWith(word))?.id;
     if (prefix) hits.push({ id: prefix, start: ws, end: we, tentative: !full });
   }
   return hits.sort((a, b) => a.start - b.start);
+}
+
+/**
+ * The run after sending: each step starts as soon as everything it
+ * needs (and that is in this run) has finished. Steps that need
+ * nothing start together. Returns each step's wave: 0 starts at once,
+ * 1 waits for something in wave 0, and so on.
+ */
+export function plan(ids: string[]): { id: string; wave: number; after: string[] }[] {
+  const inRun = new Set(ids);
+  const wave: Record<string, number> = {};
+  const depth = (id: string, seen = new Set<string>()): number => {
+    if (wave[id] !== undefined) return wave[id];
+    if (seen.has(id)) return 0;
+    seen.add(id);
+    const deps = (BY_ID[id].needs ?? []).filter((n) => inRun.has(n));
+    return (wave[id] = deps.length ? 1 + Math.max(...deps.map((n) => depth(n, seen))) : 0);
+  };
+  return ids
+    .map((id) => ({ id, wave: depth(id), after: (BY_ID[id].needs ?? []).filter((n) => inRun.has(n)) }))
+    .sort((a, b) => a.wave - b.wave);
 }

@@ -4,7 +4,7 @@ import { useDialKit } from "dialkit";
 import { AnimatePresence, LayoutGroup, motion, useReducedMotion, type Transition } from "motion/react";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import BackLink from "@/components/shell/BackLink";
-import { BY_ID, KIND_LABEL, PROMPTS, findHits, type Kind, type Suggestion } from "./catalogue";
+import { BY_ID, KIND_LABEL, PROMPTS, findHits, plan, type Kind, type Mode, type Suggestion } from "./catalogue";
 import styles from "./search.module.css";
 
 /**
@@ -54,12 +54,14 @@ const TINT: Record<Kind, string> = {
   asset: "#ff9f0a",
   connector: "#30b350",
   template: "#bf5af2",
+  make: "#5e5ce6",
 };
 const INK: Record<Kind, string> = {
   skill: "#0066cc",
   asset: "#a85400",
   connector: "#1a7330",
   template: "#8e3fc4",
+  make: "#4a48c9",
 };
 
 type Pose = { opacity: number; x?: number; y?: number; scale?: number; filter?: string };
@@ -67,7 +69,9 @@ const EASE_OUT = [0.23, 1, 0.32, 1] as const;
 
 type Live = Suggestion & { tentative: boolean; word: string; last: number };
 type Anchor = { x: number; y: number };
-type Sent = { id: number; text: string; chips: string[] };
+type Sent = { id: number; text: string; chips: string[]; mode: Mode };
+const MODES: Mode[] = ["tools", "make"];
+const MODE_LABEL: Record<Mode, string> = { tools: "Tools", make: "Make" };
 
 const hexA = (hex: string, a: number) => {
   const n = parseInt(hex.slice(1), 16);
@@ -115,6 +119,9 @@ export default function SuggestSearch() {
   const [pick, setPick] = useState<string | null>(null);
   const [fanned, setFanned] = useState(false);
   const [sent, setSent] = useState<Sent | null>(null);
+  /* Tools: spot what the project has to hand. Make: spot what the ask
+     wants created. */
+  const [mode, setModeRaw] = useState<Mode>("tools");
   const [autoplay, setAutoplay] = useState<{ prompt: number; loop: boolean } | null>(null);
 
   const field = useRef<HTMLTextAreaElement>(null);
@@ -124,7 +131,7 @@ export default function SuggestSearch() {
   const [stageW, setStageW] = useState(0);
 
   /* ------------------------------------------------------------ the read */
-  const hits = useMemo(() => findHits(text, caret, d.eager), [text, caret, d.eager]);
+  const hits = useMemo(() => findHits(text, caret, d.eager, mode), [text, caret, d.eager, mode]);
 
   /* One entry per suggestion, in the order its first word appears.
      `last` is where its latest word ends, so the one being written
@@ -220,14 +227,20 @@ export default function SuggestSearch() {
   }, []);
   const send = useCallback(() => {
     if (!text.trim()) return;
-    setSent({ id: Date.now(), text, chips: accepted });
+    /* nothing attached by hand: the agent uses what it found */
+    const chips = accepted.length ? accepted : found.map((s) => s.id);
+    setSent({ id: Date.now(), text, chips, mode });
     setText("");
     setCaret(0);
     setAccepted([]);
     setDismissed([]);
     setRevealed([]);
     setPick(null);
-  }, [text, accepted]);
+  }, [text, accepted, found, mode]);
+  const sendRef = useRef(send);
+  sendRef.current = send;
+  const foundRef = useRef(found);
+  foundRef.current = found;
 
   /* ------------------------------------------------------------ the demo */
   const touched = useRef(false);
@@ -238,7 +251,8 @@ export default function SuggestSearch() {
 
   useEffect(() => {
     if (!autoplay) return;
-    const target = PROMPTS[autoplay.prompt];
+    const prompts = PROMPTS[mode];
+    const target = prompts[autoplay.prompt % prompts.length];
     let i = 0;
     let t: ReturnType<typeof setTimeout>;
     setText("");
@@ -257,7 +271,16 @@ export default function SuggestSearch() {
         const pause = target[i - 1] === " " ? 2.2 : Math.random() < 0.08 ? 3 : 1;
         t = setTimeout(tick, d.typing * pause * (0.7 + Math.random() * 0.6));
       } else if (autoplay.loop) {
-        t = setTimeout(() => setAutoplay({ prompt: (autoplay.prompt + 1) % PROMPTS.length, loop: true }), 3200);
+        /* let the cards come up, attach them one by one, send, and
+           watch the run before the next ask */
+        t = setTimeout(() => {
+          const ids = foundRef.current.map((x) => x.id);
+          ids.forEach((id, k) => setTimeout(() => setAccepted((a) => (a.includes(id) ? a : [...a, id])), k * 350));
+          t = setTimeout(() => {
+            sendRef.current();
+            t = setTimeout(() => setAutoplay({ prompt: (autoplay.prompt + 1) % prompts.length, loop: true }), 7000);
+          }, ids.length * 350 + 700);
+        }, 1800);
       } else {
         t = setTimeout(() => setAutoplay(null), 0);
       }
@@ -266,7 +289,21 @@ export default function SuggestSearch() {
     return () => clearTimeout(t);
     // d.typing read live through the closure is fine for a demo
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [autoplay]);
+  }, [autoplay, mode]);
+
+  /* switching mode starts the bar over */
+  const setMode = (m: Mode) => {
+    if (m === mode) return;
+    setModeRaw(m);
+    setText("");
+    setCaret(0);
+    setAccepted([]);
+    setDismissed([]);
+    setRevealed([]);
+    setSent(null);
+    if (autoplay?.loop) setAutoplay({ prompt: 0, loop: true });
+    else if (autoplay) setAutoplay(null);
+  };
 
   const takeOver = () => {
     touched.current = true;
@@ -356,7 +393,9 @@ export default function SuggestSearch() {
         <p className={styles.eyebrow}>Interaction study</p>
         <h1 className={styles.title}>What if search answered while you typed?</h1>
         <p className={styles.lede}>
-          Write what you want. Words that point at a skill, a file or a connector light up and are counted in the bar. Pause, and they come up above it.{" "}
+          {mode === "tools"
+            ? "Write what you want. Words that point at a skill, a file or a connector light up and are counted in the bar. Pause, and they come up above it."
+            : "Say what you need made. Each thing you name lights up and is counted. Pause to see them, send, and watch the agent make them in the order they need."}{" "}
           <span className={styles.keys}>
             <kbd>Tab</kbd> adds it, <kbd>Esc</kbd> puts it away, <kbd>⌥</kbd>
             <kbd>↑</kbd> moves between them.
@@ -364,6 +403,7 @@ export default function SuggestSearch() {
         </p>
 
         <div className={styles.controls}>
+          <Segment label="Spot" options={MODES} value={mode} onChange={setMode} id="seg-mode" format={(m) => MODE_LABEL[m]} />
           <Segment label="Cards" options={VARIATIONS} value={variation} onChange={setVariation} id="seg-cards" />
           <Segment label="Found" options={FOUND_STYLES} value={foundStyle} onChange={setFoundStyle} id="seg-found" />
         </div>
@@ -381,22 +421,13 @@ export default function SuggestSearch() {
               transition={spring}
             >
               <p>{sent.text}</p>
-              {sent.chips.length > 0 && (
-                <div className={styles.bubbleChips}>
-                  {sent.chips.map((id) => (
-                    <span key={id} className={styles.bubbleChip}>
-                      <Glyph s={BY_ID[id]} small />
-                      {BY_ID[id].title}
-                    </span>
-                  ))}
-                </div>
-              )}
             </motion.div>
           )}
         </AnimatePresence>
+        {sent && sent.chips.length > 0 && <Run key={sent.id} ids={sent.chips} mode={sent.mode} reduce={!!reduce} />}
         {!sent && (
           <div className={`${styles.tries} ${text ? (autoplay ? styles.quietPhone : styles.quiet) : ""}`}>
-            {PROMPTS.map((p, i) => (
+            {PROMPTS[mode].map((p, i) => (
               <button
                 key={p}
                 className={styles.try}
@@ -483,7 +514,7 @@ export default function SuggestSearch() {
                 className={styles.input}
                 rows={1}
                 value={text}
-                placeholder="Ask for anything… try “a pitch deck with our logo”"
+                placeholder={mode === "tools" ? "Ask for anything… try “a chart of the Q3 sales”" : "What do you need made? Try “a deck and a chart”"}
                 aria-label="Prompt"
                 spellCheck={false}
                 onChange={(e) => {
@@ -562,7 +593,96 @@ export default function SuggestSearch() {
 
 /* ================================================================ parts */
 
-function Segment<T extends string>({ label, options, value, onChange, id }: { label: string; options: readonly T[]; value: T; onChange: (v: T) => void; id: string }) {
+/**
+ * What happens after sending. The agent does not make everything at
+ * once: it orders the steps by what each one needs. A chart has to
+ * exist before the deck that uses it; things that need nothing from
+ * each other start together. Each row says what it is waiting on,
+ * what it is doing, and what it made.
+ */
+function Run({ ids, mode, reduce }: { ids: string[]; mode: Mode; reduce: boolean }) {
+  const steps = useMemo(() => plan(ids), [ids]);
+  const [done, setDone] = useState<string[]>([]);
+  const timers = useRef(new Map<string, ReturnType<typeof setTimeout>>());
+  const running = steps.filter((st) => !done.includes(st.id) && st.after.every((a) => done.includes(a))).map((st) => st.id);
+  const runningKey = running.join();
+  /* start a timer for each step the moment it can run; each one only once */
+  useEffect(() => {
+    for (const id of runningKey ? runningKey.split(",") : []) {
+      if (timers.current.has(id)) continue;
+      timers.current.set(id, setTimeout(() => setDone((d) => [...d, id]), 1100 + Math.random() * 1100));
+    }
+  }, [runningKey]);
+  useEffect(() => {
+    const t = timers.current;
+    return () => {
+      t.forEach(clearTimeout);
+      t.clear();
+    };
+  }, []);
+
+  const together = steps.filter((st) => st.wave === 0).length;
+  const all = done.length === steps.length;
+  return (
+    <motion.div
+      className={styles.run}
+      initial={reduce ? { opacity: 0 } : { opacity: 0, y: 8 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.35, ease: EASE_OUT, delay: 0.15 }}
+    >
+      <p className={styles.runHead}>
+        {all ? (mode === "make" ? `${steps.length} made` : "Done") : `Plan · ${steps.length} step${steps.length > 1 ? "s" : ""}`}
+        {!all && together > 1 && steps.length > together && <span> · {together} start together</span>}
+        {!all && together === steps.length && steps.length > 1 && <span> · all at once, nothing depends on anything</span>}
+      </p>
+      <ol className={styles.steps}>
+        {steps.map((st, i) => {
+          const s = BY_ID[st.id];
+          const state = done.includes(st.id) ? "done" : running.includes(st.id) ? "running" : "waiting";
+          return (
+            <motion.li
+              key={st.id}
+              className={`${styles.step} ${styles[`step_${state}`]}`}
+              initial={reduce ? { opacity: 0 } : { opacity: 0, y: 4 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.3, ease: EASE_OUT, delay: 0.2 + i * 0.06 }}
+            >
+              <Glyph s={s} small />
+              <span className={styles.stepTitle}>{s.title}</span>
+              <span className={styles.stepState}>
+                <AnimatePresence mode="popLayout" initial={false}>
+                  <motion.span
+                    key={state}
+                    className={styles.stepStateInner}
+                    initial={{ opacity: 0, filter: "blur(2px)" }}
+                    animate={{ opacity: 1, filter: "blur(0px)" }}
+                    exit={{ opacity: 0, filter: "blur(2px)" }}
+                    transition={{ duration: 0.2, ease: EASE_OUT }}
+                  >
+                    {state === "done" ? (
+                      <>
+                        <span className={styles.check} aria-hidden="true">✓</span> {s.result}
+                      </>
+                    ) : state === "running" ? (
+                      <>
+                        <span className={styles.spinner} aria-hidden="true" /> {s.doing}…
+                      </>
+                    ) : (
+                      <>After {st.after.map((a) => BY_ID[a].title).join(" and ")}</>
+                    )}
+                  </motion.span>
+                </AnimatePresence>
+              </span>
+            </motion.li>
+          );
+        })}
+      </ol>
+      {all && <p className={styles.runFoot}>Nothing was sent. Drafts wait for you to look them over.</p>}
+    </motion.div>
+  );
+}
+
+function Segment<T extends string>({ label, options, value, onChange, id, format = cap }: { label: string; options: readonly T[]; value: T; onChange: (v: T) => void; id: string; format?: (v: T) => string }) {
   return (
     <div className={styles.segRow}>
       <span className={styles.segName}>{label}</span>
@@ -570,7 +690,7 @@ function Segment<T extends string>({ label, options, value, onChange, id }: { la
         {options.map((v) => (
           <button key={v} role="radio" aria-checked={value === v} className={styles.segItem} onClick={() => onChange(v)}>
             {value === v && <motion.span layoutId={id} className={styles.segThumb} transition={{ type: "spring", visualDuration: 0.3, bounce: 0 }} />}
-            <span className={styles.segLabel}>{cap(v)}</span>
+            <span className={styles.segLabel}>{format(v)}</span>
           </button>
         ))}
       </div>
@@ -583,6 +703,7 @@ const PLURAL: Record<Kind, [string, string]> = {
   asset: ["asset", "assets"],
   connector: ["connector", "connectors"],
   template: ["template", "templates"],
+  make: ["thing to make", "things to make"],
 };
 
 /* The left of the bar while finds are waiting for a pause. Each style
