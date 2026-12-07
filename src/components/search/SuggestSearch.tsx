@@ -89,6 +89,11 @@ const hexA = (hex: string, a: number) => {
 export default function SuggestSearch() {
   const d = useDialKit("Search that answers back", {
     variation: { type: "select", options: VARIATIONS, default: "stack" },
+    /* Tools or Make; the page's own switch is hidden with the intro */
+    mode: { type: "select", options: MODES, default: "tools" },
+    /* the title, the line under it and the switches. Off: only the
+       three sample asks and the bar (Karima, 2026-12-06) */
+    intro: false,
     /* show a keyword while it is still being typed, from 3 letters */
     eager: true,
     /* how strongly a keyword is filled in the line, 0 to 1 */
@@ -399,6 +404,13 @@ export default function SuggestSearch() {
     else if (autoplay) setAutoplay(null);
   };
 
+  /* the dial picks the mode now the page's switch is hidden */
+  useEffect(() => {
+    setMode(d.mode as Mode);
+    // setMode is rebuilt each render; only the dial should drive this
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [d.mode]);
+
   const takeOver = () => {
     touched.current = true;
     if (autoplay) setAutoplay(null);
@@ -491,6 +503,11 @@ export default function SuggestSearch() {
     <main className={styles.page}>
       <BackLink className={styles.back} />
 
+      {/* the page is only the samples and the bar unless the intro is
+          on; the h1 stays for screen readers either way */}
+      {!d.intro && <h1 className={styles.srOnly}>What if search answered while you typed?</h1>}
+      {!d.intro && <div aria-hidden="true" />}
+      {d.intro && (
       <header className={styles.head}>
         <p className={styles.eyebrow}>Interaction study</p>
         <h1 className={styles.title}>What if search answered while you typed?</h1>
@@ -510,8 +527,9 @@ export default function SuggestSearch() {
           <Segment label="Found" options={FOUND_STYLES} value={foundStyle} onChange={setFoundStyle} id="seg-found" />
         </div>
       </header>
+      )}
 
-      <section className={styles.thread} aria-live="polite">
+      <section className={`${styles.thread} ${d.intro ? "" : styles.threadLow}`} aria-live="polite">
         <AnimatePresence mode="popLayout">
           {sent && (
             <motion.div
