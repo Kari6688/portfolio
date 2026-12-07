@@ -91,26 +91,70 @@ export const PROMPTS: Record<Mode, Prompt[]> = {
      Files     the launch deck, edited yesterday; launch is Thursday
 
    Two kinds of guess come out of it:
-     Ahead   the rest of the sentence, in grey after the caret. Its
-             things come up as cards before they are typed. → takes it.
+     Ahead   a few ways the sentence could end, the likeliest first.
+             The one picked shows in grey after the caret and its
+             things come up as cards before they are typed. ↑ ↓ or a
+             tap picks another; → takes it.
      Extra   something nobody named that the ask usually needs: a call
              wants a few slides, an invoice wants a note to go with it. */
 
-/* a part can say on its card why it is there; else the guess's why */
+/* a part can say on its card why it is there; else the ending's why */
 type Part = { id?: string; say: string; why?: string };
-type Ahead = { when: string[]; lead?: string; parts: Part[]; why: string };
+type EndingDef = { parts: Part[]; why: string };
+type Ahead = { when: string[]; lead?: string; endings: EndingDef[] };
 type Extra = { when: string; add: string; why: string };
 
 const AHEAD: Record<Mode, Ahead[]> = {
   tools: [
-    { when: ["q3", "sales", "revenue"], lead: "into", parts: [{ id: "chart", say: "a chart", why: "Your Q3 decks always have one" }, { id: "cal", say: "for Monday's review", why: "Q3 review is Mon 10am" }], why: "Q3 sales review is on your calendar, Mon 10am" },
-    { when: ["client"], lead: "with", parts: [{ id: "invoice", say: "the October invoice", why: "Dana asked for it on Friday" }], why: "Dana asked for the October invoice on Friday" },
-    { when: ["launch"], parts: [{ id: "deck", say: "deck", why: "Edited yesterday" }], why: "The launch deck was edited yesterday" },
+    {
+      when: ["q3", "sales", "revenue"],
+      lead: "into",
+      endings: [
+        { parts: [{ id: "chart", say: "a chart", why: "Your Q3 decks always have one" }, { id: "cal", say: "for Monday's review", why: "Q3 review is Mon 10am" }], why: "Q3 sales review is on your calendar, Mon 10am" },
+        { parts: [{ id: "deck", say: "a few slides" }, { say: "for Dana" }], why: "Dana asked for Q3 slides last week" },
+        { parts: [{ id: "mail", say: "an email summary" }, { say: "for the team" }], why: "You sent the team one for Q2" },
+      ],
+    },
+    {
+      when: ["client"],
+      lead: "with",
+      endings: [
+        { parts: [{ id: "invoice", say: "the October invoice" }], why: "Dana asked for it on Friday" },
+        { parts: [{ id: "cal", say: "a time to meet" }], why: "Dana is free Thursday afternoon" },
+        { parts: [{ id: "deck", say: "the revised deck" }], why: "Dana is waiting on the deck" },
+      ],
+    },
+    {
+      when: ["launch"],
+      endings: [
+        { parts: [{ id: "deck", say: "deck" }], why: "The launch deck was edited yesterday" },
+        { parts: [{ id: "mail", say: "email" }], why: "The launch email goes out Thursday" },
+      ],
+    },
   ],
   make: [
-    { when: ["deck", "slides"], parts: [{ id: "m-chart", say: "and a chart", why: "The Q3 deck has no chart yet" }, { say: "for Monday's Q3 review" }], why: "Q3 review is Monday 10am, and its deck has no chart yet" },
-    { when: ["tagline", "headline"], parts: [{ id: "m-email", say: "and an email", why: "Goes out with Thursday's launch" }, { say: "for Thursday's launch" }], why: "Launch is Thursday. The email goes out with it" },
-    { when: ["client"], parts: [{ id: "m-invoice", say: "and send an invoice", why: "October isn't billed yet" }], why: "October's work for Dana isn't billed yet" },
+    {
+      when: ["deck", "slides"],
+      endings: [
+        { parts: [{ id: "m-chart", say: "and a chart" }, { say: "for Monday's Q3 review" }], why: "The Q3 deck has no chart yet" },
+        { parts: [{ id: "m-invite", say: "and an invite" }, { say: "for the Q3 review" }], why: "Nobody is invited to Monday's review yet" },
+        { parts: [{ id: "m-email", say: "and a note" }, { say: "to send it ahead" }], why: "Decks land better sent a day early" },
+      ],
+    },
+    {
+      when: ["tagline", "headline"],
+      endings: [
+        { parts: [{ id: "m-email", say: "and an email" }, { say: "for Thursday's launch" }], why: "Goes out with Thursday's launch" },
+        { parts: [{ id: "m-deck", say: "and a short deck" }, { say: "for the launch" }], why: "The launch deck still says TBD" },
+      ],
+    },
+    {
+      when: ["client"],
+      endings: [
+        { parts: [{ id: "m-invoice", say: "and send an invoice" }], why: "October isn't billed yet" },
+        { parts: [{ id: "m-case", say: "and send a case study" }], why: "They asked to see past work" },
+      ],
+    },
   ],
 };
 
@@ -130,7 +174,9 @@ const EXTRA: Record<Mode, Extra[]> = {
 };
 
 export type Guess = { id: string; why: string; from: "ahead" | "extra" };
-export type Foresight = { ghost: string; why: string; guesses: Guess[] };
+/* one way the line could end: the grey text and what it brings */
+export type Ending = { ghost: string; why: string; guesses: Guess[] };
+export type Foresight = { endings: Ending[]; extra: Guess | null };
 
 const has = (t: string, w: string) => new RegExp(`\\b${escapeRe(w)}\\b`, "i").test(t);
 function escapeRe(s: string) {
@@ -138,56 +184,61 @@ function escapeRe(s: string) {
 }
 const SMALL = new Set(["the", "a", "an", "to", "for", "with", "and", "into", "of", "on", "our", "my"]);
 
+/* The rest of `option` after what is already typed, or "" if it
+   doesn't fit. `typed` says whether some of it was already typed: an
+   ending that the person has started on beats the ones they haven't. */
+function rest(t: string, option: string, a: Ahead): { ghost: string; typed: boolean } {
+  const lo = option.toLowerCase();
+  for (let k = Math.min(lo.length - 1, t.length); k > 0; k--) {
+    const tail = t.slice(t.length - k);
+    if ((t.length === k || /\s/.test(t[t.length - k - 1])) && lo.startsWith(tail)) return { ghost: option.slice(k), typed: true };
+  }
+  /* nothing of it typed yet: only offer it once a word is finished */
+  const last = t.match(/([\w'-]+)$/)?.[1];
+  if (t.endsWith(" ")) return { ghost: option, typed: false };
+  if (last && (SMALL.has(last) || a.when.includes(last) || Object.values(BY_ID).some((s) => s.words.includes(last)))) return { ghost: " " + option, typed: false };
+  return { ghost: "", typed: false };
+}
+
 /**
- * Read ahead of the caret. Returns the rest of the sentence the bar
- * expects (empty if it has no guess, or the caret isn't at the end),
- * plus the things that guess and the ask's own finds point to.
+ * Read ahead of the caret. Returns the ways the sentence could end
+ * (none if the caret isn't at the end), likeliest first, each with the
+ * things it would bring; and at most one extra that nobody named.
  *
  * `known` is what is already found or attached, so a guess is never
  * something already on screen.
  */
 export function foresee(text: string, caret: number, mode: Mode, known: string[]): Foresight {
-  const out: Foresight = { ghost: "", why: "", guesses: [] };
   const t = text.toLowerCase();
   const atEnd = caret === text.length && text.trim().length > 0;
+  let endings: (Ending & { typed: boolean })[] = [];
 
   for (const a of AHEAD[mode]) {
     if (!atEnd || !a.when.some((w) => has(t, w))) continue;
-    const missing = a.parts.filter((p) => (p.id ? !BY_ID[p.id].words.some((w) => has(t, w)) : !t.includes(p.say.toLowerCase())));
-    if (!missing.length || !missing.some((p) => p.id)) continue;
-    const rest = missing.map((p) => p.say).join(" ");
-    const options = missing.length === a.parts.length && a.lead ? [`${a.lead} ${rest}`, rest] : [rest];
-    /* how much of it is already typed: the longest tail of the text,
-       starting on a word, that the guess starts with */
-    let ghost = "";
-    for (const o of options) {
-      const lo = o.toLowerCase();
-      for (let k = Math.min(lo.length - 1, t.length); k > 0; k--) {
-        const tail = t.slice(t.length - k);
-        if ((t.length === k || /\s/.test(t[t.length - k - 1])) && lo.startsWith(tail)) {
-          if (!ghost || o.length - k < ghost.length) ghost = o.slice(k);
-          break;
-        }
-      }
+    for (const e of a.endings) {
+      const missing = e.parts.filter((p) => (p.id ? !BY_ID[p.id].words.some((w) => has(t, w)) : !t.includes(p.say.toLowerCase())));
+      if (!missing.length || !missing.some((p) => p.id && !known.includes(p.id))) continue;
+      const said = missing.map((p) => p.say).join(" ");
+      const options = missing.length === e.parts.length && a.lead ? [`${a.lead} ${said}`, said] : [said];
+      const fits = options.map((o) => rest(t, o, a)).filter((r) => r.ghost);
+      if (!fits.length) continue;
+      const best = fits.find((r) => r.typed) ?? fits[0];
+      endings.push({
+        ghost: best.ghost,
+        typed: best.typed,
+        why: e.why,
+        guesses: missing.filter((p) => p.id && !known.includes(p.id)).map((p) => ({ id: p.id!, why: p.why ?? e.why, from: "ahead" as const })),
+      });
     }
-    if (!ghost) {
-      /* nothing of it typed yet: only offer it once a word is finished */
-      const last = t.match(/([\w'-]+)$/)?.[1];
-      if (t.endsWith(" ")) ghost = options[0];
-      else if (last && (SMALL.has(last) || a.when.includes(last) || Object.values(BY_ID).some((s) => s.words.includes(last)))) ghost = " " + options[0];
-    }
-    if (!ghost) continue;
-    out.ghost = ghost;
-    out.why = a.why;
-    for (const p of missing) if (p.id && !known.includes(p.id)) out.guesses.push({ id: p.id, why: p.why ?? a.why, from: "ahead" });
-    break;
+    if (endings.length) break;
   }
+  /* once some of one ending is typed, the others no longer fit */
+  if (endings.some((e) => e.typed)) endings = endings.filter((e) => e.typed);
 
   /* one extra at most, so it reads as a thought rather than a list */
-  const taken = new Set([...known, ...out.guesses.map((g) => g.id)]);
-  const extra = EXTRA[mode].find((x) => known.includes(x.when) && !taken.has(x.add));
-  if (extra) out.guesses.push({ id: extra.add, why: extra.why, from: "extra" });
-  return out;
+  const extraRule = EXTRA[mode].find((x) => known.includes(x.when) && !known.includes(x.add));
+  const extra = extraRule ? { id: extraRule.add, why: extraRule.why, from: "extra" as const } : null;
+  return { endings: endings.map((e) => ({ ghost: e.ghost, why: e.why, guesses: e.guesses })), extra };
 }
 
 export type Hit = {

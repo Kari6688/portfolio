@@ -110,6 +110,9 @@ export default function SuggestSearch() {
     pile: [3, 1, 6, 1],
     /* read ahead: finish the sentence, and offer what it didn't say */
     foresight: true,
+    /* ms after the cards before the guesses come: a beat to think, so
+       the bar doesn't seem to blurt */
+    think: [700, 0, 2000, 10],
     /* the page types prompts to itself until you touch it */
     demo: true,
     /* ms per letter when it types */
@@ -170,18 +173,27 @@ export default function SuggestSearch() {
   const [batch, setBatch] = useState<string[]>([]);
   const found = offered.filter((s) => !s.tentative);
 
-  /* What the bar guesses on top of what it found. Guesses come up with
-     the cards at the same pause, after them, and say why. */
+  /* What the bar guesses on top of what it found. It waits for the
+     cards, then a beat more, then offers a few ways the line could end.
+     The one picked shows in grey and its things come up as cards. */
   const sight = useMemo(
-    () => (d.foresight ? foresee(text, caret, mode, [...live.map((s) => s.id), ...accepted]) : { ghost: "", why: "", guesses: [] }),
+    () => (d.foresight ? foresee(text, caret, mode, [...live.map((s) => s.id), ...accepted]) : { endings: [], extra: null }),
     [d.foresight, text, caret, mode, live, accepted],
   );
-  const guessed: Live[] = sight.guesses
+  const [restText, setRestText] = useState<string | null>(null);
+  const [thinkText, setThinkText] = useState<string | null>(null);
+  const pondered = thinkText === text;
+  const thinking = restText === text && !pondered && (sight.endings.length > 0 || !!sight.extra);
+  const [choice, setChoice] = useState<{ text: string; i: number }>({ text: "", i: 0 });
+  const endings = useMemo(() => (pondered ? sight.endings : []), [pondered, sight.endings]);
+  const pickI = choice.text === text && choice.i < endings.length ? choice.i : 0;
+  const ending = endings[pickI];
+  const guesses = pondered ? [...(ending?.guesses ?? []), ...(sight.extra && !ending?.guesses.some((g) => g.id === sight.extra!.id) ? [sight.extra] : [])] : [];
+  const guessed: Live[] = guesses
     .filter((g) => !dismissed.includes(g.id))
     .map((g) => ({ ...BY_ID[g.id], tentative: false, word: "", last: -1, why: g.why, guess: g.from }));
   const candidates = [...found, ...guessed];
   const foundKey = candidates.map((s) => s.id).join();
-  const [restText, setRestText] = useState<string | null>(null);
   const revealNow = useCallback(() => {
     const fresh = (foundKey ? foundKey.split(",") : []).filter((id) => !revealed.includes(id));
     if (!fresh.length) return;
@@ -199,13 +211,30 @@ export default function SuggestSearch() {
       revealNow();
       setRestText(text);
     }, d.settle);
-    return () => clearTimeout(t);
-  }, [text, revealNow, d.settle]);
+    const u = setTimeout(() => setThinkText(text), d.settle + (reduce ? 0 : d.think));
+    return () => {
+      clearTimeout(t);
+      clearTimeout(u);
+    };
+  }, [text, revealNow, d.settle, d.think, reduce]);
+  /* once it has thought, a guess's cards come straight up, including
+     when another ending is picked */
+  useEffect(() => {
+    if (pondered) revealNow();
+  }, [pondered, revealNow]);
   const shown = candidates.filter((s) => revealed.includes(s.id));
   /* the tally counts only what was found in the words, not guesses */
   const waiting = found.filter((s) => !revealed.includes(s.id)).length;
   /* the grey rest of the line waits for the same pause as the cards */
-  const ghost = restText === text && revealed.length > 0 ? sight.ghost : "";
+  const ghost = ending?.ghost ?? "";
+  /* the pills drop the words every ending starts with ("into …"), so
+     only the part that differs is read */
+  const shortEndings = useMemo(() => {
+    const words = endings.map((e) => e.ghost.trim().split(/\s+/));
+    let k = 0;
+    while (words.length > 1 && words.every((w) => w.length > k + 1 && w[k] === words[0][k])) k++;
+    return words.map((w) => w.slice(k).join(" "));
+  }, [endings]);
 
   /* What Tab adds: the one you moved to, or the one nearest behind the
      caret, or failing that the newest. */
@@ -246,21 +275,25 @@ export default function SuggestSearch() {
 
   /* --------------------------------------------------------- the actions */
   /* → (or a tap on the hint) takes the rest of the line as typed */
-  const takeGhost = useCallback(() => {
-    if (!sight.ghost) return;
-    const next = text + sight.ghost;
-    setText(next);
-    setCaret(next.length);
-    requestAnimationFrame(() => field.current?.setSelectionRange(next.length, next.length));
-  }, [text, sight.ghost]);
+  const takeGhost = useCallback(
+    (i?: number) => {
+      const g = endings[i ?? pickI]?.ghost;
+      if (!g) return;
+      const next = text + g;
+      setText(next);
+      setCaret(next.length);
+      requestAnimationFrame(() => field.current?.setSelectionRange(next.length, next.length));
+    },
+    [text, endings, pickI],
+  );
   const accept = useCallback(
     (id: string) => {
       setAccepted((a) => (a.includes(id) ? a : [...a, id]));
       setPick(null);
       /* adding a guess from the grey line takes the line too */
-      if (sight.guesses.some((g) => g.id === id && g.from === "ahead")) takeGhost();
+      if (ending?.guesses.some((g) => g.id === id)) takeGhost();
     },
-    [sight.guesses, takeGhost],
+    [ending, takeGhost],
   );
   const dismiss = useCallback((id: string) => {
     setDismissed((x) => [...x, id]);
@@ -284,6 +317,8 @@ export default function SuggestSearch() {
   shownRef.current = shown;
   const takeGhostRef = useRef(takeGhost);
   takeGhostRef.current = takeGhost;
+  const endingsRef = useRef(endings.length);
+  endingsRef.current = endings.length;
 
   /* ------------------------------------------------------------ the demo */
   const touched = useRef(false);
@@ -317,7 +352,8 @@ export default function SuggestSearch() {
         /* stop where a person would, let the bar guess the rest, take
            it with →; then (in the loop) attach what came up, send, and
            watch the run before the next ask */
-        t = setTimeout(() => {
+        /* look at the other ending, come back to the first, take it */
+        const take = () => {
           takeGhostRef.current();
           if (!autoplay.loop) {
             t = setTimeout(() => setAutoplay(null), 0);
@@ -331,7 +367,15 @@ export default function SuggestSearch() {
               t = setTimeout(() => setAutoplay({ prompt: (autoplay.prompt + 1) % prompts.length, loop: true }), 8000);
             }, ids.length * 350 + 700);
           }, 1900);
-        }, 2600);
+        };
+        t = setTimeout(() => {
+          if (endingsRef.current < 2) return take();
+          setChoice({ text: target, i: 1 });
+          t = setTimeout(() => {
+            setChoice({ text: target, i: 0 });
+            t = setTimeout(take, 1100);
+          }, 1500);
+        }, d.settle + d.think + 1600);
       }
     };
     t = setTimeout(tick, 700);
@@ -366,6 +410,10 @@ export default function SuggestSearch() {
     if (ghost && atEnd && (e.key === "ArrowRight" || (e.key === "Tab" && !e.shiftKey && !active))) {
       e.preventDefault();
       takeGhost();
+    } else if (endings.length > 1 && atEnd && !e.altKey && (e.key === "ArrowDown" || e.key === "ArrowUp")) {
+      e.preventDefault();
+      const step = e.key === "ArrowDown" ? 1 : -1;
+      setChoice({ text, i: (pickI + step + endings.length) % endings.length });
     } else if (e.key === "Tab" && !e.shiftKey && !active && waiting > 0) {
       /* nothing up yet: Tab brings them up instead of waiting */
       e.preventDefault();
@@ -560,7 +608,7 @@ export default function SuggestSearch() {
               <div ref={mirror} className={styles.mirror} aria-hidden="true">
                 {mirrorText}
                 {showCaret && <span className={styles.fakeCaret} />}
-                {ghost && <Ghost text={text} ghost={ghost} mode={mode} />}
+                {ghost && <Ghost key={ghost} text={text} ghost={ghost} mode={mode} />}
                 {"​"}
               </div>
               <textarea
@@ -584,6 +632,44 @@ export default function SuggestSearch() {
               />
             </div>
 
+            {/* the ways the line could end; hover or ↑ ↓ to look, tap
+                or → to take one */}
+            <AnimatePresence initial={false}>
+              {endings.length > 1 && (
+                <motion.div
+                  key="endings"
+                  className={styles.endings}
+                  initial={{ height: 0, opacity: 0 }}
+                  animate={{ height: "auto", opacity: 1 }}
+                  exit={{ height: 0, opacity: 0, transition: { duration: 0.2, ease: EASE_OUT } }}
+                  transition={{ duration: reduce ? 0.2 : 0.5, ease: EASE_OUT }}
+                >
+                  <div className={styles.endingsInner} role="listbox" aria-label="Ways to finish">
+                    <span className={styles.endingsLabel}>Could be</span>
+                    {endings.map((e, i) => (
+                      <motion.button
+                        key={e.ghost}
+                        type="button"
+                        role="option"
+                        aria-selected={i === pickI}
+                        tabIndex={-1}
+                        className={styles.ending}
+                        initial={{ opacity: 0, y: reduce ? 0 : 4 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: reduce ? 0.2 : 0.4, ease: EASE_OUT, delay: reduce ? 0 : 0.15 + i * 0.12 }}
+                        /* move, not enter: a pill that appears under a resting
+                           pointer shouldn't pick itself */
+                        onPointerMove={(ev) => ev.pointerType === "mouse" && i !== pickI && setChoice({ text, i })}
+                        onClick={() => takeGhost(i)}
+                      >
+                        {shortEndings[i]}
+                      </motion.button>
+                    ))}
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
+
             <div className={styles.bar}>
               {/* The tally only stands in for cards that aren't up yet.
                   Once they come up it steps aside, so the same things
@@ -605,7 +691,7 @@ export default function SuggestSearch() {
                   </motion.button>
                 ) : (
                   <motion.span
-                    key={ghost ? "ghost" : "status"}
+                    key={ghost ? "ghost" : thinking ? "thinking" : "status"}
                     className={styles.status}
                     initial={{ opacity: 0 }}
                     animate={{ opacity: 1 }}
@@ -614,8 +700,10 @@ export default function SuggestSearch() {
                   >
                     {ghost ? (
                       <span className={styles.statusHint}>
-                        <kbd>→</kbd> finishes it · {sight.why}
+                        <kbd>→</kbd> takes it{endings.length > 1 && <> · <kbd>↓</kbd> next</>} · {ending.why}
                       </span>
+                    ) : thinking ? (
+                      <span className={styles.thinking}>Thinking ahead…</span>
                     ) : accepted.length ? `${accepted.length} attached` : shown.length ? <span className={styles.statusHint}><kbd>Tab</kbd> adds · <kbd>Esc</kbd> hides</span> : "Suggests as you type"}
                   </motion.span>
                 )}

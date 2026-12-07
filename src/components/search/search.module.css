@@ -1320,3 +1320,89 @@
   border-color: var(--tint);
   background: var(--tint);
 }
+
+/* the ways the line could end */
+.endings {
+  overflow: hidden;
+}
+
+.endingsInner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.25rem 1.25rem 0.125rem;
+}
+
+.endingsLabel {
+  color: var(--faint);
+  font-size: 0.75rem;
+}
+
+.ending {
+  position: relative;
+  padding: 0.25rem 0.625rem;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.04);
+  color: var(--dim);
+  font: inherit;
+  font-size: 0.8125rem;
+  cursor: pointer;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+.ending[aria-selected="true"] {
+  background: rgba(10, 132, 255, 0.1);
+  color: #0066cc;
+}
+
+.ending::after {
+  content: "";
+  position: absolute;
+  inset: -6px -2px;
+}
+
+.ending:active {
+  transform: scale(0.97);
+}
+
+.thinking {
+  background: linear-gradient(90deg, var(--faint) 30%, var(--ink) 50%, var(--faint) 70%);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: shimmer 1.6s linear infinite;
+}
+
+@keyframes shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+
+.ghost {
+  animation: ghostIn 450ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+
+@keyframes ghostIn {
+  from {
+    opacity: 0;
+    filter: blur(2px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .thinking {
+    animation: none;
+    color: var(--faint);
+    background: none;
+  }
+  .ghost {
+    animation-duration: 150ms;
+  }
+}
