@@ -113,8 +113,9 @@ export default function SuggestSearch() {
     /* ms after the cards before the guesses come: a beat to think, so
        the bar doesn't seem to blurt */
     think: [700, 0, 2000, 10],
-    /* the page types prompts to itself until you touch it */
-    demo: true,
+    /* the page types prompts to itself until you touch it. Off: the
+       sample asks wait to be picked (Karima, 2026-12-06) */
+    demo: false,
     /* ms per letter when it types */
     typing: [55, 15, 160, 1],
   });
@@ -528,13 +529,24 @@ export default function SuggestSearch() {
         {sent && sent.chips.length > 0 && <Run key={sent.id} ids={sent.chips} mode={sent.mode} reduce={!!reduce} />}
         {!sent && (
           <div className={`${styles.tries} ${text ? (autoplay ? styles.quietPhone : styles.quiet) : ""}`}>
-            {PROMPTS[mode].map((p, i) => (
+            {PROMPTS[mode].map((p) => (
               <button
                 key={p.full}
                 className={styles.try}
+                /* a sample goes straight into the bar, stopped where a
+                   person would stop, so the guesses take it from there */
                 onClick={() => {
-                  touched.current = true;
-                  setAutoplay({ prompt: i, loop: false });
+                  takeOver();
+                  setText(p.typed);
+                  setCaret(p.typed.length);
+                  setAccepted([]);
+                  setDismissed([]);
+                  setSent(null);
+                  setPick(null);
+                  requestAnimationFrame(() => {
+                    field.current?.focus();
+                    field.current?.setSelectionRange(p.typed.length, p.typed.length);
+                  });
                 }}
               >
                 {p.full}

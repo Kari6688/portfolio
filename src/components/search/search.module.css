@@ -817,10 +817,15 @@
   }
 }
 
-/* the starters step back once something is being written */
+/* the starters step back once something is being written, but stay
+   in reach so another can be picked */
 .quiet {
-  opacity: 0;
-  pointer-events: none;
+  opacity: 0.45;
+}
+
+.quiet:hover,
+.quiet:focus-within {
+  opacity: 1;
 }
 
 @media (max-width: 640px) {
