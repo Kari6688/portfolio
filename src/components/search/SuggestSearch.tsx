@@ -35,6 +35,16 @@ import styles from "./search.module.css";
 type Variation = "stack" | "tether" | "shelf";
 const VARIATIONS: Variation[] = ["stack", "tether", "shelf"];
 
+/* How the bar says what it has found while you are still typing:
+     Dots   a ring per find, filled once its card is up
+     Tiles  the finds' own icons, overlapped like an avatar stack
+     Words  "2 skills · 1 asset", in each kind's colour
+     Badge  a count on a pill beside Send, nothing on the left
+     None   only the words in the line say it */
+type FoundStyle = "dots" | "tiles" | "words" | "badge" | "none";
+const FOUND_STYLES: FoundStyle[] = ["dots", "tiles", "words", "badge", "none"];
+const cap = (w: string) => w[0].toUpperCase() + w.slice(1);
+
 /* Bright for fills, tiles and dots; INK is the same hue darkened for
    text, so a keyword or a kind label clears 4.5:1 on white and on its
    own highlight (at the default 0.16 fill). */
@@ -73,8 +83,8 @@ export default function SuggestSearch() {
     /* ms the typing has to rest before cards come up; until then the
        tally counts them. 0 shows them as each word lands */
     settle: [700, 0, 2000, 10],
-    /* the dots and count in the bar */
-    tally: true,
+    /* how the bar shows what it has found (also on the page) */
+    found: { type: "select", options: FOUND_STYLES, default: "dots" },
     /* how long a card takes to come in, s, and the gap between cards
        that come up together, ms */
     reveal: [0.45, 0.1, 1.2, 0.01],
@@ -94,6 +104,8 @@ export default function SuggestSearch() {
   const reduce = useReducedMotion();
   const [variation, setVariation] = useState<Variation>(d.variation as Variation);
   useEffect(() => setVariation(d.variation as Variation), [d.variation]);
+  const [foundStyle, setFoundStyle] = useState<FoundStyle>(d.found as FoundStyle);
+  useEffect(() => setFoundStyle(d.found as FoundStyle), [d.found]);
 
   const [text, setText] = useState("");
   const [caret, setCaret] = useState(0);
@@ -350,13 +362,9 @@ export default function SuggestSearch() {
           </span>
         </p>
 
-        <div className={styles.segment} role="radiogroup" aria-label="Variation">
-          {VARIATIONS.map((v) => (
-            <button key={v} role="radio" aria-checked={variation === v} className={styles.segItem} onClick={() => setVariation(v)}>
-              {variation === v && <motion.span layoutId="seg" className={styles.segThumb} transition={{ type: "spring", visualDuration: 0.3, bounce: 0 }} />}
-              <span className={styles.segLabel}>{v[0].toUpperCase() + v.slice(1)}</span>
-            </button>
-          ))}
+        <div className={styles.controls}>
+          <Segment label="Cards" options={VARIATIONS} value={variation} onChange={setVariation} id="seg-cards" />
+          <Segment label="Found" options={FOUND_STYLES} value={foundStyle} onChange={setFoundStyle} id="seg-found" />
         </div>
       </header>
 
@@ -491,19 +499,9 @@ export default function SuggestSearch() {
             </div>
 
             <div className={styles.bar}>
-              {d.tally && found.length > 0 ? (
+              {foundStyle !== "badge" && foundStyle !== "none" && found.length > 0 ? (
                 <button className={styles.tally} onClick={revealNow} tabIndex={-1} aria-label={`${found.length} found${waiting ? ", show them" : ""}`}>
-                  <span className={styles.tallyDots} aria-hidden="true">
-                    {found.map((s) => (
-                      <span
-                        key={s.id}
-                        className={`${styles.tallyDot} ${revealed.includes(s.id) ? "" : styles.tallyWaiting}`}
-                        style={{ "--tint": TINT[s.kind] } as CSSProperties}
-                      />
-                    ))}
-                  </span>
-                  <span className={styles.tallyCount}>{found.length}</span>
-                  <span>found</span>
+                  <Found style={foundStyle} found={found} revealed={revealed} />
                   {waiting === 0 && (
                     <span className={styles.statusHint}>
                       · <kbd>Tab</kbd> adds · <kbd>Esc</kbd> hides
@@ -511,13 +509,48 @@ export default function SuggestSearch() {
                   )}
                 </button>
               ) : (
-                <span className={styles.status}>{accepted.length ? `${accepted.length} attached` : "Suggests as you type"}</span>
+                <span className={styles.status}>
+                  {accepted.length ? `${accepted.length} attached` : shown.length ? <span className={styles.statusHint}><kbd>Tab</kbd> adds · <kbd>Esc</kbd> hides</span> : "Suggests as you type"}
+                </span>
               )}
+              <span className={styles.barEnd}>
+                <AnimatePresence initial={false}>
+                  {foundStyle === "badge" && found.length > 0 && (
+                    <motion.button
+                      key="badge"
+                      className={`${styles.badge} ${waiting ? styles.badgeWaiting : ""}`}
+                      onClick={revealNow}
+                      tabIndex={-1}
+                      aria-label={`${found.length} found${waiting ? ", show them" : ""}`}
+                      initial={{ opacity: 0, scale: 0.9 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      exit={{ opacity: 0, scale: 0.9, transition: { duration: 0.12 } }}
+                      transition={{ duration: 0.25, ease: EASE_OUT }}
+                    >
+                      <span aria-hidden="true">✦</span>
+                      {/* the number rolls instead of the pill moving */}
+                      <span className={styles.badgeNum}>
+                        <AnimatePresence mode="popLayout" initial={false}>
+                          <motion.span
+                            key={found.length}
+                            initial={{ opacity: 0, y: reduce ? 0 : 6 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            exit={{ opacity: 0, y: reduce ? 0 : -6 }}
+                            transition={{ duration: 0.2, ease: EASE_OUT }}
+                          >
+                            {found.length}
+                          </motion.span>
+                        </AnimatePresence>
+                      </span>
+                    </motion.button>
+                  )}
+                </AnimatePresence>
               <button className={styles.send} disabled={!text.trim()} onClick={send} aria-label="Send">
                 <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true">
                   <path d="M10 16V4M4.5 9.5 10 4l5.5 5.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
                 </svg>
               </button>
+              </span>
             </div>
           </div>
         </div>
@@ -527,6 +560,80 @@ export default function SuggestSearch() {
 }
 
 /* ================================================================ parts */
+
+function Segment<T extends string>({ label, options, value, onChange, id }: { label: string; options: readonly T[]; value: T; onChange: (v: T) => void; id: string }) {
+  return (
+    <div className={styles.segRow}>
+      <span className={styles.segName}>{label}</span>
+      <div className={styles.segment} role="radiogroup" aria-label={label}>
+        {options.map((v) => (
+          <button key={v} role="radio" aria-checked={value === v} className={styles.segItem} onClick={() => onChange(v)}>
+            {value === v && <motion.span layoutId={id} className={styles.segThumb} transition={{ type: "spring", visualDuration: 0.3, bounce: 0 }} />}
+            <span className={styles.segLabel}>{cap(v)}</span>
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+const PLURAL: Record<Kind, [string, string]> = {
+  skill: ["skill", "skills"],
+  asset: ["asset", "assets"],
+  connector: ["connector", "connectors"],
+  template: ["template", "templates"],
+};
+
+/* The left of the bar while finds are waiting for a pause. Each style
+   marks what is still waiting (counted, card not up yet) more quietly
+   than what is up. */
+function Found({ style, found, revealed }: { style: FoundStyle; found: Live[]; revealed: string[] }) {
+  const up = (id: string) => revealed.includes(id);
+  if (style === "tiles") {
+    return (
+      <>
+        <span className={styles.tiles} aria-hidden="true">
+          {found.map((s) => (
+            <span key={s.id} className={`${styles.tile} ${up(s.id) ? "" : styles.tileWaiting}`} style={{ "--tint": TINT[s.kind] } as CSSProperties}>
+              {s.glyph}
+            </span>
+          ))}
+        </span>
+        <span className={styles.tallyCount}>{found.length}</span>
+        <span>found</span>
+      </>
+    );
+  }
+  if (style === "words") {
+    const kinds = (Object.keys(PLURAL) as Kind[])
+      .map((k) => {
+        const of = found.filter((s) => s.kind === k);
+        return { k, n: of.length, waiting: of.some((s) => !up(s.id)) };
+      })
+      .filter((x) => x.n);
+    return (
+      <span className={styles.words}>
+        {kinds.map(({ k, n, waiting }, i) => (
+          <span key={k} className={styles.word} style={{ color: waiting ? undefined : INK[k] }}>
+            {i > 0 && <span className={styles.wordSep}>·</span>}
+            <span className={styles.tallyCount} style={{ color: "inherit" }}>{n}</span> {PLURAL[k][n > 1 ? 1 : 0]}
+          </span>
+        ))}
+      </span>
+    );
+  }
+  return (
+    <>
+      <span className={styles.tallyDots} aria-hidden="true">
+        {found.map((s) => (
+          <span key={s.id} className={`${styles.tallyDot} ${up(s.id) ? "" : styles.tallyWaiting}`} style={{ "--tint": TINT[s.kind] } as CSSProperties} />
+        ))}
+      </span>
+      <span className={styles.tallyCount}>{found.length}</span>
+      <span>found</span>
+    </>
+  );
+}
 
 function Glyph({ s, small }: { s: Suggestion; small?: boolean }) {
   return (

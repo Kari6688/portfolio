@@ -899,3 +899,131 @@
     animation: none;
   }
 }
+
+/* ------------------------------------------------------- the switches */
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem 1.25rem;
+}
+
+.segRow {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.segName {
+  color: var(--dim);
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+/* ------------------------------------------------- found: tiles, words */
+.tiles {
+  display: flex;
+  padding-left: 4px;
+}
+
+.tile {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  margin-left: -4px;
+  border-radius: 6px;
+  background: var(--tint);
+  box-shadow: 0 0 0 2px #fff;
+  color: #fff;
+  font-size: 0.5625rem;
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  line-height: 1;
+  transition: background-color 300ms ease, color 300ms ease, box-shadow 300ms ease;
+  animation: dotIn 300ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+/* counted, card not up yet: an outline in its colour, filled once up */
+.tileWaiting {
+  background: #fff;
+  box-shadow: 0 0 0 2px #fff, inset 0 0 0 1.5px var(--tint);
+  color: var(--tint);
+}
+
+.words {
+  display: flex;
+  align-items: baseline;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.word {
+  color: var(--dim);
+  transition: color 300ms ease;
+}
+
+.wordSep {
+  margin: 0 0.4em;
+  color: var(--faint);
+}
+
+/* ------------------------------------------------------- found: badge */
+.barEnd {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-left: auto;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  height: 28px;
+  padding: 0 0.625rem;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(10, 132, 255, 0.12);
+  color: #0066cc;
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 300ms ease, color 300ms ease;
+}
+
+/* counted, cards not up yet */
+.badgeWaiting {
+  background: rgba(118, 118, 128, 0.12);
+  color: var(--dim);
+}
+
+.badgeNum {
+  display: inline-grid;
+  min-width: 0.7em;
+  overflow: hidden;
+  font-variant-numeric: tabular-nums;
+}
+
+.badgeNum > * {
+  grid-area: 1 / 1;
+}
+
+@media (max-width: 640px) {
+  .controls {
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .segName {
+    display: none;
+  }
+
+  .segItem {
+    min-width: 0;
+    padding-left: 0.625rem;
+    padding-right: 0.625rem;
+  }
+}
