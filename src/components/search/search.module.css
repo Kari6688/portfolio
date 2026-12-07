@@ -1027,3 +1027,107 @@
     padding-right: 0.625rem;
   }
 }
+
+/* -------------------------------------------------------------- run */
+.run {
+  align-self: stretch;
+  margin-top: 0.75rem;
+  padding: 0.875rem 1rem 0.75rem;
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 0 0 0.5px var(--hair), 0 6px 20px rgba(0, 0, 0, 0.05);
+}
+
+.runHead {
+  margin: 0 0 0.5rem;
+  color: var(--ink);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.runHead span {
+  color: var(--dim);
+  font-weight: 400;
+}
+
+.steps {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.step {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-height: 2.25rem;
+  font-size: 0.875rem;
+}
+
+.stepTitle {
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.stepState {
+  display: grid;
+  flex: 1;
+  justify-items: end;
+  min-width: 0;
+  color: var(--dim);
+  font-size: 0.8125rem;
+}
+
+.stepStateInner {
+  grid-area: 1 / 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.step_waiting {
+  opacity: 0.55;
+}
+
+.step_done .stepState {
+  color: var(--ink);
+}
+
+.check {
+  color: #1a7330;
+  font-weight: 700;
+}
+
+.spinner {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 0.125rem;
+  border: 1.5px solid rgba(0, 0, 0, 0.15);
+  border-top-color: #0a84ff;
+  border-radius: 50%;
+  vertical-align: -1px;
+  animation: spin 800ms linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.runFoot {
+  margin: 0.5rem 0 0;
+  color: var(--dim);
+  font-size: 0.75rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner {
+    animation: none;
+    border-color: #0a84ff;
+  }
+}
