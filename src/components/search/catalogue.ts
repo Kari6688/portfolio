@@ -40,19 +40,19 @@ const TOOLS: Suggestion[] = [
   { id: "voice", kind: "skill", title: "Brand voice", detail: "Writes in the studio's tone", words: ["tagline", "headline", "copy"], glyph: "“”", doing: "Writing", result: "3 options" },
   { id: "logo", kind: "asset", title: "Logo", detail: "6 files · SVG and PNG", words: ["logo", "wordmark"], glyph: "K", doing: "Reading the logo files", result: "SVG picked" },
   { id: "sales", kind: "asset", title: "Q3 sales.csv", detail: "1,204 rows · updated Monday", words: ["sales", "q3", "revenue"], glyph: "⊞", doing: "Reading the sheet", result: "1,204 rows" },
-  { id: "cal", kind: "connector", title: "Calendar", detail: "Your week and who's free", words: ["meeting", "calendar", "friday", "monday"], glyph: "31", doing: "Checking the week", result: "Mon 10am is free", needs: ["deck"] },
+  { id: "cal", kind: "connector", title: "Calendar", detail: "Your week and who's free", words: ["meeting", "calendar", "schedule", "monday", "tuesday", "wednesday", "thursday", "friday", "tomorrow", "next week"], glyph: "31", doing: "Checking the week", result: "Mon 10am is free", needs: ["deck"] },
   { id: "mail", kind: "connector", title: "Mail", detail: "Draft, reply and send", words: ["email", "reply", "inbox"], glyph: "✉", doing: "Drafting", result: "Draft saved, not sent", needs: ["invoice", "voice"] },
   { id: "launch", kind: "template", title: "Launch checklist", detail: "Twelve steps to ship", words: ["launch", "release"], glyph: "✓", doing: "Filling in", result: "12 steps, 3 owners" },
   { id: "invoice", kind: "template", title: "Invoice", detail: "Numbered, with your bank details", words: ["invoice", "client"], glyph: "№", doing: "Filling in", result: "INV-0142, $2,400" },
 ];
 
 const MAKE: Suggestion[] = [
-  { id: "m-deck", kind: "make", title: "Slide deck", detail: "About 8 slides, 16:9", words: ["deck", "slides", "presentation"], glyph: "▭", doing: "Laying out slides", result: "8 slides", needs: ["m-chart", "m-tagline"] },
-  { id: "m-chart", kind: "make", title: "Chart", detail: "From the numbers you name", words: ["chart", "graph"], glyph: "▮", doing: "Drawing", result: "Bar chart, Q3 by month" },
+  { id: "m-deck", kind: "make", title: "Slide deck", detail: "About 8 slides, 16:9", words: ["deck", "slides", "slide", "presentation", "pitch"], glyph: "▭", doing: "Laying out slides", result: "8 slides", needs: ["m-chart", "m-tagline"] },
+  { id: "m-chart", kind: "make", title: "Chart", detail: "From the numbers you name", words: ["chart", "charts", "graph"], glyph: "▮", doing: "Drawing", result: "Bar chart, Q3 by month" },
   { id: "m-tagline", kind: "make", title: "Tagline", detail: "Three short options", words: ["tagline", "headline", "slogan"], glyph: "“”", doing: "Writing", result: "3 options" },
-  { id: "m-email", kind: "make", title: "Email", detail: "A draft, never sent for you", words: ["email", "announcement", "reply"], glyph: "✉", doing: "Drafting", result: "Draft, 120 words", needs: ["m-tagline", "m-invoice", "m-deck"] },
+  { id: "m-email", kind: "make", title: "Email", detail: "A draft, never sent for you", words: ["email", "e-mail", "announcement", "reply", "message"], glyph: "✉", doing: "Drafting", result: "Draft, 120 words", needs: ["m-tagline", "m-invoice", "m-deck"] },
   { id: "m-invoice", kind: "make", title: "Invoice", detail: "Numbered, ready to send", words: ["invoice"], glyph: "№", doing: "Filling in", result: "INV-0142, $2,400" },
-  { id: "m-invite", kind: "make", title: "Meeting invite", detail: "Picks a time that works", words: ["invite", "meeting", "call"], glyph: "31", doing: "Finding a time", result: "Thu 2pm, 30 min" },
+  { id: "m-invite", kind: "make", title: "Meeting invite", detail: "Picks a time that works", words: ["invite", "meeting", "call", "sync", "monday", "tuesday", "wednesday", "thursday", "friday", "tomorrow", "next week"], glyph: "31", doing: "Finding a time", result: "Thu 2pm, 30 min" },
   { id: "m-case", kind: "make", title: "Case study", detail: "Problem, process, outcome", words: ["case study", "write-up"], glyph: "¶", doing: "Writing", result: "Draft, 900 words" },
 ];
 
