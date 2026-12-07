@@ -63,6 +63,13 @@
       "source": "emilkowalski/skills",
       "sourceType": "github"
     },
+    "design-review": {
+      "commit": "d4d2609b53fccb475d11490e2c6261e5eb2f0c5d",
+      "computedHash": "e94941d6328f40790cd715da11516404ce952fbc9e93c3cdad1b0659938b4137",
+      "skillPath": "design-review/skills/design-review/SKILL.md",
+      "source": "Superfuture/design-review",
+      "sourceType": "github"
+    },
     "emil-design-eng": {
       "commit": "f2a50de0df80919bea4a498af1c7d2b38bce5ebf",
       "computedHash": "e1b377ccde1d32743d1d3f7d8626629deb8055c9114d180c184697928cc66cc6",
