@@ -1419,3 +1419,8 @@
   justify-content: flex-end;
   padding-bottom: 7.5rem;
 }
+
+.gone {
+  opacity: 0;
+  pointer-events: none;
+}
