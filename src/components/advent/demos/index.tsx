@@ -7,6 +7,8 @@ import LibraryShelf from "./LibraryShelf";
 import LampDoor from "./LampDoor";
 import LampTile from "./LampTile";
 import LibraryStack from "./LibraryStack";
+import PostageDoor from "./PostageDoor";
+import PostageTile from "./PostageTile";
 import SaidSwitch from "./SaidSwitch";
 import SearchDoor from "./SearchDoor";
 import SearchTile from "./SearchTile";
@@ -38,6 +40,10 @@ export const demos: Partial<Record<number, () => ReactNode>> = {
      dials. "A segmented control with one moving part", which was day
      6, waits for a day of its own. */
   6: SearchDoor,
+  /* 7 is the stamp you set yourself, also at /postage with its dials.
+     "Password strength that teaches", which was day 7, waits for a day
+     of its own. */
+  7: PostageDoor,
   9: SaidSwitch,
 };
 
@@ -56,6 +62,7 @@ export const previews: Partial<Record<number, () => ReactNode>> = {
   4: LampTile,
   5: BillTile,
   6: SearchTile,
+  7: PostageTile,
 };
 
 /**
@@ -65,7 +72,7 @@ export const previews: Partial<Record<number, () => ReactNode>> = {
  * soon" — on its date and after it — until its number is added here by
  * hand, however finished the demo above looks. Nothing opens on its own.
  */
-export const released: ReadonlySet<number> = new Set([1, 2, 3, 4, 5, 6]);
+export const released: ReadonlySet<number> = new Set([1, 2, 3, 4, 5, 6, 7]);
 
 export const isReleased = (day: number) => released.has(day) && !!demos[day];
 

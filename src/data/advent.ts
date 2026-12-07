@@ -84,10 +84,10 @@ export const doors: Door[] = [
   },
   {
     day: 7,
-    kind: "Feedback",
-    title: "Password strength that teaches",
+    kind: "Controls",
+    title: "A stamp you set yourself",
     premise:
-      "A bar that goes from red to green grades you. The useful version says which rule is still unmet, and stops saying it the moment it is.",
+      "Three choices — a border, a picture, an ink — and a stamp that is printed rather than drawn. Changing your mind is not a swap: the sheet takes a press and the new impression lands, with its own pinholes where the paper refused the ink, its own heavier side, and a hair off square. Tap it and it prints another of the same, which comes out a little different, because that is what makes a printed thing look printed.",
   },
   {
     day: 8,
