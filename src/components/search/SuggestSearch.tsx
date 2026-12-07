@@ -88,7 +88,7 @@ const hexA = (hex: string, a: number) => {
 
 export default function SuggestSearch() {
   const d = useDialKit("Search that answers back", {
-    variation: { type: "select", options: VARIATIONS, default: "stack" },
+    variation: { type: "select", options: VARIATIONS, default: "shelf" },
     /* Tools or Make; the page's own switch is hidden with the intro */
     mode: { type: "select", options: MODES, default: "tools" },
     /* the title, the line under it and the switches. Off: only the
@@ -548,7 +548,7 @@ export default function SuggestSearch() {
         {!sent && (
           /* samples dim while something is written, and step out of the
               way entirely once cards are up (a fanned pile reaches them) */
-          <div className={`${styles.tries} ${shown.length ? styles.gone : text ? (autoplay ? styles.quietPhone : styles.quiet) : ""}`}>
+          <div className={`${styles.tries} ${shown.length && variation !== "shelf" ? styles.gone : text ? (autoplay ? styles.quietPhone : styles.quiet) : ""}`}>
             {PROMPTS[mode].map((p) => (
               <button
                 key={p.full}
@@ -1347,14 +1347,16 @@ function Shelf({
                   data-id={s.id}
                   layout
                   layoutId={`s-${s.id}`}
-                  className={`${styles.pill} ${s.id === active ? styles.pillActive : ""} ${s.tentative ? styles.pillTentative : ""}`}
+                  className={`${styles.pill} ${s.id === active ? styles.pillActive : ""} ${s.tentative ? styles.pillTentative : ""} ${s.guess ? styles.pillGuess : ""}`}
+                  /* a guess says why on hover, and reads as an offer */
+                  title={s.why}
                   style={{ "--tint": TINT[s.kind] } as CSSProperties}
                   initial={{ ...fromWord(s.id), x: 0, y: 4 }}
                   animate={{ opacity: 1, x: 0, y: 0, scale: 1, filter: "blur(0px)" }}
                   exit={leave}
                   transition={enter(s.id)}
                   onClick={() => onAccept(s.id)}
-                  aria-label={`Add ${s.title}, ${KIND_LABEL[s.kind]}`}
+                  aria-label={`Add ${s.title}, ${KIND_LABEL[s.kind]}${s.why ? `. Suggested: ${s.why}` : ""}`}
                 >
                   <Glyph s={s} small />
                   <span className={styles.pillTitle}>{s.title}</span>
