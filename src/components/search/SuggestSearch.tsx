@@ -42,6 +42,9 @@ const TINT: Record<Kind, string> = {
   template: "#bf5af2",
 };
 
+type Pose = { opacity: number; x?: number; y?: number; scale?: number; filter?: string };
+const EASE_OUT = [0.23, 1, 0.32, 1] as const;
+
 type Live = Suggestion & { tentative: boolean; word: string; last: number };
 type Anchor = { x: number; y: number };
 type Sent = { id: number; text: string; chips: string[] };
@@ -58,10 +61,19 @@ export default function SuggestSearch() {
     eager: true,
     /* how strongly a keyword is filled in the line, 0 to 1 */
     highlight: [0.16, 0, 0.5, 0.01],
-    /* how a card moves; Apple's default is no bounce */
-    spring: { type: "spring", visualDuration: 0.38, bounce: 0 },
+    /* ms the typing has to rest before cards come up; until then the
+       tally counts them. 0 shows them as each word lands */
+    settle: [700, 0, 2000, 10],
+    /* the dots and count in the bar */
+    tally: true,
+    /* how long a card takes to come in, s, and the gap between cards
+       that come up together, ms */
+    reveal: [0.45, 0.1, 1.2, 0.01],
+    stagger: [60, 0, 200, 5],
+    /* how a card moves once it is up (fanning, sliding); no bounce */
+    spring: { type: "spring", visualDuration: 0.45, bounce: 0 },
     /* blur a card comes in through, px: a material arriving, not a fade */
-    blur: [8, 0, 24, 1],
+    blur: [4, 0, 24, 1],
     /* cards visible in the pile before the rest tuck behind */
     pile: [3, 1, 6, 1],
     /* the page types prompts to itself until you touch it */
@@ -111,13 +123,41 @@ export default function SuggestSearch() {
 
   const offered = live.filter((s) => !accepted.includes(s.id) && !dismissed.includes(s.id));
 
+  /* Cards wait for a pause. While words are landing only the line and
+     the tally change; once the typing rests for `settle` ms everything
+     found so far comes up together, staggered. Anything found after
+     that waits for the next pause. */
+  const [revealed, setRevealed] = useState<string[]>([]);
+  const [batch, setBatch] = useState<string[]>([]);
+  const found = offered.filter((s) => !s.tentative);
+  const foundKey = found.map((s) => s.id).join();
+  const revealNow = useCallback(() => {
+    const fresh = (foundKey ? foundKey.split(",") : []).filter((id) => !revealed.includes(id));
+    if (!fresh.length) return;
+    setBatch(fresh);
+    setRevealed((r) => [...r, ...fresh]);
+  }, [foundKey, revealed]);
+  /* a word that is deleted takes its card with it, and if it is typed
+     again it waits for the next pause like any other */
+  useEffect(() => {
+    const ids = foundKey ? foundKey.split(",") : [];
+    setRevealed((r) => (r.every((id) => ids.includes(id)) ? r : r.filter((id) => ids.includes(id))));
+  }, [foundKey]);
+  useEffect(() => {
+    const t = setTimeout(revealNow, d.settle);
+    return () => clearTimeout(t);
+  }, [text, revealNow, d.settle]);
+  const shown = found.filter((s) => revealed.includes(s.id));
+  const waiting = found.length - shown.length;
+
   /* What Tab adds: the one you moved to, or the one nearest behind the
      caret, or failing that the newest. */
   const nearest = useMemo(() => {
-    const before = offered.filter((s) => s.last <= caret).sort((a, b) => b.last - a.last);
-    return before[0] ?? [...offered].sort((a, b) => b.last - a.last)[0] ?? null;
-  }, [offered, caret]);
-  const active = offered.find((s) => s.id === pick) ?? nearest;
+    const before = shown.filter((s) => s.last <= caret).sort((a, b) => b.last - a.last);
+    return before[0] ?? [...shown].sort((a, b) => b.last - a.last)[0] ?? null;
+  }, [shown, caret]);
+  /* the pile's front card is the oldest, so it is the one Tab takes */
+  const active = shown.find((s) => s.id === pick) ?? (variation === "stack" ? shown[0] ?? null : nearest);
 
   /* A word that leaves the text frees its suggestion to come back. */
   useEffect(() => {
@@ -163,6 +203,7 @@ export default function SuggestSearch() {
     setCaret(0);
     setAccepted([]);
     setDismissed([]);
+    setRevealed([]);
     setPick(null);
   }, [text, accepted]);
 
@@ -182,6 +223,7 @@ export default function SuggestSearch() {
     setCaret(0);
     setAccepted([]);
     setDismissed([]);
+    setRevealed([]);
     setSent(null);
     const tick = () => {
       i++;
@@ -212,17 +254,21 @@ export default function SuggestSearch() {
   /* ---------------------------------------------------------- the keys */
   const onKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
     takeOver();
-    if (e.key === "Tab" && !e.shiftKey && active && !active.tentative) {
+    if (e.key === "Tab" && !e.shiftKey && !active && waiting > 0) {
+      /* nothing up yet: Tab brings them up instead of waiting */
+      e.preventDefault();
+      revealNow();
+    } else if (e.key === "Tab" && !e.shiftKey && active) {
       e.preventDefault();
       accept(active.id);
     } else if (e.key === "Escape" && active) {
       e.preventDefault();
       dismiss(active.id);
-    } else if (e.altKey && (e.key === "ArrowUp" || e.key === "ArrowDown") && offered.length > 1 && active) {
+    } else if (e.altKey && (e.key === "ArrowUp" || e.key === "ArrowDown") && shown.length > 1 && active) {
       e.preventDefault();
-      const i = offered.findIndex((s) => s.id === active.id);
+      const i = shown.findIndex((s) => s.id === active.id);
       const step = e.key === "ArrowUp" ? -1 : 1;
-      setPick(offered[(i + step + offered.length) % offered.length].id);
+      setPick(shown[(i + step + shown.length) % shown.length].id);
     } else if (e.key === "Enter" && !e.shiftKey) {
       e.preventDefault();
       send();
@@ -234,12 +280,22 @@ export default function SuggestSearch() {
   const spring = (reduce ? { duration: 0.18 } : d.spring) as Transition;
   const blur = reduce ? 0 : d.blur;
 
-  /* A card comes out of its word and goes back into it. */
-  const fromWord = (id: string, restX = stageW / 2): { opacity: number; x?: number; y?: number; scale?: number; filter?: string } => {
+  /* A card settles in from a few px below, leaning a little toward the
+     word that called it: enough to say where it came from, not a
+     flight across the screen. */
+  const fromWord = (id: string, restX = stageW / 2): Pose => {
     const a = anchors[id];
-    const dx = a ? a.x - restX : 0;
-    return reduce ? { opacity: 0 } : { opacity: 0, x: dx, y: 28, scale: 0.6, filter: `blur(${blur}px)` };
+    const dx = a ? (a.x - restX) * 0.15 : 0;
+    return reduce ? { opacity: 0 } : { opacity: 0, x: dx, y: 8, scale: 0.97, filter: `blur(${blur}px)` };
   };
+  /* Entrances ease out (strong curve) and stagger inside one reveal;
+     movement after that is the spring. Leaving is quick and quiet. */
+  const enter = (id: string): Transition => {
+    const i = Math.max(0, batch.indexOf(id));
+    const fade = { duration: reduce ? 0.2 : d.reveal, ease: EASE_OUT, delay: (i * d.stagger) / 1000 };
+    return { ...spring, opacity: fade, filter: fade, scale: fade };
+  };
+  const leave: Pose & { transition: Transition } = { opacity: 0, y: reduce ? 0 : 4, scale: 1, filter: "blur(0px)", transition: { duration: 0.15, ease: EASE_OUT } };
 
   /* --------------------------------------------------------- rendering */
   const mirrorText = useMemo(() => {
@@ -278,7 +334,7 @@ export default function SuggestSearch() {
         <p className={styles.eyebrow}>Interaction study</p>
         <h1 className={styles.title}>What if search answered while you typed?</h1>
         <p className={styles.lede}>
-          Write what you want. Words that point at a skill, a file or a connector light up, and the thing itself rises above the bar.{" "}
+          Write what you want. Words that point at a skill, a file or a connector light up and are counted in the bar. Pause, and they come up above it.{" "}
           <span className={styles.keys}>
             <kbd>Tab</kbd> adds it, <kbd>Esc</kbd> puts it away, <kbd>⌥</kbd>
             <kbd>↑</kbd> moves between them.
@@ -344,12 +400,13 @@ export default function SuggestSearch() {
           <div className={styles.above}>
             {variation === "stack" && (
               <Stack
-                items={offered}
+                items={shown}
+                enter={enter}
+                leave={leave}
                 active={active?.id ?? null}
                 pile={d.pile}
                 fanned={fanned}
                 setFanned={setFanned}
-                spring={spring}
                 fromWord={fromWord}
                 onAccept={accept}
                 onDismiss={dismiss}
@@ -357,14 +414,14 @@ export default function SuggestSearch() {
               />
             )}
             {variation === "tether" && (
-              <Tether item={active} others={offered} anchors={anchors} stageW={stageW} spring={spring} fromWord={fromWord} onAccept={accept} onDismiss={dismiss} onPick={setPick} />
+              <Tether item={active} others={shown} enter={enter} leave={leave} anchors={anchors} stageW={stageW} spring={spring} fromWord={fromWord} onAccept={accept} onDismiss={dismiss} onPick={setPick} />
             )}
           </div>
 
           {/* --------------------------------------------------- the bar */}
-          <motion.div layout="size" transition={spring} className={styles.composer} onPointerDown={takeOver}>
+          <div className={styles.composer} onPointerDown={takeOver}>
             {variation === "shelf" && (
-              <Shelf items={offered} active={active?.id ?? null} spring={spring} fromWord={fromWord} onAccept={accept} />
+              <Shelf items={shown} active={active?.id ?? null} spring={spring} fromWord={fromWord} enter={enter} leave={leave} onAccept={accept} />
             )}
 
             <AnimatePresence initial={false}>
@@ -420,29 +477,30 @@ export default function SuggestSearch() {
             </div>
 
             <div className={styles.bar}>
-              <span className={styles.status}>
-                {offered.length > 0 ? (
-                  <>
-                    {offered.filter((s) => !s.tentative).length || "…"} found
-                    {active && !active.tentative && (
-                      <span className={styles.statusHint}>
-                        <kbd>Tab</kbd> to add {active.title}
-                      </span>
-                    )}
-                  </>
-                ) : accepted.length ? (
-                  `${accepted.length} attached`
-                ) : (
-                  "Suggests as you type"
-                )}
-              </span>
+              {d.tally && found.length > 0 ? (
+                <button className={styles.tally} onClick={revealNow} tabIndex={-1} aria-label={`${found.length} suggestions`}>
+                  <span className={styles.tallyDots} aria-hidden="true">
+                    {found.map((s) => (
+                      <span
+                        key={s.id}
+                        className={`${styles.tallyDot} ${revealed.includes(s.id) ? "" : styles.tallyWaiting}`}
+                        style={{ "--tint": TINT[s.kind] } as CSSProperties}
+                      />
+                    ))}
+                  </span>
+                  <span className={styles.tallyCount}>{found.length}</span>
+                  <span className={styles.statusHint}>{waiting > 0 ? "found" : <><kbd>Tab</kbd> adds · <kbd>Esc</kbd> hides</>}</span>
+                </button>
+              ) : (
+                <span className={styles.status}>{accepted.length ? `${accepted.length} attached` : "Suggests as you type"}</span>
+              )}
               <button className={styles.send} disabled={!text.trim()} onClick={send} aria-label="Send">
                 <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true">
                   <path d="M10 16V4M4.5 9.5 10 4l5.5 5.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
                 </svg>
               </button>
             </div>
-          </motion.div>
+          </div>
         </div>
       </LayoutGroup>
     </main>
@@ -504,8 +562,8 @@ function CardBody({ s, isActive, onDismiss }: CardProps) {
   );
 }
 
-type Pose = { opacity: number; x?: number; y?: number; scale?: number; filter?: string };
 type FromWord = (id: string, restX?: number) => Pose;
+type Motion = { fromWord: FromWord; enter: (id: string) => Transition; leave: Pose & { transition: Transition } };
 
 /* ------------------------------------------------------------- Stack */
 function Stack({
@@ -514,25 +572,26 @@ function Stack({
   pile,
   fanned,
   setFanned,
-  spring,
   fromWord,
+  enter,
+  leave,
   onAccept,
   onDismiss,
   reduce,
-}: {
+}: Pick<Motion, "enter" | "leave"> & {
   items: Live[];
   active: string | null;
   pile: number;
   fanned: boolean;
   setFanned: (b: boolean) => void;
-  spring: Transition;
   fromWord: FromWord;
   onAccept: (id: string) => void;
   onDismiss: (id: string) => void;
   reduce: boolean;
 }) {
-  /* newest word first: it goes in front */
-  const order = [...items].sort((a, b) => b.last - a.last);
+  /* in the order the words came: a new card tucks in behind the
+     pile instead of shoving everything back to take the front */
+  const order = items;
   const open = fanned && order.length > 1;
   return (
     <div
@@ -550,12 +609,12 @@ function Stack({
             <motion.button
               key={s.id}
               layoutId={`s-${s.id}`}
-              className={`${styles.card} ${s.tentative ? styles.cardTentative : ""}`}
+              className={styles.card}
               style={{ zIndex: 50 - i }}
               initial={fromWord(s.id)}
-              animate={{ opacity: hidden ? 0 : s.tentative ? 0.62 : 1, x: 0, y, scale, filter: "blur(0px)" }}
-              exit={{ ...fromWord(s.id), transition: { ...spring, opacity: { duration: 0.15 } } }}
-              transition={spring}
+              animate={{ opacity: hidden ? 0 : 1, x: 0, y, scale, filter: "blur(0px)" }}
+              exit={leave}
+              transition={enter(s.id)}
               onClick={() => {
                 if (!open && order.length > 1 && i > 0) return setFanned(true);
                 if (!s.tentative) onAccept(s.id);
@@ -569,18 +628,19 @@ function Stack({
         })}
       </AnimatePresence>
       <AnimatePresence>
-        {order.length > 1 && (
+        {open && (
           <motion.button
-            key="count"
+            key="less"
             className={styles.more}
+            style={{ y: -(order.length - 1) * 72 - 6 }}
             initial={{ opacity: 0 }}
-            animate={{ opacity: 1, y: open ? -(order.length - 1) * 72 - 6 : -Math.min(order.length - 1, pile) * 10 - 6 }}
-            exit={{ opacity: 0 }}
-            transition={spring}
-            onClick={() => setFanned(!fanned)}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0, transition: { duration: 0.1 } }}
+            transition={{ duration: 0.2, ease: EASE_OUT, delay: 0.1 }}
+            onClick={() => setFanned(false)}
             tabIndex={-1}
           >
-            {open ? "Show less" : `${order.length} suggestions`}
+            Show less
           </motion.button>
         )}
       </AnimatePresence>
@@ -597,10 +657,12 @@ function Tether({
   stageW,
   spring,
   fromWord,
+  enter,
+  leave,
   onAccept,
   onDismiss,
   onPick,
-}: {
+}: Pick<Motion, "enter" | "leave"> & {
   item: Live | null;
   others: Live[];
   anchors: Record<string, Anchor>;
@@ -629,19 +691,19 @@ function Tether({
               const f = fromWord(item.id, left + w / 2);
               return { ...f, x: left + (f.x ?? 0) };
             })()}
-            animate={{ opacity: item.tentative ? 0.62 : 1, x: left, y: 0, scale: 1, filter: "blur(0px)" }}
-            exit={{ opacity: 0, scale: 0.6, y: 28, filter: "blur(6px)", transition: { ...spring, opacity: { duration: 0.15 } } }}
-            transition={spring}
+            animate={{ opacity: 1, x: left, y: 0, scale: 1, filter: "blur(0px)" }}
+            exit={leave}
+            transition={enter(item.id)}
           >
             <AnimatePresence mode="popLayout" initial={false}>
               <motion.button
                 key={item.id}
                 layoutId={`s-${item.id}`}
                 className={`${styles.card} ${styles.cardTether} ${item.tentative ? styles.cardTentative : ""}`}
-                initial={{ opacity: 0, y: 8, filter: "blur(4px)" }}
-                animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-                exit={{ opacity: 0, y: -8, filter: "blur(4px)" }}
-                transition={spring}
+                initial={{ opacity: 0, filter: "blur(2px)" }}
+                animate={{ opacity: 1, filter: "blur(0px)" }}
+                exit={{ opacity: 0, filter: "blur(2px)" }}
+                transition={{ duration: 0.2, ease: EASE_OUT }}
                 onClick={() => !item.tentative && onAccept(item.id)}
                 tabIndex={-1}
               >
@@ -681,8 +743,10 @@ function Shelf({
   active,
   spring,
   fromWord,
+  enter,
+  leave,
   onAccept,
-}: {
+}: Pick<Motion, "enter" | "leave"> & {
   items: Live[];
   active: string | null;
   spring: Transition;
@@ -715,10 +779,10 @@ function Shelf({
                   layoutId={`s-${s.id}`}
                   className={`${styles.pill} ${s.id === active ? styles.pillActive : ""} ${s.tentative ? styles.pillTentative : ""}`}
                   style={{ "--tint": TINT[s.kind] } as CSSProperties}
-                  initial={{ ...fromWord(s.id), x: 0, y: 12 }}
-                  animate={{ opacity: s.tentative ? 0.6 : 1, x: 0, y: 0, scale: 1, filter: "blur(0px)" }}
-                  exit={{ opacity: 0, scale: 0.8, filter: "blur(4px)" }}
-                  transition={spring}
+                  initial={{ ...fromWord(s.id), x: 0, y: 4 }}
+                  animate={{ opacity: 1, x: 0, y: 0, scale: 1, filter: "blur(0px)" }}
+                  exit={leave}
+                  transition={enter(s.id)}
                   onClick={() => !s.tentative && onAccept(s.id)}
                   tabIndex={-1}
                 >
