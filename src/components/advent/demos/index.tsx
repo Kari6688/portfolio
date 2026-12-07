@@ -8,6 +8,8 @@ import LampDoor from "./LampDoor";
 import LampTile from "./LampTile";
 import LibraryStack from "./LibraryStack";
 import SaidSwitch from "./SaidSwitch";
+import SearchDoor from "./SearchDoor";
+import SearchTile from "./SearchTile";
 import StampDoor from "./StampDoor";
 import StampPrints from "./StampPrints";
 
@@ -32,6 +34,10 @@ export const demos: Partial<Record<number, () => ReactNode>> = {
      before it at /origami, each waiting for a day of its own, and so
      is "A number that arrives", in ./ArrivingNumber.tsx. */
   5: BillDoor,
+  /* 6 is the search bar that reads ahead, also at /search with its
+     dials. "A segmented control with one moving part", which was day
+     6, waits for a day of its own. */
+  6: SearchDoor,
   9: SaidSwitch,
 };
 
@@ -49,6 +55,7 @@ export const previews: Partial<Record<number, () => ReactNode>> = {
   3: StampPrints,
   4: LampTile,
   5: BillTile,
+  6: SearchTile,
 };
 
 /**
@@ -58,7 +65,7 @@ export const previews: Partial<Record<number, () => ReactNode>> = {
  * soon" — on its date and after it — until its number is added here by
  * hand, however finished the demo above looks. Nothing opens on its own.
  */
-export const released: ReadonlySet<number> = new Set([1, 2, 3, 4, 5]);
+export const released: ReadonlySet<number> = new Set([1, 2, 3, 4, 5, 6]);
 
 export const isReleased = (day: number) => released.has(day) && !!demos[day];
 

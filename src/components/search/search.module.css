@@ -1433,3 +1433,13 @@
   outline: 1px dashed rgba(0, 0, 0, 0.18);
   outline-offset: -1px;
 }
+
+/* inside the advent panel: fill it, not the window */
+.embedded {
+  min-height: 0;
+  height: 100%;
+  width: 100%;
+  /* the panel's before/after pill sits over the bottom edge */
+  padding: 1.5rem 1.25rem 5.5rem;
+  overflow-y: auto;
+}

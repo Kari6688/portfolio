@@ -647,7 +647,12 @@ export default function AdventSurface({ open: from }: { open?: number }) {
       /* A demo that used the key itself (the stamp desk moving a stamp
          with the arrows) has the last word. */
       if (e.defaultPrevented) return;
+      /* Arrows typed into a field move its caret, not the wall (the
+         search bar on day 6 is a text box). */
+      const t = e.target as HTMLElement | null;
+      const typing = !!t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable);
       if (e.key === "Escape") close();
+      if (typing) return;
       if (e.key === "ArrowRight" && open < lastDay) show(open + 1);
       if (e.key === "ArrowLeft" && open > 1) show(open - 1);
     };
