@@ -11,8 +11,12 @@ import {
   backIds,
   decode,
   encode,
+  envelopeStamp,
   FACES,
   faceIds,
+  INKS,
+  inkIds,
+  TYPE_SIZE,
   LIMITS,
   MOTIFS,
   STITCHES,
@@ -23,7 +27,9 @@ import {
   waxIds,
   type BackKind,
   type Face,
+  type InkId,
   type Letter,
+  type Piece,
   type Motif,
   type StitchId,
   type Thread,
@@ -35,6 +41,7 @@ import {
   expiresOn,
   fromNow,
   LASTS,
+  type Lasts,
   longDay,
   openAt,
   opensOn,
@@ -47,7 +54,9 @@ import {
   type When,
 } from "./kit";
 import Seal, { MotifArt } from "./Seal";
+import Sheet from "./Sheet";
 import Stitch from "./Stitch";
+import { STICKERS, STICKER_NAME, StickerArt, type StickerId } from "./stickers";
 import styles from "./letter.module.css";
 
 /*
@@ -60,10 +69,11 @@ import styles from "./letter.module.css";
  * the postmark and a countdown, and cannot be turned over.
  */
 type Mode = "loading" | "write" | "folding" | "seal" | "sealed" | "front" | "back" | "opening" | "read" | "lost";
-type Tab = "stamp" | "stitch" | "type" | "back" | "when";
+type Tab = "stamp" | "sticker" | "stitch" | "type" | "back" | "when";
 
 const TABS: { id: Tab; label: string }[] = [
-  { id: "stamp", label: "Stamp" },
+  { id: "stamp", label: "Stamps" },
+  { id: "sticker", label: "Stickers" },
   { id: "stitch", label: "Stitch" },
   { id: "type", label: "Type" },
   { id: "back", label: "Back" },
@@ -119,14 +129,23 @@ export default function LetterDesk() {
   const [body, setBody] = useState("");
   const [from, setFrom] = useState("");
   const [face, setFace] = useState<Face>("editorial");
+  const [scale, setScale] = useState(1);
+  const [ink, setInk] = useState<InkId>("ink");
+  /* The stamp maker's current print, which goes on the letter when asked. */
   const [stamp, setStamp] = useState<StampSettings>({ b: 0, m: 0, k: 1, seed: 1 });
+  const [pieces, setPieces] = useState<Piece[]>([
+    { t: "stamp", stamp: { b: 0, m: 0, k: 1, seed: 1 }, x: 0.85, y: 0.2, r: 3, s: 1 },
+  ]);
+  const [stickerColor, setStickerColor] = useState<Thread>("red");
   const [stitch, setStitch] = useState<StitchId>("running");
+  const [drawP, setDrawP] = useState<StitchId>("running");
+  const [drawing, setDrawing] = useState(true);
   const [thread, setThread] = useState<Thread>("red");
   const [backKind, setBackKind] = useState<BackKind>("pine");
   const [picture, setPicture] = useState("");
   const [when, setWhen] = useState<When>("christmas");
   const [custom, setCustom] = useState("");
-  const [lasts, setLasts] = useState(30);
+  const [lasts, setLasts] = useState<Lasts>("holidays");
   const [wax, setWax] = useState<Wax>("cranberry");
   const [motif, setMotif] = useState<Motif>("holly");
   const [seed, setSeed] = useState(1);
@@ -156,7 +175,9 @@ export default function LetterDesk() {
       const code = location.hash.slice(1);
       if (!code) {
         setSeed(Math.floor(Math.random() * 100000));
-        setStamp((s) => ({ ...s, seed: Math.floor(Math.random() * 900) + 1 }));
+        const first = Math.floor(Math.random() * 900) + 1;
+        setStamp((s) => ({ ...s, seed: first }));
+        setPieces((ps) => ps.map((p) => (p.t === "stamp" ? { ...p, stamp: { ...p.stamp, seed: first } } : p)));
         setMode("write");
         return;
       }
@@ -185,8 +206,10 @@ export default function LetterDesk() {
       body: body.trim(),
       from: from.trim(),
       face,
-      stamp,
+      scale,
+      ink,
       stitch: { p: stitch, c: thread },
+      pieces,
       back: { kind: backKind, seed, art: picture },
       wax,
       motif,
@@ -195,8 +218,24 @@ export default function LetterDesk() {
       opens,
       expires,
     }),
-    [to, body, from, face, stamp, stitch, thread, backKind, picture, wax, motif, pour, seed, opens, expires],
+    [to, body, from, face, scale, ink, pieces, stitch, thread, backKind, picture, wax, motif, pour, seed, opens, expires],
   );
+
+  const add = (p: Piece) => {
+    if (pieces.length >= LIMITS.pieces) return;
+    setPieces([...pieces, p]);
+  };
+
+  const addSticker = (id: StickerId) =>
+    add({
+      t: "sticker",
+      id,
+      c: stickerColor,
+      x: 0.2 + Math.random() * 0.6,
+      y: 0.25 + Math.random() * 0.5,
+      r: Math.round(Math.random() * 30 - 15),
+      s: 1,
+    });
 
   const fold = async () => {
     if (!body.trim()) return;
@@ -221,7 +260,8 @@ export default function LetterDesk() {
       setStamping(false);
       const letter: Letter = { ...draft, size: Math.max(0.5, amount) };
       const code = await encode(letter);
-      const s = `${letter.stamp.b}${letter.stamp.m}${letter.stamp.k}`;
+      const st = envelopeStamp(letter);
+      const s = st ? `${st.b}${st.m}${st.k}` : "010";
       /* The query is what the server sees, for the link preview: the
          stamp and the day, never the words. */
       setLink(`${location.origin}/letter?s=${s}${letter.opens ? `&o=${letter.opens}` : ""}#${code}`);
@@ -385,16 +425,19 @@ export default function LetterDesk() {
           <section className={styles.compose}>
             <div className={styles.writeCol}>
               <p className={`${styles.cue} bit`}>Write to someone you love</p>
-              <form
-                className={styles.sheet}
-                style={faceStyle(face)}
-                data-folding={mode === "folding" ? "" : undefined}
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  fold();
-                }}
+              <Sheet
+                as="form"
+                onSubmit={fold}
+                folding={mode === "folding"}
+                face={face}
+                scale={scale}
+                ink={ink}
+                border={{ p: stitch, c: thread }}
+                pieces={pieces}
+                onPieces={setPieces}
+                tool={tab === "stitch" && drawing ? "stitch" : "move"}
+                draw={{ p: drawP, c: thread }}
               >
-                <Stitch pattern={stitch} thread={thread} />
                 <label className={styles.salute}>
                   <span>Dear</span>
                   <input
@@ -430,7 +473,12 @@ export default function LetterDesk() {
                 <span className={`${styles.count} bit`} aria-live="polite">
                   {LIMITS.body - body.length} left
                 </span>
-              </form>
+              </Sheet>
+              <p className={`${styles.hint} ${styles.sheetHint}`}>
+                {tab === "stitch" && drawing
+                  ? "Draw on the letter to stitch. Switch to another tab to write again."
+                  : "Drag anything on the letter to move it. Its round handle turns and sizes it."}
+              </p>
             </div>
 
             <div className={styles.kit}>
@@ -455,10 +503,94 @@ export default function LetterDesk() {
                     <StampMaker embedded initial={stamp} onChange={setStamp} />
                   </div>
                 )}
+                {tab === "stamp" && (
+                  <button
+                    type="button"
+                    className={`${styles.go} bit`}
+                    disabled={pieces.length >= LIMITS.pieces}
+                    onClick={() =>
+                      add({ t: "stamp", stamp, x: 0.3 + Math.random() * 0.4, y: 0.3 + Math.random() * 0.4, r: Math.round(Math.random() * 10 - 5), s: 1 })
+                    }
+                  >
+                    Put this stamp on the letter +
+                  </button>
+                )}
+
+                {tab === "sticker" && (
+                  <>
+                    <Chips label="Tap one to put it on">
+                      {STICKERS.map((id) => (
+                        <button
+                          key={id}
+                          type="button"
+                          className={`${styles.chip} ${styles.stickerChip}`}
+                          aria-label={STICKER_NAME[id]}
+                          style={{ color: THREADS[stickerColor].color }}
+                          onClick={() => addSticker(id)}
+                        >
+                          <svg viewBox="-26 -26 52 52" aria-hidden="true">
+                            <g fill="currentColor" stroke="currentColor">
+                              <StickerArt id={id} />
+                            </g>
+                          </svg>
+                        </button>
+                      ))}
+                    </Chips>
+                    <Chips label="Colour">
+                      {threadIds.map((t) => (
+                        <button
+                          key={t}
+                          type="button"
+                          className={styles.swatch}
+                          style={{ background: THREADS[t].color }}
+                          aria-pressed={stickerColor === t}
+                          aria-label={THREADS[t].name}
+                          onClick={() => setStickerColor(t)}
+                        />
+                      ))}
+                    </Chips>
+                  </>
+                )}
 
                 {tab === "stitch" && (
                   <>
-                    <Chips label="Pattern">
+                    <Chips label="Stitch on the letter">
+                      <button type="button" className={styles.chip} aria-pressed={drawing} onClick={() => setDrawing(!drawing)}>
+                        {drawing ? "Drawing: on" : "Drawing: off"}
+                      </button>
+                      {stitchIds
+                        .filter((s) => s !== "none")
+                        .map((s) => (
+                          <button key={s} type="button" className={styles.chip} aria-pressed={drawP === s} onClick={() => setDrawP(s)}>
+                            <span className={styles.stitchIcon}>
+                              <Stitch pattern={s} thread={thread} inset={5} pitch={8} />
+                            </span>
+                            {STITCHES[s]}
+                          </button>
+                        ))}
+                    </Chips>
+                    <div className={styles.row}>
+                      <button
+                        type="button"
+                        className={`${styles.textBtn} bit`}
+                        disabled={!pieces.some((p) => p.t === "stitch")}
+                        onClick={() => {
+                          const i = pieces.map((p) => p.t).lastIndexOf("stitch");
+                          if (i >= 0) setPieces(pieces.filter((_, j) => j !== i));
+                        }}
+                      >
+                        Undo last stitch
+                      </button>
+                      <button
+                        type="button"
+                        className={`${styles.textBtn} bit`}
+                        disabled={!pieces.some((p) => p.t === "stitch")}
+                        onClick={() => setPieces(pieces.filter((p) => p.t !== "stitch"))}
+                      >
+                        Clear stitches
+                      </button>
+                    </div>
+                    <Chips label="Border">
                       {stitchIds.map((s) => (
                         <button key={s} type="button" className={styles.chip} aria-pressed={stitch === s} onClick={() => setStitch(s)}>
                           <span className={styles.stitchIcon}>
@@ -481,7 +613,7 @@ export default function LetterDesk() {
                         />
                       ))}
                     </Chips>
-                    <p className={styles.small}>A stand-in until the stitching on Dec 8 is ready.</p>
+                    <p className={styles.small}>A first pass at stitching; Dec 8 takes it further.</p>
                   </>
                 )}
 
@@ -501,6 +633,36 @@ export default function LetterDesk() {
                       </button>
                     ))}
                   </Chips>
+                )}
+                {tab === "type" && (
+                  <>
+                    <label className={styles.slider}>
+                      <span className={`${styles.label} bit`}>Size</span>
+                      <input
+                        type="range"
+                        min={TYPE_SIZE.min}
+                        max={TYPE_SIZE.max}
+                        step={0.05}
+                        value={scale}
+                        onChange={(e) => setScale(Number(e.target.value))}
+                        aria-label="Type size"
+                      />
+                      <span className="bit">{Math.round(scale * 100)}%</span>
+                    </label>
+                    <Chips label="Ink">
+                      {inkIds.map((k) => (
+                        <button
+                          key={k}
+                          type="button"
+                          className={styles.swatch}
+                          style={{ background: INKS[k].color }}
+                          aria-pressed={ink === k}
+                          aria-label={INKS[k].name}
+                          onClick={() => setInk(k)}
+                        />
+                      ))}
+                    </Chips>
+                  </>
                 )}
 
                 {tab === "back" && (
@@ -557,7 +719,7 @@ export default function LetterDesk() {
                     )}
                     <Chips label="Link lasts">
                       {LASTS.map((l) => (
-                        <button key={l.days} type="button" className={styles.chip} aria-pressed={lasts === l.days} onClick={() => setLasts(l.days)}>
+                        <button key={l.id} type="button" className={styles.chip} aria-pressed={lasts === l.id} onClick={() => setLasts(l.id)}>
                           {l.label}
                         </button>
                       ))}
@@ -752,13 +914,27 @@ export default function LetterDesk() {
           <section className={styles.readCol}>
             <div className={styles.flip} key={turned ? "b" : "f"}>
               {turned ? (
-                <article className={`${styles.sheet} ${styles.backSheet}`}>
-                  <Stitch pattern={received.stitch.p} thread={received.stitch.c} />
+                <Sheet
+                  as="article"
+                  className={styles.backSheet}
+                  face={received.face}
+                  scale={1}
+                  ink="ink"
+                  border={received.stitch}
+                  pieces={[]}
+                >
                   <pre className={styles.ascii}>{art}</pre>
-                </article>
+                </Sheet>
               ) : (
-                <article className={`${styles.sheet} ${styles.unfolded}`} style={faceStyle(received.face)}>
-                  <Stitch pattern={received.stitch.p} thread={received.stitch.c} />
+                <Sheet
+                  as="article"
+                  className={styles.unfolded}
+                  face={received.face}
+                  scale={received.scale}
+                  ink={received.ink}
+                  border={received.stitch}
+                  pieces={received.pieces}
+                >
                   <p className={styles.salute}>
                     <span>Dear</span> {received.to || "you"},
                   </p>
@@ -767,7 +943,7 @@ export default function LetterDesk() {
                     <span>With love,</span>
                     <strong>{received.from || "someone"}</strong>
                   </p>
-                </article>
+                </Sheet>
               )}
             </div>
             <button type="button" className={`${styles.textBtn} bit`} onClick={() => setTurned((t) => !t)}>
@@ -859,13 +1035,15 @@ function Countdown({ ms }: { ms: number }) {
 
 /** The side with the address: the stamp, the postmark and who it is for. */
 function EnvelopeFront({ letter, dim }: { letter: Letter; dim?: boolean }) {
-  const { b, m, k, seed } = letter.stamp;
+  const st = envelopeStamp(letter);
   return (
     <div className={styles.envFront} data-dim={dim ? "" : undefined} style={faceStyle(letter.face)}>
       <Stitch pattern={letter.stitch.p} thread={letter.stitch.c} inset={10} />
-      <div className={styles.stampSpot}>
-        <PostageStamp border={borders[b]} motif={motifs[m]} ink={inks[k]} seed={seed} className={styles.stampArt} />
-      </div>
+      {st && (
+        <div className={styles.stampSpot}>
+          <PostageStamp border={borders[st.b]} motif={motifs[st.m]} ink={inks[st.k]} seed={st.seed} className={styles.stampArt} />
+        </div>
+      )}
       <div className={styles.postmark} aria-hidden="true">
         <span className="bit">{letter.opens ? "Open on" : "By hand"}</span>
         <strong className="bit">{letter.opens ? shortDay(letter.opens) : "★"}</strong>
