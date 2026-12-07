@@ -1212,7 +1212,8 @@
 .lamp:has(.stampDesk) .lampScroll,
 .lamp:has(.lampDoor) .lampScroll,
 .lamp:has(.billDoor) .lampScroll,
-.lamp:has(.searchDoor) .lampScroll {
+.lamp:has(.searchDoor) .lampScroll,
+.lamp:has(.postageDoor) .lampScroll {
   display: flex;
   flex: 1;
   min-height: 0;
@@ -1222,7 +1223,8 @@
 .lamp:has(.stampDesk) .lampArt,
 .lamp:has(.lampDoor) .lampArt,
 .lamp:has(.billDoor) .lampArt,
-.lamp:has(.searchDoor) .lampArt {
+.lamp:has(.searchDoor) .lampArt,
+.lamp:has(.postageDoor) .lampArt {
   flex: 1;
   min-height: 0;
   padding: 0;
@@ -1232,14 +1234,16 @@
 .lamp:has(.stampDesk) .lampNav,
 .lamp:has(.lampDoor) .lampNav,
 .lamp:has(.billDoor) .lampNav,
-.lamp:has(.searchDoor) .lampNav {
+.lamp:has(.searchDoor) .lampNav,
+.lamp:has(.postageDoor) .lampNav {
   z-index: 3;
 }
 
 .stampDesk,
 .lampDoor,
 .billDoor,
-.searchDoor {
+.searchDoor,
+.postageDoor {
   width: 100%;
   height: 100%;
 }
@@ -1319,7 +1323,8 @@
 
 /* Day 6 in the panel: a card in the tiles' own shape (4:5), as big as
    the window allows, with the search bar's page filling it. */
-.lamp:has(.searchDoor) .lampBody {
+.lamp:has(.searchDoor) .lampBody,
+.lamp:has(.postageDoor) .lampBody {
   width: min(100%, calc((100svh - clamp(1.25rem, 5vh, 3rem) - clamp(4rem, 10vh, 6.5rem)) * 0.8));
   aspect-ratio: 0.8;
 }
@@ -1345,4 +1350,39 @@
   /* the still is cut to the bar itself; its corners are the bar's */
   border-radius: 6.5% / 18%;
   box-shadow: 0 6px 20px rgba(0, 0, 0, 0.06);
+}
+
+/* Day 7 in the panel: the stamp maker in the same 4:5 card as day 6. */
+.postageDoor {
+  display: flex;
+  min-height: 0;
+}
+
+/* Day 7 on the wall: one print on the desk. */
+.postageTile {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background:
+    radial-gradient(80% 60% at 50% 42%, #f1ede5, transparent 70%),
+    #e4dfd5;
+}
+
+.postageTileStamp {
+  display: block;
+  height: 72%;
+  width: auto;
+  transform: rotate(-3deg);
+  filter: drop-shadow(0 1px 1px rgba(40, 30, 15, 0.22)) drop-shadow(0 8px 14px rgba(40, 30, 15, 0.16));
+}
+
+/* On a phone the 4:5 card is too short for a stamp and three rows of
+   choices, so day 7 takes the panel's full height there. */
+@media (max-width: 560px) {
+  .lamp:has(.postageDoor) .lampBody {
+    width: 100%;
+    height: min(100%, 46rem);
+    aspect-ratio: auto;
+  }
 }
