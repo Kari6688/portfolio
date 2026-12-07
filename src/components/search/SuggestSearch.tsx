@@ -531,29 +531,46 @@ export default function SuggestSearch() {
             </div>
 
             <div className={styles.bar}>
-              {foundStyle !== "badge" && foundStyle !== "none" && found.length > 0 ? (
-                <button className={styles.tally} onClick={revealNow} tabIndex={-1} aria-label={`${found.length} found${waiting ? ", show them" : ""}`}>
-                  <Found style={foundStyle} found={found} revealed={revealed} />
-                  {waiting === 0 && (
-                    <span className={styles.statusHint}>
-                      · <kbd>Tab</kbd> adds · <kbd>Esc</kbd> hides
-                    </span>
-                  )}
-                </button>
-              ) : (
-                <span className={styles.status}>
-                  {accepted.length ? `${accepted.length} attached` : shown.length ? <span className={styles.statusHint}><kbd>Tab</kbd> adds · <kbd>Esc</kbd> hides</span> : "Suggests as you type"}
-                </span>
-              )}
+              {/* The tally only stands in for cards that aren't up yet.
+                  Once they come up it steps aside, so the same things
+                  are never shown twice, above and below. */}
+              <AnimatePresence mode="popLayout" initial={false}>
+                {foundStyle !== "badge" && foundStyle !== "none" && waiting > 0 ? (
+                  <motion.button
+                    key="tally"
+                    className={styles.tally}
+                    onClick={revealNow}
+                    tabIndex={-1}
+                    aria-label={`${found.length} found, show them`}
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0, transition: { duration: 0.15 } }}
+                    transition={{ duration: 0.2, ease: EASE_OUT }}
+                  >
+                    <Found style={foundStyle} found={found} revealed={revealed} />
+                  </motion.button>
+                ) : (
+                  <motion.span
+                    key="status"
+                    className={styles.status}
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0, transition: { duration: 0.15 } }}
+                    transition={{ duration: 0.2, ease: EASE_OUT, delay: 0.1 }}
+                  >
+                    {accepted.length ? `${accepted.length} attached` : shown.length ? <span className={styles.statusHint}><kbd>Tab</kbd> adds · <kbd>Esc</kbd> hides</span> : "Suggests as you type"}
+                  </motion.span>
+                )}
+              </AnimatePresence>
               <span className={styles.barEnd}>
                 <AnimatePresence initial={false}>
-                  {foundStyle === "badge" && found.length > 0 && (
+                  {foundStyle === "badge" && waiting > 0 && (
                     <motion.button
                       key="badge"
                       className={`${styles.badge} ${waiting ? styles.badgeWaiting : ""}`}
                       onClick={revealNow}
                       tabIndex={-1}
-                      aria-label={`${found.length} found${waiting ? ", show them" : ""}`}
+                      aria-label={`${found.length} found, show them`}
                       initial={{ opacity: 0, scale: 0.9 }}
                       animate={{ opacity: 1, scale: 1 }}
                       exit={{ opacity: 0, scale: 0.9, transition: { duration: 0.12 } }}
