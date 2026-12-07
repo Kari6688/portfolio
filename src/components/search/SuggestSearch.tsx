@@ -4,7 +4,7 @@ import { useDialKit } from "dialkit";
 import { AnimatePresence, LayoutGroup, motion, useReducedMotion, type Transition } from "motion/react";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import BackLink from "@/components/shell/BackLink";
-import { BY_ID, KIND_LABEL, PROMPTS, findHits, plan, type Kind, type Mode, type Suggestion } from "./catalogue";
+import { BY_ID, KIND_LABEL, PROMPTS, findHits, foresee, plan, type Kind, type Mode, type Preview, type Suggestion } from "./catalogue";
 import styles from "./search.module.css";
 
 /**
@@ -25,6 +25,12 @@ import styles from "./search.module.css";
  *           sliding along the line to the next one.
  *   Shelf   a row of small pills on the bar's own top edge, in the
  *           order the words come.
+ *
+ * It also reads ahead. From what the calendar, inbox and files say,
+ * the bar guesses the rest of the sentence (grey, after the caret; →
+ * takes it) and brings up what that guess needs before it is typed.
+ * And it offers the one thing nobody named that the ask usually
+ * needs: a call with a client wants a few slides.
  *
  * Built to the apple-design skill in .claude/skills: springs with no
  * bounce by default, cards that enter and leave along the same path
@@ -67,7 +73,9 @@ const INK: Record<Kind, string> = {
 type Pose = { opacity: number; x?: number; y?: number; scale?: number; filter?: string };
 const EASE_OUT = [0.23, 1, 0.32, 1] as const;
 
-type Live = Suggestion & { tentative: boolean; word: string; last: number };
+/* why and guess are set on a card the bar guessed rather than found:
+   ahead (in the grey rest of the line) or extra (never said at all) */
+type Live = Suggestion & { tentative: boolean; word: string; last: number; why?: string; guess?: "ahead" | "extra" };
 type Anchor = { x: number; y: number };
 type Sent = { id: number; text: string; chips: string[]; mode: Mode };
 const MODES: Mode[] = ["tools", "make"];
@@ -100,6 +108,8 @@ export default function SuggestSearch() {
     blur: [4, 0, 24, 1],
     /* cards visible in the pile before the rest tuck behind */
     pile: [3, 1, 6, 1],
+    /* read ahead: finish the sentence, and offer what it didn't say */
+    foresight: true,
     /* the page types prompts to itself until you touch it */
     demo: true,
     /* ms per letter when it types */
@@ -159,7 +169,19 @@ export default function SuggestSearch() {
   const [revealed, setRevealed] = useState<string[]>([]);
   const [batch, setBatch] = useState<string[]>([]);
   const found = offered.filter((s) => !s.tentative);
-  const foundKey = found.map((s) => s.id).join();
+
+  /* What the bar guesses on top of what it found. Guesses come up with
+     the cards at the same pause, after them, and say why. */
+  const sight = useMemo(
+    () => (d.foresight ? foresee(text, caret, mode, [...live.map((s) => s.id), ...accepted]) : { ghost: "", why: "", guesses: [] }),
+    [d.foresight, text, caret, mode, live, accepted],
+  );
+  const guessed: Live[] = sight.guesses
+    .filter((g) => !dismissed.includes(g.id))
+    .map((g) => ({ ...BY_ID[g.id], tentative: false, word: "", last: -1, why: g.why, guess: g.from }));
+  const candidates = [...found, ...guessed];
+  const foundKey = candidates.map((s) => s.id).join();
+  const [restText, setRestText] = useState<string | null>(null);
   const revealNow = useCallback(() => {
     const fresh = (foundKey ? foundKey.split(",") : []).filter((id) => !revealed.includes(id));
     if (!fresh.length) return;
@@ -173,11 +195,17 @@ export default function SuggestSearch() {
     setRevealed((r) => (r.every((id) => ids.includes(id)) ? r : r.filter((id) => ids.includes(id))));
   }, [foundKey]);
   useEffect(() => {
-    const t = setTimeout(revealNow, d.settle);
+    const t = setTimeout(() => {
+      revealNow();
+      setRestText(text);
+    }, d.settle);
     return () => clearTimeout(t);
   }, [text, revealNow, d.settle]);
-  const shown = found.filter((s) => revealed.includes(s.id));
-  const waiting = found.length - shown.length;
+  const shown = candidates.filter((s) => revealed.includes(s.id));
+  /* the tally counts only what was found in the words, not guesses */
+  const waiting = found.filter((s) => !revealed.includes(s.id)).length;
+  /* the grey rest of the line waits for the same pause as the cards */
+  const ghost = restText === text && revealed.length > 0 ? sight.ghost : "";
 
   /* What Tab adds: the one you moved to, or the one nearest behind the
      caret, or failing that the newest. */
@@ -208,7 +236,7 @@ export default function SuggestSearch() {
     });
     setStageW(base.width);
     setAnchors((prev) => (JSON.stringify(prev) === JSON.stringify(next) ? prev : next));
-  }, [hits, accepted, sent]);
+  }, [hits, accepted, sent, ghost]);
 
   useEffect(() => {
     const onResize = () => setStageW(stage.current?.getBoundingClientRect().width ?? 0);
@@ -217,10 +245,23 @@ export default function SuggestSearch() {
   }, []);
 
   /* --------------------------------------------------------- the actions */
-  const accept = useCallback((id: string) => {
-    setAccepted((a) => (a.includes(id) ? a : [...a, id]));
-    setPick(null);
-  }, []);
+  /* → (or a tap on the hint) takes the rest of the line as typed */
+  const takeGhost = useCallback(() => {
+    if (!sight.ghost) return;
+    const next = text + sight.ghost;
+    setText(next);
+    setCaret(next.length);
+    requestAnimationFrame(() => field.current?.setSelectionRange(next.length, next.length));
+  }, [text, sight.ghost]);
+  const accept = useCallback(
+    (id: string) => {
+      setAccepted((a) => (a.includes(id) ? a : [...a, id]));
+      setPick(null);
+      /* adding a guess from the grey line takes the line too */
+      if (sight.guesses.some((g) => g.id === id && g.from === "ahead")) takeGhost();
+    },
+    [sight.guesses, takeGhost],
+  );
   const dismiss = useCallback((id: string) => {
     setDismissed((x) => [...x, id]);
     setPick(null);
@@ -239,8 +280,10 @@ export default function SuggestSearch() {
   }, [text, accepted, found, mode]);
   const sendRef = useRef(send);
   sendRef.current = send;
-  const foundRef = useRef(found);
-  foundRef.current = found;
+  const shownRef = useRef(shown);
+  shownRef.current = shown;
+  const takeGhostRef = useRef(takeGhost);
+  takeGhostRef.current = takeGhost;
 
   /* ------------------------------------------------------------ the demo */
   const touched = useRef(false);
@@ -252,7 +295,7 @@ export default function SuggestSearch() {
   useEffect(() => {
     if (!autoplay) return;
     const prompts = PROMPTS[mode];
-    const target = prompts[autoplay.prompt % prompts.length];
+    const target = prompts[autoplay.prompt % prompts.length].typed;
     let i = 0;
     let t: ReturnType<typeof setTimeout>;
     setText("");
@@ -270,19 +313,25 @@ export default function SuggestSearch() {
         /* a person slows down after a space, and sometimes mid-word */
         const pause = target[i - 1] === " " ? 2.2 : Math.random() < 0.08 ? 3 : 1;
         t = setTimeout(tick, d.typing * pause * (0.7 + Math.random() * 0.6));
-      } else if (autoplay.loop) {
-        /* let the cards come up, attach them one by one, send, and
+      } else {
+        /* stop where a person would, let the bar guess the rest, take
+           it with →; then (in the loop) attach what came up, send, and
            watch the run before the next ask */
         t = setTimeout(() => {
-          const ids = foundRef.current.map((x) => x.id);
-          ids.forEach((id, k) => setTimeout(() => setAccepted((a) => (a.includes(id) ? a : [...a, id])), k * 350));
+          takeGhostRef.current();
+          if (!autoplay.loop) {
+            t = setTimeout(() => setAutoplay(null), 0);
+            return;
+          }
           t = setTimeout(() => {
-            sendRef.current();
-            t = setTimeout(() => setAutoplay({ prompt: (autoplay.prompt + 1) % prompts.length, loop: true }), 7000);
-          }, ids.length * 350 + 700);
-        }, 1800);
-      } else {
-        t = setTimeout(() => setAutoplay(null), 0);
+            const ids = shownRef.current.map((x) => x.id);
+            ids.forEach((id, k) => setTimeout(() => setAccepted((a) => (a.includes(id) ? a : [...a, id])), k * 350));
+            t = setTimeout(() => {
+              sendRef.current();
+              t = setTimeout(() => setAutoplay({ prompt: (autoplay.prompt + 1) % prompts.length, loop: true }), 8000);
+            }, ids.length * 350 + 700);
+          }, 1900);
+        }, 2600);
       }
     };
     t = setTimeout(tick, 700);
@@ -313,7 +362,11 @@ export default function SuggestSearch() {
   /* ---------------------------------------------------------- the keys */
   const onKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
     takeOver();
-    if (e.key === "Tab" && !e.shiftKey && !active && waiting > 0) {
+    const atEnd = (field.current?.selectionStart ?? 0) === text.length && (field.current?.selectionEnd ?? 0) === text.length;
+    if (ghost && atEnd && (e.key === "ArrowRight" || (e.key === "Tab" && !e.shiftKey && !active))) {
+      e.preventDefault();
+      takeGhost();
+    } else if (e.key === "Tab" && !e.shiftKey && !active && waiting > 0) {
       /* nothing up yet: Tab brings them up instead of waiting */
       e.preventDefault();
       revealNow();
@@ -394,10 +447,10 @@ export default function SuggestSearch() {
         <h1 className={styles.title}>What if search answered while you typed?</h1>
         <p className={styles.lede}>
           {mode === "tools"
-            ? "Write what you want. Words that point at a skill, a file or a connector light up and are counted in the bar. Pause, and they come up above it."
-            : "Say what you need made. Each thing you name lights up and is counted. Pause to see them, send, and watch the agent make them in the order they need."}{" "}
+            ? "Write what you want. Words that point at a skill, a file or a connector light up. Pause, and they come up above the bar, with a guess at the rest of the sentence from your calendar and inbox."
+            : "Say what you need made. Each thing you name lights up, and the bar guesses what you'll need next. Send, and watch the agent make them in the order they need."}{" "}
           <span className={styles.keys}>
-            <kbd>Tab</kbd> adds it, <kbd>Esc</kbd> puts it away, <kbd>⌥</kbd>
+            <kbd>Tab</kbd> adds it, <kbd>→</kbd> takes the guess, <kbd>Esc</kbd> puts it away, <kbd>⌥</kbd>
             <kbd>↑</kbd> moves between them.
           </span>
         </p>
@@ -429,14 +482,14 @@ export default function SuggestSearch() {
           <div className={`${styles.tries} ${text ? (autoplay ? styles.quietPhone : styles.quiet) : ""}`}>
             {PROMPTS[mode].map((p, i) => (
               <button
-                key={p}
+                key={p.full}
                 className={styles.try}
                 onClick={() => {
                   touched.current = true;
                   setAutoplay({ prompt: i, loop: false });
                 }}
               >
-                {p}
+                {p.full}
               </button>
             ))}
           </div>
@@ -507,6 +560,7 @@ export default function SuggestSearch() {
               <div ref={mirror} className={styles.mirror} aria-hidden="true">
                 {mirrorText}
                 {showCaret && <span className={styles.fakeCaret} />}
+                {ghost && <Ghost text={text} ghost={ghost} mode={mode} />}
                 {"​"}
               </div>
               <textarea
@@ -551,14 +605,18 @@ export default function SuggestSearch() {
                   </motion.button>
                 ) : (
                   <motion.span
-                    key="status"
+                    key={ghost ? "ghost" : "status"}
                     className={styles.status}
                     initial={{ opacity: 0 }}
                     animate={{ opacity: 1 }}
                     exit={{ opacity: 0, transition: { duration: 0.15 } }}
                     transition={{ duration: 0.2, ease: EASE_OUT, delay: 0.1 }}
                   >
-                    {accepted.length ? `${accepted.length} attached` : shown.length ? <span className={styles.statusHint}><kbd>Tab</kbd> adds · <kbd>Esc</kbd> hides</span> : "Suggests as you type"}
+                    {ghost ? (
+                      <span className={styles.statusHint}>
+                        <kbd>→</kbd> finishes it · {sight.why}
+                      </span>
+                    ) : accepted.length ? `${accepted.length} attached` : shown.length ? <span className={styles.statusHint}><kbd>Tab</kbd> adds · <kbd>Esc</kbd> hides</span> : "Suggests as you type"}
                   </motion.span>
                 )}
               </AnimatePresence>
@@ -638,6 +696,7 @@ function Run({ ids, mode, reduce }: { ids: string[]; mode: Mode; reduce: boolean
     };
   }, []);
 
+  const made = done.filter((id) => BY_ID[id].preview);
   const together = steps.filter((st) => st.wave === 0).length;
   const all = done.length === steps.length;
   return (
@@ -694,6 +753,26 @@ function Run({ ids, mode, reduce }: { ids: string[]; mode: Mode; reduce: boolean
           );
         })}
       </ol>
+      {/* each thing made shows up small as its step finishes, in the
+          order they finish */}
+      {made.length > 0 && (
+        <div className={styles.outputs}>
+          <AnimatePresence initial={false}>
+            {made.map((id) => (
+              <motion.figure
+                key={id}
+                className={styles.output}
+                initial={reduce ? { opacity: 0 } : { opacity: 0, y: 6, scale: 0.97, filter: "blur(3px)" }}
+                animate={{ opacity: 1, y: 0, scale: 1, filter: "blur(0px)" }}
+                transition={{ duration: 0.45, ease: EASE_OUT }}
+              >
+                <Thumb p={BY_ID[id].preview!} tint={TINT[BY_ID[id].kind]} label={BY_ID[id].result.split(",")[0]} />
+                <figcaption>{BY_ID[id].title}</figcaption>
+              </motion.figure>
+            ))}
+          </AnimatePresence>
+        </div>
+      )}
       {all && <p className={styles.runFoot}>Nothing was sent. Drafts wait for you to look them over.</p>}
     </motion.div>
   );
@@ -774,6 +853,110 @@ function Found({ style, found, revealed }: { style: FoundStyle; found: Live[]; r
   );
 }
 
+/* The grey rest of the line. Words in it that point at something are
+   tinted faintly, so the guess shows what it would bring. */
+function Ghost({ text, ghost, mode }: { text: string; ghost: string; mode: Mode }) {
+  const whole = text + ghost;
+  const hits = findHits(whole, 0, false, mode).filter((h) => h.end > text.length);
+  const out: ReactNode[] = [];
+  let at = text.length;
+  for (const h of hits) {
+    const start = Math.max(h.start, text.length);
+    if (start < at) continue;
+    if (start > at) out.push(whole.slice(at, start));
+    out.push(
+      <mark key={h.start} data-id={h.id} className={styles.ghostMark} style={{ "--tint": TINT[BY_ID[h.id].kind] } as CSSProperties}>
+        {whole.slice(start, h.end)}
+      </mark>,
+    );
+    at = h.end;
+  }
+  out.push(whole.slice(at));
+  return (
+    <span className={styles.ghost}>
+      {out}
+      <kbd className={styles.ghostKey}>→</kbd>
+    </span>
+  );
+}
+
+/* A small picture of what a step made. Drawn, not real: enough to
+   recognise a deck from an invoice at a glance. */
+function Thumb({ p, tint, label }: { p: Preview; tint: string; label: string }) {
+  const style = { "--tint": tint } as CSSProperties;
+  if (p === "deck")
+    return (
+      <span className={`${styles.thumb} ${styles.thDeck}`} style={style} aria-hidden="true">
+        <span className={styles.thSlide} />
+        <span className={styles.thSlide} />
+        <span className={styles.thSlide}>
+          <i className={styles.thLine} style={{ width: "55%" }} />
+          <span className={styles.thBars}>
+            {[40, 65, 90].map((h) => <i key={h} style={{ height: `${h}%` }} />)}
+          </span>
+        </span>
+      </span>
+    );
+  if (p === "chart")
+    return (
+      <span className={styles.thumb} style={style} aria-hidden="true">
+        <span className={`${styles.thBars} ${styles.thBarsBig}`}>
+          {[45, 60, 52, 88].map((h, i) => <i key={i} style={{ height: `${h}%` }} />)}
+        </span>
+        <span className={styles.thAxis}>Jul · Aug · Sep</span>
+      </span>
+    );
+  if (p === "quote")
+    return (
+      <span className={`${styles.thumb} ${styles.thQuote}`} style={style} aria-hidden="true">
+        “Made to be used.”
+      </span>
+    );
+  if (p === "email")
+    return (
+      <span className={`${styles.thumb} ${styles.thText}`} style={style} aria-hidden="true">
+        <b>To Dana</b>
+        <i className={styles.thLine} style={{ width: "90%" }} />
+        <i className={styles.thLine} style={{ width: "75%" }} />
+        <i className={styles.thLine} style={{ width: "40%" }} />
+      </span>
+    );
+  if (p === "invoice")
+    return (
+      <span className={`${styles.thumb} ${styles.thText}`} style={style} aria-hidden="true">
+        <b>INV-0142</b>
+        <i className={styles.thLine} style={{ width: "70%" }} />
+        <i className={styles.thLine} style={{ width: "50%" }} />
+        <strong className={styles.thTotal}>$2,400</strong>
+      </span>
+    );
+  if (p === "invite")
+    return (
+      <span className={`${styles.thumb} ${styles.thCal}`} style={style} aria-hidden="true">
+        <i className={styles.thLine} style={{ width: "80%" }} />
+        <span className={styles.thEvent}>{label}</span>
+        <i className={styles.thLine} style={{ width: "60%" }} />
+      </span>
+    );
+  if (p === "checklist")
+    return (
+      <span className={`${styles.thumb} ${styles.thText}`} style={style} aria-hidden="true">
+        {[80, 65, 72].map((w, i) => (
+          <span key={i} className={styles.thCheck}>
+            <i className={styles.thBox} data-on={i === 0 || undefined} />
+            <i className={styles.thLine} style={{ width: `${w}%` }} />
+          </span>
+        ))}
+      </span>
+    );
+  return (
+    <span className={`${styles.thumb} ${styles.thText}`} style={style} aria-hidden="true">
+      <b>Case study</b>
+      {[95, 88, 92, 60].map((w, i) => <i key={i} className={styles.thLine} style={{ width: `${w}%` }} />)}
+    </span>
+  );
+}
+
 function Glyph({ s, small }: { s: Suggestion; small?: boolean }) {
   return (
     <span className={`${styles.glyph} ${small ? styles.glyphSmall : ""}`} style={{ "--tint": TINT[s.kind] } as CSSProperties} aria-hidden="true">
@@ -796,17 +979,19 @@ type CardProps = {
 function CardBody({ s, isActive, onAccept, onDismiss, onPress }: CardProps) {
   return (
     <>
-      <button type="button" className={styles.cardMain} onClick={() => (onPress ? onPress() : onAccept(s.id))} aria-label={`Add ${s.title}, ${KIND_LABEL[s.kind]}`}>
+      <button type="button" className={`${styles.cardMain} ${s.guess ? styles.cardGuess : ""}`} onClick={() => (onPress ? onPress() : onAccept(s.id))} aria-label={`Add ${s.title}, ${KIND_LABEL[s.kind]}${s.why ? `. Suggested: ${s.why}` : ""}`}>
       <Glyph s={s} />
       <span className={styles.cardText}>
         <span className={styles.cardTitle}>{s.title}</span>
-        <span className={styles.cardDetail}>{s.detail}</span>
+        <span className={styles.cardDetail}>{s.why ?? s.detail}</span>
       </span>
       <span className={styles.cardSide}>
         <span className={styles.kind} style={{ color: INK[s.kind] }}>
           {KIND_LABEL[s.kind]}
         </span>
-        {s.tentative ? (
+        {s.guess ? (
+          isActive ? <kbd className={styles.tab}>Tab</kbd> : <span className={styles.from}>{s.guess === "ahead" ? "Next, likely" : "You may need"}</span>
+        ) : s.tentative ? (
           <span className={styles.from}>“{s.word}…”</span>
         ) : isActive ? (
           <kbd className={styles.tab}>Tab</kbd>
@@ -876,6 +1061,9 @@ function Stack({
               layoutId={`s-${s.id}`}
               className={styles.card}
               style={{ zIndex: 50 - i, pointerEvents: hidden ? "none" : undefined }}
+              /* cards behind the front one show only their edge, so
+                 their words never ghost through its glass */
+              data-back={(!open && i > 0) || undefined}
               initial={fromWord(s.id)}
               animate={{ opacity: hidden ? 0 : 1, x: 0, y, scale, filter: "blur(0px)" }}
               exit={leave}
