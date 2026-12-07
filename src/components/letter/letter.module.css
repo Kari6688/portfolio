@@ -91,11 +91,13 @@
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
-  padding: 2.1rem 2.1rem 1.9rem;
+  aspect-ratio: 4 / 3;
+  padding: 0;
   background:
-    repeating-linear-gradient(to bottom, transparent 0 1.6rem, rgba(70, 50, 30, 0.07) 1.6rem calc(1.6rem + 1px)),
+    repeating-linear-gradient(to bottom, transparent 0 1.6em, rgba(70, 50, 30, 0.07) 1.6em calc(1.6em + 1px)),
     var(--paper);
-  color: var(--ink);
+  color: var(--letter-ink, var(--ink));
+  touch-action: manipulation;
   border-radius: 2px;
   box-shadow:
     0 1px 0 rgba(255, 255, 255, 0.4) inset,
@@ -127,21 +129,32 @@
   }
 }
 
+/* The writing, inside the stitching. Everything in here is in em of
+   the sheet, which is a thirtieth of its width. */
+.words {
+  position: absolute;
+  inset: 1.9em 2em 1.7em;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6em;
+  min-height: 0;
+}
+
 .salute,
 .signoff {
   position: relative;
   display: flex;
   align-items: baseline;
-  gap: 0.4rem;
+  gap: 0.4em;
   margin: 0;
   font-family: var(--face, var(--font-display));
-  font-size: calc(1.375rem * var(--face-scale, 1));
+  font-size: calc(1.3em * var(--face-scale, 1));
 }
 
 .signoff {
   flex-direction: column;
   align-items: flex-end;
-  gap: 0.1rem;
+  gap: 0.1em;
   text-align: right;
 }
 
@@ -162,9 +175,14 @@
 }
 
 .signoff input {
-  width: min(12rem, 100%);
+  width: min(9em, 100%);
   text-align: right;
   flex: none;
+}
+
+.sheet input,
+.body {
+  color: inherit;
 }
 
 .sheet input::placeholder,
@@ -181,10 +199,14 @@
 .bodyRead {
   position: relative;
   font-family: var(--face, var(--font-text));
-  font-size: calc(1rem * var(--face-scale, 1));
-  line-height: 1.6rem;
+  font-size: calc(1em * var(--face-scale, 1));
+  line-height: 1.6;
   resize: none;
   width: 100%;
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  scrollbar-width: none;
   margin: 0;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
@@ -192,8 +214,9 @@
 
 .count {
   position: absolute;
-  left: 2.1rem;
-  bottom: 2rem;
+  left: 0;
+  bottom: 0.3em;
+  font-size: 0.75em;
   color: rgba(43, 37, 32, 0.4);
 }
 
@@ -927,15 +950,15 @@
 
 /* ============================================ the back of the letter */
 
-.backSheet {
+.backSheet .words {
   align-items: center;
   justify-content: center;
-  min-height: 18rem;
 }
 
 .backSheet .ascii {
   position: relative;
-  font-size: clamp(0.55rem, 2.3vw, 0.85rem);
+  font-size: 1em;
+  line-height: 1.05;
 }
 
 .readCol .sheet {
@@ -945,5 +968,176 @@
 @media (prefers-reduced-motion: reduce) {
   .flip > * {
     animation: none;
+  }
+}
+
+
+/* ======================================================= on the sheet */
+
+.threads {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.placed {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.piece {
+  position: absolute;
+  pointer-events: auto;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  outline: none;
+}
+
+.sheet[data-tool="move"] .piece {
+  cursor: grab;
+}
+
+.sheet[data-tool="move"] .piece:active {
+  cursor: grabbing;
+}
+
+.sheet:not([data-tool]) .piece {
+  pointer-events: none;
+}
+
+.pieceArt {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.piece[data-kind="stamp"] .pieceArt {
+  filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, 0.3));
+}
+
+.piece[data-kind="sticker"] .pieceArt {
+  filter: drop-shadow(0 0.6px 0.6px rgba(0, 0, 0, 0.25));
+}
+
+.piece[data-selected] {
+  outline: 1px dashed rgba(43, 37, 32, 0.55);
+  outline-offset: 4px;
+}
+
+.remove,
+.turn {
+  position: absolute;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+}
+
+.remove {
+  top: -17px;
+  right: -17px;
+  border: 0;
+  padding: 0;
+  background: #2b2520;
+  color: #f4ecdc;
+  font: 16px/1 var(--font-text);
+  cursor: pointer;
+}
+
+/* One handle that turns and sizes: drag it round to turn, out to grow. */
+.turn {
+  right: -17px;
+  bottom: -17px;
+  background: #f4ecdc;
+  border: 1.5px solid #2b2520;
+  cursor: nwse-resize;
+  touch-action: none;
+}
+
+.turn::after {
+  content: "";
+  width: 9px;
+  height: 9px;
+  border: 1.5px solid #2b2520;
+  border-left-color: transparent;
+  border-radius: 50%;
+}
+
+.needle {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  cursor: crosshair;
+  touch-action: none;
+}
+
+.sheetHint {
+  font-size: 0.8125rem;
+  text-align: center;
+}
+
+.stickerChip {
+  width: 3.25rem;
+  height: 3.25rem;
+  padding: 0.5rem;
+  justify-content: center;
+  background: var(--paper);
+  border-color: transparent;
+}
+
+.stickerChip svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.stickerChip:hover {
+  border-color: var(--text);
+  background: var(--paper);
+}
+
+.slider {
+  width: 100%;
+  display: grid;
+  grid-template-columns: auto 1fr 3rem;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.slider .label {
+  margin: 0;
+}
+
+.slider input {
+  accent-color: var(--text);
+}
+
+.textBtn:disabled {
+  opacity: 0.3;
+  cursor: default;
+  text-decoration: none;
+}
+
+.tabs {
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.tab {
+  flex: none;
+}
+
+@media (max-width: 899px) {
+  .panel {
+    min-height: 0;
   }
 }

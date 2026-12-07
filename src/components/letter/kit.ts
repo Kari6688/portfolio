@@ -28,10 +28,11 @@ const next = (month: number, date: number) => {
   return d < t ? new Date(t.getFullYear() + 1, month, date) : d;
 };
 
-export type When = "now" | "christmas" | "boxing" | "newyear" | "custom";
+export type When = "now" | "eve" | "christmas" | "boxing" | "newyear" | "custom";
 
 export const WHEN: { id: When; label: string }[] = [
   { id: "now", label: "Straight away" },
+  { id: "eve", label: "Christmas Eve" },
   { id: "christmas", label: "Christmas Day" },
   { id: "boxing", label: "After Christmas" },
   { id: "newyear", label: "New Year's Day" },
@@ -40,6 +41,8 @@ export const WHEN: { id: When; label: string }[] = [
 
 export function opensOn(when: When, custom: string): string {
   switch (when) {
+    case "eve":
+      return ymd(next(11, 24));
     case "christmas":
       return ymd(next(11, 25));
     case "boxing":
@@ -53,15 +56,31 @@ export function opensOn(when: When, custom: string): string {
   }
 }
 
-export const LASTS: { days: number; label: string }[] = [
-  { days: 7, label: "A week" },
-  { days: 30, label: "A month" },
-  { days: 365, label: "A year" },
+/*
+ * How long the link keeps working. Every choice runs past the holidays:
+ * a letter written in early December for Christmas Day still opens on
+ * the day and for weeks after, and "the holidays" means to the end of
+ * January after whichever Christmas comes next, or a month after it
+ * opens if that is later.
+ */
+export type Lasts = "holidays" | "months" | "year";
+
+export const LASTS: { id: Lasts; label: string }[] = [
+  { id: "holidays", label: "Through the holidays" },
+  { id: "months", label: "Three months" },
+  { id: "year", label: "A year" },
 ];
 
 /** The link's last day, counted from the day it can first be opened. */
-export const expiresOn = (opens: string, days: number) =>
-  ymd(addDays(opens ? fromYmd(opens) : today(), days));
+export function expiresOn(opens: string, lasts: Lasts) {
+  const from = opens ? fromYmd(opens) : today();
+  if (lasts === "year") return ymd(addDays(from, 365));
+  if (lasts === "months") return ymd(addDays(from, 91));
+  const t = today();
+  const endOfJanuary = new Date(t.getFullYear() + (t.getMonth() === 0 ? 0 : 1), 0, 31);
+  const month = addDays(from, 30);
+  return ymd(month > endOfJanuary ? month : endOfJanuary);
+}
 
 /** The moment it opens: midnight at the start of the day. */
 export const openAt = (opens: string) => (opens ? fromYmd(opens).getTime() : 0);
