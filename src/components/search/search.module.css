@@ -278,7 +278,9 @@
   box-shadow: 0 0 0 2px var(--fill);
   color: var(--tint);
   font-weight: inherit;
-  animation: markIn 260ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  /* a colour change only, and an unhurried one: the line is where the
+     eye is while typing, so nothing in it moves */
+  animation: markIn 420ms ease;
 }
 
 @keyframes markIn {
@@ -750,5 +752,60 @@
   .quietPhone {
     opacity: 0;
     pointer-events: none;
+  }
+}
+
+/* ------------------------------------------------------------- tally */
+.tally {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+  padding: 0.25rem 0.5rem 0.25rem 0;
+  border: 0;
+  background: none;
+  color: var(--dim);
+  font: inherit;
+  font-size: 0.8125rem;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.tallyDots {
+  display: flex;
+  gap: 4px;
+}
+
+.tallyDot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--tint);
+  transition: background-color 300ms ease, box-shadow 300ms ease;
+  animation: dotIn 300ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+/* counted, not yet up: a ring in its colour */
+.tallyWaiting {
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px var(--tint);
+}
+
+@keyframes dotIn {
+  from {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+}
+
+.tallyCount {
+  color: var(--ink);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tallyDot {
+    animation: none;
   }
 }
