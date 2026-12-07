@@ -35,11 +35,20 @@ import styles from "./search.module.css";
 type Variation = "stack" | "tether" | "shelf";
 const VARIATIONS: Variation[] = ["stack", "tether", "shelf"];
 
+/* Bright for fills, tiles and dots; INK is the same hue darkened for
+   text, so a keyword or a kind label clears 4.5:1 on white and on its
+   own highlight (at the default 0.16 fill). */
 const TINT: Record<Kind, string> = {
   skill: "#0a84ff",
   asset: "#ff9f0a",
   connector: "#30b350",
   template: "#bf5af2",
+};
+const INK: Record<Kind, string> = {
+  skill: "#0066cc",
+  asset: "#a85400",
+  connector: "#1a7330",
+  template: "#8e3fc4",
 };
 
 type Pose = { opacity: number; x?: number; y?: number; scale?: number; filter?: string };
@@ -313,7 +322,7 @@ export default function SuggestSearch() {
           key={`${h.id}-${n}`}
           data-id={h.id}
           className={`${styles.mark} ${h.tentative ? styles.tentative : ""} ${off ? styles.off : ""} ${accepted.includes(h.id) ? styles.taken : ""}`}
-          style={{ "--tint": TINT[s.kind], "--fill": hexA(TINT[s.kind], d.highlight) } as CSSProperties}
+          style={{ "--tint": TINT[s.kind], "--ink-tint": INK[s.kind], "--fill": hexA(TINT[s.kind], d.highlight) } as CSSProperties}
         >
           {text.slice(h.start, h.end)}
         </mark>,
@@ -396,6 +405,11 @@ export default function SuggestSearch() {
 
       <LayoutGroup>
         <div className={styles.stage} ref={stage}>
+          {/* read out when cards come up, not on every keystroke */}
+          <p className={styles.srOnly} aria-live="polite">
+            {shown.length ? `${shown.length} suggestion${shown.length > 1 ? "s" : ""}: ${shown.map((x) => x.title).join(", ")}. Tab adds, Escape hides.` : ""}
+          </p>
+
           {/* ------------------------------------------ what floats above */}
           <div className={styles.above}>
             {variation === "stack" && (
@@ -478,7 +492,7 @@ export default function SuggestSearch() {
 
             <div className={styles.bar}>
               {d.tally && found.length > 0 ? (
-                <button className={styles.tally} onClick={revealNow} tabIndex={-1} aria-label={`${found.length} suggestions`}>
+                <button className={styles.tally} onClick={revealNow} tabIndex={-1} aria-label={`${found.length} found${waiting ? ", show them" : ""}`}>
                   <span className={styles.tallyDots} aria-hidden="true">
                     {found.map((s) => (
                       <span
@@ -489,7 +503,12 @@ export default function SuggestSearch() {
                     ))}
                   </span>
                   <span className={styles.tallyCount}>{found.length}</span>
-                  <span className={styles.statusHint}>{waiting > 0 ? "found" : <><kbd>Tab</kbd> adds · <kbd>Esc</kbd> hides</>}</span>
+                  <span>found</span>
+                  {waiting === 0 && (
+                    <span className={styles.statusHint}>
+                      · <kbd>Tab</kbd> adds · <kbd>Esc</kbd> hides
+                    </span>
+                  )}
                 </button>
               ) : (
                 <span className={styles.status}>{accepted.length ? `${accepted.length} attached` : "Suggests as you type"}</span>
@@ -522,18 +541,23 @@ type CardProps = {
   isActive: boolean;
   onAccept: (id: string) => void;
   onDismiss?: (id: string) => void;
+  /* what a press on the card does, if not adding it */
+  onPress?: () => void;
 };
 
-function CardBody({ s, isActive, onDismiss }: CardProps) {
+/* The card is two real buttons side by side, never one inside the
+   other: the body adds it, the × hides it. Both are in the tab order. */
+function CardBody({ s, isActive, onAccept, onDismiss, onPress }: CardProps) {
   return (
     <>
+      <button type="button" className={styles.cardMain} onClick={() => (onPress ? onPress() : onAccept(s.id))} aria-label={`Add ${s.title}, ${KIND_LABEL[s.kind]}`}>
       <Glyph s={s} />
       <span className={styles.cardText}>
         <span className={styles.cardTitle}>{s.title}</span>
         <span className={styles.cardDetail}>{s.detail}</span>
       </span>
       <span className={styles.cardSide}>
-        <span className={styles.kind} style={{ color: TINT[s.kind] }}>
+        <span className={styles.kind} style={{ color: INK[s.kind] }}>
           {KIND_LABEL[s.kind]}
         </span>
         {s.tentative ? (
@@ -544,19 +568,11 @@ function CardBody({ s, isActive, onDismiss }: CardProps) {
           <span className={styles.from}>“{s.word}”</span>
         )}
       </span>
-      {onDismiss && !s.tentative && (
-        <span
-          role="button"
-          tabIndex={-1}
-          aria-label={`Hide ${s.title}`}
-          className={styles.cardX}
-          onClick={(e) => {
-            e.stopPropagation();
-            onDismiss(s.id);
-          }}
-        >
+      </button>
+      {onDismiss && (
+        <button type="button" aria-label={`Hide ${s.title}`} className={styles.cardX} onClick={() => onDismiss(s.id)}>
           ×
-        </span>
+        </button>
       )}
     </>
   );
@@ -598,6 +614,9 @@ function Stack({
       className={styles.stack}
       onPointerEnter={(e) => e.pointerType === "mouse" && setFanned(true)}
       onPointerLeave={(e) => e.pointerType === "mouse" && setFanned(false)}
+      /* keyboard: tabbing into the pile fans it out so each card can be reached */
+      onFocus={() => setFanned(true)}
+      onBlur={(e) => !e.currentTarget.contains(e.relatedTarget as Node) && setFanned(false)}
     >
       <AnimatePresence>
         {order.map((s, i) => {
@@ -606,24 +625,24 @@ function Stack({
           const y = open ? -i * 72 : -depth * 10;
           const scale = open || reduce ? 1 : 1 - depth * 0.05;
           return (
-            <motion.button
+            <motion.div
               key={s.id}
               layoutId={`s-${s.id}`}
               className={styles.card}
-              style={{ zIndex: 50 - i }}
+              style={{ zIndex: 50 - i, pointerEvents: hidden ? "none" : undefined }}
               initial={fromWord(s.id)}
               animate={{ opacity: hidden ? 0 : 1, x: 0, y, scale, filter: "blur(0px)" }}
               exit={leave}
               transition={enter(s.id)}
-              onClick={() => {
-                if (!open && order.length > 1 && i > 0) return setFanned(true);
-                if (!s.tentative) onAccept(s.id);
-              }}
-              aria-label={`Add ${s.title}`}
-              tabIndex={-1}
             >
-              <CardBody s={s} isActive={s.id === active} onAccept={onAccept} onDismiss={onDismiss} />
-            </motion.button>
+              <CardBody
+                s={s}
+                isActive={s.id === active}
+                onAccept={onAccept}
+                onDismiss={onDismiss}
+                onPress={!open && order.length > 1 && i > 0 ? () => setFanned(true) : undefined}
+              />
+            </motion.div>
           );
         })}
       </AnimatePresence>
@@ -638,7 +657,6 @@ function Stack({
             exit={{ opacity: 0, transition: { duration: 0.1 } }}
             transition={{ duration: 0.2, ease: EASE_OUT, delay: 0.1 }}
             onClick={() => setFanned(false)}
-            tabIndex={-1}
           >
             Show less
           </motion.button>
@@ -696,30 +714,28 @@ function Tether({
             transition={enter(item.id)}
           >
             <AnimatePresence mode="popLayout" initial={false}>
-              <motion.button
+              <motion.div
                 key={item.id}
                 layoutId={`s-${item.id}`}
-                className={`${styles.card} ${styles.cardTether} ${item.tentative ? styles.cardTentative : ""}`}
+                className={`${styles.card} ${styles.cardTether}`}
                 initial={{ opacity: 0, filter: "blur(2px)" }}
                 animate={{ opacity: 1, filter: "blur(0px)" }}
                 exit={{ opacity: 0, filter: "blur(2px)" }}
                 transition={{ duration: 0.2, ease: EASE_OUT }}
-                onClick={() => !item.tentative && onAccept(item.id)}
-                tabIndex={-1}
               >
                 <CardBody s={item} isActive onAccept={onAccept} onDismiss={onDismiss} />
-              </motion.button>
+              </motion.div>
             </AnimatePresence>
             {others.length > 1 && (
               <div className={styles.dots}>
                 {others.map((o) => (
                   <button
                     key={o.id}
-                    aria-label={o.title}
+                    aria-label={`Show ${o.title}`}
+                    aria-pressed={o.id === item.id}
                     className={styles.dot}
-                    style={{ background: o.id === item.id ? TINT[o.kind] : undefined }}
+                    style={{ "--c": o.id === item.id ? TINT[o.kind] : undefined } as CSSProperties}
                     onClick={() => onPick(o.id)}
-                    tabIndex={-1}
                   />
                 ))}
               </div>
@@ -783,8 +799,8 @@ function Shelf({
                   animate={{ opacity: 1, x: 0, y: 0, scale: 1, filter: "blur(0px)" }}
                   exit={leave}
                   transition={enter(s.id)}
-                  onClick={() => !s.tentative && onAccept(s.id)}
-                  tabIndex={-1}
+                  onClick={() => onAccept(s.id)}
+                  aria-label={`Add ${s.title}, ${KIND_LABEL[s.kind]}`}
                 >
                   <Glyph s={s} small />
                   <span className={styles.pillTitle}>{s.title}</span>
