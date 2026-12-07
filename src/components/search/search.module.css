@@ -1411,3 +1411,11 @@
     animation-duration: 150ms;
   }
 }
+
+/* with no intro, the samples (and later the run) sit low, near the
+   bar rather than at the top of an empty page, leaving room for the
+   cards that come up over it */
+.threadLow {
+  justify-content: flex-end;
+  padding-bottom: 7.5rem;
+}
