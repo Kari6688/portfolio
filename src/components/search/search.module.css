@@ -1424,3 +1424,12 @@
   opacity: 0;
   pointer-events: none;
 }
+
+/* a pill the bar guessed rather than found: dashed, so it reads as an
+   offer; its reason is on hover */
+.pillGuess:not(.pillActive) {
+  background: transparent;
+  box-shadow: none;
+  outline: 1px dashed rgba(0, 0, 0, 0.18);
+  outline-offset: -1px;
+}
