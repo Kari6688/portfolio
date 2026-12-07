@@ -86,7 +86,9 @@ const hexA = (hex: string, a: number) => {
   return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${a})`;
 };
 
-export default function SuggestSearch() {
+/* embedded: inside the advent wall's panel (day 6), which brings its
+   own close button and size, so no back link and no full-window page */
+export default function SuggestSearch({ embedded = false }: { embedded?: boolean } = {}) {
   const d = useDialKit("Search that answers back", {
     variation: { type: "select", options: VARIATIONS, default: "shelf" },
     /* Tools or Make; the page's own switch is hidden with the intro */
@@ -500,8 +502,8 @@ export default function SuggestSearch() {
   const showCaret = !!autoplay;
 
   return (
-    <main className={styles.page}>
-      <BackLink className={styles.back} />
+    <main className={`${styles.page} ${embedded ? styles.embedded : ""}`}>
+      {!embedded && <BackLink className={styles.back} />}
 
       {/* the page is only the samples and the bar unless the intro is
           on; the h1 stays for screen readers either way */}

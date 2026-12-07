@@ -77,10 +77,10 @@ export const doors: Door[] = [
   },
   {
     day: 6,
-    kind: "Controls",
-    title: "A segmented control with one moving part",
+    kind: "Feedback",
+    title: "A search bar that reads ahead",
     premise:
-      "Three tabs lighting up in turn is three things changing. One marker sliding between them is one choice being made.",
+      "In an agent's prompt bar you find out what it understood only after you send. This one reads along: a word that points at a file or a skill lights up and the thing itself comes up on the bar's edge. Stop halfway and it offers a few ways the sentence could end, each with its reason (the review is Monday, Dana asked for slides) and the one thing you didn't name but will need. Send it, and it makes them in the order they depend on each other, showing each as it is done.",
   },
   {
     day: 7,

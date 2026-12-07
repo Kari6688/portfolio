@@ -1197,13 +1197,15 @@
    The close button and the before/after pill sit over it. */
 .lamp:has(.stampDesk),
 .lamp:has(.lampDoor),
-.lamp:has(.billDoor) {
+.lamp:has(.billDoor),
+.lamp:has(.searchDoor) {
   padding: 0;
 }
 
 .lamp:has(.stampDesk) .lampBody,
 .lamp:has(.lampDoor) .lampBody,
-.lamp:has(.billDoor) .lampBody {
+.lamp:has(.billDoor) .lampBody,
+.lamp:has(.searchDoor) .lampBody {
   width: 100%;
   height: 100%;
   border-radius: 0;
@@ -1211,7 +1213,8 @@
 
 .lamp:has(.stampDesk) .lampScroll,
 .lamp:has(.lampDoor) .lampScroll,
-.lamp:has(.billDoor) .lampScroll {
+.lamp:has(.billDoor) .lampScroll,
+.lamp:has(.searchDoor) .lampScroll {
   display: flex;
   flex: 1;
   min-height: 0;
@@ -1220,7 +1223,8 @@
 
 .lamp:has(.stampDesk) .lampArt,
 .lamp:has(.lampDoor) .lampArt,
-.lamp:has(.billDoor) .lampArt {
+.lamp:has(.billDoor) .lampArt,
+.lamp:has(.searchDoor) .lampArt {
   flex: 1;
   min-height: 0;
   padding: 0;
@@ -1229,13 +1233,15 @@
 
 .lamp:has(.stampDesk) .lampNav,
 .lamp:has(.lampDoor) .lampNav,
-.lamp:has(.billDoor) .lampNav {
+.lamp:has(.billDoor) .lampNav,
+.lamp:has(.searchDoor) .lampNav {
   z-index: 3;
 }
 
 .stampDesk,
 .lampDoor,
-.billDoor {
+.billDoor,
+.searchDoor {
   width: 100%;
   height: 100%;
 }
@@ -1311,4 +1317,28 @@
   transform: translate(-50%, -50%) rotate(-14deg);
   filter: drop-shadow(0 2px 2px rgba(40, 36, 60, 0.35))
     drop-shadow(0 8px 12px rgba(40, 36, 60, 0.25));
+}
+
+/* Day 6 in the panel: the search bar's own page, filling the card. */
+.searchDoor {
+  display: flex;
+  min-height: 0;
+}
+
+/* Day 6 on the wall: a still of the bar mid-guess. */
+.searchTile {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: #f5f5f7;
+}
+
+.searchTile img {
+  display: block;
+  width: 88%;
+  height: auto;
+  /* the still is cut to the bar itself; its corners are the bar's */
+  border-radius: 6.5% / 18%;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.06);
 }
