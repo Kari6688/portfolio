@@ -4,7 +4,8 @@
 .page {
   --ink: #1d1d1f;
   --dim: #6e6e73;
-  --faint: #aeaeb2;
+  /* 4.5:1 on white: hints and the placeholder still have to be read */
+  --faint: #767679;
   --hair: rgba(0, 0, 0, 0.08);
   --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", var(--font-text), system-ui, sans-serif;
   position: relative;
@@ -224,6 +225,19 @@
     0 0 0 0.5px rgba(0, 0, 0, 0.08),
     0 2px 6px rgba(0, 0, 0, 0.04),
     0 14px 40px rgba(0, 0, 0, 0.08);
+  transition: box-shadow 200ms ease;
+}
+
+.composer:has(.input:focus) {
+  box-shadow:
+    0 0 0 2px rgba(10, 132, 255, 0.55),
+    0 2px 6px rgba(0, 0, 0, 0.04),
+    0 14px 40px rgba(0, 0, 0, 0.08);
+}
+
+.page button:focus-visible {
+  outline: 2px solid #0a84ff;
+  outline-offset: 2px;
 }
 
 .field {
@@ -276,7 +290,7 @@
   border-radius: 5px;
   background: var(--fill);
   box-shadow: 0 0 0 2px var(--fill);
-  color: var(--tint);
+  color: var(--ink-tint);
   font-weight: inherit;
   /* a colour change only, and an unhurried one: the line is where the
      eye is while typing, so nothing in it moves */
@@ -355,17 +369,18 @@
 }
 
 .send {
+  position: relative;
   flex: none;
   display: grid;
   place-items: center;
-  width: 32px;
-  height: 32px;
+  width: 34px;
+  height: 34px;
   border: 0;
   border-radius: 50%;
   background: #0a84ff;
   color: #fff;
   cursor: pointer;
-  transition: transform 100ms ease-out, background 150ms, opacity 150ms;
+  transition: transform 100ms ease-out, background-color 150ms ease, color 150ms ease;
 }
 
 .send:active {
@@ -373,7 +388,9 @@
 }
 
 .send:disabled {
-  background: rgba(118, 118, 128, 0.18);
+  background: rgba(118, 118, 128, 0.1);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.14);
+  color: #8e8e93;
   cursor: default;
 }
 
@@ -401,10 +418,12 @@
 }
 
 .chipX {
+  position: relative;
   display: grid;
   place-items: center;
-  width: 20px;
-  height: 20px;
+  width: 22px;
+  height: 22px;
+  padding: 0;
   border: 0;
   border-radius: 50%;
   background: none;
@@ -446,9 +465,8 @@
 .card {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
   width: 100%;
-  padding: 0.625rem 0.75rem 0.625rem 0.625rem;
+  padding-right: 0.25rem;
   border: 0;
   border-radius: 18px;
   background: rgba(255, 255, 255, 0.72);
@@ -461,10 +479,33 @@
   color: var(--ink);
   font: inherit;
   text-align: left;
+  transition: background-color 150ms ease;
+}
+
+/* the part that adds it: everything but the × */
+.cardMain {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+  padding: 0.625rem 0.5rem 0.625rem 0.625rem;
+  border: 0;
+  border-radius: 18px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
   cursor: pointer;
 }
 
-.card:active {
+@media (hover: hover) and (pointer: fine) {
+  .card:hover {
+    background: rgba(255, 255, 255, 0.96);
+  }
+}
+
+.card:has(.cardMain:active) {
   filter: brightness(0.97);
 }
 
@@ -522,16 +563,31 @@
 }
 
 .cardX {
+  position: relative;
   display: grid;
   place-items: center;
   flex: none;
   width: 22px;
   height: 22px;
-  margin-left: -0.25rem;
+  margin: 0 0.5rem 0 0.25rem;
+  padding: 0;
+  border: 0;
   border-radius: 50%;
+  background: none;
   color: var(--faint);
+  font: inherit;
   font-size: 1rem;
   line-height: 1;
+  cursor: pointer;
+}
+
+/* small to look at, 44px to hit */
+.cardX::after,
+.chipX::after,
+.send::after {
+  content: "";
+  position: absolute;
+  inset: -11px;
 }
 
 .cardX:hover {
@@ -594,17 +650,26 @@
   bottom: calc(100% + 8px);
   translate: -50% 0;
   display: flex;
-  gap: 6px;
 }
 
+/* a 7px dot in a 24px button */
 .dot {
-  width: 7px;
-  height: 7px;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
   padding: 0;
   border: 0;
-  border-radius: 50%;
-  background: rgba(0, 0, 0, 0.16);
+  background: none;
   cursor: pointer;
+}
+
+.dot::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--c, rgba(0, 0, 0, 0.22));
 }
 
 .stalk {
@@ -647,6 +712,16 @@
   font-size: 0.8125rem;
   font-weight: 500;
   cursor: pointer;
+}
+
+.pill {
+  position: relative;
+}
+
+.pill::after {
+  content: "";
+  position: absolute;
+  inset: -7px -3px;
 }
 
 .pillActive {
@@ -806,6 +881,21 @@
 
 @media (prefers-reduced-motion: reduce) {
   .tallyDot {
+    animation: none;
+  }
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fakeCaret {
     animation: none;
   }
 }
