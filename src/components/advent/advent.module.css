@@ -1325,8 +1325,15 @@
   width: 34%;
   aspect-ratio: 1;
   transform: translate(-50%, -50%) rotate(-14deg);
-  filter: drop-shadow(0 2px 2px rgba(40, 36, 60, 0.35))
-    drop-shadow(0 8px 12px rgba(40, 36, 60, 0.25));
+}
+
+/* Shadow on the round handle itself, not a filter: iOS Safari paints
+   a filtered, turned SVG at low resolution. */
+.stampTileHandle svg {
+  border-radius: 50%;
+  box-shadow:
+    0 2px 2px rgba(40, 36, 60, 0.35),
+    0 8px 12px rgba(40, 36, 60, 0.25);
 }
 
 /* Day 6 in the panel: a card in the tiles' own shape (4:5), as big as
