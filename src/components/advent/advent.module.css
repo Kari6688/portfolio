@@ -1323,8 +1323,7 @@
 
 /* Day 6 in the panel: a card in the tiles' own shape (4:5), as big as
    the window allows, with the search bar's page filling it. */
-.lamp:has(.searchDoor) .lampBody,
-.lamp:has(.postageDoor) .lampBody {
+.lamp:has(.searchDoor) .lampBody {
   width: min(100%, calc((100svh - clamp(1.25rem, 5vh, 3rem) - clamp(4rem, 10vh, 6.5rem)) * 0.8));
   aspect-ratio: 0.8;
 }
@@ -1352,7 +1351,14 @@
   box-shadow: 0 6px 20px rgba(0, 0, 0, 0.06);
 }
 
-/* Day 7 in the panel: the stamp maker in the same 4:5 card as day 6. */
+/* Day 7 in the panel: a wide card, the stamp on the left and the
+   choices on the right; on a phone the card is tall and they stack. */
+.lamp:has(.postageDoor) .lampBody {
+  width: min(100%, 58rem);
+  height: min(100%, 38rem);
+  background: #fbfbfb;
+}
+
 .postageDoor {
   display: flex;
   min-height: 0;

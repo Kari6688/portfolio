@@ -1,10 +1,10 @@
-/* Day 7: a warm desk, the stamp on it, and three rows of choices.
-   The stamp is the object; the controls are quiet paper chips. */
+/* Day 7: the stamp, floating on the page, and three rows of choices
+   beside it. No desk under it: the page is the paper it sits on. */
 
 .maker {
   --ink: #23211e;
   --dim: #77726a;
-  --chip: #fbf9f4;
+  --chip: #f1eee6;
   --line: rgba(35, 30, 20, 0.12);
   position: relative;
   min-height: 100svh;
@@ -14,9 +14,7 @@
   justify-items: center;
   gap: clamp(0.75rem, 2.5vh, 1.75rem);
   padding: clamp(3.5rem, 8vh, 5rem) 1rem max(1.5rem, env(safe-area-inset-bottom));
-  background:
-    radial-gradient(80% 60% at 50% 38%, #f1ede5, transparent 70%),
-    #e4dfd5;
+  background: transparent;
   color: var(--ink);
   font-family: var(--font-text);
   -webkit-tap-highlight-color: transparent;
@@ -205,4 +203,32 @@
   z-index: 2;
   top: 24px;
   left: 24px;
+}
+
+/* Wide enough, and the choices sit to the right of the stamp, in a
+   column: border, picture, ink, top to bottom. */
+@media (min-width: 761px) {
+  .maker {
+    grid-template-rows: minmax(0, 1fr);
+    grid-template-columns: minmax(0, 28rem) auto;
+    justify-content: center;
+    align-items: center;
+    justify-items: stretch;
+    column-gap: clamp(1.5rem, 5vw, 4rem);
+    padding-inline: clamp(1.5rem, 6vw, 5rem);
+  }
+
+  .stage {
+    height: 100%;
+  }
+
+  .controls {
+    width: 17.5rem;
+    justify-items: start;
+    gap: 1.25rem;
+  }
+
+  .chips {
+    justify-content: flex-start;
+  }
 }
