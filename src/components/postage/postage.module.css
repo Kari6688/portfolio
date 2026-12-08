@@ -1,0 +1,234 @@
+/* Day 7: the stamp, floating on the page, and three rows of choices
+   beside it. No desk under it: the page is the paper it sits on. */
+
+.maker {
+  --ink: #23211e;
+  --dim: #77726a;
+  --chip: #f1eee6;
+  --line: rgba(35, 30, 20, 0.12);
+  position: relative;
+  min-height: 100svh;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  gap: clamp(0.75rem, 2.5vh, 1.75rem);
+  padding: clamp(3.5rem, 8vh, 5rem) 1rem max(1.5rem, env(safe-area-inset-bottom));
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--font-text);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.embedded {
+  min-height: 0;
+  height: 100%;
+  width: 100%;
+  padding: clamp(1rem, 4%, 2rem) clamp(0.75rem, 3%, 1.5rem) clamp(0.9rem, 3%, 1.5rem);
+  gap: clamp(0.5rem, 2%, 1rem);
+}
+
+/* ------------------------------------------------------------- stage */
+.stage {
+  min-height: 0;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+}
+
+.sheet {
+  flex: 0 1 auto;
+  min-height: 0;
+  height: 100%;
+  max-height: 34rem;
+  aspect-ratio: 300 / 380;
+  max-width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  /* the sheet takes the press: down a touch, and back */
+  animation: thunk 340ms cubic-bezier(0.3, 0.7, 0.4, 1);
+  touch-action: manipulation;
+}
+
+.sheet:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 6px;
+  border-radius: 2px;
+}
+
+.stamp {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 1px 1px rgba(40, 30, 15, 0.22)) drop-shadow(0 10px 18px rgba(40, 30, 15, 0.16));
+}
+
+/* the ink arrives with the press, not before it */
+.print {
+  animation: land 340ms cubic-bezier(0.3, 0.7, 0.4, 1) both;
+}
+
+@keyframes thunk {
+  0% { transform: scale(1); }
+  30% { transform: scale(0.975); }
+  100% { transform: scale(1); }
+}
+
+@keyframes land {
+  0%, 22% { opacity: 0; }
+  60% { opacity: 1; }
+  100% { opacity: 1; }
+}
+
+/* ---------------------------------------------------------- controls */
+/* Three rows of round buttons and nothing else: the icons say what they
+   are, the names are there for screen readers and on hover. */
+.controls {
+  width: 100%;
+  display: grid;
+  justify-items: center;
+  gap: 0.5rem;
+}
+
+.row {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.label,
+.chipName {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  max-width: 24rem;
+  gap: 0.5rem;
+}
+
+.chip {
+  position: relative;
+  cursor: pointer;
+}
+
+.radio {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.chipBody {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  background: var(--chip);
+  color: var(--dim);
+  transition: box-shadow 160ms ease, color 160ms ease, transform 120ms ease;
+}
+
+.chip:hover .chipBody {
+  color: var(--ink);
+}
+
+.radio:checked + .chipBody {
+  color: var(--ink);
+  box-shadow: 0 0 0 1.5px var(--ink);
+}
+
+.radio:focus-visible + .chipBody {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.chip:active .chipBody {
+  transform: scale(0.94);
+}
+
+.icon {
+  width: 1.3rem;
+  height: 1.4rem;
+  opacity: 0.7;
+}
+
+.radio:checked + .chipBody .icon {
+  opacity: 1;
+}
+
+/* an ink is its own button: paper with a dot of the ink */
+.swatch {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--ink) 0 34%, var(--paper) 36%);
+  box-shadow: 0 0 0 1px var(--line);
+}
+
+/* blind: no ink, just a ring pressed into the card */
+.swatchBlind {
+  background: var(--paper);
+  box-shadow:
+    0 0 0 1px var(--line),
+    inset 1.5px 1.5px 2px rgba(0, 0, 0, 0.45),
+    inset -1.5px -1.5px 1.5px rgba(255, 255, 255, 0.28);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sheet,
+  .print {
+    animation: none;
+  }
+}
+
+.back {
+  position: absolute;
+  z-index: 2;
+  top: 24px;
+  left: 24px;
+}
+
+/* Wide enough, and the choices sit to the right of the stamp, in a
+   column: border, picture, ink, top to bottom. */
+@media (min-width: 761px) {
+  .maker {
+    grid-template-rows: minmax(0, 1fr);
+    grid-template-columns: minmax(0, 28rem) auto;
+    justify-content: center;
+    align-items: center;
+    justify-items: stretch;
+    column-gap: clamp(1.5rem, 5vw, 4rem);
+    padding-inline: clamp(1.5rem, 6vw, 5rem);
+  }
+
+  .stage {
+    height: 100%;
+  }
+
+  .controls {
+    width: 17.5rem;
+    justify-items: start;
+    gap: 1.25rem;
+  }
+
+  .chips {
+    justify-content: flex-start;
+  }
+}

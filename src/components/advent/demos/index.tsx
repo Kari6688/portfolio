@@ -1,15 +1,21 @@
 import type { ReactNode } from "react";
 import BillDoor from "./BillDoor";
 import BillTile from "./BillTile";
+import CatDoor from "./CatDoor";
+import CatTile from "./CatTile";
 import CoffeeMapBoard from "./CoffeeMapBoard";
 import CoffeeMapTile from "./CoffeeMapTile";
 import LibraryShelf from "./LibraryShelf";
 import LampDoor from "./LampDoor";
 import LampTile from "./LampTile";
 import LibraryStack from "./LibraryStack";
+import PostageDoor from "./PostageDoor";
+import PostageTile from "./PostageTile";
 import SaidSwitch from "./SaidSwitch";
 import SearchDoor from "./SearchDoor";
 import SearchTile from "./SearchTile";
+import ShelfDoor from "./ShelfDoor";
+import ShelfTile from "./ShelfTile";
 import StampDoor from "./StampDoor";
 import StampPrints from "./StampPrints";
 
@@ -38,7 +44,19 @@ export const demos: Partial<Record<number, () => ReactNode>> = {
      dials. "A segmented control with one moving part", which was day
      6, waits for a day of its own. */
   6: SearchDoor,
+  /* 7 is the pixel cat, also at /cat. The stamp you set yourself,
+     which was day 7, moved to 15 to be polished before the letter; it
+     stays shut until 15 is added to `released`. */
+  7: CatDoor,
+  /* 8 is the shelf of design resources, also at /shelf. "Point and
+     stitch", which was planned for day 8, waits for a day of its own,
+     and so does "Drag to reorder, without the jump". */
+  8: ShelfDoor,
   9: SaidSwitch,
+  /* 15 is the stamp you set yourself, also at /postage with its dials.
+     "An empty state that fills itself", which was day 15, waits for a
+     day of its own. */
+  15: PostageDoor,
 };
 
 /**
@@ -56,6 +74,9 @@ export const previews: Partial<Record<number, () => ReactNode>> = {
   4: LampTile,
   5: BillTile,
   6: SearchTile,
+  7: CatTile,
+  8: ShelfTile,
+  15: PostageTile,
 };
 
 /**
@@ -65,7 +86,7 @@ export const previews: Partial<Record<number, () => ReactNode>> = {
  * soon" — on its date and after it — until its number is added here by
  * hand, however finished the demo above looks. Nothing opens on its own.
  */
-export const released: ReadonlySet<number> = new Set([1, 2, 3, 4, 5, 6]);
+export const released: ReadonlySet<number> = new Set([1, 2, 3, 4, 5, 6, 7, 8]);
 
 export const isReleased = (day: number) => released.has(day) && !!demos[day];
 

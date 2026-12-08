@@ -1212,7 +1212,10 @@
 .lamp:has(.stampDesk) .lampScroll,
 .lamp:has(.lampDoor) .lampScroll,
 .lamp:has(.billDoor) .lampScroll,
-.lamp:has(.searchDoor) .lampScroll {
+.lamp:has(.searchDoor) .lampScroll,
+.lamp:has(.shelfDoor) .lampScroll,
+.lamp:has(.postageDoor) .lampScroll,
+.lamp:has(.catDoor) .lampScroll {
   display: flex;
   flex: 1;
   min-height: 0;
@@ -1222,7 +1225,10 @@
 .lamp:has(.stampDesk) .lampArt,
 .lamp:has(.lampDoor) .lampArt,
 .lamp:has(.billDoor) .lampArt,
-.lamp:has(.searchDoor) .lampArt {
+.lamp:has(.searchDoor) .lampArt,
+.lamp:has(.shelfDoor) .lampArt,
+.lamp:has(.postageDoor) .lampArt,
+.lamp:has(.catDoor) .lampArt {
   flex: 1;
   min-height: 0;
   padding: 0;
@@ -1232,14 +1238,20 @@
 .lamp:has(.stampDesk) .lampNav,
 .lamp:has(.lampDoor) .lampNav,
 .lamp:has(.billDoor) .lampNav,
-.lamp:has(.searchDoor) .lampNav {
+.lamp:has(.searchDoor) .lampNav,
+.lamp:has(.shelfDoor) .lampNav,
+.lamp:has(.postageDoor) .lampNav,
+.lamp:has(.catDoor) .lampNav {
   z-index: 3;
 }
 
 .stampDesk,
 .lampDoor,
 .billDoor,
-.searchDoor {
+.searchDoor,
+.shelfDoor,
+.postageDoor,
+.catDoor {
   width: 100%;
   height: 100%;
 }
@@ -1325,6 +1337,13 @@
   height: min(70svh, 40rem);
 }
 
+/* Day 7 in the panel: the pixel cat in a card in the tiles' own shape
+   (4:5), as big as the window allows. */
+.lamp:has(.catDoor) .lampBody {
+  width: min(100%, calc((100svh - clamp(1.25rem, 5vh, 3rem) - clamp(4rem, 10vh, 6.5rem)) * 0.8));
+  aspect-ratio: 0.8;
+}
+
 .searchDoor {
   display: flex;
   min-height: 0;
@@ -1359,4 +1378,109 @@
   .lamp:has(.searchDoor) .lampArt {
     height: auto;
   }
+}
+
+/* Day 7 in the panel: the pixel cat in the same 4:5 card as day 6. */
+.catDoor {
+  display: flex;
+  min-height: 0;
+}
+
+/* Day 15 in the panel: a wide card, the stamp on the left and the
+   choices on the right; on a phone the card is tall and they stack. */
+.lamp:has(.postageDoor) .lampBody {
+  width: min(100%, 58rem);
+  height: min(100%, 38rem);
+  background: #fbfbfb;
+}
+
+.postageDoor {
+  display: flex;
+  min-height: 0;
+}
+
+/* Day 15 on the wall: one print on the desk. */
+.postageTile {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background:
+    radial-gradient(80% 60% at 50% 42%, #f1ede5, transparent 70%),
+    #e4dfd5;
+}
+
+.postageTileStamp {
+  display: block;
+  height: 72%;
+  width: auto;
+  transform: rotate(-3deg);
+  filter: drop-shadow(0 1px 1px rgba(40, 30, 15, 0.22)) drop-shadow(0 8px 14px rgba(40, 30, 15, 0.16));
+}
+
+/* On a phone the 4:5 card is too short for a stamp and three rows of
+   choices, so day 15 takes the panel's full height there. */
+@media (max-width: 560px) {
+  .lamp:has(.postageDoor) .lampBody {
+    width: 100%;
+    height: min(100%, 46rem);
+    aspect-ratio: auto;
+  }
+}
+
+/* Day 8 in the panel: a tall card, the shelf scrolling inside it. */
+.lamp:has(.shelfDoor) .lampBody {
+  width: min(100%, 56rem);
+  height: min(100%, 44rem);
+}
+
+.shelfDoor {
+  display: flex;
+  min-height: 0;
+}
+
+/* Day 8 on the wall: a few rows of the tree, still. */
+.shelfTile {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: #fbfbfb;
+  font-family: var(--font-text);
+  color: #3c3a3a;
+}
+
+.shelfTile ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: clamp(9px, 0.85vw, 13px);
+  line-height: 1;
+}
+
+.shelfTile li {
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  height: 2.05em;
+}
+
+.shelfTile li[data-kind="locked"] {
+  color: #a9a3a3;
+}
+
+.shelfTileIcon {
+  width: 1.35em;
+  height: 1.35em;
+  flex: none;
+}
+
+.shelfTileFav {
+  width: 0.55em;
+  height: 0.55em;
+  margin: 0 0.4em;
+  flex: none;
+  border-radius: 50%;
+  background: var(--blue);
+  opacity: 0.85;
 }

@@ -1,0 +1,409 @@
+/* Day 7: the pixel cat. A warm room, a line of speech at the top, the
+   cat on a floor line, and a Feed button under him. Sized off the
+   stage's own width so the same thing works in a 4:5 card and in a
+   whole window. */
+
+.stage {
+  --ink: #100e16;
+  --paper: #efe8da;
+  --px: max(2px, 0.55cqmin);
+
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4cqmin;
+  width: 100%;
+  /* A definite height, not a min-height: this is a size container, and
+     one whose height comes from min-height measures 0 tall to its own
+     children's cqh. */
+  height: 100svh;
+  padding: 8cqmin 6cqmin 7cqmin;
+  overflow: hidden;
+  container-type: size;
+  background:
+    radial-gradient(70% 50% at 50% 58%, #f7f1e5, transparent 70%),
+    var(--paper);
+  color: var(--ink);
+  font-family: var(--font-bit);
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.stage[data-embedded] {
+  height: 100%;
+}
+
+.back {
+  position: absolute;
+  top: 1.25rem;
+  left: 1.25rem;
+  z-index: 2;
+}
+
+/* The speech line: a pixel box, its corners cut a pixel in, and the
+   words typed out a letter at a time. */
+.say {
+  position: relative;
+  max-width: min(100%, 30rem);
+  margin: 0;
+  padding: calc(2.2cqmin + var(--px)) calc(3.4cqmin + var(--px));
+  background: #fffaf0;
+  font-size: clamp(0.8125rem, 3.6cqmin, 1.125rem);
+  line-height: 1.1;
+  text-align: center;
+  box-shadow:
+    0 calc(-1 * var(--px)) 0 0 var(--ink),
+    0 var(--px) 0 0 var(--ink),
+    calc(-1 * var(--px)) 0 0 0 var(--ink),
+    var(--px) 0 0 0 var(--ink),
+    0 calc(2 * var(--px)) 0 0 rgba(16, 14, 22, 0.18);
+}
+
+.sayText {
+  display: inline-block;
+  animation: type calc(var(--n, 10) * 32ms) steps(var(--n, 10), end) both;
+}
+
+@keyframes type {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+/* The cat's own box. Bits are placed in percent of it. */
+.room {
+  position: relative;
+  width: min(62%, 56cqmin, 20rem);
+  margin: auto 0;
+}
+
+.shaker,
+.squisher {
+  transform-origin: 50% 100%;
+}
+
+.shaker[data-shake] {
+  animation: shake 360ms steps(6, end);
+}
+
+.squisher[data-squish] {
+  animation: squish 260ms steps(4, end);
+}
+
+@keyframes shake {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  20% {
+    translate: -2.5% 0;
+  }
+  40% {
+    translate: 2.5% 0;
+  }
+  60% {
+    translate: -1.5% 0;
+  }
+  80% {
+    translate: 1.5% 0;
+  }
+}
+
+@keyframes squish {
+  0% {
+    scale: 1.06 0.9;
+  }
+  50% {
+    scale: 0.97 1.04;
+  }
+  100% {
+    scale: 1 1;
+  }
+}
+
+.cat {
+  display: block;
+  width: 100%;
+  height: auto;
+  cursor: pointer;
+  outline: none;
+  image-rendering: pixelated;
+}
+
+.cat:focus-visible {
+  outline: var(--px) dashed var(--ink);
+  outline-offset: calc(2 * var(--px));
+}
+
+/* The floor: a dark line with a gap or two in it, like the reference
+   sheets draw under their cats. */
+/* The sprite has two empty rows under his feet (a row is 1/40 of its
+   width), so the line comes up by two rows to meet them. */
+.floor {
+  position: relative;
+  height: var(--px);
+  margin: -5% -6% 0;
+  background: linear-gradient(
+    90deg,
+    transparent 0 3%,
+    var(--ink) 3% 6%,
+    transparent 6% 8%,
+    var(--ink) 8% 92%,
+    transparent 92% 94%,
+    var(--ink) 94% 97%,
+    transparent 97%
+  );
+  opacity: 0.85;
+}
+
+.bit {
+  position: absolute;
+  pointer-events: none;
+  translate: -50% -50%;
+}
+
+svg.bit {
+  width: calc(var(--w) * 1.1%);
+  height: auto;
+}
+
+.heart {
+  animation: rise 1.4s steps(10, end) forwards;
+}
+
+.anger {
+  animation: pop 1.4s steps(8, end) forwards;
+}
+
+.z {
+  font-size: clamp(0.75rem, 3.4cqmin, 1.125rem);
+  color: var(--ink);
+  animation: drift 1.4s steps(10, end) forwards;
+}
+
+.fish {
+  animation: drop 700ms steps(7, end) forwards;
+}
+
+@keyframes rise {
+  0% {
+    transform: translateY(0);
+    opacity: 1;
+  }
+  70% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-220%);
+    opacity: 0;
+  }
+}
+
+@keyframes pop {
+  0% {
+    transform: scale(0.4);
+  }
+  20% {
+    transform: scale(1.25);
+  }
+  40%,
+  80% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 0;
+  }
+}
+
+@keyframes drift {
+  0% {
+    transform: translate(0, 0);
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(120%, -180%);
+    opacity: 0;
+  }
+}
+
+@keyframes drop {
+  0% {
+    transform: translateY(-40%);
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(700%) rotate(20deg);
+    opacity: 1;
+  }
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  gap: 3cqmin;
+}
+
+/* A chunky pixel button: square corners cut by the shadow, and it
+   sinks a pixel when it is pressed. */
+.feed {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  padding: calc(1.6cqmin + var(--px)) calc(4cqmin + var(--px));
+  border: 0;
+  background: #f0a24b;
+  color: var(--ink);
+  font: inherit;
+  font-size: clamp(0.8125rem, 3.6cqmin, 1.125rem);
+  line-height: 1;
+  text-transform: uppercase;
+  cursor: pointer;
+  box-shadow:
+    0 calc(-1 * var(--px)) 0 0 var(--ink),
+    calc(-1 * var(--px)) 0 0 0 var(--ink),
+    var(--px) 0 0 0 var(--ink),
+    0 var(--px) 0 0 var(--ink),
+    0 calc(2.5 * var(--px)) 0 0 var(--ink);
+  translate: 0 calc(-1.5 * var(--px));
+}
+
+.feed:active {
+  translate: 0 0;
+  box-shadow:
+    0 calc(-1 * var(--px)) 0 0 var(--ink),
+    calc(-1 * var(--px)) 0 0 0 var(--ink),
+    var(--px) 0 0 0 var(--ink),
+    0 var(--px) 0 0 var(--ink);
+}
+
+.feed:focus-visible {
+  outline: var(--px) dashed var(--ink);
+  outline-offset: calc(3 * var(--px));
+}
+
+@media (hover: hover) {
+  .feed:hover {
+    background: #f5b163;
+  }
+}
+
+.feedIcon {
+  width: 1.2em;
+  height: auto;
+}
+
+.hint {
+  font-size: clamp(0.75rem, 3cqmin, 1rem);
+  opacity: 0.55;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shaker[data-shake],
+  .squisher[data-squish] {
+    animation: none;
+  }
+
+  .sayText {
+    animation: none;
+  }
+
+  .heart,
+  .z,
+  .fish {
+    animation-name: fade;
+  }
+}
+
+@keyframes fade {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+/* The wall tile: him asleep, a z drifting off, nothing to press. */
+.tile {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  container-type: size;
+  background:
+    radial-gradient(70% 50% at 50% 60%, #f7f1e5, transparent 70%),
+    #efe8da;
+}
+
+.tileCat {
+  position: relative;
+  width: 52%;
+}
+
+.tileCat svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* Two frames of breathing, swapped on a slow step. */
+.tileCat svg + svg {
+  position: absolute;
+  inset: 0;
+  animation: breathe 2.2s steps(1, end) infinite;
+}
+
+@keyframes breathe {
+  0%,
+  49% {
+    opacity: 0;
+  }
+  50%,
+  100% {
+    opacity: 1;
+  }
+}
+
+.tileZ {
+  position: absolute;
+  left: 44%;
+  top: 6%;
+  font-family: var(--font-bit);
+  font-size: 6cqmin;
+  color: #100e16;
+  animation: drift 2.2s steps(10, end) infinite;
+}
+
+.tileZ + .tileZ {
+  animation-delay: 1.1s;
+}
+
+.tileFloor {
+  position: relative;
+  height: max(1px, 0.7cqmin);
+  margin: -5% 4% 0;
+  background: #100e16;
+  opacity: 0.85;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tileCat svg + svg,
+  .tileZ {
+    animation: none;
+  }
+}
