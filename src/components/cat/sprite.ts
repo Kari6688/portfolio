@@ -131,16 +131,22 @@ const HX1 = 19;
 const HY0 = 8;
 const HY1 = 20;
 
-/* Standing lifts the head two rows off the floor. */
-const lift = (p: Pose) => (p.stand ? 2 : 0);
+/* Standing lifts the head a row off the floor. */
+const lift = (p: Pose) => (p.stand ? 1 : 0);
+
+/** A short stub of a leg, three wide, flat on the floor. */
+function paw(g: Grid, x: number, top: number) {
+  blob(g, x, top, x + 2, 22, [0, 0, 0, 0]);
+}
 
 function body(g: Grid, p: Pose) {
   if (p.stand) {
     /* A small body behind the head, up on four short legs. */
     const top = p.breath ? 12 : 11;
-    blob(g, 13, top, 29, 19, [0, 3, 2, 0]);
-    blob(g, 20, 18, 22, 22, [0, 0, 0, 0]);
-    blob(g, 26, 18, 28, 22, [0, 0, 0, 0]);
+    blob(g, 13, top, 29, 20, [0, 3, 2, 0]);
+    /* Four short legs, the front pair tucked under the chin so the head's
+       own line passes over their tops. */
+    for (const x of [7, 13, 20, 26]) paw(g, x, 16);
     if (p.hackles) {
       cells(g, [[18, top - 1], [21, top - 1], [22, top - 2], [25, top - 1], [26, top - 2]]);
     }
@@ -428,10 +434,11 @@ export function draw(p: Pose): Grid {
   tail(back, p);
   const front = blank();
   head(front, p);
-  /* Front legs under the chin, or just the paws when he lies down. */
-  const legTop = p.stand ? 18 : 20;
-  blob(front, 6, legTop, 8, 22, [0, 0, 0, 0]);
-  blob(front, 14, legTop, 16, 22, [0, 0, 0, 0]);
+  /* Lying down, the front paws peek out under the chin. */
+  if (!p.stand) {
+    paw(front, 6, 20);
+    paw(front, 14, 20);
+  }
   /* The head is outlined on its own and laid over the body, so there is
      a line where the cheek meets the shoulder. */
   const out = shade(back);
