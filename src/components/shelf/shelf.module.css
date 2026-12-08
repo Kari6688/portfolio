@@ -217,6 +217,7 @@
 }
 
 .name {
+  min-width: 2.5em;
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
@@ -366,7 +367,9 @@ a:hover .cardTop .arrow {
 .note {
   overflow: hidden;
   min-width: 0;
-  flex: 0 1 auto;
+  /* Basis 0: the title gets its full width first, and the note only
+     the room that is left over, so a note never cuts a title short. */
+  flex: 1 1 0;
   color: var(--muted-3);
   font-size: 0.8125rem;
   white-space: nowrap;
@@ -380,9 +383,39 @@ a:hover .cardTop .arrow {
   opacity: 1;
 }
 
-@media (hover: none) {
+@media (hover: none), (max-width: 640px) {
   .note {
     display: none;
+  }
+}
+
+/* A phone: rows a thumb can hit, and the view switch the full width. */
+@media (max-width: 640px) {
+  .shelf {
+    --row-h: 2.75rem;
+  }
+
+  .segment {
+    display: flex;
+    flex: 1 1 100%;
+  }
+
+  .segItem {
+    flex: 1;
+    min-width: 0;
+    padding: 0.5rem 0.25rem;
+  }
+
+  .colRow {
+    min-height: 2.75rem;
+  }
+
+  .kbd {
+    display: none;
+  }
+
+  .folder {
+    scroll-margin-top: 9rem;
   }
 }
 
