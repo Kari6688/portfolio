@@ -5,7 +5,7 @@ import { borders, inks, motifs } from "@/components/postage/art";
 import styles from "../advent.module.css";
 
 /**
- * Day 7 on the wall: one print, at rest. Drawn live — it is one SVG and
+ * Day 15 on the wall: one print, at rest. Drawn live — it is one SVG and
  * nothing moves until the panel is open.
  */
 export default function PostageTile() {
