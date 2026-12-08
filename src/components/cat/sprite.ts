@@ -85,6 +85,10 @@ type Grid = (Ink | null)[][];
 const blank = (): Grid =>
   Array.from({ length: H }, () => Array<Ink | null>(W).fill(null));
 
+const putAt = (g: Grid, x: number, y: number, ink: Ink) => {
+  if (x >= 0 && x < W && y >= 0 && y < H) g[y][x] = ink;
+};
+
 const put = (g: Grid, x: number, y: number, ink: Ink) => {
   if (x >= 0 && x < W && y >= 0 && y < H) g[y][x] = ink;
 };
@@ -119,15 +123,15 @@ const cells = (g: Grid, list: [number, number][], ink: Ink = "b") => {
 };
 
 /* The head's box, before it is moved by the pose. */
-const HX0 = 4;
-const HX1 = 18;
-const HY0 = 7;
+const HX0 = 5;
+const HX1 = 17;
+const HY0 = 8;
 const HY1 = 18;
 
 function body(g: Grid, p: Pose) {
-  const top = p.breath ? 11 : 10;
+  const top = p.breath ? 14 : 13;
   /* The loaf: a long back that falls off at the rump. */
-  blob(g, 12, top, 33, 22, [0, 5, 2, 0]);
+  blob(g, 12, top, 31, 22, [0, 4, 2, 0]);
   /* Paws, tucked under the chest. */
   blob(g, 6, 20, 9, 22, [1, 1, 0, 0]);
   blob(g, 12, 20, 15, 22, [1, 1, 0, 0]);
@@ -144,6 +148,11 @@ function body(g: Grid, p: Pose) {
 }
 
 function tail(g: Grid, p: Pose) {
+  /* Drawn against a longer body; moved in to meet the rump. */
+  const put = (gg: Grid, x: number, y: number, ink: Ink) => putAt(gg, x - 2, y, ink);
+  const cells = (gg: Grid, list: [number, number][]) => {
+    for (const [x, y] of list) put(gg, x, y, "b");
+  };
   const t = p.tail;
   if (t === "down") {
     /* Laid along the floor behind him, the tip turned up. */
