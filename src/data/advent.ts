@@ -91,10 +91,10 @@ export const doors: Door[] = [
   },
   {
     day: 8,
-    kind: "Gesture",
-    title: "Drag to reorder, without the jump",
+    kind: "Layout",
+    title: "A shelf of things worth keeping",
     premise:
-      "The row you are holding should stay under your finger and the others should make room around it. Most implementations do the opposite.",
+      "Bookmarks pile up in a browser and stop being findable the week after. This is the shelf they go on instead: design resources in folders inside folders, with the private ones shown locked rather than hidden. One list, stood up four ways to compare: a folder tree, Finder's columns, a drawer of tabbed folders, and a plain index with the newest first. A search box works the same in all four.",
   },
   {
     day: 9,
