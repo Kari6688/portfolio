@@ -18,12 +18,12 @@ export const W = 40;
 export const H = 26;
 
 export const palette = {
-  o: "#100e16", // outline
-  b: "#2b2838", // fur
-  h: "#454059", // fur, where the light catches
-  s: "#1f1d29", // fur, in shade
-  e: "#f5a33a", // eyes
-  k: "#100e16", // pupil
+  o: "#1b181a", // outline
+  b: "#3a3638", // fur
+  h: "#4c474a", // fur, where the light catches
+  s: "#2d2a2c", // fur, in shade
+  e: "#f4a531", // eyes
+  k: "#1b181a", // pupil
   p: "#ec93ab", // nose, inner ear, tongue
   c: "#f4a7b9", // cheeks
   w: "#f6f1e7", // fang, eye glint
@@ -64,6 +64,8 @@ export type Pose = {
   cheeks: boolean;
   /** Raised fur along the back. */
   hackles: boolean;
+  /** On four short legs; false is lying down, as a loaf. */
+  stand: boolean;
 };
 
 export const rest: Pose = {
@@ -78,6 +80,7 @@ export const rest: Pose = {
   bowl: "none",
   cheeks: false,
   hackles: false,
+  stand: true,
 };
 
 type Grid = (Ink | null)[][];
@@ -125,28 +128,36 @@ const cells = (g: Grid, list: [number, number][], ink: Ink = "b") => {
 /* The head's box, before it is moved by the pose. */
 const HX0 = 3;
 const HX1 = 19;
-const HY0 = 7;
+const HY0 = 8;
 const HY1 = 20;
 
-function body(g: Grid, p: Pose) {
-  const top = p.breath ? 15 : 14;
-  /* The loaf: a long back that falls off at the rump. */
-  blob(g, 14, top, 29, 22, [0, 4, 2, 0]);
-  /* Paws, tucked under the chest. */
+/* Standing lifts the head two rows off the floor. */
+const lift = (p: Pose) => (p.stand ? 2 : 0);
 
+function body(g: Grid, p: Pose) {
+  if (p.stand) {
+    /* A small body behind the head, up on four short legs. */
+    const top = p.breath ? 12 : 11;
+    blob(g, 13, top, 29, 19, [0, 3, 2, 0]);
+    blob(g, 20, 18, 22, 22, [0, 0, 0, 0]);
+    blob(g, 26, 18, 28, 22, [0, 0, 0, 0]);
+    if (p.hackles) {
+      cells(g, [[18, top - 1], [21, top - 1], [22, top - 2], [25, top - 1], [26, top - 2]]);
+    }
+    return;
+  }
+  const top = p.breath ? 15 : 14;
+  /* Lying down: a loaf, with a back that falls off at the rump. */
+  blob(g, 14, top, 29, 22, [0, 4, 2, 0]);
   if (p.hackles) {
-    cells(g, [
-      [21, top - 1],
-      [22, top - 2],
-      [25, top - 1],
-      [26, top - 2],
-    ]);
+    cells(g, [[21, top - 1], [22, top - 2], [25, top - 1], [26, top - 2]]);
   }
 }
 
 function tail(g: Grid, p: Pose) {
   /* Drawn against a longer body; moved in to meet the rump. */
-  const put = (gg: Grid, x: number, y: number, ink: Ink) => putAt(gg, x - 4, y, ink);
+  const up = p.stand && p.tail !== "down" ? (p.tail === "puff" ? 2 : 5) : 0;
+  const put = (gg: Grid, x: number, y: number, ink: Ink) => putAt(gg, x - 4, y - up, ink);
   const cells = (gg: Grid, list: [number, number][]) => {
     for (const [x, y] of list) put(gg, x, y, "b");
   };
@@ -215,7 +226,7 @@ function tail(g: Grid, p: Pose) {
 }
 
 function head(g: Grid, p: Pose) {
-  const dy = p.head;
+  const dy = p.head - lift(p);
   /* Big and round: the head is most of the cat, which is most of what
      makes a small cat read as cute. */
   blob(g, HX0, HY0 + dy, HX1, HY1 + dy, [4, 4, 3, 3]);
@@ -231,8 +242,8 @@ function head(g: Grid, p: Pose) {
   /* Tall pointed ears, mirrored about the middle column (11). */
   const ear = (tipDown: number): [number, number][] => {
     const list: [number, number][] = [];
-    for (let k = 0; k <= 4; k++) {
-      for (let i = 0; i <= k + 1; i++) list.push([4 + i, y - 4 + k + tipDown]);
+    for (let k = 0; k <= 3; k++) {
+      for (let i = 0; i <= k; i++) list.push([4 + i, y - 3 + k + tipDown]);
     }
     return list.filter(([, yy]) => yy <= y + 1);
   };
@@ -274,17 +285,17 @@ function shade(g: Grid) {
 }
 
 function face(g: Grid, p: Pose) {
-  const y = HY0 + p.head;
+  const y = HY0 + p.head - lift(p);
   /* Inner ears. */
   if (p.ears === "up") {
-    cells(g, [[5, y - 2], [5, y - 1], [6, y - 1], [17, y - 2], [17, y - 1], [16, y - 1]], "p");
+    /* No pink: the ears are fur all the way, as in the references. */
   } else if (p.ears === "twitch") {
-    cells(g, [[5, y - 2], [5, y - 1], [6, y - 1]], "p");
+
   }
 
   /* Big round eyes, four by four with the corners off, either side of
      the middle column. */
-  const ey = y + 5;
+  const ey = y + 4;
   const L = 5;
   const R = 14;
   const round = (x: number, ink: Ink) => {
@@ -417,9 +428,10 @@ export function draw(p: Pose): Grid {
   tail(back, p);
   const front = blank();
   head(front, p);
-  /* Front paws, peeking out under the chin. */
-  blob(front, 6, 20, 8, 22, [1, 1, 0, 0]);
-  blob(front, 14, 20, 16, 22, [1, 1, 0, 0]);
+  /* Front legs under the chin, or just the paws when he lies down. */
+  const legTop = p.stand ? 18 : 20;
+  blob(front, 6, legTop, 8, 22, [0, 0, 0, 0]);
+  blob(front, 14, legTop, 16, 22, [0, 0, 0, 0]);
   /* The head is outlined on its own and laid over the body, so there is
      a line where the cheek meets the shoulder. */
   const out = shade(back);
