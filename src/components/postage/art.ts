@@ -29,6 +29,18 @@ const fill = (d: string, col: string) => `<path d="${d}" fill="${col}"/>`;
 const ell = (cx: number, cy: number, rx: number, ry: number, col: string, rot = 0) =>
   `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${col}"${rot ? ` transform="rotate(${rot} ${cx} ${cy})"` : ""}/>`;
 
+/* A picture that is a file rather than paths: the white-ink copy in
+   /postage when ink is white on the plate, the black-ink copy when it
+   is a cut. `w` and `h` are the file's own size, so it sits in the 200 ×
+   200 box at its own proportion. */
+const file = (name: string, w: number, h: number, pad = 12) => (f: string) => {
+  const k = Math.min((200 - pad * 2) / w, (200 - pad * 2) / h);
+  const iw = w * k;
+  const ih = h * k;
+  const src = `/postage/${name}${f === "#fff" ? "" : "-k"}.png`;
+  return `<image href="${src}" x="${(200 - iw) / 2}" y="${(200 - ih) / 2}" width="${iw}" height="${ih}"/>`;
+};
+
 export const motifs: Motif[] = [
   {
     id: "hare",
@@ -138,6 +150,69 @@ export const motifs: Motif[] = [
         stroke("M30 124 L58 126", c, 2),
       ].join(""),
   },
+  {
+    id: "poppy",
+    name: "Poppy",
+    caption: "In Bloom",
+    value: "10",
+    draw: file("poppy", 493, 640),
+  },
+  {
+    id: "bud",
+    name: "Buds",
+    caption: "First Buds",
+    value: "15",
+    draw: file("bud", 200, 471),
+  },
+  {
+    id: "daisy",
+    name: "Daisy",
+    caption: "Wild Daisy",
+    value: "25",
+    draw: file("daisy", 393, 640),
+  },
+  {
+    id: "swallow",
+    name: "Swallow",
+    caption: "Airmail",
+    value: "30",
+    draw: file("swallow", 374, 270),
+  },
+  {
+    id: "block-swan",
+    name: "Swan, cut",
+    caption: "Still Water",
+    value: "40",
+    draw: file("swan-block", 306, 302),
+  },
+  {
+    id: "rabbits",
+    name: "Rabbits",
+    caption: "Three Hares",
+    value: "45",
+    draw: file("rabbits", 510, 273),
+  },
+  {
+    id: "tulips",
+    name: "Tulips",
+    caption: "Two Tulips",
+    value: "55",
+    draw: file("tulips", 201, 119),
+  },
+  {
+    id: "stars",
+    name: "Stars",
+    caption: "Night & Day",
+    value: "60",
+    draw: file("stars", 434, 223),
+  },
+  {
+    id: "ornament",
+    name: "Ornament",
+    caption: "Fleuron",
+    value: "65",
+    draw: file("ornament", 249, 640),
+  },
 ];
 
 /* ----------------------------------------------------------- borders */
@@ -179,7 +254,7 @@ export const borders: Border[] = [
     name: "Oval",
     perforated: false,
     solid: false,
-    art: { x: 82, y: 108, s: 0.68 },
+    art: { x: 66, y: 88, s: 0.84 },
     frame: (f) =>
       `<ellipse cx="150" cy="170" rx="96" ry="132" fill="none" stroke="${f}" stroke-width="7"/>`,
     caption: { y: 348, size: 15 },
@@ -190,7 +265,7 @@ export const borders: Border[] = [
     name: "Double oval",
     perforated: false,
     solid: false,
-    art: { x: 86, y: 114, s: 0.64 },
+    art: { x: 72, y: 94, s: 0.78 },
     frame: (f) =>
       [
         `<ellipse cx="150" cy="172" rx="98" ry="134" fill="none" stroke="${f}" stroke-width="3.2"/>`,
@@ -207,7 +282,7 @@ export const borders: Border[] = [
     name: "Cartouche",
     perforated: false,
     solid: false,
-    art: { x: 84, y: 120, s: 0.66 },
+    art: { x: 70, y: 110, s: 0.8 },
     frame: (f) =>
       [
         `<path d="${CARTOUCHE}" fill="none" stroke="${f}" stroke-width="6"/>`,

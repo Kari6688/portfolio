@@ -1,11 +1,11 @@
-import type { ReactNode } from "react";
+import { useId, type ReactNode } from "react";
 import { MotifArt } from "./Seal";
 
 /**
  * Little things to put on a letter. Each is drawn in one colour in a
  * 52 × 52 box centred on the origin, so it can be inked in any thread.
  */
-export const STICKERS = ["holly", "star", "snowflake", "heart", "bow", "bauble", "moon", "postmark", "xo"] as const;
+export const STICKERS = ["holly", "star", "snowflake", "heart", "bow", "bauble", "moon", "postmark", "xo", "cross-bow", "cross-rose", "cross-posy"] as const;
 export type StickerId = (typeof STICKERS)[number];
 
 export const STICKER_NAME: Record<StickerId, string> = {
@@ -18,11 +18,40 @@ export const STICKER_NAME: Record<StickerId, string> = {
   moon: "Moon",
   postmark: "Postmark",
   xo: "XO",
+  "cross-bow": "Cross-stitch bow",
+  "cross-rose": "Cross-stitch rose",
+  "cross-posy": "Cross-stitch posy",
 };
+
+/* The cross-stitch ones are pictures: dotted patterns, one dot to a
+   stitch, in /postage/stitch. Each is [file, width, height]. */
+const STITCHED: Partial<Record<StickerId, [string, number, number]>> = {
+  "cross-bow": ["bow", 470, 314],
+  "cross-rose": ["rose", 612, 262],
+  "cross-posy": ["posy", 355, 371],
+};
+
+function Stitched({ file, w, h }: { file: string; w: number; h: number }) {
+  const id = useId().replace(/[^a-zA-Z0-9]/g, "");
+  const k = Math.min(50 / w, 50 / h);
+  const iw = w * k;
+  const ih = h * k;
+  return (
+    <g stroke="none">
+      <mask id={`c${id}`} maskUnits="userSpaceOnUse" x="-26" y="-26" width="52" height="52" style={{ maskType: "luminance" }}>
+        <rect x="-26" y="-26" width="52" height="52" fill="#000" />
+        <image href={`/postage/stitch/${file}.png`} x={-iw / 2} y={-ih / 2} width={iw} height={ih} />
+      </mask>
+      <rect x="-26" y="-26" width="52" height="52" fill="currentColor" mask={`url(#c${id})`} />
+    </g>
+  );
+}
 
 const HEART = "M0,18 C-6,12 -22,3 -22,-8 C-22,-16 -16,-21 -10,-21 C-5,-21 -1.5,-18 0,-14 C1.5,-18 5,-21 10,-21 C16,-21 22,-16 22,-8 C22,3 6,12 0,18Z";
 
 export function StickerArt({ id }: { id: StickerId }): ReactNode {
+  const st = STITCHED[id];
+  if (st) return <Stitched file={st[0]} w={st[1]} h={st[2]} />;
   switch (id) {
     case "holly":
     case "star":
