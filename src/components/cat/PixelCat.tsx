@@ -45,8 +45,10 @@ const MEALS = 3;
 const FULL = 25000;
 
 const lines = {
-  hello: ["hi. you can poke me. gently.", "oh. a visitor.", "mrrp. hello."],
+  hello: ["hi. you can poke me. gently.", "oh. a visitor.", "mrrp. hello.", "hi whats up", "hey hey"],
   head: [
+    "hi whats up",
+    "hey hey",
     "boop received.",
     "that was my nose.",
     "mrrp?",
@@ -61,20 +63,21 @@ const lines = {
     "*purrs in 8 bits*",
     "this is my loaf era.",
     "pat accepted.",
+    "hey hey",
   ],
   tail: ["the tail is not a button.", "HEY. tail.", "that's attached to me."],
-  annoyed: ["ok that's enough.", "i see what you're doing.", "one more and see what happens.", "hm."],
-  mad: ["HSSSS.", "that's it. i'm telling mom.", "you're blocked.", "i will knock your cup off the table.", "NO MORE POKES."],
-  madPoke: ["still mad.", "STILL. MAD.", "do NOT.", "i'm writing this down.", "HSS."],
-  grumpy: ["hmph.", "i forgive you. a bit.", "…fine."],
+  annoyed: ["what do you want", "stop", "ok that's enough.", "i see what you're doing.", "one more and see what happens.", "hm."],
+  mad: ["LEAVE ME ALONE", "stooooop", "HSSSS.", "that's it. i'm telling mom.", "you're blocked.", "i will knock your cup off the table.", "NO MORE POKES."],
+  madPoke: ["....", "stop", "stooooop", "LEAVE ME ALONE", "what do you want", "still mad.", "STILL. MAD.", "do NOT.", "i'm writing this down.", "HSS."],
+  grumpy: ["....", "hmph.", "i forgive you. a bit.", "…fine."],
   wake: ["i was ASLEEP.", "five more minutes.", "was dreaming of tuna. thanks.", "wha— who's there"],
-  eat: ["fish!! ok we're friends.", "nom nom nom", "chef's kiss.", "this is my fourth dinner.", "nom."],
+  eat: ["fish!! ok we're friends.", "nom nom nom", "nom nom", "chef's kiss.", "this is my fourth dinner.", "nom."],
   eatAfterMad: ["…apology accepted.", "bribery. works every time.", "ok. you're unblocked."],
   eatAwake: ["was that… fish?", "i smelled that in my sleep."],
   full: ["i couldn't possibly.", "no room. i'm a loaf now.", "too full. carry me.", "maybe later. (yes later)"],
   eating: ["i'm EATING.", "mouth full. go away."],
-  yawn: ["*yawn*", "getting sleepy…"],
-  sleep: ["zzz… tuna…", "zzz", "do not disturb. (a cat)", "zzz… mrrp…"],
+  yawn: ["*yawn*", "getting sleepy…", "napping is my life"],
+  sleep: ["napping is my life", "zzz… tuna…", "zzz", "do not disturb. (a cat)", "zzz… mrrp…"],
 };
 
 const pick = (list: string[], last?: string) => {
