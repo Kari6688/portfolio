@@ -349,7 +349,7 @@ svg.bit {
 
 .tileCat {
   position: relative;
-  width: 82%;
+  width: 52%;
 }
 
 .tileCat svg {
@@ -381,7 +381,7 @@ svg.bit {
   left: 44%;
   top: 6%;
   font-family: var(--font-bit);
-  font-size: 9cqmin;
+  font-size: 6cqmin;
   color: #100e16;
   animation: drift 2.2s steps(10, end) infinite;
 }
