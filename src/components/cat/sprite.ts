@@ -382,7 +382,8 @@ function drawBowl(g: Grid, p: Pose) {
   /* A low dish in front of the paws, overlapping them. */
   const x0 = 4;
   const x1 = 17;
-  const y0 = 21;
+  /* Its foot on row 23, the same row as his paws' outline: the floor. */
+  const y0 = 19;
   for (let x = x0; x <= x1; x++) put(g, x, y0, "o");
   for (let x = x0 + 1; x <= x1 - 1; x++) put(g, x, y0 + 1, "L");
   for (let x = x0 + 1; x <= x1 - 1; x++) put(g, x, y0 + 2, "l");
@@ -399,22 +400,22 @@ function drawBowl(g: Grid, p: Pose) {
   const fish: [number, number][] =
     p.bowl === "full"
       ? [
-          [7, 20],
-          [8, 20],
-          [9, 20],
-          [10, 19],
-          [11, 20],
-          [12, 20],
-          [13, 20],
-          [14, 20],
-          [9, 19],
-          [12, 19],
+          [7, 18],
+          [8, 18],
+          [9, 18],
+          [10, 17],
+          [11, 18],
+          [12, 18],
+          [13, 18],
+          [14, 18],
+          [9, 17],
+          [12, 17],
         ]
       : [
-          [8, 20],
-          [9, 20],
-          [12, 20],
-          [13, 20],
+          [8, 18],
+          [9, 18],
+          [12, 18],
+          [13, 18],
         ];
   for (const [x, y] of fish) {
     put(g, x, y, (x + y) % 3 === 0 ? "F" : "f");
