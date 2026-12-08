@@ -329,8 +329,26 @@ function CabinetView({ root }: { root: Folder }) {
   const [open, setOpen] = useState<string | null>(root.folders.find((f) => !f.locked)?.path ?? null);
   const [nope, setNope] = useState<string | null>(null);
   const n = root.folders.length;
+  const drawer = useRef<HTMLDivElement>(null);
+
+  /* On a phone the folder you open can start above the top of the
+     screen, with the one before it shut. Once it has settled, bring its
+     tab back into view if it is not already. */
+  useEffect(() => {
+    if (!open) return;
+    const t = window.setTimeout(() => {
+      const el = drawer.current?.querySelector<HTMLElement>("[data-open]");
+      if (!el) return;
+      const top = el.getBoundingClientRect().top;
+      if (top < 120 || top > window.innerHeight * 0.6) {
+        const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        el.scrollIntoView({ behavior: still ? "auto" : "smooth", block: "start" });
+      }
+    }, 320);
+    return () => window.clearTimeout(t);
+  }, [open]);
   return (
-    <div className={styles.drawer}>
+    <div className={styles.drawer} ref={drawer}>
       {root.folders.map((f, i) => {
         const isOpen = open === f.path;
         /* Tabs walk across the top in thirds, as cut folders do. */
