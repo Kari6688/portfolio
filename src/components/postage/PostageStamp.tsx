@@ -75,6 +75,11 @@ export default function PostageStamp({
       aria-label={`A ${border.name.toLowerCase()} stamp of ${motif.name.toLowerCase() === "peak" ? "a mountain" : `a ${motif.name.toLowerCase()}`}, ${ink.blind ? "pressed blind into brown card" : `printed in ${ink.name.toLowerCase()}`}`}
     >
       <defs>
+        {/* the screen: 45° rows of dots, knocked out of the plate */}
+        <pattern id={id("dots")} width="3.4" height="3.4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+          <circle cx="1.7" cy="1.7" r="0.82" fill="#000" />
+        </pattern>
+
         <clipPath id={id("sheet")}>
           <path d={outline} />
         </clipPath>
@@ -86,6 +91,7 @@ export default function PostageStamp({
             transform={`translate(${x} ${y}) scale(${s})`}
             dangerouslySetInnerHTML={{ __html: motif.draw(artF, artC) }}
           />
+          {press.halftone > 0 && <rect width={W} height={H} fill={url("dots")} opacity={press.halftone} />}
           <text
             x={W / 2}
             y={border.caption.y}
@@ -135,18 +141,21 @@ export default function PostageStamp({
           </feMerge>
         </filter>
 
-        {/* The paper's tooth and its fibres, light and dark. */}
+        {/* The paper: a relief of fine tooth lit from the top left, a
+            cloudy mottling a little larger than it, and flecks. */}
         <filter id={id("tooth")} filterUnits="userSpaceOnUse" x="0" y="0" width={W} height={H} colorInterpolationFilters="sRGB">
-          <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="3" seed={7} result="n" />
-          <feColorMatrix in="n" type="matrix" values="0 0 0 0 0.1  0 0 0 0 0.07  0 0 0 0 0.04  -1.3 0 0 0 0.66" result="dark" />
-          <feColorMatrix in="n" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 0.96  1.3 0 0 0 -0.7" result="light" />
-          <feTurbulence type="fractalNoise" baseFrequency="0.03 0.3" numOctaves="2" seed={3} result="f" />
-          <feColorMatrix in="f" type="matrix" values="0 0 0 0 0.2  0 0 0 0 0.14  0 0 0 0 0.08  -0.9 0 0 0 0.42" result="fibre" />
-          <feMerge>
-            <feMergeNode in="fibre" />
-            <feMergeNode in="dark" />
-            <feMergeNode in="light" />
-          </feMerge>
+          <feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="3" seed={7} result="n" />
+          <feDiffuseLighting in="n" surfaceScale={0.18} diffuseConstant="1.15" lightingColor="#fff" result="relief">
+            <feDistantLight azimuth={225} elevation={52} />
+          </feDiffuseLighting>
+        </filter>
+        <filter id={id("mottle")} filterUnits="userSpaceOnUse" x="0" y="0" width={W} height={H} colorInterpolationFilters="sRGB">
+          <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="3" seed={11} result="cloud" />
+          <feColorMatrix in="cloud" type="matrix" values="0 0 0 0 0.32  0 0 0 0 0.26  0 0 0 0 0.18  0 -1.1 0 0 0.52" />
+        </filter>
+        <filter id={id("flecks")} filterUnits="userSpaceOnUse" x="0" y="0" width={W} height={H} colorInterpolationFilters="sRGB">
+          <feTurbulence type="fractalNoise" baseFrequency="1.3" numOctaves="1" seed={19} result="fl" />
+          <feColorMatrix in="fl" type="matrix" values="0 0 0 0 0.25  0 0 0 0 0.19  0 0 0 0 0.12  14 0 0 0 -10.4" />
         </filter>
 
         <radialGradient id={id("age")} cx="50%" cy="48%" r="72%">
@@ -165,7 +174,14 @@ export default function PostageStamp({
             </g>
           </g>
         </g>
-        <rect width={W} height={H} filter={url("tooth")} opacity={press.grain * (ink.blind ? 1 : 0.7)} />
+        {/* paper over the ink as well: its relief multiplies the whole
+            sheet, so the ink sits in the tooth rather than on top of it */}
+        <rect width={W} height={H} filter={url("tooth")} style={{ mixBlendMode: "multiply" }} opacity={press.tooth} />
+        <rect width={W} height={H} filter={url("mottle")} opacity={press.grain * 0.22} />
+        <rect width={W} height={H} filter={url("flecks")} opacity={press.grain * 0.7} />
+        {/* the cut edge: a hair of shade just inside, and a lit lip */}
+        <path d={outline} fill="none" stroke="#3b2c14" strokeOpacity="0.16" strokeWidth="2.4" />
+        <path d={outline} fill="none" stroke="#fff" strokeOpacity="0.5" strokeWidth="1" transform="translate(-0.8 -0.8)" />
       </g>
     </svg>
   );

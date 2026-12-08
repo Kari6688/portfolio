@@ -21,6 +21,11 @@ export type Press = {
   pitch: number;
   /** How much the sheet's edges have browned, 0–1. */
   age: number;
+  /** A fine dot screen over the plate, 0–1, the way a printed stamp
+   *  is screened rather than flat. */
+  halftone: number;
+  /** The paper's relief: how much its tooth catches the light, 0–1. */
+  tooth: number;
 };
 
 export const PRESS: Press = {
@@ -30,9 +35,11 @@ export const PRESS: Press = {
   grain: 0.5,
   slip: 0.5,
   depth: 2.6,
-  hole: 4.6,
-  pitch: 16,
-  age: 0.5,
+  hole: 8.5,
+  pitch: 27,
+  age: 0.3,
+  halftone: 0.22,
+  tooth: 0.55,
 };
 
 /**

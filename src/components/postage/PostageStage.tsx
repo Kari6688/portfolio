@@ -27,6 +27,10 @@ export default function PostageStage() {
     pitch: [P.pitch, 12, 36, 1],
     /* browning at the edges */
     age: [P.age, 0, 1, 0.01],
+    /* the fine dot screen over the ink */
+    halftone: [P.halftone, 0, 1, 0.01],
+    /* how much the paper's tooth catches the light */
+    tooth: [P.tooth, 0, 1, 0.01],
   });
   return (
     <>
