@@ -60,6 +60,7 @@ export default function StampMaker({
           className={styles.sheet}
           onClick={pressAgain}
           aria-label="Print another"
+          title="Print another"
         >
           <PostageStamp
             border={border}
@@ -71,15 +72,12 @@ export default function StampMaker({
             printClass={styles.print}
           />
         </button>
-        <p className={`${styles.hint} bit`} aria-live="polite">
-          Tap for another print · No. {String(seed).padStart(3, "0")}
-        </p>
       </div>
 
       <div className={styles.controls}>
         <Choice label="Border" name={`${name}b`} value={b} onPick={pick(setB)}>
           {borders.map((o) => (
-            <span key={o.id} className={styles.chipBody}>
+            <span key={o.id} className={styles.chipBody} title={o.name}>
               <svg viewBox="0 0 300 380" className={styles.icon} aria-hidden="true">
                 <path d={o.perforated ? perforated(20, 64) : card(18)} fill="currentColor" opacity="0.14" />
                 <g
@@ -96,7 +94,7 @@ export default function StampMaker({
 
         <Choice label="Picture" name={`${name}m`} value={m} onPick={pick(setM)}>
           {motifs.map((o) => (
-            <span key={o.id} className={styles.chipBody}>
+            <span key={o.id} className={styles.chipBody} title={o.name}>
               <svg viewBox="0 0 200 200" className={styles.icon} aria-hidden="true">
                 <g dangerouslySetInnerHTML={{ __html: o.draw("currentColor", CHIP) }} />
               </svg>
@@ -107,7 +105,7 @@ export default function StampMaker({
 
         <Choice label="Ink" name={`${name}k`} value={k} onPick={pick(setK)}>
           {inks.map((o) => (
-            <span key={o.id} className={styles.chipBody}>
+            <span key={o.id} className={styles.chipBody} title={o.name}>
               <span
                 className={`${styles.swatch} ${o.blind ? styles.swatchBlind : ""}`}
                 style={{ ["--paper" as string]: o.paper, ["--ink" as string]: o.ink }}
@@ -137,7 +135,7 @@ function Choice({
 }) {
   return (
     <fieldset className={styles.row}>
-      <legend className={`${styles.label} bit`}>{label}</legend>
+      <legend className={styles.label}>{label}</legend>
       <div className={styles.chips}>
         {children.map((child, i) => (
           <label key={i} className={styles.chip}>
