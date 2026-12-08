@@ -1213,6 +1213,7 @@
 .lamp:has(.lampDoor) .lampScroll,
 .lamp:has(.billDoor) .lampScroll,
 .lamp:has(.searchDoor) .lampScroll,
+.lamp:has(.shelfDoor) .lampScroll,
 .lamp:has(.postageDoor) .lampScroll,
 .lamp:has(.catDoor) .lampScroll {
   display: flex;
@@ -1225,6 +1226,7 @@
 .lamp:has(.lampDoor) .lampArt,
 .lamp:has(.billDoor) .lampArt,
 .lamp:has(.searchDoor) .lampArt,
+.lamp:has(.shelfDoor) .lampArt,
 .lamp:has(.postageDoor) .lampArt,
 .lamp:has(.catDoor) .lampArt {
   flex: 1;
@@ -1237,6 +1239,7 @@
 .lamp:has(.lampDoor) .lampNav,
 .lamp:has(.billDoor) .lampNav,
 .lamp:has(.searchDoor) .lampNav,
+.lamp:has(.shelfDoor) .lampNav,
 .lamp:has(.postageDoor) .lampNav,
 .lamp:has(.catDoor) .lampNav {
   z-index: 3;
@@ -1246,6 +1249,7 @@
 .lampDoor,
 .billDoor,
 .searchDoor,
+.shelfDoor,
 .postageDoor,
 .catDoor {
   width: 100%;
@@ -1402,4 +1406,61 @@
     height: min(100%, 46rem);
     aspect-ratio: auto;
   }
+}
+
+/* Day 8 in the panel: a tall card, the shelf scrolling inside it. */
+.lamp:has(.shelfDoor) .lampBody {
+  width: min(100%, 56rem);
+  height: min(100%, 44rem);
+}
+
+.shelfDoor {
+  display: flex;
+  min-height: 0;
+}
+
+/* Day 8 on the wall: a few rows of the tree, still. */
+.shelfTile {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: #fbfbfb;
+  font-family: var(--font-text);
+  color: #3c3a3a;
+}
+
+.shelfTile ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: clamp(9px, 0.85vw, 13px);
+  line-height: 1;
+}
+
+.shelfTile li {
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  height: 2.05em;
+}
+
+.shelfTile li[data-kind="locked"] {
+  color: #a9a3a3;
+}
+
+.shelfTileIcon {
+  width: 1.35em;
+  height: 1.35em;
+  flex: none;
+}
+
+.shelfTileFav {
+  width: 0.55em;
+  height: 0.55em;
+  margin: 0 0.4em;
+  flex: none;
+  border-radius: 50%;
+  background: var(--blue);
+  opacity: 0.85;
 }
