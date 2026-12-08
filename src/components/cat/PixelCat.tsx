@@ -241,7 +241,7 @@ export default function PixelCat({ embedded = false }: { embedded?: boolean }) {
     const box = e.currentTarget.getBoundingClientRect();
     const gx = ((e.clientX - box.left) / box.width) * W;
     const gy = ((e.clientY - box.top) / box.height) * H;
-    poke(gx < 22 ? "head" : gx > 30 && gy < 20 ? "tail" : "body");
+    poke(gx < 21 ? "head" : gx > 28 && gy < 20 ? "tail" : "body");
   };
 
   const feed = () => {

@@ -22,7 +22,7 @@ export const palette = {
   b: "#2b2838", // fur
   h: "#454059", // fur, where the light catches
   s: "#1f1d29", // fur, in shade
-  e: "#f2c84b", // eyes
+  e: "#f5a33a", // eyes
   k: "#100e16", // pupil
   p: "#ec93ab", // nose, inner ear, tongue
   c: "#f4a7b9", // cheeks
@@ -123,33 +123,30 @@ const cells = (g: Grid, list: [number, number][], ink: Ink = "b") => {
 };
 
 /* The head's box, before it is moved by the pose. */
-const HX0 = 5;
-const HX1 = 17;
-const HY0 = 8;
-const HY1 = 18;
+const HX0 = 3;
+const HX1 = 19;
+const HY0 = 7;
+const HY1 = 20;
 
 function body(g: Grid, p: Pose) {
-  const top = p.breath ? 14 : 13;
+  const top = p.breath ? 15 : 14;
   /* The loaf: a long back that falls off at the rump. */
-  blob(g, 12, top, 31, 22, [0, 4, 2, 0]);
+  blob(g, 14, top, 29, 22, [0, 4, 2, 0]);
   /* Paws, tucked under the chest. */
-  blob(g, 6, 20, 9, 22, [1, 1, 0, 0]);
-  blob(g, 12, 20, 15, 22, [1, 1, 0, 0]);
+
   if (p.hackles) {
     cells(g, [
-      [17, top - 1],
-      [20, top - 1],
-      [21, top - 2],
-      [24, top - 1],
-      [25, top - 2],
-      [28, top - 1],
+      [21, top - 1],
+      [22, top - 2],
+      [25, top - 1],
+      [26, top - 2],
     ]);
   }
 }
 
 function tail(g: Grid, p: Pose) {
   /* Drawn against a longer body; moved in to meet the rump. */
-  const put = (gg: Grid, x: number, y: number, ink: Ink) => putAt(gg, x - 2, y, ink);
+  const put = (gg: Grid, x: number, y: number, ink: Ink) => putAt(gg, x - 4, y, ink);
   const cells = (gg: Grid, list: [number, number][]) => {
     for (const [x, y] of list) put(gg, x, y, "b");
   };
@@ -219,64 +216,30 @@ function tail(g: Grid, p: Pose) {
 
 function head(g: Grid, p: Pose) {
   const dy = p.head;
-  blob(g, HX0, HY0 + dy, HX1, HY1 + dy, [3, 3, 2, 2]);
+  /* Big and round: the head is most of the cat, which is most of what
+     makes a small cat read as cute. */
+  blob(g, HX0, HY0 + dy, HX1, HY1 + dy, [4, 4, 3, 3]);
   const y = HY0 + dy;
   if (p.ears === "flat") {
     /* Pinned back and out to the sides. */
     cells(g, [
-      [3, y + 1],
-      [2, y + 1],
-      [3, y + 2],
-      [1, y + 2],
-      [2, y + 2],
-      [19, y + 1],
-      [20, y + 1],
-      [19, y + 2],
-      [20, y + 2],
-      [21, y + 2],
+      [2, y + 2], [1, y + 2], [0, y + 3], [1, y + 3], [2, y + 3],
+      [20, y + 2], [21, y + 2], [22, y + 3], [21, y + 3], [20, y + 3],
     ]);
     return;
   }
-  const lift = p.ears === "twitch" ? 1 : 0;
-  /* Left ear. */
-  cells(g, [
-    [5, y - 3],
-    [5, y - 2],
-    [6, y - 2],
-    [5, y - 1],
-    [6, y - 1],
-    [7, y - 1],
-    [5, y],
-    [6, y],
-    [7, y],
-    [8, y],
-  ]);
-  /* Right ear, twitched flatter when it twitches. */
-  cells(
-    g,
-    lift
-      ? [
-          [18, y - 1],
-          [19, y - 1],
-          [17, y - 1],
-          [16, y],
-          [17, y],
-          [18, y],
-          [19, y - 2],
-        ]
-      : [
-          [17, y - 3],
-          [17, y - 2],
-          [16, y - 2],
-          [17, y - 1],
-          [16, y - 1],
-          [15, y - 1],
-          [17, y],
-          [16, y],
-          [15, y],
-          [14, y],
-        ],
-  );
+  /* Tall pointed ears, mirrored about the middle column (11). */
+  const ear = (tipDown: number): [number, number][] => {
+    const list: [number, number][] = [];
+    for (let k = 0; k <= 4; k++) {
+      for (let i = 0; i <= k + 1; i++) list.push([4 + i, y - 4 + k + tipDown]);
+    }
+    return list.filter(([, yy]) => yy <= y + 1);
+  };
+  const left = ear(0);
+  cells(g, left);
+  const right = ear(p.ears === "twitch" ? 2 : 0).map(([x, yy]) => [22 - x, yy] as [number, number]);
+  cells(g, right);
 }
 
 /** Fill, then outline by rule, then light the top edges. */
@@ -314,81 +277,87 @@ function face(g: Grid, p: Pose) {
   const y = HY0 + p.head;
   /* Inner ears. */
   if (p.ears === "up") {
-    cells(g, [[6, y - 1], [16, y - 1]], "p");
+    cells(g, [[5, y - 2], [5, y - 1], [6, y - 1], [17, y - 2], [17, y - 1], [16, y - 1]], "p");
   } else if (p.ears === "twitch") {
-    cells(g, [[6, y - 1]], "p");
+    cells(g, [[5, y - 2], [5, y - 1], [6, y - 1]], "p");
   }
 
-  /* Eyes are three by three, either side of the middle column (11). */
-  const ey = y + 3;
-  const L = 6;
+  /* Big round eyes, four by four with the corners off, either side of
+     the middle column. */
+  const ey = y + 5;
+  const L = 5;
   const R = 14;
+  const round = (x: number, ink: Ink) => {
+    for (let j = 0; j < 4; j++)
+      for (let i = 0; i < 4; i++) {
+        if ((i === 0 || i === 3) && (j === 0 || j === 3)) continue;
+        put(g, x + i, ey + j, ink);
+      }
+  };
   const f = p.face;
   if (f === "open" || f === "wide") {
     for (const x of [L, R]) {
-      for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) put(g, x + i, ey + j, "e");
-      const px = x + 1 + p.look;
+      round(x, "e");
+      const px = x + 1 + p.look * 1;
+      const py = ey + 1 + (p.lookY < 0 ? 1 : 0);
       if (f === "wide") {
         /* Startled: the pupil shrinks to a dot. */
-        put(g, px, ey + 1, "k");
+        put(g, x + 1 + (p.look > 0 ? 1 : 0), ey + 1, "k");
       } else {
-        /* A slit, the full height of the eye, and a glint opposite. */
-        put(g, px, ey, "k");
-        put(g, px, ey + 1, "k");
-        put(g, px, ey + 2, "k");
-        if (p.lookY < 0) put(g, px, ey, "e");
-        put(g, p.look > 0 ? x : x + 2, ey, "w");
+        const cx = Math.max(x, Math.min(x + 2, px));
+        put(g, cx, py, "k");
+        put(g, cx + 1, py, "k");
+        put(g, cx, py + 1, "k");
+        put(g, cx + 1, py + 1, "k");
+        /* The glint, top left, unless the pupil is there. */
+        if (g[ey][x + 1] === "e") put(g, x + 1, ey, "w");
+        else put(g, x + 2, ey, "w");
       }
     }
   } else if (f === "blink") {
-    for (const x of [L, R]) cells(g, [[x, ey + 2], [x + 1, ey + 2], [x + 2, ey + 2]], "o");
+    for (const x of [L, R]) cells(g, [[x, ey + 2], [x + 1, ey + 2], [x + 2, ey + 2], [x + 3, ey + 2]], "o");
   } else if (f === "sleep") {
     /* Closed and curved down: asleep, not cross. */
-    for (const x of [L, R]) cells(g, [[x, ey + 1], [x + 1, ey + 2], [x + 2, ey + 1]], "o");
+    for (const x of [L, R]) cells(g, [[x, ey + 1], [x + 1, ey + 2], [x + 2, ey + 2], [x + 3, ey + 1]], "o");
   } else if (f === "happy") {
     /* ^ ^ */
-    for (const x of [L, R]) cells(g, [[x, ey + 2], [x + 1, ey + 1], [x + 2, ey + 2]], "o");
+    for (const x of [L, R]) cells(g, [[x, ey + 2], [x + 1, ey + 1], [x + 2, ey + 1], [x + 3, ey + 2]], "o");
   } else if (f === "squeeze") {
     /* > < */
-    cells(g, [[L, ey], [L + 1, ey], [L + 2, ey + 1], [L + 1, ey + 2], [L, ey + 2]], "o");
-    cells(g, [[R + 2, ey], [R + 1, ey], [R, ey + 1], [R + 1, ey + 2], [R + 2, ey + 2]], "o");
+    cells(g, [[L, ey], [L + 1, ey], [L + 2, ey + 1], [L + 3, ey + 2], [L + 2, ey + 3], [L + 1, ey + 4], [L, ey + 4]].map(([x, yy]) => [x, yy - 1] as [number, number]), "o");
+    cells(g, [[R + 3, ey], [R + 2, ey], [R + 1, ey + 1], [R, ey + 2], [R + 1, ey + 3], [R + 2, ey + 4], [R + 3, ey + 4]].map(([x, yy]) => [x, yy - 1] as [number, number]), "o");
   } else if (f === "mad") {
-    /* Narrowed under brows that come down to the nose. */
+    /* Half lidded under brows that slope down to the nose. */
     for (const x of [L, R]) {
-      cells(g, [[x, ey + 2], [x + 1, ey + 2], [x + 2, ey + 2]], "e");
-      put(g, x + 1 + p.look, ey + 2, "k");
+      round(x, "e");
+      for (let i = 0; i < 4; i++) put(g, x + i, ey, "b");
+      for (let i = 0; i < 4; i++) put(g, x + i, ey + 1, "b");
+      put(g, x + 1 + (p.look > 0 ? 1 : 0), ey + 3, "k");
     }
-    cells(g, [[L - 1, ey], [L, ey], [L + 1, ey + 1], [L + 2, ey + 1], [L + 3, ey + 1]], "o");
-    cells(g, [[R + 3, ey], [R + 2, ey], [R + 1, ey + 1], [R, ey + 1], [R - 1, ey + 1]], "o");
+    cells(g, [[L, ey], [L + 1, ey], [L + 2, ey + 1], [L + 3, ey + 1]], "o");
+    cells(g, [[R + 3, ey], [R + 2, ey], [R + 1, ey + 1], [R, ey + 1]], "o");
   }
 
-  const ny = ey + 4;
+  const ny = ey + 5;
   if (p.cheeks) {
-    cells(g, [[L - 1, ny], [L, ny], [R + 2, ny], [R + 3, ny]], "c");
+    cells(g, [[L - 1, ny - 1], [L, ny - 1], [R + 3, ny - 1], [R + 4, ny - 1]], "c");
   }
 
-  /* Nose, a little triangle, and the mouth under it. */
-  cells(g, [[10, ny], [11, ny], [12, ny], [11, ny + 1]], "p");
+  /* A tiny mouth and no more: the eyes do the talking. */
   const m = p.mouth;
   if (m === "cat") {
-    cells(g, [[9, ny + 1], [10, ny + 2], [12, ny + 2], [13, ny + 1]], "o");
+    cells(g, [[10, ny], [11, ny + 1], [12, ny]], "o");
   } else if (m === "open") {
-    cells(g, [[9, ny + 1], [10, ny + 2], [12, ny + 2], [13, ny + 1]], "o");
-    cells(g, [[11, ny + 2]], "p");
-    cells(g, [[11, ny + 3]], "o");
+    cells(g, [[10, ny], [12, ny], [11, ny]], "o");
+    cells(g, [[11, ny + 1]], "p");
   } else if (m === "chomp") {
-    cells(g, [[10, ny + 2], [11, ny + 2], [12, ny + 2]], "o");
+    cells(g, [[10, ny], [11, ny], [12, ny]], "o");
   } else if (m === "hiss") {
-    cells(g, [[9, ny + 1], [10, ny + 2], [11, ny + 2], [12, ny + 2], [13, ny + 1]], "o");
-    cells(g, [[10, ny + 3], [12, ny + 3]], "w");
-    cells(g, [[11, ny + 3]], "p");
-    cells(g, [[10, ny + 4], [11, ny + 4], [12, ny + 4]], "o");
+    cells(g, [[9, ny], [10, ny], [11, ny], [12, ny], [13, ny]], "o");
+    cells(g, [[10, ny + 1], [12, ny + 1]], "w");
+    cells(g, [[11, ny + 1]], "p");
+    cells(g, [[10, ny + 2], [11, ny + 2], [12, ny + 2]], "o");
   }
-
-  /* Whiskers, out past the cheeks, grey so they show against him. */
-  const wy = ny + 1;
-  cells(g, [[3, wy - 1], [2, wy - 1], [1, wy - 2], [3, wy + 1], [2, wy + 1], [1, wy + 2]], "v");
-  cells(g, [[19, wy - 1], [20, wy - 1], [21, wy - 2], [19, wy + 1], [20, wy + 1], [21, wy + 2]], "v");
 }
 
 function drawBowl(g: Grid, p: Pose) {
@@ -448,6 +417,9 @@ export function draw(p: Pose): Grid {
   tail(back, p);
   const front = blank();
   head(front, p);
+  /* Front paws, peeking out under the chin. */
+  blob(front, 6, 20, 8, 22, [1, 1, 0, 0]);
+  blob(front, 14, 20, 16, 22, [1, 1, 0, 0]);
   /* The head is outlined on its own and laid over the body, so there is
      a line where the cheek meets the shoulder. */
   const out = shade(back);
