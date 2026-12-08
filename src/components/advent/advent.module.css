@@ -1329,9 +1329,16 @@
     drop-shadow(0 8px 12px rgba(40, 36, 60, 0.25));
 }
 
-/* Day 6 in the panel: a card in the tiles' own shape (4:5), as big as
-   the window allows, with the search bar's page filling it. */
-.lamp:has(.searchDoor) .lampBody,
+/* Day 6 in the panel: the same card as days 1 and 2 (62rem wide at
+   most, as tall as their art), with the search bar's page filling it.
+   Height, not min-height: the page scrolls inside rather than growing
+   the card as a run comes in. */
+.lamp:has(.searchDoor) .lampArt {
+  height: min(70svh, 40rem);
+}
+
+/* Day 7 in the panel: the pixel cat in a card in the tiles' own shape
+   (4:5), as big as the window allows. */
 .lamp:has(.catDoor) .lampBody {
   width: min(100%, calc((100svh - clamp(1.25rem, 5vh, 3rem) - clamp(4rem, 10vh, 6.5rem)) * 0.8));
   aspect-ratio: 0.8;
@@ -1358,6 +1365,19 @@
   /* the still is cut to the bar itself; its corners are the bar's */
   border-radius: 6.5% / 18%;
   box-shadow: 0 6px 20px rgba(0, 0, 0, 0.06);
+}
+
+/* On a phone, days 1 and 2 fill the panel down to the nav; day 6 does
+   the same, so it isn't a shorter card than its neighbours and the bar
+   has room for its suggestions. */
+@media (max-width: 640px) {
+  .lamp:has(.searchDoor) .lampBody {
+    height: 100%;
+  }
+
+  .lamp:has(.searchDoor) .lampArt {
+    height: auto;
+  }
 }
 
 /* Day 7 in the panel: the pixel cat in the same 4:5 card as day 6. */

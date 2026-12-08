@@ -531,7 +531,7 @@ export default function SuggestSearch({ embedded = false }: { embedded?: boolean
       </header>
       )}
 
-      <section className={`${styles.thread} ${d.intro ? "" : styles.threadLow}`} aria-live="polite">
+      <section className={`${styles.thread} ${d.intro ? "" : styles.threadLow} ${variation === "shelf" ? styles.threadShelf : ""}`} aria-live="polite">
         <AnimatePresence mode="popLayout">
           {sent && (
             <motion.div
@@ -650,7 +650,7 @@ export default function SuggestSearch({ embedded = false }: { embedded?: boolean
                 className={styles.input}
                 rows={1}
                 value={text}
-                placeholder={mode === "tools" ? "Ask for anything… try “a chart of the Q3 sales”" : "What do you need made? Try “a deck and a chart”"}
+                placeholder={mode === "tools" ? "Ask for anything…" : "What do you need made?"}
                 aria-label="Prompt"
                 spellCheck={false}
                 onChange={(e) => {

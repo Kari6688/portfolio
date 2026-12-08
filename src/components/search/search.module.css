@@ -1434,11 +1434,78 @@
   outline-offset: -1px;
 }
 
-/* inside the advent panel: fill it, not the window */
+/* inside the advent panel: fill it, not the window. The page itself
+   doesn't scroll; the thread above the bar does, so a long run can be
+   read back to its top while the bar stays put. */
 .embedded {
   min-height: 0;
   height: 100%;
   width: 100%;
   padding: 1.25rem 1rem;
+  overflow: hidden;
+}
+
+.embedded .thread {
   overflow-y: auto;
+  scrollbar-width: none;
+  /* safe: when the run is taller than the room, it starts at the top
+     instead of spilling out of reach above it */
+  justify-content: safe flex-end;
+}
+
+.embedded .thread::-webkit-scrollbar {
+  display: none;
+}
+
+/* the shelf sits inside the bar, so nothing floats over the samples
+   and they need no room kept above it */
+.threadLow.threadShelf {
+  padding-bottom: 1rem;
+}
+
+/* on a phone, the card is narrow but tall: stack the samples as a
+   column instead of a sideways row the card would clip, keep the run
+   clear of the panel's close button, and fade the thread's edges so
+   a scrolled run doesn't end on a hard cut */
+@media (max-width: 640px) {
+  .embedded {
+    padding: 3.75rem 0.875rem 1rem;
+  }
+
+  .embedded .thread {
+    mask-image: linear-gradient(to bottom, transparent, #000 1rem, #000 calc(100% - 1rem), transparent);
+  }
+
+  .embedded .tries {
+    flex-direction: column;
+    align-items: stretch;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+  }
+
+  .embedded .try {
+    max-width: none;
+  }
+}
+
+/* the endings take one swipeable line on a phone, so the bar doesn't
+   grow past the card on a short screen */
+@media (max-width: 640px) {
+  .embedded .endingsInner {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .embedded .endingsInner::-webkit-scrollbar {
+    display: none;
+  }
+
+  .embedded .ending,
+  .embedded .endingsLabel {
+    flex: none;
+    white-space: nowrap;
+  }
 }
