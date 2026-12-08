@@ -68,7 +68,7 @@ const lines = {
   madPoke: ["still mad.", "STILL. MAD.", "do NOT.", "i'm writing this down.", "HSS."],
   grumpy: ["hmph.", "i forgive you. a bit.", "…fine."],
   wake: ["i was ASLEEP.", "five more minutes.", "was dreaming of tuna. thanks.", "wha— who's there"],
-  eat: ["fish!! ok we're friends.", "crunch crunch crunch", "chef's kiss.", "this is my fourth dinner.", "nom."],
+  eat: ["fish!! ok we're friends.", "nom nom nom", "chef's kiss.", "this is my fourth dinner.", "nom."],
   eatAfterMad: ["…apology accepted.", "bribery. works every time.", "ok. you're unblocked."],
   eatAwake: ["was that… fish?", "i smelled that in my sleep."],
   full: ["i couldn't possibly.", "no room. i'm a loaf now.", "too full. carry me.", "maybe later. (yes later)"],
@@ -331,9 +331,11 @@ export default function PixelCat({ embedded = false }: { embedded?: boolean }) {
       pose.mouth = age < 900 ? "open" : "cat";
       pose.head = age < 900 ? 0 : 1;
       pose.tail = "down";
+      pose.stand = false;
       break;
     case "asleep":
       pose.face = "sleep";
+      pose.stand = false;
       pose.head = 2;
       pose.tail = "down";
       pose.mouth = "none";

@@ -1,7 +1,7 @@
 import { H, W, palette, rest, sprite, type Pose } from "./sprite";
 import styles from "./cat.module.css";
 
-const asleep: Pose = { ...rest, face: "sleep", head: 2, tail: "down", mouth: "none" };
+const asleep: Pose = { ...rest, stand: false, face: "sleep", head: 2, tail: "down", mouth: "none" };
 
 function Frame({ pose }: { pose: Pose }) {
   return (
