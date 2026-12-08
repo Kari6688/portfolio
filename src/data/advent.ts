@@ -84,10 +84,10 @@ export const doors: Door[] = [
   },
   {
     day: 7,
-    kind: "Controls",
-    title: "A stamp you set yourself",
+    kind: "Feedback",
+    title: "A small black cat",
     premise:
-      "Three choices — a border, a picture, an ink — and a stamp that is printed rather than drawn. Changing your mind is not a swap: the sheet takes a press and the new impression lands, with its own pinholes where the paper refused the ink, its own heavier side, and a hair off square. Tap it and it prints another of the same, which comes out a little different, because that is what makes a printed thing look printed.",
+      "Poke him and he answers, in a line at the top. Feed him and he eats. Leave him alone and he falls asleep; keep poking and he stops finding it funny. The same press gets a different answer depending on what came before it, which is what makes a thing feel like someone is there: a mood is feedback with a memory.",
   },
   {
     day: 8,
@@ -140,10 +140,10 @@ export const doors: Door[] = [
   },
   {
     day: 15,
-    kind: "Layout",
-    title: "An empty state that fills itself",
+    kind: "Controls",
+    title: "A stamp you set yourself",
     premise:
-      "The first thing a new user sees is nothing. The screen can show what it will look like once there is something, and let them start from that.",
+      "Three choices — a border, a picture, an ink — and a stamp that is printed rather than drawn. Changing your mind is not a swap: the sheet takes a press and the new impression lands, with its own pinholes where the paper refused the ink, its own heavier side, and a hair off square. Tap it and it prints another of the same, which comes out a little different, because that is what makes a printed thing look printed.",
   },
   {
     day: 16,

@@ -1,6 +1,8 @@
 import type { ReactNode } from "react";
 import BillDoor from "./BillDoor";
 import BillTile from "./BillTile";
+import CatDoor from "./CatDoor";
+import CatTile from "./CatTile";
 import CoffeeMapBoard from "./CoffeeMapBoard";
 import CoffeeMapTile from "./CoffeeMapTile";
 import LibraryShelf from "./LibraryShelf";
@@ -40,11 +42,15 @@ export const demos: Partial<Record<number, () => ReactNode>> = {
      dials. "A segmented control with one moving part", which was day
      6, waits for a day of its own. */
   6: SearchDoor,
-  /* 7 is the stamp you set yourself, also at /postage with its dials.
-     "Password strength that teaches", which was day 7, waits for a day
-     of its own. */
-  7: PostageDoor,
+  /* 7 is the pixel cat, also at /cat. The stamp you set yourself,
+     which was day 7, moved to 15 to be polished before the letter; it
+     stays shut until 15 is added to `released`. */
+  7: CatDoor,
   9: SaidSwitch,
+  /* 15 is the stamp you set yourself, also at /postage with its dials.
+     "An empty state that fills itself", which was day 15, waits for a
+     day of its own. */
+  15: PostageDoor,
 };
 
 /**
@@ -62,7 +68,8 @@ export const previews: Partial<Record<number, () => ReactNode>> = {
   4: LampTile,
   5: BillTile,
   6: SearchTile,
-  7: PostageTile,
+  7: CatTile,
+  15: PostageTile,
 };
 
 /**

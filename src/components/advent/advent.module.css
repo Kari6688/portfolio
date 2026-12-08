@@ -1213,7 +1213,8 @@
 .lamp:has(.lampDoor) .lampScroll,
 .lamp:has(.billDoor) .lampScroll,
 .lamp:has(.searchDoor) .lampScroll,
-.lamp:has(.postageDoor) .lampScroll {
+.lamp:has(.postageDoor) .lampScroll,
+.lamp:has(.catDoor) .lampScroll {
   display: flex;
   flex: 1;
   min-height: 0;
@@ -1224,7 +1225,8 @@
 .lamp:has(.lampDoor) .lampArt,
 .lamp:has(.billDoor) .lampArt,
 .lamp:has(.searchDoor) .lampArt,
-.lamp:has(.postageDoor) .lampArt {
+.lamp:has(.postageDoor) .lampArt,
+.lamp:has(.catDoor) .lampArt {
   flex: 1;
   min-height: 0;
   padding: 0;
@@ -1235,7 +1237,8 @@
 .lamp:has(.lampDoor) .lampNav,
 .lamp:has(.billDoor) .lampNav,
 .lamp:has(.searchDoor) .lampNav,
-.lamp:has(.postageDoor) .lampNav {
+.lamp:has(.postageDoor) .lampNav,
+.lamp:has(.catDoor) .lampNav {
   z-index: 3;
 }
 
@@ -1243,7 +1246,8 @@
 .lampDoor,
 .billDoor,
 .searchDoor,
-.postageDoor {
+.postageDoor,
+.catDoor {
   width: 100%;
   height: 100%;
 }
@@ -1323,7 +1327,8 @@
 
 /* Day 6 in the panel: a card in the tiles' own shape (4:5), as big as
    the window allows, with the search bar's page filling it. */
-.lamp:has(.searchDoor) .lampBody {
+.lamp:has(.searchDoor) .lampBody,
+.lamp:has(.catDoor) .lampBody {
   width: min(100%, calc((100svh - clamp(1.25rem, 5vh, 3rem) - clamp(4rem, 10vh, 6.5rem)) * 0.8));
   aspect-ratio: 0.8;
 }
@@ -1351,7 +1356,13 @@
   box-shadow: 0 6px 20px rgba(0, 0, 0, 0.06);
 }
 
-/* Day 7 in the panel: a wide card, the stamp on the left and the
+/* Day 7 in the panel: the pixel cat in the same 4:5 card as day 6. */
+.catDoor {
+  display: flex;
+  min-height: 0;
+}
+
+/* Day 15 in the panel: a wide card, the stamp on the left and the
    choices on the right; on a phone the card is tall and they stack. */
 .lamp:has(.postageDoor) .lampBody {
   width: min(100%, 58rem);
@@ -1364,7 +1375,7 @@
   min-height: 0;
 }
 
-/* Day 7 on the wall: one print on the desk. */
+/* Day 15 on the wall: one print on the desk. */
 .postageTile {
   position: absolute;
   inset: 0;
@@ -1384,7 +1395,7 @@
 }
 
 /* On a phone the 4:5 card is too short for a stamp and three rows of
-   choices, so day 7 takes the panel's full height there. */
+   choices, so day 15 takes the panel's full height there. */
 @media (max-width: 560px) {
   .lamp:has(.postageDoor) .lampBody {
     width: 100%;
