@@ -432,8 +432,9 @@ a:hover .cardTop .arrow {
 
 /* -------------------------------------------------------------- sidebar */
 .side {
+  position: relative;
   display: grid;
-  grid-template-columns: 17rem 1fr;
+  grid-template-columns: var(--side-w, 17rem) 0 1fr;
   min-height: min(32rem, 70vh);
   overflow: hidden;
   border-radius: 12px;
@@ -598,6 +599,47 @@ a:hover .cardTop .arrow {
   height: 0.9375rem;
 }
 
+/* The line between list and pane, with a wider strip to grab than it
+   looks: 12px of target for a 1px line. */
+.sideHandle {
+  position: relative;
+  z-index: 2;
+  width: 12px;
+  margin-left: -6px;
+  cursor: col-resize;
+  touch-action: none;
+  outline: none;
+}
+
+.sideHandle::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 5px;
+  width: 2px;
+  background: transparent;
+  transition: background-color 150ms ease-out;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .sideHandle:hover::after {
+    background: rgba(0, 0, 0, 0.25);
+    transition-delay: 120ms;
+  }
+}
+
+.sideHandle:focus-visible::after,
+.side[data-dragging] .sideHandle::after {
+  background: var(--ink);
+  transition-delay: 0ms;
+}
+
+.side[data-dragging] {
+  cursor: col-resize;
+  user-select: none;
+}
+
 .sidePane {
   position: relative;
   padding: 2rem;
@@ -651,7 +693,8 @@ a:hover .cardTop .arrow {
     min-height: 0;
   }
 
-  .sidePane {
+  .sidePane,
+  .sideHandle {
     display: none;
   }
 

@@ -251,9 +251,77 @@ function SidebarView({ root, searching, onSearch }: { root: Folder; searching: b
     return out.sort((a, b) => (b.added ?? "").localeCompare(a.added ?? "")).slice(0, 3);
   }, [root]);
 
+  /* The list's width: dragged at the line between list and pane, nudged
+     with arrow keys, fitted to its longest row on a double-click, and
+     remembered for next time. */
+  const box = useRef<HTMLDivElement>(null);
+  const nav = useRef<HTMLElement>(null);
+  const [width, setWidth] = useState(272);
+  const [dragging, setDragging] = useState(false);
+  const limits = () => {
+    const total = box.current?.clientWidth ?? 900;
+    return { min: 192, max: Math.max(192, Math.min(560, total - 280)) };
+  };
+  const clamp = (w: number) => {
+    const { min, max } = limits();
+    return Math.round(Math.min(max, Math.max(min, w)));
+  };
+  useEffect(() => {
+    const saved = Number(localStorage.getItem("shelf-sidebar-width"));
+    if (saved) setWidth(clamp(saved));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  useEffect(() => {
+    localStorage.setItem("shelf-sidebar-width", String(width));
+  }, [width]);
+  const onDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.button !== 0) return;
+    e.preventDefault();
+    const startX = e.clientX;
+    const startW = width;
+    e.currentTarget.setPointerCapture(e.pointerId);
+    setDragging(true);
+    const move = (ev: PointerEvent) => setWidth(clamp(startW + ev.clientX - startX));
+    const up = () => {
+      setDragging(false);
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", up);
+      window.removeEventListener("pointercancel", up);
+    };
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", up);
+    window.addEventListener("pointercancel", up);
+  };
+  /* Wide enough for the longest name showing, and no wider. */
+  const fit = () => {
+    const n = nav.current;
+    if (!n) return;
+    const left = n.getBoundingClientRect().left;
+    let need = 0;
+    n.querySelectorAll<HTMLElement>(`.${styles.name}`).forEach((el) => {
+      need = Math.max(need, el.getBoundingClientRect().left - left + el.scrollWidth);
+    });
+    setWidth(clamp(need + 40));
+  };
+  const onKey = (e: React.KeyboardEvent) => {
+    const step = e.shiftKey ? 48 : 16;
+    if (e.key === "ArrowLeft") setWidth((w) => clamp(w - step));
+    else if (e.key === "ArrowRight") setWidth((w) => clamp(w + step));
+    else if (e.key === "Home") setWidth(limits().min);
+    else if (e.key === "End") setWidth(limits().max);
+    else if (e.key === "Enter") fit();
+    else return;
+    e.preventDefault();
+  };
+
   return (
-    <div className={styles.side}>
-      <nav className={styles.sideNav} aria-label="Shelf">
+    <div
+      ref={box}
+      className={styles.side}
+      data-dragging={dragging ? "" : undefined}
+      style={{ "--side-w": `${width}px` } as CSSProperties}
+    >
+      <nav ref={nav} className={styles.sideNav} aria-label="Shelf">
         <div className={styles.sideTools}>
           <button className={styles.sideTool} onClick={() => setOpen(new Set(every))} aria-label="Expand all" title="Expand all">
             <ExpandAllIcon />
@@ -274,6 +342,20 @@ function SidebarView({ root, searching, onSearch }: { root: Folder; searching: b
           ))}
         </ul>
       </nav>
+      <div
+        className={styles.sideHandle}
+        role="separator"
+        aria-orientation="vertical"
+        aria-label="Sidebar width. Drag, or use the arrow keys; double-click or Enter fits it to the names."
+        aria-valuemin={192}
+        aria-valuemax={560}
+        aria-valuenow={width}
+        tabIndex={0}
+        title="Drag to resize · double-click to fit"
+        onPointerDown={onDown}
+        onDoubleClick={fit}
+        onKeyDown={onKey}
+      />
       <section className={styles.sidePane} aria-live="polite">
         <AnimatePresence mode="wait" initial={false}>
           {picked ? (
