@@ -34,38 +34,6 @@
   left: 24px;
 }
 
-.head {
-  margin-bottom: 1.75rem;
-}
-
-.eyebrow {
-  margin: 0 0 0.75rem;
-  font-size: 0.875rem;
-  font-weight: 500;
-  line-height: 1;
-  color: var(--muted);
-}
-
-.title {
-  margin: 0;
-  font-weight: 500;
-  font-size: clamp(1.875rem, 4.5vw, 2.75rem);
-  line-height: 1.05;
-  letter-spacing: -0.03em;
-}
-
-.embedded .title {
-  font-size: clamp(1.625rem, 3.5vw, 2rem);
-}
-
-.lede {
-  margin: 0.75rem 0 0;
-  max-width: 34rem;
-  color: var(--muted-5);
-  font-size: 0.9375rem;
-  line-height: 1.45;
-}
-
 /* ------------------------------------------------------- search + views */
 .bar {
   position: sticky;
@@ -272,15 +240,12 @@ a:hover .cardTop .arrow {
   position: relative;
   display: grid;
   grid-template-columns: var(--side-w, 17rem) 0 1fr;
-  height: clamp(24rem, calc(100svh - 18rem), 44rem);
+  height: clamp(24rem, calc(100svh - 11rem), 52rem);
   overflow: hidden;
-  border-radius: 12px;
-  background: #fff;
-  box-shadow: 0 0 0 1px var(--line);
 }
 
 .sideNav {
-  padding: 1rem 0.75rem 1.5rem;
+  padding: 0.25rem 0.75rem 1.5rem 0;
   /* no fill of its own: a hairline is all that parts it from the pane */
   box-shadow: inset -1px 0 0 var(--line);
   overflow-y: auto;
@@ -557,6 +522,8 @@ a:hover .cardTop .arrow {
 
   .sideNav {
     overflow: visible;
+    padding-right: 0;
+    box-shadow: none;
   }
 
   .sidePane,
