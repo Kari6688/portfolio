@@ -502,8 +502,8 @@ function ColumnsView({ root }: { root: Folder }) {
 /* --------------------------------------------------------------- cabinet */
 
 /* Folder stock, a little different each, the way a real drawer is never
-   one batch. The last is the site's blue, for the one that is open. */
-const STOCK = ["#efece6", "#e9e6df", "#f2efe9", "#e6e3dc", "#eeebe4"];
+   one batch. Greys only, a step apart. */
+const STOCK = ["#f2f2f2", "#ebebeb", "#f5f5f5", "#e6e6e6", "#efefef"];
 
 function CabinetView({ root }: { root: Folder }) {
   const [open, setOpen] = useState<string | null>(root.folders.find((f) => !f.locked)?.path ?? null);
