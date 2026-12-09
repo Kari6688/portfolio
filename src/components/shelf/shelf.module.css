@@ -281,7 +281,8 @@ a:hover .cardTop .arrow {
 
 .sideNav {
   padding: 1rem 0.75rem 1.5rem;
-  background: #f2f2f2;
+  /* no fill of its own: a hairline is all that parts it from the pane */
+  box-shadow: inset -1px 0 0 var(--line);
   overflow-y: auto;
   overscroll-behavior: contain;
   /* room for a scrollbar kept whether one shows or not, so the rows do
