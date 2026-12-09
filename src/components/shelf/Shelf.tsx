@@ -17,11 +17,10 @@ import styles from "./shelf.module.css";
  * same in all four.
  */
 
-const VIEWS = ["tree", "sidebar", "columns", "cabinet", "index"] as const;
+const VIEWS = ["tree", "columns", "cabinet", "index"] as const;
 type View = (typeof VIEWS)[number];
 const VIEW_LABEL: Record<View, string> = {
   tree: "Tree",
-  sidebar: "Sidebar",
   columns: "Columns",
   cabinet: "Drawer",
   index: "Index",
@@ -99,9 +98,7 @@ export default function Shelf({ embedded = false }: { embedded?: boolean }) {
         {shown.count === 0 && !shown.folders.length ? (
           <p className={styles.empty}>Nothing on the shelf for “{query}”.</p>
         ) : view === "tree" ? (
-          <TreeView root={shown} searching={!!query.trim()} />
-        ) : view === "sidebar" ? (
-          <SidebarView root={shown} searching={!!query.trim()} onSearch={() => field.current?.focus()} />
+          <TreeView root={shown} searching={!!query.trim()} onSearch={() => field.current?.focus()} />
         ) : view === "columns" ? (
           <ColumnsView root={shown} key={query} />
         ) : view === "cabinet" ? (
@@ -116,112 +113,19 @@ export default function Shelf({ embedded = false }: { embedded?: boolean }) {
 
 /* ------------------------------------------------------------------ tree */
 
-function TreeView({ root, searching }: { root: Folder; searching: boolean }) {
-  /* The first two folders start open, so the shelf looks like a shelf
-     and not a list of closed drawers. */
-  const [open, setOpen] = useState<Set<string>>(
-    () => new Set(root.folders.slice(0, 2).map((f) => f.path)),
-  );
-  const toggle = (path: string) =>
-    setOpen((s) => {
-      const n = new Set(s);
-      if (n.has(path)) n.delete(path);
-      else n.add(path);
-      return n;
-    });
-  return (
-    <ul className={styles.tree} aria-label="Shelf">
-      {root.folders.map((f) => (
-        <TreeFolder key={f.path} f={f} open={open} toggle={toggle} searching={searching} />
-      ))}
-      {root.links.map((l) => (
-        <TreeLink key={l.url} l={l} />
-      ))}
-    </ul>
-  );
-}
-
-function TreeFolder({ f, open, toggle, searching }: { f: Folder; open: Set<string>; toggle: (p: string) => void; searching: boolean }) {
-  const [nope, setNope] = useState(0);
-  if (f.locked) {
-    return (
-      <li className={styles.treeItem}>
-        <motion.button
-          className={`${styles.row} ${styles.rowLocked}`}
-          onClick={() => setNope((n) => n + 1)}
-          animate={nope ? { x: [0, -3, 3, -2, 0] } : undefined}
-          key={nope}
-          transition={{ duration: 0.28 }}
-          title="Private"
-          aria-disabled="true"
-        >
-          <span className={styles.chev} />
-          <LockedFolderIcon />
-          <span className={styles.name}>{f.name}</span>
-          <span className={styles.private}>Private</span>
-        </motion.button>
-      </li>
-    );
-  }
-  const isOpen = searching || open.has(f.path);
-  return (
-    <li className={styles.treeItem}>
-      <button className={styles.row} aria-expanded={isOpen} onClick={() => toggle(f.path)}>
-        <motion.span className={styles.chev} animate={{ rotate: isOpen ? 0 : -90 }} transition={spring}>
-          <ChevronIcon />
-        </motion.span>
-        {isOpen ? <OpenFolderIcon /> : <FolderIcon />}
-        <span className={styles.name}>{f.name}</span>
-        <span className={styles.count}>{f.count}</span>
-      </button>
-      <AnimatePresence initial={false}>
-        {isOpen && (
-          <motion.ul
-            className={styles.branch}
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: "auto", opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            transition={spring}
-          >
-            {f.folders.map((c) => (
-              <TreeFolder key={c.path} f={c} open={open} toggle={toggle} searching={searching} />
-            ))}
-            {f.links.map((l) => (
-              <TreeLink key={l.url} l={l} />
-            ))}
-          </motion.ul>
-        )}
-      </AnimatePresence>
-    </li>
-  );
-}
-
-function TreeLink({ l }: { l: ShelfLink }) {
-  return (
-    <li className={styles.treeItem}>
-      <a className={`${styles.row} ${styles.rowLink}`} href={l.url} target="_blank" rel="noreferrer">
-        <span className={styles.chev} />
-        <Favicon url={l.url} title={l.title} />
-        <span className={styles.name}>{l.title}</span>
-        {l.note && <span className={styles.note}>{l.note}</span>}
-        {isNew(l) && <span className={styles.newDot} aria-label="New" />}
-        <ArrowIcon className={styles.arrow} />
-      </a>
-    </li>
-  );
-}
-
-/* --------------------------------------------------------------- sidebar */
-
 /**
- * A site's side navigation: square +/− boxes, a line down each open
- * folder with a tick to every item, and expand-all, collapse-all and
- * search above it. With a pointer, picking a link shows it in the pane
- * beside the list; on a phone there is no beside, so a tap just goes.
+ * The folder tree, as a side navigation: chevrons, folders that open,
+ * counts, locked folders marked Private, and a line down each open
+ * folder with a tick to every item. Expand-all, collapse-all and search
+ * sit above it, and the list can be dragged wider or narrower. With a
+ * pointer, picking a link shows it in the pane beside the list; on a
+ * phone there is no beside, so a tap just goes.
  */
-function SidebarView({ root, searching, onSearch }: { root: Folder; searching: boolean; onSearch: () => void }) {
+function TreeView({ root, searching, onSearch }: { root: Folder; searching: boolean; onSearch: () => void }) {
   const every = useMemo(() => allFolders(root).filter((f) => f.depth >= 0 && !f.locked).map((f) => f.path), [root]);
-  const [open, setOpen] = useState<Set<string>>(() => new Set(root.folders[0] ? [root.folders[0].path] : []));
+  /* The first two folders start open, so it reads as a shelf and not a
+     list of shut drawers. */
+  const [open, setOpen] = useState<Set<string>>(() => new Set(root.folders.slice(0, 2).map((f) => f.path)));
   const [picked, setPicked] = useState<ShelfLink | null>(null);
   const [pointer, setPointer] = useState(false);
   useEffect(() => {
@@ -256,7 +160,7 @@ function SidebarView({ root, searching, onSearch }: { root: Folder; searching: b
      remembered for next time. */
   const box = useRef<HTMLDivElement>(null);
   const nav = useRef<HTMLElement>(null);
-  const [width, setWidth] = useState(272);
+  const [width, setWidth] = useState(304);
   const [dragging, setDragging] = useState(false);
   const limits = () => {
     const total = box.current?.clientWidth ?? 900;
@@ -416,8 +320,10 @@ function SideFolder({ f, ...ctx }: { f: Folder } & SideCtx) {
     return (
       <li className={styles.sideItem}>
         <span className={`${styles.sideRow} ${styles.sideLocked}`} title="Private">
-          <LockBoxIcon />
+          <span className={styles.chev} />
+          <LockedFolderIcon />
           <span className={styles.name}>{f.name}</span>
+          <span className={styles.private}>Private</span>
         </span>
       </li>
     );
@@ -426,8 +332,12 @@ function SideFolder({ f, ...ctx }: { f: Folder } & SideCtx) {
   return (
     <li className={styles.sideItem}>
       <button className={styles.sideRow} data-open={isOpen ? "" : undefined} aria-expanded={isOpen} onClick={() => ctx.toggle(f.path)}>
-        <BoxIcon open={isOpen} />
+        <motion.span className={styles.chev} animate={{ rotate: isOpen ? 0 : -90 }} transition={spring}>
+          <ChevronIcon />
+        </motion.span>
+        {isOpen ? <OpenFolderIcon /> : <FolderIcon />}
         <span className={styles.name}>{f.name}</span>
+        <span className={styles.count}>{f.count}</span>
       </button>
       <AnimatePresence initial={false}>
         {isOpen && (
@@ -462,6 +372,7 @@ function SideLink({ l, picked, pick }: { l: ShelfLink; picked: ShelfLink | null;
         aria-current={picked?.url === l.url ? "true" : undefined}
         onClick={(e) => pick(l, e)}
       >
+        <span className={styles.chev} />
         <Favicon url={l.url} title={l.title} />
         <span className={styles.name}>{l.title}</span>
         {isNew(l) && <span className={styles.newDot} aria-label="New" />}
@@ -797,25 +708,6 @@ function LockIcon() {
     <svg className={styles.lock} viewBox="0 0 12 12" aria-hidden="true">
       <rect {...stroke} x="2.5" y="5.5" width="7" height="5" rx="1" />
       <path {...stroke} d="M4 5.5V4a2 2 0 0 1 4 0v1.5" />
-    </svg>
-  );
-}
-
-function BoxIcon({ open }: { open: boolean }) {
-  return (
-    <svg className={styles.box} viewBox="0 0 16 16" aria-hidden="true">
-      <rect {...stroke} strokeWidth={1.1} x="2.5" y="2.5" width="11" height="11" rx="1.5" />
-      <path {...stroke} strokeWidth={1.1} d="M5.5 8h5" />
-      <path {...stroke} strokeWidth={1.1} d="M8 5.5v5" className={styles.boxBar} data-open={open ? "" : undefined} />
-    </svg>
-  );
-}
-
-function LockBoxIcon() {
-  return (
-    <svg className={styles.box} viewBox="0 0 16 16" aria-hidden="true">
-      <rect {...stroke} strokeWidth={1.1} x="3.5" y="7" width="9" height="6.5" rx="1.2" />
-      <path {...stroke} strokeWidth={1.1} d="M5.5 7V5.5a2.5 2.5 0 0 1 5 0V7" />
     </svg>
   );
 }
