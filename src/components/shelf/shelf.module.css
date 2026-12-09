@@ -35,72 +35,10 @@
 }
 
 /* ------------------------------------------------------- search + views */
-.bar {
-  position: sticky;
-  top: 0;
-  z-index: 20;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.75rem;
-  margin: 0 -0.5rem 1.25rem;
-  padding: 0.5rem;
-  background: color-mix(in srgb, var(--paper) 88%, transparent);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-}
-
-.search {
-  position: relative;
-  display: flex;
-  flex: 1 1 14rem;
-  align-items: center;
-  gap: 0.5rem;
-  height: 2.25rem;
-  padding: 0 0.75rem;
-  border-radius: 9px;
-  background: rgba(118, 118, 128, 0.08);
-  color: var(--dim);
-}
-
-.search:focus-within {
-  background: #fff;
-  box-shadow: 0 0 0 1px var(--line), 0 0 0 4px var(--blue-soft);
-}
-
-.search input {
-  flex: 1;
-  min-width: 0;
-  height: 100%;
-  border: 0;
-  background: none;
-  font: inherit;
-  font-size: 0.9375rem;
-  color: var(--ink);
-  outline: none;
-}
-
-.search input::-webkit-search-cancel-button {
-  display: none;
-}
-
 .searchIcon {
   width: 1rem;
   height: 1rem;
   flex: none;
-}
-
-.kbd {
-  display: grid;
-  place-items: center;
-  width: 1.25rem;
-  height: 1.25rem;
-  border: 1px solid var(--line);
-  border-radius: 5px;
-  font-family: inherit;
-  font-size: 0.75rem;
-  color: var(--dim);
-  background: #fff;
 }
 
 .stage {
@@ -108,7 +46,8 @@
 }
 
 .empty {
-  padding: 3rem 0;
+  margin: 0;
+  padding: 2rem 0.5rem;
   color: var(--dim);
   text-align: center;
 }
@@ -240,7 +179,7 @@ a:hover .cardTop .arrow {
   position: relative;
   display: grid;
   grid-template-columns: var(--side-w, 17rem) 0 1fr;
-  height: clamp(24rem, calc(100svh - 11rem), 52rem);
+  height: clamp(24rem, calc(100svh - 7.5rem), 56rem);
   overflow: hidden;
 }
 
@@ -284,7 +223,95 @@ a:hover .cardTop .arrow {
   }
 }
 
-.sideTool .searchIcon {
+/* The search: an icon the size of its neighbours that opens into a
+   field filling the rest of the row. */
+.toolSearch {
+  display: flex;
+  align-items: center;
+  flex: 0 1 auto;
+  width: 2rem;
+  min-width: 2rem;
+  height: 2rem;
+  border-radius: 7px;
+  overflow: hidden;
+  transition: width 260ms cubic-bezier(0.23, 1, 0.32, 1), background-color 150ms ease-out;
+}
+
+.toolSearch[data-open] {
+  width: 100%;
+  background: rgba(118, 118, 128, 0.08);
+}
+
+.toolSearchIcon,
+.toolSearchClear {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2rem;
+  height: 2rem;
+  border: 0;
+  border-radius: 7px;
+  background: none;
+  color: #222;
+  cursor: pointer;
+  transition: background-color 150ms ease-out, transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.toolSearchClear {
+  color: var(--dim);
+}
+
+.toolSearchIcon:active,
+.toolSearchClear:active {
+  transform: scale(0.94);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .toolSearch:not([data-open]) .toolSearchIcon:hover {
+    background: rgba(0, 0, 0, 0.05);
+  }
+}
+
+.toolSearchIcon:focus-visible,
+.toolSearchClear:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: -2px;
+}
+
+.toolSearch input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  /* 16px so a phone does not zoom in when it focuses */
+  font-size: 1rem;
+  color: var(--ink);
+  outline: none;
+  opacity: 0;
+  transition: opacity 150ms ease-out;
+}
+
+.toolSearch[data-open] input {
+  opacity: 1;
+  transition-delay: 60ms;
+}
+
+.toolSearch input::-webkit-search-cancel-button {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toolSearch,
+  .toolSearch input {
+    transition: none;
+  }
+}
+
+.sideTool .searchIcon,
+.toolSearch .searchIcon {
   width: 1rem;
   height: 1rem;
 }

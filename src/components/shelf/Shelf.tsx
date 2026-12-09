@@ -1,7 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion } from "motion/react";
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { forwardRef, useEffect, useImperativeHandle, useMemo, useRef, useState, type CSSProperties } from "react";
 import BackLink from "@/components/shell/BackLink";
 import { links, privateFolders, type ShelfLink } from "@/data/shelf";
 import { allFolders, buildTree, filterTree, host, type Folder } from "./tree";
@@ -11,7 +11,7 @@ import styles from "./shelf.module.css";
  * A shelf of design resources, as a folder tree.
  *
  * One list of links (src/data/shelf.ts), in folders inside folders, with
- * a search box over it. Columns, a drawer of tabbed folders and a plain
+ * a search that opens out of the toolbar. Columns, a drawer of tabbed folders and a plain
  * index were tried beside it and are in the history if they are wanted.
  */
 
@@ -29,7 +29,9 @@ const shortDate = (iso?: string) =>
 
 export default function Shelf({ embedded = false }: { embedded?: boolean }) {
   const [query, setQuery] = useState("");
-  const field = useRef<HTMLInputElement>(null);
+  /* The search lives in the tree's toolbar as an icon that opens into a
+     field; this is the field, so "/" can open it from anywhere. */
+  const field = useRef<SearchHandle>(null);
 
   const tree = useMemo(() => buildTree(links, privateFolders), []);
   const shown = useMemo(() => filterTree(tree, query) ?? tree, [tree, query]);
@@ -40,7 +42,7 @@ export default function Shelf({ embedded = false }: { embedded?: boolean }) {
       const t = e.target as HTMLElement | null;
       if (e.key !== "/" || t?.closest("input, textarea, [contenteditable]")) return;
       e.preventDefault();
-      field.current?.focus();
+      field.current?.open();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -51,28 +53,8 @@ export default function Shelf({ embedded = false }: { embedded?: boolean }) {
       {!embedded && <BackLink className={styles.back} />}
       <h1 className="visually-hidden">Shelf</h1>
 
-      <div className={styles.bar}>
-        <label className={styles.search}>
-          <SearchIcon />
-          <input
-            ref={field}
-            type="search"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            onKeyDown={(e) => e.key === "Escape" && setQuery("")}
-            placeholder="Search the shelf"
-            aria-label="Search the shelf"
-          />
-          {!query && <kbd className={styles.kbd}>/</kbd>}
-        </label>
-      </div>
-
       <div className={styles.stage}>
-        {shown.count === 0 && !shown.folders.length ? (
-          <p className={styles.empty}>Nothing on the shelf for “{query}”.</p>
-        ) : (
-          <TreeView root={shown} searching={!!query.trim()} onSearch={() => field.current?.focus()} />
-        )}
+        <TreeView root={shown} query={query} setQuery={setQuery} field={field} />
       </div>
     </div>
   );
@@ -88,7 +70,19 @@ export default function Shelf({ embedded = false }: { embedded?: boolean }) {
  * pointer, picking a link shows it in the pane beside the list; on a
  * phone there is no beside, so a tap just goes.
  */
-function TreeView({ root, searching, onSearch }: { root: Folder; searching: boolean; onSearch: () => void }) {
+function TreeView({
+  root,
+  query,
+  setQuery,
+  field,
+}: {
+  root: Folder;
+  query: string;
+  setQuery: (q: string) => void;
+  field: React.RefObject<SearchHandle | null>;
+}) {
+  const searching = !!query.trim();
+  const empty = root.count === 0 && !root.folders.length;
   const every = useMemo(() => allFolders(root).filter((f) => f.depth >= 0 && !f.locked).map((f) => f.path), [root]);
   /* The first two folders start open, so it reads as a shelf and not a
      list of shut drawers. */
@@ -200,10 +194,9 @@ function TreeView({ root, searching, onSearch }: { root: Folder; searching: bool
           <button className={styles.sideTool} onClick={() => setOpen(new Set())} aria-label="Collapse all" title="Collapse all">
             <CollapseAllIcon />
           </button>
-          <button className={styles.sideTool} onClick={onSearch} aria-label="Search" title="Search">
-            <SearchIcon />
-          </button>
+          <ToolSearch ref={field} query={query} setQuery={setQuery} />
         </div>
+        {empty && <p className={styles.empty}>Nothing on the shelf for “{query}”.</p>}
         <ul className={styles.sideList}>
           {root.folders.map((f) => (
             <SideFolder key={f.path} f={f} {...ctx} />
@@ -429,6 +422,73 @@ function ArrowIcon({ className }: { className?: string }) {
   return (
     <svg className={className ?? styles.arrowInline} viewBox="0 0 12 12" aria-hidden="true">
       <path {...stroke} d="M4 3h5v5M9 3 3 9" />
+    </svg>
+  );
+}
+
+/* ---------------------------------------------------------------- search */
+
+type SearchHandle = { open: () => void };
+
+/**
+ * The search icon in the toolbar, which opens out into the search field
+ * and fills the rest of the row. It folds back to the icon on Escape, or
+ * when it loses focus with nothing typed. Width is a CSS transition, so a
+ * second click mid-way just turns it round.
+ */
+const ToolSearch = forwardRef<SearchHandle, { query: string; setQuery: (q: string) => void }>(function ToolSearch(
+  { query, setQuery },
+  ref,
+) {
+  const [open, setOpen] = useState(false);
+  const input = useRef<HTMLInputElement>(null);
+  const show = () => {
+    setOpen(true);
+    input.current?.focus({ preventScroll: true });
+  };
+  useImperativeHandle(ref, () => ({ open: show }));
+  const close = () => {
+    setQuery("");
+    setOpen(false);
+  };
+  const isOpen = open || !!query;
+
+  return (
+    <div className={styles.toolSearch} data-open={isOpen ? "" : undefined}>
+      <button
+        type="button"
+        className={styles.toolSearchIcon}
+        onClick={() => (isOpen ? input.current?.focus() : show())}
+        aria-label="Search"
+        title="Search  /"
+        tabIndex={isOpen ? -1 : 0}
+      >
+        <SearchIcon />
+      </button>
+      <input
+        ref={input}
+        type="search"
+        value={query}
+        onChange={(e) => setQuery(e.target.value)}
+        onKeyDown={(e) => e.key === "Escape" && (close(), input.current?.blur())}
+        onBlur={() => !query && setOpen(false)}
+        placeholder="Search the shelf"
+        aria-label="Search the shelf"
+        tabIndex={isOpen ? 0 : -1}
+      />
+      {query && (
+        <button type="button" className={styles.toolSearchClear} onClick={() => (setQuery(""), input.current?.focus())} aria-label="Clear search">
+          <ClearIcon />
+        </button>
+      )}
+    </div>
+  );
+});
+
+function ClearIcon() {
+  return (
+    <svg className={styles.searchIcon} viewBox="0 0 16 16" aria-hidden="true">
+      <path {...stroke} d="m5 5 6 6M11 5l-6 6" />
     </svg>
   );
 }
