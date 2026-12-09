@@ -17,10 +17,11 @@ import styles from "./shelf.module.css";
  * same in all four.
  */
 
-const VIEWS = ["tree", "columns", "cabinet", "index"] as const;
+const VIEWS = ["tree", "sidebar", "columns", "cabinet", "index"] as const;
 type View = (typeof VIEWS)[number];
 const VIEW_LABEL: Record<View, string> = {
   tree: "Tree",
+  sidebar: "Sidebar",
   columns: "Columns",
   cabinet: "Drawer",
   index: "Index",
@@ -99,6 +100,8 @@ export default function Shelf({ embedded = false }: { embedded?: boolean }) {
           <p className={styles.empty}>Nothing on the shelf for “{query}”.</p>
         ) : view === "tree" ? (
           <TreeView root={shown} searching={!!query.trim()} />
+        ) : view === "sidebar" ? (
+          <SidebarView root={shown} searching={!!query.trim()} onSearch={() => field.current?.focus()} />
         ) : view === "columns" ? (
           <ColumnsView root={shown} key={query} />
         ) : view === "cabinet" ? (
@@ -203,6 +206,183 @@ function TreeLink({ l }: { l: ShelfLink }) {
         {l.note && <span className={styles.note}>{l.note}</span>}
         {isNew(l) && <span className={styles.newDot} aria-label="New" />}
         <ArrowIcon className={styles.arrow} />
+      </a>
+    </li>
+  );
+}
+
+/* --------------------------------------------------------------- sidebar */
+
+/**
+ * A site's side navigation: square +/− boxes, a line down each open
+ * folder with a tick to every item, and expand-all, collapse-all and
+ * search above it. With a pointer, picking a link shows it in the pane
+ * beside the list; on a phone there is no beside, so a tap just goes.
+ */
+function SidebarView({ root, searching, onSearch }: { root: Folder; searching: boolean; onSearch: () => void }) {
+  const every = useMemo(() => allFolders(root).filter((f) => f.depth >= 0 && !f.locked).map((f) => f.path), [root]);
+  const [open, setOpen] = useState<Set<string>>(() => new Set(root.folders[0] ? [root.folders[0].path] : []));
+  const [picked, setPicked] = useState<ShelfLink | null>(null);
+  const [pointer, setPointer] = useState(false);
+  useEffect(() => {
+    const mq = matchMedia("(hover: hover) and (pointer: fine) and (min-width: 641px)");
+    const on = () => setPointer(mq.matches);
+    on();
+    mq.addEventListener("change", on);
+    return () => mq.removeEventListener("change", on);
+  }, []);
+  const toggle = (path: string) =>
+    setOpen((s) => {
+      const n = new Set(s);
+      if (n.has(path)) n.delete(path);
+      else n.add(path);
+      return n;
+    });
+  const pick = (l: ShelfLink, e: React.MouseEvent) => {
+    /* A plain click previews; a modified one still opens a tab. */
+    if (!pointer || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+    e.preventDefault();
+    setPicked(l);
+  };
+  const ctx = { open, toggle, searching, picked, pick };
+  const recent = useMemo(() => {
+    const out: ShelfLink[] = [];
+    allFolders(root).forEach((f) => out.push(...f.links));
+    return out.sort((a, b) => (b.added ?? "").localeCompare(a.added ?? "")).slice(0, 3);
+  }, [root]);
+
+  return (
+    <div className={styles.side}>
+      <nav className={styles.sideNav} aria-label="Shelf">
+        <div className={styles.sideTools}>
+          <button className={styles.sideTool} onClick={() => setOpen(new Set(every))} aria-label="Expand all" title="Expand all">
+            <ExpandAllIcon />
+          </button>
+          <button className={styles.sideTool} onClick={() => setOpen(new Set())} aria-label="Collapse all" title="Collapse all">
+            <CollapseAllIcon />
+          </button>
+          <button className={styles.sideTool} onClick={onSearch} aria-label="Search" title="Search">
+            <SearchIcon />
+          </button>
+        </div>
+        <ul className={styles.sideList}>
+          {root.folders.map((f) => (
+            <SideFolder key={f.path} f={f} {...ctx} />
+          ))}
+          {root.links.map((l) => (
+            <SideLink key={l.url} l={l} picked={picked} pick={pick} />
+          ))}
+        </ul>
+      </nav>
+      <section className={styles.sidePane} aria-live="polite">
+        <AnimatePresence mode="wait" initial={false}>
+          {picked ? (
+            <motion.div
+              key={picked.url}
+              className={styles.sidePaneInner}
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0, transition: { duration: 0.18, ease: [0.23, 1, 0.32, 1] } }}
+              exit={{ opacity: 0, transition: { duration: 0.08 } }}
+            >
+              <Favicon url={picked.url} title={picked.title} big />
+              <h2 className={styles.previewTitle}>{picked.title}</h2>
+              <p className={styles.previewHost}>{host(picked.url)}</p>
+              {picked.note && <p className={styles.previewNote}>{picked.note}</p>}
+              <dl className={styles.previewMeta}>
+                <dt>Folder</dt>
+                <dd>{picked.folder.split("/").join(" / ")}</dd>
+                {picked.added && (
+                  <>
+                    <dt>Added</dt>
+                    <dd>{shortDate(picked.added)}</dd>
+                  </>
+                )}
+              </dl>
+              <a className={styles.visit} href={picked.url} target="_blank" rel="noreferrer">
+                Visit <ArrowIcon />
+              </a>
+            </motion.div>
+          ) : (
+            <motion.div key="none" className={styles.sidePaneInner} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: 0.08 } }}>
+              <p className={styles.sidePaneLabel}>Lately</p>
+              {recent.map((l) => (
+                <button key={l.url} className={styles.sideRecent} onClick={() => setPicked(l)}>
+                  <Favicon url={l.url} title={l.title} />
+                  <span className={styles.name}>{l.title}</span>
+                  <span className={styles.indexDate}>{shortDate(l.added)}</span>
+                </button>
+              ))}
+              <p className={styles.sidePaneHint}>Pick anything on the left to see it here.</p>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </section>
+    </div>
+  );
+}
+
+type SideCtx = {
+  open: Set<string>;
+  toggle: (p: string) => void;
+  searching: boolean;
+  picked: ShelfLink | null;
+  pick: (l: ShelfLink, e: React.MouseEvent) => void;
+};
+
+function SideFolder({ f, ...ctx }: { f: Folder } & SideCtx) {
+  if (f.locked) {
+    return (
+      <li className={styles.sideItem}>
+        <span className={`${styles.sideRow} ${styles.sideLocked}`} title="Private">
+          <LockBoxIcon />
+          <span className={styles.name}>{f.name}</span>
+        </span>
+      </li>
+    );
+  }
+  const isOpen = ctx.searching || ctx.open.has(f.path);
+  return (
+    <li className={styles.sideItem}>
+      <button className={styles.sideRow} data-open={isOpen ? "" : undefined} aria-expanded={isOpen} onClick={() => ctx.toggle(f.path)}>
+        <BoxIcon open={isOpen} />
+        <span className={styles.name}>{f.name}</span>
+      </button>
+      <AnimatePresence initial={false}>
+        {isOpen && (
+          <motion.ul
+            className={styles.sideBranch}
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: "auto", opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={spring}
+          >
+            {f.folders.map((c) => (
+              <SideFolder key={c.path} f={c} {...ctx} />
+            ))}
+            {f.links.map((l) => (
+              <SideLink key={l.url} l={l} picked={ctx.picked} pick={ctx.pick} />
+            ))}
+          </motion.ul>
+        )}
+      </AnimatePresence>
+    </li>
+  );
+}
+
+function SideLink({ l, picked, pick }: { l: ShelfLink; picked: ShelfLink | null; pick: SideCtx["pick"] }) {
+  return (
+    <li className={styles.sideItem}>
+      <a
+        className={`${styles.sideRow} ${styles.sideLink}`}
+        href={l.url}
+        target="_blank"
+        rel="noreferrer"
+        aria-current={picked?.url === l.url ? "true" : undefined}
+        onClick={(e) => pick(l, e)}
+      >
+        <Favicon url={l.url} title={l.title} />
+        <span className={styles.name}>{l.title}</span>
+        {isNew(l) && <span className={styles.newDot} aria-label="New" />}
       </a>
     </li>
   );
@@ -535,6 +715,41 @@ function LockIcon() {
     <svg className={styles.lock} viewBox="0 0 12 12" aria-hidden="true">
       <rect {...stroke} x="2.5" y="5.5" width="7" height="5" rx="1" />
       <path {...stroke} d="M4 5.5V4a2 2 0 0 1 4 0v1.5" />
+    </svg>
+  );
+}
+
+function BoxIcon({ open }: { open: boolean }) {
+  return (
+    <svg className={styles.box} viewBox="0 0 16 16" aria-hidden="true">
+      <rect {...stroke} strokeWidth={1.1} x="2.5" y="2.5" width="11" height="11" rx="1.5" />
+      <path {...stroke} strokeWidth={1.1} d="M5.5 8h5" />
+      <path {...stroke} strokeWidth={1.1} d="M8 5.5v5" className={styles.boxBar} data-open={open ? "" : undefined} />
+    </svg>
+  );
+}
+
+function LockBoxIcon() {
+  return (
+    <svg className={styles.box} viewBox="0 0 16 16" aria-hidden="true">
+      <rect {...stroke} strokeWidth={1.1} x="3.5" y="7" width="9" height="6.5" rx="1.2" />
+      <path {...stroke} strokeWidth={1.1} d="M5.5 7V5.5a2.5 2.5 0 0 1 5 0V7" />
+    </svg>
+  );
+}
+
+function ExpandAllIcon() {
+  return (
+    <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+      <path {...stroke} d="M8 1.5v13M5.5 4 8 1.5 10.5 4M5.5 12 8 14.5 10.5 12M4 8h8" />
+    </svg>
+  );
+}
+
+function CollapseAllIcon() {
+  return (
+    <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+      <path {...stroke} d="M8 1.5v4.5M8 10v4.5M5.5 3.5 8 6l2.5-2.5M5.5 12.5 8 10l2.5 2.5M4 8h8" />
     </svg>
   );
 }
