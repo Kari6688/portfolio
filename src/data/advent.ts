@@ -94,7 +94,7 @@ export const doors: Door[] = [
     kind: "Layout",
     title: "A shelf of things worth keeping",
     premise:
-      "Bookmarks pile up in a browser and stop being findable the week after. This is the shelf they go on instead: design resources in folders inside folders, with the private ones shown locked rather than hidden. One list, stood up four ways to compare: a folder tree, Finder's columns, a drawer of tabbed folders, and a plain index with the newest first. A search box works the same in all four.",
+      "Bookmarks pile up in a browser and stop being findable the week after. This is the shelf they go on instead: design resources in folders inside folders, each with a few words on what it is, and the private ones shown locked rather than hidden. Open and shut folders, open or shut all of them at once, search, and drag the list wider when the names need it; with a pointer, a link shows itself beside the list before you go.",
   },
   {
     day: 9,
