@@ -373,6 +373,10 @@ a:hover .cardTop .arrow {
 }
 
 .sideRow {
+  /* above the tree line, so a curve meeting a filled row (an open
+     folder, a hovered or picked one) stops at its edge */
+  position: relative;
+  z-index: 1;
   display: flex;
   align-items: center;
   gap: 0.5rem;
