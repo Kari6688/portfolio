@@ -49,13 +49,7 @@ export default function Shelf({ embedded = false }: { embedded?: boolean }) {
   return (
     <div className={`${styles.shelf} ${embedded ? styles.embedded : ""}`}>
       {!embedded && <BackLink className={styles.back} />}
-      <header className={styles.head}>
-        <p className={styles.eyebrow}>Shelf</p>
-        <h1 className={styles.title}>Things worth keeping</h1>
-        <p className={styles.lede}>
-          {links.length} links: resources, inspiration, courses and the rest of what I go back to.
-        </p>
-      </header>
+      <h1 className="visually-hidden">Shelf</h1>
 
       <div className={styles.bar}>
         <label className={styles.search}>
