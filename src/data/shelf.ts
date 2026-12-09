@@ -140,7 +140,7 @@ export const links: ShelfLink[] = [
   { title: "Design Meetup", url: "https://www.designmeetup.info/", folder: "Inspiration/Studios & products", note: "Community for early-career designers" },
   { title: "UI Kitchen", url: "https://www.uikitchen.dev/", folder: "Inspiration/Studios & products", note: "UI design resources" },
   { title: "F*cking Good Libraries", url: "https://fglibs.com/", folder: "Inspiration/Studios & products", note: "Creative dev tools and components" },
-  { title: "Agentiquette", url: "https://www.agentiquette.dev/", folder: "Inspiration/Studios & products", note: "Etiquette for working with AI agents" },
+  { title: "Agentiquette", url: "https://www.agentiquette.dev/", folder: "Inspiration/Studios & products", note: "By Caleb Wu. Etiquette for working with AI agents" },
   { title: "Goodbooks", url: "https://www.goodbooks.io/", folder: "Inspiration/Galleries & archives", note: "Books recommended by makers" },
   { title: "Spotted in Prod: finance", url: "https://www.spottedinprod.com/category/finance", folder: "Inspiration/Galleries & archives", note: "UI details from finance apps" },
   { title: "Wall of Portfolios", url: "https://www.wallofportfolios.in/?company=All", folder: "Inspiration/Galleries & archives", note: "Designer portfolios, by company" },
