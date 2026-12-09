@@ -470,7 +470,14 @@ const ToolSearch = forwardRef<SearchHandle, { query: string; setQuery: (q: strin
         type="search"
         value={query}
         onChange={(e) => setQuery(e.target.value)}
-        onKeyDown={(e) => e.key === "Escape" && (close(), input.current?.blur())}
+        onKeyDown={(e) => {
+          if (e.key !== "Escape") return;
+          /* Escape folds the search, and only that: it does not also
+             close the challenge panel the shelf may be sitting in. */
+          e.stopPropagation();
+          close();
+          input.current?.blur();
+        }}
         onBlur={() => !query && setOpen(false)}
         placeholder="Search the shelf"
         aria-label="Search the shelf"

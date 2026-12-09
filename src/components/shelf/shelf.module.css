@@ -36,6 +36,39 @@
   overscroll-behavior: contain;
 }
 
+/* In a challenge panel on a phone the panel itself scrolls, so the
+   toolbar carries the top space: stuck, it then covers what passes
+   under it rather than leaving a strip for rows to show through. */
+@media (max-width: 640px) {
+  .embedded {
+    padding-top: 0;
+  }
+
+  .embedded .sideTools {
+    padding-top: 1.5rem;
+  }
+}
+
+/* In a challenge panel with a pointer: the panel is the frame, so the
+   list and preview fill it and the list is the one thing that scrolls. */
+@media (min-width: 641px) {
+  .embedded {
+    display: flex;
+    flex-direction: column;
+    padding-bottom: 1.5rem;
+    overflow: hidden;
+  }
+
+  .embedded .stage {
+    flex: 1;
+    min-height: 0;
+  }
+
+  .embedded .side {
+    height: 100%;
+  }
+}
+
 .back {
   position: absolute;
   top: 24px;
