@@ -4,7 +4,7 @@ import { share } from "@/lib/meta";
 
 export const metadata: Metadata = share(
   "Shelf",
-  "Design resources worth keeping: type, motion, colour, tools and the rest, in folders.",
+  "Design resources, inspiration and courses worth keeping, in folders.",
 );
 
 export default function ShelfPage() {

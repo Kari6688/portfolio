@@ -54,7 +54,7 @@ export default function Shelf({ embedded = false }: { embedded?: boolean }) {
         <p className={styles.eyebrow}>Shelf</p>
         <h1 className={styles.title}>Things worth keeping</h1>
         <p className={styles.lede}>
-          {links.length} links in {folderCount} folders: type, motion, colour and the rest of what I go back to.
+          {links.length} links in {folderCount} folders: resources, inspiration, courses and the rest of what I go back to.
         </p>
       </header>
 

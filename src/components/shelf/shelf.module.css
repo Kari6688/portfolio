@@ -159,9 +159,8 @@
   flex: none;
 }
 
-/* Favicons in grey too, so the only colour on the shelf is none. */
+/* Favicons keep their own colour: the only colour on the shelf. */
 .fav {
-  filter: grayscale(1);
   width: 1rem;
   height: 1rem;
   flex: none;
