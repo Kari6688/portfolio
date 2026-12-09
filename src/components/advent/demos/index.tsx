@@ -5,13 +5,14 @@ import CatDoor from "./CatDoor";
 import CatTile from "./CatTile";
 import CoffeeMapBoard from "./CoffeeMapBoard";
 import CoffeeMapTile from "./CoffeeMapTile";
+import FrostDoor from "./FrostDoor";
+import FrostTile from "./FrostTile";
 import LibraryShelf from "./LibraryShelf";
 import LampDoor from "./LampDoor";
 import LampTile from "./LampTile";
 import LibraryStack from "./LibraryStack";
 import PostageDoor from "./PostageDoor";
 import PostageTile from "./PostageTile";
-import SaidSwitch from "./SaidSwitch";
 import SearchDoor from "./SearchDoor";
 import SearchTile from "./SearchTile";
 import ShelfDoor from "./ShelfDoor";
@@ -52,7 +53,10 @@ export const demos: Partial<Record<number, () => ReactNode>> = {
      stitch", which was planned for day 8, waits for a day of its own,
      and so does "Drag to reorder, without the jump". */
   8: ShelfDoor,
-  9: SaidSwitch,
+  /* 9 is the frosted window, also at /frost. "A switch that says
+     what it did", which was day 9, waits for a day of its own, in
+     ./SaidSwitch.tsx. */
+  9: FrostDoor,
   /* 15 is the stamp you set yourself, also at /postage with its dials.
      "An empty state that fills itself", which was day 15, waits for a
      day of its own. */
@@ -76,6 +80,7 @@ export const previews: Partial<Record<number, () => ReactNode>> = {
   6: SearchTile,
   7: CatTile,
   8: ShelfTile,
+  9: FrostTile,
   15: PostageTile,
 };
 
