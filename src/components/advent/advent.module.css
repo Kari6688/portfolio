@@ -1488,6 +1488,5 @@
   margin: 0 0.4em;
   flex: none;
   border-radius: 50%;
-  background: var(--blue);
-  opacity: 0.85;
+  background: #000;
 }

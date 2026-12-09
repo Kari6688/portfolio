@@ -1,6 +1,16 @@
 /* ------------------------------------------------------------- the page */
+/* Black, greys and white, in one typeface. The site's warm greys and
+   its blue are swapped for neutral ones inside the shelf. */
 .shelf {
-  --line: #ebebeb;
+  --ink: #000;
+  --blue: #000;
+  --blue-soft: rgba(0, 0, 0, 0.06);
+  --muted: #8a8a8a;
+  --muted-3: #bdbdbd;
+  --muted-5: #5c5c5c;
+  --ground: #f2f2f2;
+  --chip: #f2f2f2;
+  --line: #e6e6e6;
   --dim: var(--muted);
   --row-h: 2.25rem;
   width: min(100%, 56rem);
@@ -29,24 +39,23 @@
 }
 
 .eyebrow {
-  margin: 0 0 0.5rem;
-  font-family: var(--font-bit);
-  font-size: 1.25rem;
+  margin: 0 0 0.75rem;
+  font-size: 0.875rem;
+  font-weight: 500;
   line-height: 1;
-  color: var(--blue);
+  color: var(--muted);
 }
 
 .title {
   margin: 0;
-  font-family: var(--font-display);
-  font-weight: 400;
-  font-size: clamp(2rem, 5vw, 3rem);
+  font-weight: 500;
+  font-size: clamp(1.875rem, 4.5vw, 2.75rem);
   line-height: 1.05;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.03em;
 }
 
 .embedded .title {
-  font-size: clamp(1.75rem, 4vw, 2.25rem);
+  font-size: clamp(1.625rem, 3.5vw, 2rem);
 }
 
 .lede {
@@ -177,7 +186,7 @@
   width: 1.25rem;
   height: 1.25rem;
   flex: none;
-  color: #6f6a6a;
+  color: #666;
 }
 
 .lock {
@@ -186,7 +195,9 @@
   flex: none;
 }
 
+/* Favicons in grey too, so the only colour on the shelf is none. */
 .fav {
+  filter: grayscale(1);
   width: 1rem;
   height: 1rem;
   flex: none;
@@ -334,7 +345,7 @@ a:hover .cardTop .arrow {
 }
 
 .rowLink {
-  color: #3c3a3a;
+  color: #222;
 }
 
 .rowLink .fav {
@@ -356,7 +367,7 @@ a:hover .cardTop .arrow {
   width: 1.375rem;
   height: 1.375rem;
   flex: none;
-  color: #6f6a6a;
+  color: #666;
 }
 
 .chevIcon {
@@ -432,7 +443,7 @@ a:hover .cardTop .arrow {
 
 .sideNav {
   padding: 1rem 0.75rem 1.5rem;
-  background: #efede8;
+  background: #f2f2f2;
   overflow-y: auto;
 }
 
@@ -450,7 +461,7 @@ a:hover .cardTop .arrow {
   border: 0;
   border-radius: 7px;
   background: none;
-  color: #3c3a3a;
+  color: #222;
   cursor: pointer;
   transition: background-color 150ms ease-out, transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
 }
@@ -600,9 +611,9 @@ a:hover .cardTop .arrow {
 
 .sidePaneLabel {
   margin: 0 0 0.5rem;
-  font-family: var(--font-bit);
-  font-size: 1.125rem;
-  color: var(--blue);
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--muted);
 }
 
 .sideRecent {
@@ -781,10 +792,10 @@ a:hover .cardTop .arrow {
 
 .previewTitle {
   margin: 1rem 0 0;
-  font-family: var(--font-display);
-  font-weight: 400;
-  font-size: 1.75rem;
-  line-height: 1.1;
+  font-weight: 500;
+  font-size: 1.5rem;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
 }
 
 .previewHost {
@@ -862,7 +873,7 @@ a:hover .cardTop .arrow {
   margin-top: -0.75rem;
   border-radius: 2px 10px 10px 10px;
   background: var(--stock);
-  box-shadow: 0 -1px 0 rgba(0, 0, 0, 0.04), 0 -6px 14px -8px rgba(40, 30, 10, 0.18);
+  box-shadow: 0 -1px 0 rgba(0, 0, 0, 0.04), 0 -6px 14px -8px rgba(0, 0, 0, 0.18);
 }
 
 .folder:first-child {
@@ -885,7 +896,7 @@ a:hover .cardTop .arrow {
   background: var(--stock);
   font: inherit;
   font-size: 0.8125rem;
-  color: #4a4545;
+  color: #444;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
@@ -944,8 +955,8 @@ a:hover .cardTop .arrow {
   min-height: 6.5rem;
   padding: 0.75rem;
   border-radius: 6px;
-  background: #fffefb;
-  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.04), 0 2px 6px rgba(40, 30, 10, 0.06);
+  background: #fff;
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.04), 0 2px 6px rgba(0, 0, 0, 0.06);
   color: var(--ink);
   text-decoration: none;
   transition: transform 0.2s cubic-bezier(0.2, 0, 0, 1), box-shadow 0.2s;
@@ -953,7 +964,7 @@ a:hover .cardTop .arrow {
 
 .card:hover {
   transform: translateY(-2px) rotate(-0.4deg);
-  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.04), 0 8px 18px rgba(40, 30, 10, 0.1);
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.04), 0 8px 18px rgba(0, 0, 0, 0.1);
 }
 
 .cardTop {
@@ -985,11 +996,11 @@ a:hover .cardTop .arrow {
   gap: 0.375rem;
   margin: 0 0 0.625rem;
   padding-bottom: 0.375rem;
-  border-bottom: 1px dashed rgba(0, 0, 0, 0.1);
-  font-family: var(--font-bit);
-  font-size: 1.125rem;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+  font-size: 0.875rem;
+  font-weight: 500;
   line-height: 1;
-  color: #4a4545;
+  color: #444;
 }
 
 .subName .count,
