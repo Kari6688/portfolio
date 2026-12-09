@@ -33,7 +33,6 @@ export default function Shelf({ embedded = false }: { embedded?: boolean }) {
 
   const tree = useMemo(() => buildTree(links, privateFolders), []);
   const shown = useMemo(() => filterTree(tree, query) ?? tree, [tree, query]);
-  const folderCount = allFolders(tree).length - 1;
 
   /* "/" to search, as on most things with a search box. */
   useEffect(() => {
@@ -54,7 +53,7 @@ export default function Shelf({ embedded = false }: { embedded?: boolean }) {
         <p className={styles.eyebrow}>Shelf</p>
         <h1 className={styles.title}>Things worth keeping</h1>
         <p className={styles.lede}>
-          {links.length} links in {folderCount} folders: resources, inspiration, courses and the rest of what I go back to.
+          {links.length} links: resources, inspiration, courses and the rest of what I go back to.
         </p>
       </header>
 
