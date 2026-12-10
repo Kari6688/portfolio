@@ -126,10 +126,10 @@ export const doors: Door[] = [
   },
   {
     day: 13,
-    kind: "Layout",
-    title: "Search results that settle",
+    kind: "Gesture",
+    title: "Text with its own pull",
     premise:
-      "Results that reflow on every keystroke are unreadable. Holding the list still until the typing stops is most of the work.",
+      "What if text had gravity? Every word weighs what its ink weighs, so a heading outweighs a footnote and a long word a short one. Bring the cursor near and it bends towards them, drawn to wherever the weight of the page is; come close enough to one and it catches, and holds on until you mean to leave. The letters lean back towards it as it passes. Three sliders set how quickly it all answers, how hard the words pull, and how far.",
   },
   {
     day: 14,

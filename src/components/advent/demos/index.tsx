@@ -7,6 +7,8 @@ import CoffeeMapBoard from "./CoffeeMapBoard";
 import CoffeeMapTile from "./CoffeeMapTile";
 import FrostDoor from "./FrostDoor";
 import FrostTile from "./FrostTile";
+import GravityDoor from "./GravityDoor";
+import GravityTile from "./GravityTile";
 import HapticsDoor from "./HapticsDoor";
 import HapticsTile from "./HapticsTile";
 import KoiDoor from "./KoiDoor";
@@ -80,6 +82,9 @@ export const demos: Partial<Record<number, () => ReactNode>> = {
   12: ShapeDoor,
   /* 14 is the woodcut bench, also at /woodcut. "A slider with
      detents", which was day 14, waits for a day of its own. */
+  /* 13 is text with its own pull, also at /gravity. "Search results
+     that settle", which was day 13, waits for a day of its own. */
+  13: GravityDoor,
   14: WoodcutDoor,
   /* 15 is the stamp you set yourself, also at /postage with its dials.
      "An empty state that fills itself", which was day 15, waits for a
@@ -111,6 +116,7 @@ export const previews: Partial<Record<number, () => ReactNode>> = {
   10: KoiTile,
   11: HapticsTile,
   12: ShapeTile,
+  13: GravityTile,
   14: WoodcutTile,
   15: PostageTile,
   17: MemoryTile,
