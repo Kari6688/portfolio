@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import BackLink from "@/components/shell/BackLink";
+import { DEFAULT_LOOK, fogKey, snowKey, viewKey, type Look } from "./look";
 import { sceneSvg } from "./scene";
 import styles from "./frost.module.css";
 
@@ -79,20 +80,21 @@ const LAYERS = [
    lit, against anything darker than it, and in shadow, against a bright
    sky, where real snow shows up grey. */
 const KINDS = 6;
+/* Up to this radius a far flake is drawn as a square speck; past it,
+   when the dials make the snow bigger, a square would show as one. */
+const SPECK = 1.7;
 const LIT = "236,240,246";
 const SHADE = "158,165,178";
 /* Out of focus, a shaded flake is only a slightly darker smudge. */
 const SOFT_SHADE = "190,196,206";
-/* How far a falling flake smears in the eye, in seconds of its fall. */
-const SMEAR = 0.022;
 
 /* The snow's canvas, and the canvas of the snow seen through the fog,
    in pixels per CSS pixel. */
 const SNOW = 1;
 const HAZE = 0.5;
 
-/* Frost comes back this long after the last wipe, then ramps up. */
-const REST = 700;
+/* Once the frost starts coming back (look.returns after the last wipe),
+   it ramps up over this long. */
 const RAMP = 1500;
 /* Left alone this long, the glass is fogged over for good. */
 const RESET = 22000;
@@ -290,11 +292,69 @@ function lens(
   ctx.globalAlpha = 1;
 }
 
+/* The view's grade, on its pixels: exposure, colour, contrast, warmth.
+   By hand, not with a canvas filter, which Safari does not draw. */
+function grade(c: HTMLCanvasElement, l: Look) {
+  if (l.exposure === 1 && l.saturation === 1 && l.contrast === 1 && l.warmth === 0) return;
+  const ctx = c.getContext("2d")!;
+  let d: ImageData;
+  try {
+    d = ctx.getImageData(0, 0, c.width, c.height);
+  } catch {
+    return;
+  }
+  const p = d.data;
+  const ex = l.exposure / 255;
+  const warm = l.warmth * 0.07;
+  for (let i = 0; i < p.length; i += 4) {
+    let r = p[i] * ex;
+    let g = p[i + 1] * ex;
+    let b = p[i + 2] * ex;
+    const y = r * 0.2126 + g * 0.7152 + b * 0.0722;
+    r = (y + (r - y) * l.saturation - 0.5) * l.contrast + 0.5 + warm;
+    g = (y + (g - y) * l.saturation - 0.5) * l.contrast + 0.5 + warm * 0.3;
+    b = (y + (b - y) * l.saturation - 0.5) * l.contrast + 0.5 - warm;
+    p[i] = r * 255;
+    p[i + 1] = g * 255;
+    p[i + 2] = b * 255;
+  }
+  ctx.putImageData(d, 0, 0);
+}
+
+/* A tile of grain: light and dark specks, most of them faint. */
+function grainTile(R: () => number, strength: number) {
+  const grain = canvas(96, 96);
+  const gc = grain.getContext("2d")!;
+  const gd = gc.createImageData(96, 96);
+  for (let i = 0; i < gd.data.length; i += 4) {
+    const v = R();
+    gd.data[i] = gd.data[i + 1] = gd.data[i + 2] = v > 0.5 ? 255 : 20;
+    gd.data[i + 3] = Math.min(255, Math.pow(Math.abs(v - 0.5) * 2, 3) * strength);
+  }
+  gc.putImageData(gd, 0, 0);
+  return grain;
+}
+
+/* The fog's colours at a given brightness and tint: 0.5 and 0 are the
+   ones it was made with, lower goes towards dark, higher towards white,
+   and the tint leans the light warm or cold. */
+function fogColour(base: [number, number, number], glass: number, tint: number) {
+  const t = Math.max(0, Math.min(1, glass));
+  const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
+  return base.map((v, i) => {
+    const white = [246, 248, 252][i];
+    const lit = t < 0.5 ? lerp(v * 0.25, v, t / 0.5) : lerp(v, white, (t - 0.5) / 0.5);
+    const lean = [18, 4, -18][i] * tint;
+    return Math.round(Math.max(0, Math.min(255, lit + lean)));
+  });
+}
+
 /**
- * The fogged glass, drawn once per size, and the texture the fog grows
- * back from (edges first, then patches) at a quarter of the size.
+ * The fogged glass, drawn once per size and look, and the texture the
+ * fog grows back from (edges first, then patches) at a quarter of the
+ * size.
  */
-function buildFog(view: HTMLCanvasElement, w: number, h: number, dpr: number, rects: Rect[]) {
+function buildFog(view: HTMLCanvasElement, w: number, h: number, dpr: number, rects: Rect[], l: Look) {
   const W = Math.round(w * dpr);
   const H = Math.round(h * dpr);
   const out = canvas(W, H);
@@ -307,14 +367,19 @@ function buildFog(view: HTMLCanvasElement, w: number, h: number, dpr: number, re
   /* The view through fog: smudged, its lights blooming, lifted towards
      the soft grey of the water on the glass. Kept low and quiet, a
      dusk window rather than a lit one. */
-  ctx.drawImage(smudge(view, W, H, [4, 10, 22, 6]), 0, 0, W, H);
-  ctx.globalCompositeOperation = "screen";
-  ctx.globalAlpha = 0.32;
-  ctx.drawImage(smudge(view, W, H, [4, 12, 40, 10]), 0, 0, W, H);
-  ctx.globalCompositeOperation = "source-over";
-  ctx.globalAlpha = 1;
-  ctx.fillStyle = "rgba(168,176,188,0.3)";
+  const blur = (steps: number[]) => steps.map((k, i) => (i === 0 ? k : Math.max(1.5, k * l.blur)));
+  ctx.drawImage(smudge(view, W, H, blur([4, 10, 22, 6])), 0, 0, W, H);
+  if (l.bloom > 0) {
+    ctx.globalCompositeOperation = "screen";
+    ctx.globalAlpha = l.bloom;
+    ctx.drawImage(smudge(view, W, H, blur([4, 12, 40, 10])), 0, 0, W, H);
+    ctx.globalCompositeOperation = "source-over";
+    ctx.globalAlpha = 1;
+  }
+  const [vr, vg, vb] = fogColour([168, 176, 188], l.glass, l.tint);
+  ctx.fillStyle = `rgba(${vr},${vg},${vb},${l.veil})`;
   ctx.fillRect(0, 0, W, H);
+  const [hr, hg, hb] = fogColour([186, 193, 203], l.glass, l.tint);
 
   /* Thicker fog, and then frost, towards the edges of the pane; and the
      map of where it comes back first, which is the same shape. */
@@ -333,10 +398,10 @@ function buildFog(view: HTMLCanvasElement, w: number, h: number, dpr: number, re
       const n = noise(x / 52, y / 52);
       const e = Math.pow(1 - Math.min(1, edge(x, y) / near), 1.7);
       const k = (j * gw + i) * 4;
-      const a = Math.max(0, Math.min(0.85, 0.08 + e * 0.7 + (n - 0.5) * 0.3));
-      hd.data[k] = 186;
-      hd.data[k + 1] = 193;
-      hd.data[k + 2] = 203;
+      const a = Math.max(0, Math.min(0.85, 0.08 + e * 0.7 * l.edges + (n - 0.5) * 0.3));
+      hd.data[k] = hr;
+      hd.data[k + 1] = hg;
+      hd.data[k + 2] = hb;
       hd.data[k + 3] = a * 255;
       const g = Math.min(1, 0.42 + e * 0.58 + (n - 0.5) * 0.35);
       rd.data[k + 3] = Math.max(0.32, g) * 255;
@@ -351,25 +416,17 @@ function buildFog(view: HTMLCanvasElement, w: number, h: number, dpr: number, re
   const R = rng(11 + Math.round(w) * 7 + Math.round(h));
 
   /* Grain: the fog is itself water, too fine to see one drop of, and
-     a grain of light and dark is how it reads as that. */
-  const grain = canvas(96, 96);
-  const gc = grain.getContext("2d")!;
-  const gd = gc.createImageData(96, 96);
-  for (let i = 0; i < gd.data.length; i += 4) {
-    const v = R();
-    const light = v > 0.5;
-    gd.data[i] = gd.data[i + 1] = gd.data[i + 2] = light ? 255 : 20;
-    gd.data[i + 3] = Math.pow(Math.abs(v - 0.5) * 2, 3) * 42;
+     a grain of light and dark is how it reads as that. At the screen's
+     own pixels by default, not CSS ones, so it is fine as mist. */
+  if (l.grain > 0) {
+    const pattern = ctx.createPattern(grainTile(R, 42 * l.grain), "repeat")!;
+    pattern.setTransform?.(new DOMMatrix().scale(l.grainSize / dpr));
+    ctx.fillStyle = pattern;
+    ctx.fillRect(0, 0, w, h);
   }
-  gc.putImageData(gd, 0, 0);
-  /* At the screen's own pixels, not CSS ones, so it is fine as mist. */
-  const pattern = ctx.createPattern(grain, "repeat")!;
-  pattern.setTransform?.(new DOMMatrix().scale(1 / dpr));
-  ctx.fillStyle = pattern;
-  ctx.fillRect(0, 0, w, h);
 
   /* Drops standing on the fog: many specks, a few you can see into. */
-  const drops = Math.min(900, Math.round((w * h) / 1100));
+  const drops = Math.round(Math.min(900, (w * h) / 1100) * l.drops);
   for (let i = 0; i < drops; i++) {
     const x = R() * w;
     const y = R() * h;
@@ -443,11 +500,23 @@ function makeBrush(r: number) {
 export default function FrostWindow({
   embedded = false,
   still = false,
+  look,
 }: {
   embedded?: boolean;
   /** A still for the wall: one wipe already made, nothing moving. */
   still?: boolean;
+  /** Any of the look's settings, over the defaults (the dials). */
+  look?: Partial<Look>;
 }) {
+  const merged: Look = { ...DEFAULT_LOOK, ...look };
+  /* The effect below reads the look through this, so a change of a dial
+     does not start the window over. */
+  const lookRef = useRef(merged);
+  useLayoutEffect(() => {
+    lookRef.current = merged;
+  });
+  /* And asks the window, through this, to redraw what the change needs. */
+  const refreshRef = useRef<(() => void) | null>(null);
   const glassRef = useRef<HTMLDivElement>(null);
   const viewRef = useRef<HTMLCanvasElement>(null);
   const snowRef = useRef<HTMLCanvasElement>(null);
@@ -515,6 +584,87 @@ export default function FrostWindow({
     let dirty = true;
     let auto: { t0: number; from: number } | null = null;
     const R = rng(Date.now() % 100000);
+    const lk = () => lookRef.current;
+    /* What the view, fog, snow and brush were last drawn with. */
+    const drawn = { view: "", fog: "", snow: "", brush: 0 };
+
+    /* The view drawn to cover the glass, the way a photo fills a frame:
+       cropped, never stretched, held to the middle; then graded, and
+       grained if the look asks for it. */
+    const paintView = () => {
+      if (!img) return;
+      const l = lk();
+      sharp = canvas(w * dpr, h * dpr);
+      const sc = sharp.getContext("2d", { willReadFrequently: true })!;
+      sc.imageSmoothingQuality = "high";
+      const iw0 = img.naturalWidth || img.width;
+      const ih0 = img.naturalHeight || img.height;
+      const s = Math.max(sharp.width / iw0, sharp.height / ih0);
+      const iw = iw0 * s;
+      const ih = ih0 * s;
+      const ox = (sharp.width - iw) / 2;
+      const oy = (sharp.height - ih) * 0.5;
+      sc.drawImage(img, ox, oy, iw, ih);
+      grade(sharp, l);
+      if (l.film > 0) {
+        const pattern = sc.createPattern(grainTile(rng(5), 255), "repeat")!;
+        pattern.setTransform?.(new DOMMatrix().scale(l.grainSize));
+        sc.globalCompositeOperation = "overlay";
+        sc.globalAlpha = l.film * 0.6;
+        sc.fillStyle = pattern;
+        sc.fillRect(0, 0, sharp.width, sharp.height);
+        sc.globalCompositeOperation = "source-over";
+        sc.globalAlpha = 1;
+      }
+      rects = view.panes.map(([x0, y0, x1, y1]) => ({
+        x0: Math.max(0, (ox + x0 * iw) / dpr),
+        y0: Math.max(0, (oy + y0 * ih) / dpr),
+        x1: Math.min(w, (ox + x1 * iw) / dpr),
+        y1: Math.min(h, (oy + y1 * ih) / dpr),
+      }));
+      vctx.setTransform(1, 0, 0, 1, 0, 0);
+      vctx.drawImage(sharp, 0, 0);
+      readTone();
+      drawn.view = viewKey(l);
+    };
+
+    const paintFog = () => {
+      if (!sharp) return;
+      const l = lk();
+      const built = buildFog(sharp, w, h, dpr, rects, l);
+      fog = built.fog;
+      regrow = built.regrow;
+      drawn.fog = fogKey(l);
+    };
+
+    /* A fingertip, about: wide enough to clear something in one pass
+       on a phone, narrow enough that the window takes a few. */
+    const sizeBrush = () => {
+      brushR = Math.max(16, Math.min(w, h) * 0.075) * dpr * lk().brush;
+      brush = makeBrush(brushR);
+      drawn.brush = lk().brush;
+    };
+
+    /* A dial moved: redraw what it needs, once the dial settles a little,
+       and keep the wipes. */
+    let refreshTimer = 0;
+    const refresh = () => {
+      if (refreshTimer) return;
+      refreshTimer = window.setTimeout(() => {
+        refreshTimer = 0;
+        if (!img || !sharp) return;
+        const l = lk();
+        if (viewKey(l) !== drawn.view) {
+          paintView();
+          paintFog();
+        } else if (fogKey(l) !== drawn.fog) paintFog();
+        if (snowKey(l) !== drawn.snow) makeSnow();
+        if (l.brush !== drawn.brush) sizeBrush();
+        dirty = true;
+        draw(performance.now(), 0);
+      }, 90);
+    };
+    refreshRef.current = refresh;
 
     const build = () => {
       if (!img) return;
@@ -540,41 +690,15 @@ export default function FrostWindow({
       snowEl.height = Math.round(h * SNOW);
       hazeEl.width = Math.round(w * HAZE);
       hazeEl.height = Math.round(h * HAZE);
-      /* The view drawn to cover the glass, the way a photo fills a
-         frame: cropped, never stretched, held to the middle. */
-      sharp = canvas(w * dpr, h * dpr);
-      const sc = sharp.getContext("2d")!;
-      sc.imageSmoothingQuality = "high";
-      const iw0 = img.naturalWidth || img.width;
-      const ih0 = img.naturalHeight || img.height;
-      const s = Math.max(sharp.width / iw0, sharp.height / ih0);
-      const iw = iw0 * s;
-      const ih = ih0 * s;
-      const ox = (sharp.width - iw) / 2;
-      const oy = (sharp.height - ih) * 0.5;
-      sc.drawImage(img, ox, oy, iw, ih);
-      rects = view.panes.map(([x0, y0, x1, y1]) => ({
-        x0: Math.max(0, (ox + x0 * iw) / dpr),
-        y0: Math.max(0, (oy + y0 * ih) / dpr),
-        x1: Math.min(w, (ox + x1 * iw) / dpr),
-        y1: Math.min(h, (oy + y1 * ih) / dpr),
-      }));
-      vctx.setTransform(1, 0, 0, 1, 0, 0);
-      vctx.drawImage(sharp, 0, 0);
-      readTone();
-      const built = buildFog(sharp, w, h, dpr, rects);
-      fog = built.fog;
-      regrow = built.regrow;
+      paintView();
+      paintFog();
       wipe = canvas(w * dpr, h * dpr);
       wctx = wipe.getContext("2d")!;
       beads = canvas(w * dpr, h * dpr);
       bctx = beads.getContext("2d")!;
       if (oldWipe) wctx.drawImage(oldWipe, 0, 0, wipe.width, wipe.height);
       if (oldBeads) bctx.drawImage(oldBeads, 0, 0, beads.width, beads.height);
-      /* A fingertip, about: wide enough to clear something in one pass
-         on a phone, narrow enough that the window takes a few. */
-      brushR = Math.max(16, Math.min(w, h) * 0.075) * dpr;
-      brush = makeBrush(brushR);
+      sizeBrush();
       makeSnow();
       if (still) stillWipe();
       dirty = true;
@@ -620,11 +744,12 @@ export default function FrostWindow({
       const sw = sky.x1 - sky.x0;
       const sh = sky.y1 - sky.y0;
       const k = Math.max(0.85, Math.min(1.6, Math.min(w, h) / 420));
-      const count = Math.round(Math.max(150, Math.min(2400, (sw * sh) / 200)));
+      const l = lk();
+      const count = Math.round(Math.max(150, Math.min(2400, (sw * sh) / 200)) * l.snow);
       flakes = Array.from({ length: count }, () => {
         let u = R();
         const layer = LAYERS.find((l) => (u -= l.share) < 0) ?? LAYERS[0];
-        const r = (layer.r[0] + R() * (layer.r[1] - layer.r[0])) * k;
+        const r = (layer.r[0] + R() * (layer.r[1] - layer.r[0])) * k * l.flake;
         return {
           x: sky.x0 + R() * sw,
           y: sky.y0 + R() * sh,
@@ -639,6 +764,7 @@ export default function FrostWindow({
           soft: layer.depth > 1,
         };
       });
+      drawn.snow = snowKey(l);
     };
 
     /* The snow moving. Each flake falls at its own speed, faster and
@@ -647,14 +773,16 @@ export default function FrostWindow({
        eddies, so flakes a little way apart drift differently. */
     const fall = (now: number, dt: number) => {
       const k = Math.max(0.85, Math.min(1.6, Math.min(w, h) / 420));
+      const l = lk();
       const t = now / 1000;
-      const wind = (Math.sin(t / 5.2) * 0.6 + Math.sin(t / 2.3 + 1.3) * 0.4 + 0.25) * 26 * k;
+      const wind = (Math.sin(t / 5.2) * 0.6 + Math.sin(t / 2.3 + 1.3) * 0.4 + 0.25) * 26 * k * l.wind;
       const sw = sky.x1 - sky.x0;
       for (const f of flakes) {
         const eddy = Math.sin(f.y / 120 + t * 0.55 + f.x / 340) * Math.cos(f.x / 190 - t * 0.4);
-        f.y += f.v * (1 + 0.22 * Math.sin(t * f.spin * 0.5 + f.phase * 1.7)) * dt;
+        f.y += f.v * l.fall * (1 + l.tumble * Math.sin(t * f.spin * 0.5 + f.phase * 1.7)) * dt;
         f.x +=
-          (wind * f.depth + eddy * 18 * k * f.depth + Math.sin(t * (0.7 + f.depth * 0.6) + f.phase) * f.sway) * dt;
+          (wind * f.depth + eddy * 18 * k * f.depth * l.wind + Math.sin(t * (0.7 + f.depth * 0.6) + f.phase) * f.sway) *
+          dt;
         if (f.y - f.r * 2 > sky.y1) {
           f.y = sky.y0 - f.r * 2 - R() * 24;
           f.x = sky.x0 + R() * sw;
@@ -676,6 +804,7 @@ export default function FrostWindow({
       hctx.setTransform(1, 0, 0, 1, 0, 0);
       hctx.clearRect(0, 0, hazeEl.width, hazeEl.height);
       if (!flakes.length) return;
+      const l = lk();
 
       /* Outside, behind the glass. */
       sctx.setTransform(SNOW, 0, 0, SNOW, 0, 0);
@@ -687,8 +816,8 @@ export default function FrostWindow({
       for (const lit of [true, false]) {
         sctx.fillStyle = lit ? `rgb(${LIT})` : `rgb(${SHADE})`;
         for (const f of flakes) {
-          if (f.depth >= 0.6 || toneAt(f.x, f.y) < 0.5 !== lit) continue;
-          sctx.globalAlpha = lit ? f.a : f.a * 0.7;
+          if (f.depth >= 0.6 || f.r > SPECK || toneAt(f.x, f.y) < 0.5 !== lit) continue;
+          sctx.globalAlpha = Math.min(1, (lit ? f.a : f.a * 0.7) * l.opacity);
           const s = f.r * 1.3;
           sctx.fillRect(f.x - s / 2, f.y - s / 2, s, s);
         }
@@ -699,20 +828,20 @@ export default function FrostWindow({
          where the light changes. */
       const t = now / 1000;
       for (const f of flakes) {
-        if (f.depth < 0.6) continue;
-        const turn = Math.sin(t * f.spin + f.phase) * 0.22;
+        if (f.depth < 0.6 && f.r <= SPECK) continue;
+        const turn = Math.sin(t * f.spin + f.phase) * l.tumble;
         const s = f.r * (f.soft ? 3 : 3.2);
         const fw = s * (1 + turn);
-        const fh = s * (1 - turn) + f.v * SMEAR;
+        const fh = s * (1 - turn) + f.v * l.fall * l.smear;
         const x = f.x - fw / 2;
         const y = f.y - fh / 2;
         const k = toneAt(f.x, f.y);
         if (k < 0.92) {
-          sctx.globalAlpha = f.a * (1 - k);
+          sctx.globalAlpha = Math.min(1, f.a * (1 - k) * l.opacity);
           sctx.drawImage((f.soft ? art.softLit : art.lit)[f.kind], x, y, fw, fh);
         }
         if (k > 0.08) {
-          sctx.globalAlpha = f.a * k * (f.soft ? 0.6 : 0.72);
+          sctx.globalAlpha = Math.min(1, f.a * k * (f.soft ? 0.6 : 0.72) * l.opacity);
           sctx.drawImage((f.soft ? art.softShade : art.shade)[f.kind], x, y, fw, fh);
         }
       }
@@ -728,7 +857,7 @@ export default function FrostWindow({
       for (const f of flakes) {
         if (f.depth < 0.7) continue;
         const s = f.r * (f.depth > 1.5 ? 3.5 : f.soft ? 5 : 6);
-        hctx.globalAlpha = f.depth > 1.5 ? 0.22 : f.soft ? 0.36 : 0.16;
+        hctx.globalAlpha = Math.min(1, (f.depth > 1.5 ? 0.22 : f.soft ? 0.36 : 0.16) * l.behind);
         hctx.drawImage(art.softLit[f.kind], f.x - s / 2, f.y - s / 2, s, s);
       }
       hctx.restore();
@@ -842,9 +971,10 @@ export default function FrostWindow({
           dirty = true;
         } else if (now - lastGrow > 90) {
           lastGrow = now;
-          const ramp = Math.max(0, Math.min(1, (idle - REST) / RAMP)) * (1 + Math.max(0, idle - 9000) / 3000);
+          const ramp =
+            Math.max(0, Math.min(1, (idle - lk().returns * 1000) / RAMP)) * (1 + Math.max(0, idle - 9000) / 3000);
           if (ramp > 0) {
-            const a = Math.min(0.5, 0.045 * ramp);
+            const a = Math.min(0.5, 0.045 * ramp * lk().regrow);
             erode(wctx, wipe, a);
             erode(bctx, beads, a * 0.8);
             dirty = true;
@@ -1066,6 +1196,8 @@ export default function FrostWindow({
 
     return () => {
       cancelAnimationFrame(raf);
+      window.clearTimeout(refreshTimer);
+      refreshRef.current = null;
       ro.disconnect();
       io.disconnect();
       image.onload = null;
@@ -1079,11 +1211,21 @@ export default function FrostWindow({
     };
   }, [still]);
 
+  /* A dial moved: let the window redraw what that dial changes. */
+  const vk = viewKey(merged);
+  const fk = fogKey(merged);
+  const sk = snowKey(merged);
+  const bk = merged.brush;
+  useEffect(() => {
+    refreshRef.current?.();
+  }, [vk, fk, sk, bk]);
+
   return (
     <div
       className={styles.stage}
       data-embedded={embedded ? "" : undefined}
       data-still={still ? "" : undefined}
+      style={{ "--vignette": merged.vignette } as React.CSSProperties}
     >
       <div
         ref={glassRef}
