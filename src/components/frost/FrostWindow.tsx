@@ -48,12 +48,29 @@ const RAMP = 1500;
 /* Left alone this long, the glass is fogged over for good. */
 const RESET = 22000;
 
-/* The view: a New York side street from a few floors up on a snowy
-   night, a taxi coming through, the lamps lit, Midtown behind. Warm
-   lights in the dark are what fog makes beautiful: they bloom through
-   it, so there is something to wipe towards. Generated for this page
-   (Figma's image generator), so it is ours to use and served from here. */
-export const VIEW_SRC = "/frost/nyc.webp";
+/* The view: New York from a window, by Sven Godec, free under the
+   Unsplash License and served from Unsplash at the size the glass
+   needs. */
+export const VIEW_SRC =
+  "https://images.unsplash.com/photo-1707557467748-f97c71bfcd31?auto=format&fit=crop&q=75";
+export const VIEW_CREDIT = {
+  name: "Sven Godec",
+  href: "https://unsplash.com/photos/a-view-of-a-city-from-a-window-czB1-ZFy6S8?utm_source=karima-portfolio&utm_medium=referral",
+};
+
+/* If Unsplash cannot be reached, the generated New York street (served
+   from here) stands in; if even that fails, the drawn valley does, so
+   the window is never just fog. */
+const BACKUP_SRC = "/frost/nyc.webp";
+
+/* Unsplash resizes on request: ask for the glass's own size, in device
+   pixels, in steps of 400 so neighbouring sizes share a cache. */
+function sized(src: string, w: number, h: number) {
+  if (!src.startsWith("https://images.unsplash.com/")) return src;
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  const want = Math.min(2400, Math.max(400, Math.ceil((Math.max(w, h) * dpr) / 400) * 400));
+  return `${src}&w=${want}`;
+}
 
 /* If the photo cannot be had, the drawn valley stands in for it, so the
    window is never just fog. */
@@ -310,6 +327,8 @@ export default function FrostWindow({
   const fogRef = useRef<HTMLCanvasElement>(null);
   const ringRef = useRef<HTMLDivElement>(null);
   const [touched, setTouched] = useState(false);
+  /* Whether the photograph on show is the credited one, not a backup. */
+  const [credited, setCredited] = useState(false);
 
   useEffect(() => {
     const glass = glassRef.current;
@@ -711,13 +730,23 @@ export default function FrostWindow({
     image.decoding = "async";
     image.onload = () => {
       img = image;
+      setCredited(image.src.startsWith("https://images.unsplash.com/"));
       build();
     };
+    /* Down the list until one loads. */
+    const backups = [BACKUP_SRC, FALLBACK_SRC].filter((b) => b !== src);
     image.onerror = () => {
-      image.onerror = null;
-      image.src = FALLBACK_SRC;
+      const next = backups.shift();
+      if (!next) {
+        image.onerror = null;
+        return;
+      }
+      image.removeAttribute("crossorigin");
+      image.src = next;
     };
-    image.src = src;
+    if (src.startsWith("http")) image.crossOrigin = "anonymous";
+    const first = glass.getBoundingClientRect();
+    image.src = sized(src, first.width || 800, first.height || 1000);
 
     if (!still) {
       glass.addEventListener("pointerdown", onDown);
@@ -766,6 +795,11 @@ export default function FrostWindow({
         {!still && <div ref={ringRef} className={styles.ring} aria-hidden="true" />}
       </div>
       {!embedded && !still && <BackLink className={styles.back} />}
+      {!still && credited && (
+        <a className={styles.credit} href={VIEW_CREDIT.href} target="_blank" rel="noreferrer">
+          Photo: {VIEW_CREDIT.name} / Unsplash
+        </a>
+      )}
       {!still && (
         <p className={`${styles.hint} bit`} data-gone={touched ? "" : undefined} aria-hidden="true">
           Wipe the glass
