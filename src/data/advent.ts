@@ -112,10 +112,10 @@ export const doors: Door[] = [
   },
   {
     day: 11,
-    kind: "Layout",
-    title: "An accordion that keeps its place",
+    kind: "Feedback",
+    title: "An interface you can feel",
     premise:
-      "Closing a section above the one you are reading pulls the page out from under you. The scroll position has to be held while the height changes.",
+      "What if a screen could be read with your eyes shut? Twelve buzzes, each a word: things you did, what the thing is doing, and how it feels about it. They differ in what a fingertip can tell apart (how many, how long, speeding up or slowing down, even or ragged), so press the pad and learn them, then switch to Guess, close your eyes, and say which one your phone just said. Where nothing can vibrate, the pad shakes and hums instead.",
   },
   {
     day: 12,
