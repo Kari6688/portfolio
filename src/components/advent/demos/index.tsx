@@ -27,6 +27,8 @@ import ShelfDoor from "./ShelfDoor";
 import ShelfTile from "./ShelfTile";
 import StampDoor from "./StampDoor";
 import StampPrints from "./StampPrints";
+import WoodcutDoor from "./WoodcutDoor";
+import WoodcutTile from "./WoodcutTile";
 
 /**
  * What is behind each door, by day.
@@ -76,6 +78,9 @@ export const demos: Partial<Record<number, () => ReactNode>> = {
      that reads as a sentence", which was day 12, waits for a day of
      its own. */
   12: ShapeDoor,
+  /* 14 is the woodcut bench, also at /woodcut. "A slider with
+     detents", which was day 14, waits for a day of its own. */
+  14: WoodcutDoor,
   /* 15 is the stamp you set yourself, also at /postage with its dials.
      "An empty state that fills itself", which was day 15, waits for a
      day of its own. */
@@ -106,6 +111,7 @@ export const previews: Partial<Record<number, () => ReactNode>> = {
   10: KoiTile,
   11: HapticsTile,
   12: ShapeTile,
+  14: WoodcutTile,
   15: PostageTile,
   17: MemoryTile,
 };

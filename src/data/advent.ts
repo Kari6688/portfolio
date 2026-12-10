@@ -133,10 +133,10 @@ export const doors: Door[] = [
   },
   {
     day: 14,
-    kind: "Controls",
-    title: "A slider with detents",
+    kind: "Gesture",
+    title: "Digital woodcut printing",
     premise:
-      "A continuous slider is hard to land on a round number. A little pull towards the ones that matter makes it easy without taking the range away.",
+      "A block of wood with a picture pencilled on it, and the four things a printmaker does to it. Carve away what should print white with a gouge, the chips curling off ahead of the blade. Roll ink over what is left with a brayer, streaky until it has been over a few times. Lay a sheet of washi on and rub the back with a baren, the picture coming through the paper where you have rubbed. Then lift a corner and peel it, and the print is on the underside, the right way round, exactly as well made as you made it.",
   },
   {
     day: 15,
