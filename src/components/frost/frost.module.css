@@ -1,24 +1,13 @@
-/* Day 9: the frosted window. A painted window frame, four panes of
-   glass, a sill rail with one line on it. The frame keeps its 4:5
-   shape and grows to whatever holds it: a card on the wall's panel, or
-   a whole window at /frost. */
+/* Day 9: the fogged window. One pane of glass, edge to edge, with the
+   view behind it: the whole window at /frost, the whole card in the
+   wall's panel, the whole tile on the wall. */
 
 .stage {
-  --frame: #f3eee5;
-  --frame-dark: #ded6c8;
-  --wall: #2b2724;
-
   position: relative;
-  display: grid;
-  place-items: center;
   width: 100%;
   height: 100svh;
-  padding: clamp(1rem, 6vmin, 4rem);
   overflow: hidden;
-  container-type: size;
-  background:
-    radial-gradient(60% 50% at 50% 45%, #3a332e, transparent 80%),
-    var(--wall);
+  background: #1b2130;
   user-select: none;
   -webkit-user-select: none;
   -webkit-tap-highlight-color: transparent;
@@ -27,8 +16,41 @@
 .stage[data-embedded],
 .stage[data-still] {
   height: 100%;
-  padding: 0;
-  background: var(--frame);
+}
+
+.glass {
+  position: absolute;
+  inset: 0;
+  cursor: none;
+  touch-action: none;
+  outline: none;
+}
+
+.stage[data-still] .glass {
+  cursor: inherit;
+}
+
+/* A little depth at the edges, where the glass meets the frame. */
+.glass::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  box-shadow: inset 0 0 40px rgba(10, 16, 28, 0.28);
+}
+
+.glass:focus-visible::after {
+  box-shadow:
+    inset 0 0 40px rgba(10, 16, 28, 0.28),
+    inset 0 0 0 3px #3b6fd6;
+}
+
+.canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 
 .back {
@@ -36,105 +58,8 @@
   top: 1.25rem;
   left: 1.25rem;
   z-index: 2;
-  color: #f3eee5;
-}
-
-.window {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  --side: calc(min(100cqw, 100cqh * 0.8) * 0.06);
-
-  width: min(100cqw, 100cqh * 0.8);
-  aspect-ratio: 4 / 5;
-  padding: var(--side) var(--side) 0;
-  container-type: inline-size;
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.5), transparent 30%),
-    var(--frame);
-  box-shadow:
-    inset 0 0 0 1px rgba(0, 0, 0, 0.05),
-    0 30px 80px -30px rgba(0, 0, 0, 0.6);
-}
-
-.stage[data-embedded] .window,
-.stage[data-still] .window {
-  box-shadow: none;
-}
-
-/* The glass sits in a rebate: a shadow along its top and left where
-   the frame stands proud of it. */
-.glass {
-  --mull: 2.8cqw;
-
-  position: relative;
-  flex: 1;
-  min-height: 0;
-  overflow: hidden;
-  container-type: inline-size;
-  background: #c9d3e0;
-  cursor: none;
-  touch-action: none;
-  outline: none;
-}
-
-.glass::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  box-shadow:
-    inset 0 3px 6px rgba(40, 30, 20, 0.28),
-    inset 2px 0 4px rgba(40, 30, 20, 0.16),
-    inset 0 0 0 1px rgba(40, 30, 20, 0.12);
-}
-
-.glass:focus-visible::after {
-  box-shadow:
-    inset 0 3px 6px rgba(40, 30, 20, 0.28),
-    inset 0 0 0 3px #3b6fd6;
-}
-
-.stage[data-still] .glass {
-  cursor: inherit;
-}
-
-.canvas {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  display: block;
-}
-
-/* The glazing bars: painted like the frame, a little shadow under the
-   cross so it reads as standing in front of the glass. */
-.mullV,
-.mullH {
-  position: absolute;
-  z-index: 1;
-  background:
-    linear-gradient(90deg, rgba(255, 255, 255, 0.5), transparent 60%),
-    var(--frame);
-  box-shadow: 0 2px 4px rgba(40, 30, 20, 0.22);
-  pointer-events: none;
-}
-
-.mullV {
-  top: 0;
-  bottom: 0;
-  left: calc(50% - var(--mull) / 2);
-  width: var(--mull);
-}
-
-.mullH {
-  left: 0;
-  right: 0;
-  top: calc(50% - var(--mull) / 2);
-  height: var(--mull);
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.55), transparent 60%),
-    var(--frame);
+  color: #fff;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.35);
 }
 
 /* Where a mouse will wipe: a soft ring, the brush's size. Not on touch,
@@ -143,44 +68,58 @@
   position: absolute;
   top: 0;
   left: 0;
-  z-index: 2;
-  border: 1.5px solid rgba(255, 255, 255, 0.85);
+  z-index: 1;
+  border: 1.5px solid rgba(255, 255, 255, 0.8);
   border-radius: 50%;
-  box-shadow:
-    0 0 0 1px rgba(30, 40, 60, 0.18),
-    inset 0 0 0 1px rgba(30, 40, 60, 0.12);
+  box-shadow: 0 0 0 1px rgba(20, 30, 50, 0.18);
   opacity: 0;
   pointer-events: none;
   transition: opacity 160ms ease;
 }
 
 .glass[data-wiping] .ring {
-  border-color: rgba(255, 255, 255, 0.5);
+  border-color: rgba(255, 255, 255, 0.45);
 }
 
-/* The sill rail, with what to do written on it until you have done it. */
-.rail {
-  display: grid;
-  place-items: center;
-  height: 13cqw;
+/* Whose photograph it is, small, in the corner. */
+.credit {
+  position: absolute;
+  right: 0.75rem;
+  bottom: 0.6rem;
+  z-index: 2;
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 0.6875rem;
+  text-decoration: none;
+  text-shadow: 0 1px 4px rgba(10, 16, 28, 0.5);
+}
+
+.credit:hover {
+  color: #fff;
+}
+
+/* What to do, low on the glass, until you have done it. */
+.hint {
+  position: absolute;
+  left: 50%;
+  bottom: clamp(1.25rem, 6%, 2.5rem);
+  z-index: 1;
   margin: 0;
-  color: #8a8073;
-  font-size: clamp(0.875rem, 4.4cqw, 1.375rem);
-  letter-spacing: 0.02em;
+  color: rgba(255, 255, 255, 0.92);
+  font-size: clamp(0.9375rem, 2.4vmin, 1.25rem);
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  text-shadow: 0 1px 8px rgba(10, 16, 28, 0.45);
+  transform: translateX(-50%);
+  pointer-events: none;
   transition: opacity 600ms ease;
 }
 
-.rail[data-gone] {
+.hint[data-gone] {
   opacity: 0;
 }
 
-/* No rail on the wall's still: the frame is even all round. */
-.stage[data-still] .window {
-  padding-bottom: var(--side);
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .rail {
+  .hint {
     transition: none;
   }
 }
