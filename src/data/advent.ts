@@ -112,17 +112,17 @@ export const doors: Door[] = [
   },
   {
     day: 11,
-    kind: "Layout",
-    title: "An accordion that keeps its place",
+    kind: "Feedback",
+    title: "An interface you can feel",
     premise:
-      "Closing a section above the one you are reading pulls the page out from under you. The scroll position has to be held while the height changes.",
+      "What if a screen could be read with your eyes shut? Twelve buzzes, each a word: things you did, what the thing is doing, and how it feels about it. They differ in what a fingertip can tell apart (how many, how long, speeding up or slowing down, even or ragged), so press the pad and learn them, then switch to Guess, close your eyes, and say which one your phone just said. Where nothing can vibrate, the pad shakes and hums instead.",
   },
   {
     day: 12,
-    kind: "Layout",
-    title: "A date picker that reads as a sentence",
+    kind: "Gesture",
+    title: "A prompt you shape by hand",
     premise:
-      "Nobody thinks in a grid of numbered squares. They think \"Friday next week\" — so the field says that back, and the grid is there for when it is wrong.",
+      "What if prompting were a gesture? One line asks for a Saturday in Montreal, and from then on the asking is done on the answer. Stretch a paragraph and it says more; squeeze it and it says less, down to a single word. Drag an idea up and the day is re-planned around it, each moved idea's first sentence rewritten for its new place. And push sideways while a paragraph is still writing, and the sentence under the cursor turns, practical one way and dreamy the other.",
   },
   {
     day: 13,
