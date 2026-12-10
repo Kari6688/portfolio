@@ -79,7 +79,7 @@ const LAYERS = [
    lit, against anything darker than it, and in shadow, against a bright
    sky, where real snow shows up grey. */
 const KINDS = 6;
-const LIT = "255,255,255";
+const LIT = "236,240,246";
 const SHADE = "158,165,178";
 /* Out of focus, a shaded flake is only a slightly darker smudge. */
 const SOFT_SHADE = "190,196,206";
@@ -305,14 +305,15 @@ function buildFog(view: HTMLCanvasElement, w: number, h: number, dpr: number, re
   const edge = (x: number, y: number) => edgeOf(rects, x, y);
 
   /* The view through fog: smudged, its lights blooming, lifted towards
-     the grey-white of the water on the glass. */
+     the soft grey of the water on the glass. Kept low and quiet, a
+     dusk window rather than a lit one. */
   ctx.drawImage(smudge(view, W, H, [4, 10, 22, 6]), 0, 0, W, H);
   ctx.globalCompositeOperation = "screen";
-  ctx.globalAlpha = 0.5;
+  ctx.globalAlpha = 0.32;
   ctx.drawImage(smudge(view, W, H, [4, 12, 40, 10]), 0, 0, W, H);
   ctx.globalCompositeOperation = "source-over";
   ctx.globalAlpha = 1;
-  ctx.fillStyle = "rgba(206,216,228,0.34)";
+  ctx.fillStyle = "rgba(168,176,188,0.3)";
   ctx.fillRect(0, 0, W, H);
 
   /* Thicker fog, and then frost, towards the edges of the pane; and the
@@ -332,10 +333,10 @@ function buildFog(view: HTMLCanvasElement, w: number, h: number, dpr: number, re
       const n = noise(x / 52, y / 52);
       const e = Math.pow(1 - Math.min(1, edge(x, y) / near), 1.7);
       const k = (j * gw + i) * 4;
-      const a = Math.max(0, Math.min(0.92, 0.1 + e * 0.75 + (n - 0.5) * 0.3));
-      hd.data[k] = 236;
-      hd.data[k + 1] = 242;
-      hd.data[k + 2] = 249;
+      const a = Math.max(0, Math.min(0.85, 0.08 + e * 0.7 + (n - 0.5) * 0.3));
+      hd.data[k] = 186;
+      hd.data[k + 1] = 193;
+      hd.data[k + 2] = 203;
       hd.data[k + 3] = a * 255;
       const g = Math.min(1, 0.42 + e * 0.58 + (n - 0.5) * 0.35);
       rd.data[k + 3] = Math.max(0.32, g) * 255;
@@ -727,7 +728,7 @@ export default function FrostWindow({
       for (const f of flakes) {
         if (f.depth < 0.7) continue;
         const s = f.r * (f.depth > 1.5 ? 3.5 : f.soft ? 5 : 6);
-        hctx.globalAlpha = f.depth > 1.5 ? 0.3 : f.soft ? 0.5 : 0.22;
+        hctx.globalAlpha = f.depth > 1.5 ? 0.22 : f.soft ? 0.36 : 0.16;
         hctx.drawImage(art.softLit[f.kind], f.x - s / 2, f.y - s / 2, s, s);
       }
       hctx.restore();
