@@ -101,7 +101,7 @@ export const doors: Door[] = [
     kind: "Gesture",
     title: "A frosted window",
     premise:
-      "A window over New York, fogged over, the city outside only smudges of light and colour. Wipe it with a finger, or a pressed mouse, and the street comes through sharp. Water gathers in beads along the sides of a wipe, and a long wipe leaves enough to run. Leave it, and the fog comes back the way it does on real glass, in from the edges first, then the middle, until you would have to wipe it again.",
+      "A window over New York in a snowfall, fogged over, the city outside only smudges of light and colour with the snow moving behind them. Wipe it with a finger, or a pressed mouse, and the street comes through sharp, snow coming down all over it. Water gathers in beads along the sides of a wipe, and a long wipe leaves enough to run. Leave it, and the fog comes back the way it does on real glass, in from the edges first, then the middle, until you would have to wipe it again.",
   },
   {
     day: 10,
