@@ -668,9 +668,11 @@ export default function FrostWindow({
 
     const build = () => {
       if (!img) return;
-      const rect = glass.getBoundingClientRect();
-      const nw = Math.round(rect.width);
-      const nh = Math.round(rect.height);
+      /* The glass's own size, not how big it looks: on the wall the door
+         grows out of its tile, and measured mid-grow the canvases would
+         come out tile-sized and blurry, with every wipe landing off them. */
+      const nw = glass.clientWidth;
+      const nh = glass.clientHeight;
       if (nw < 4 || nh < 4) return;
       const ndpr = Math.min(2, window.devicePixelRatio || 1);
       if (nw === w && nh === h && ndpr === dpr && fog) return;
@@ -1066,9 +1068,14 @@ export default function FrostWindow({
       raf = requestAnimationFrame(loop);
     };
 
+    /* Where on the glass, in its own pixels: a pointer is in the
+       screen's, which differ while the door is still growing or if
+       anything around it is scaled. */
     const local = (e: PointerEvent) => {
       const r = glass.getBoundingClientRect();
-      return { x: e.clientX - r.left, y: e.clientY - r.top };
+      const sx = r.width ? glass.clientWidth / r.width : 1;
+      const sy = r.height ? glass.clientHeight / r.height : 1;
+      return { x: (e.clientX - r.left) * sx, y: (e.clientY - r.top) * sy };
     };
 
     /* How wide this wipe is: a finger is broader than a cursor, and a
