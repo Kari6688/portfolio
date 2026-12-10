@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import FrostWindow from "@/components/frost/FrostWindow";
+import FrostLive from "@/components/frost/FrostLive";
 import { share } from "@/lib/meta";
 
 export const metadata: Metadata = share(
@@ -8,5 +8,5 @@ export const metadata: Metadata = share(
 );
 
 export default function FrostPage() {
-  return <FrostWindow />;
+  return <FrostLive />;
 }
