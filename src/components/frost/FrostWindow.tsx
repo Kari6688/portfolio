@@ -48,29 +48,16 @@ const RAMP = 1500;
 /* Left alone this long, the glass is fogged over for good. */
 const RESET = 22000;
 
-/* The view: a snowy path at night with its lamps lit, by Eugene, free
-   under the Unsplash License and served from Unsplash at the size the
-   glass needs. Warm lights in the dark are what fog makes beautiful:
-   they bloom through it, so there is something to wipe towards. */
-export const VIEW_SRC =
-  "https://images.unsplash.com/photo-1765883275758-cc4802ed4882?auto=format&fit=crop&q=75";
-export const VIEW_CREDIT = {
-  name: "Eugene",
-  href: "https://unsplash.com/photos/snowy-path-leading-to-a-building-with-lights-Ct-CWBibbzs?utm_source=karima-portfolio&utm_medium=referral",
-};
+/* The view: a New York side street from a few floors up on a snowy
+   night, a taxi coming through, the lamps lit, Midtown behind. Warm
+   lights in the dark are what fog makes beautiful: they bloom through
+   it, so there is something to wipe towards. Generated for this page
+   (Figma's image generator), so it is ours to use and served from here. */
+export const VIEW_SRC = "/frost/nyc.webp";
 
 /* If the photo cannot be had, the drawn valley stands in for it, so the
    window is never just fog. */
 const FALLBACK_SRC = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(sceneSvg)}`;
-
-/* Unsplash resizes on request: ask for the glass's own size, in device
-   pixels, in steps of 400 so neighbouring sizes share a cache. */
-function sized(src: string, w: number, h: number) {
-  if (!src.startsWith("https://images.unsplash.com/")) return src;
-  const dpr = Math.min(2, window.devicePixelRatio || 1);
-  const want = Math.min(2400, Math.max(400, Math.ceil((Math.max(w, h) * dpr) / 400) * 400));
-  return `${src}&w=${want}`;
-}
 
 /* A seeded random, so the drops land in the same places every time the
    glass is drawn at the same size. */
@@ -379,7 +366,7 @@ export default function FrostWindow({
         c.height = Math.round(h * dpr);
       }
       /* The view drawn to cover the glass, the way a photo fills a
-         frame: cropped, never stretched, held a little below centre. */
+         frame: cropped, never stretched, held to the middle. */
       sharp = canvas(w * dpr, h * dpr);
       const sc = sharp.getContext("2d")!;
       sc.imageSmoothingQuality = "high";
@@ -388,7 +375,7 @@ export default function FrostWindow({
       const s = Math.max(sharp.width / iw0, sharp.height / ih0);
       const iw = iw0 * s;
       const ih = ih0 * s;
-      sc.drawImage(img, (sharp.width - iw) / 2, (sharp.height - ih) * 0.6, iw, ih);
+      sc.drawImage(img, (sharp.width - iw) / 2, (sharp.height - ih) * 0.5, iw, ih);
       const built = buildFog(sharp, w, h, dpr);
       fog = built.fog;
       regrow = built.regrow;
@@ -722,18 +709,15 @@ export default function FrostWindow({
 
     const image = new Image();
     image.decoding = "async";
-    if (!src.startsWith("data:")) image.crossOrigin = "anonymous";
     image.onload = () => {
       img = image;
       build();
     };
     image.onerror = () => {
       image.onerror = null;
-      image.removeAttribute("crossorigin");
       image.src = FALLBACK_SRC;
     };
-    const first = glass.getBoundingClientRect();
-    image.src = sized(src, first.width || 800, first.height || 1000);
+    image.src = src;
 
     if (!still) {
       glass.addEventListener("pointerdown", onDown);
@@ -782,11 +766,6 @@ export default function FrostWindow({
         {!still && <div ref={ringRef} className={styles.ring} aria-hidden="true" />}
       </div>
       {!embedded && !still && <BackLink className={styles.back} />}
-      {!still && src === VIEW_SRC && (
-        <a className={styles.credit} href={VIEW_CREDIT.href} target="_blank" rel="noreferrer">
-          Photo: {VIEW_CREDIT.name} / Unsplash
-        </a>
-      )}
       {!still && (
         <p className={`${styles.hint} bit`} data-gone={touched ? "" : undefined} aria-hidden="true">
           Wipe the glass

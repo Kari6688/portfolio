@@ -81,22 +81,6 @@
   border-color: rgba(255, 255, 255, 0.45);
 }
 
-/* Whose photograph it is, small, in the corner. */
-.credit {
-  position: absolute;
-  right: 0.75rem;
-  bottom: 0.6rem;
-  z-index: 2;
-  color: rgba(255, 255, 255, 0.6);
-  font-size: 0.6875rem;
-  text-decoration: none;
-  text-shadow: 0 1px 4px rgba(10, 16, 28, 0.5);
-}
-
-.credit:hover {
-  color: #fff;
-}
-
 /* What to do, low on the glass, until you have done it. */
 .hint {
   position: absolute;
