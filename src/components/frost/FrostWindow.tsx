@@ -523,7 +523,6 @@ export default function FrostWindow({
   const fogRef = useRef<HTMLCanvasElement>(null);
   const hazeRef = useRef<HTMLCanvasElement>(null);
   const ringRef = useRef<HTMLDivElement>(null);
-  const [touched, setTouched] = useState(false);
   /* Who took the picture on show, if anyone did. */
   const [credit, setCredit] = useState<View["credit"]>();
 
@@ -1110,7 +1109,6 @@ export default function FrostWindow({
       strokes.set(e.pointerId, { ...p, r, travel: 0, next: 80 + R() * 90, bead: 0 });
       stamp(p.x, p.y, p.x, p.y, r);
       lastWipe = performance.now();
-      setTouched(true);
       glass.dataset.wiping = "";
     };
 
@@ -1161,7 +1159,6 @@ export default function FrostWindow({
       if (e.key !== "Enter" && e.key !== " ") return;
       e.preventDefault();
       auto = { t0: performance.now() - (calm ? 900 : 0), from: 0 };
-      setTouched(true);
     };
 
     const ro = new ResizeObserver(() => build());
@@ -1256,11 +1253,6 @@ export default function FrostWindow({
         <a className={styles.credit} href={credit.href} target="_blank" rel="noreferrer">
           Photo: {credit.name} / Unsplash
         </a>
-      )}
-      {!still && (
-        <p className={`${styles.hint} bit`} data-gone={touched ? "" : undefined} aria-hidden="true">
-          Wipe the glass
-        </p>
       )}
     </div>
   );
