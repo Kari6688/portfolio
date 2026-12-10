@@ -1217,7 +1217,8 @@
 .lamp:has(.postageDoor) .lampScroll,
 .lamp:has(.catDoor) .lampScroll,
 .lamp:has(.frostDoor) .lampScroll,
-.lamp:has(.koiDoor) .lampScroll {
+.lamp:has(.koiDoor) .lampScroll,
+.lamp:has(.woodcutDoor) .lampScroll {
   display: flex;
   flex: 1;
   min-height: 0;
@@ -1232,7 +1233,8 @@
 .lamp:has(.postageDoor) .lampArt,
 .lamp:has(.catDoor) .lampArt,
 .lamp:has(.frostDoor) .lampArt,
-.lamp:has(.koiDoor) .lampArt {
+.lamp:has(.koiDoor) .lampArt,
+.lamp:has(.woodcutDoor) .lampArt {
   flex: 1;
   min-height: 0;
   padding: 0;
@@ -1247,7 +1249,8 @@
 .lamp:has(.postageDoor) .lampNav,
 .lamp:has(.catDoor) .lampNav,
 .lamp:has(.frostDoor) .lampNav,
-.lamp:has(.koiDoor) .lampNav {
+.lamp:has(.koiDoor) .lampNav,
+.lamp:has(.woodcutDoor) .lampNav {
   z-index: 3;
 }
 
@@ -1259,7 +1262,8 @@
 .postageDoor,
 .catDoor,
 .frostDoor,
-.koiDoor {
+.koiDoor,
+.woodcutDoor {
   width: 100%;
   height: 100%;
 }
@@ -1356,7 +1360,8 @@
    (4:5), as big as the window allows. */
 .lamp:has(.catDoor) .lampBody,
 .lamp:has(.frostDoor) .lampBody,
-.lamp:has(.koiDoor) .lampBody {
+.lamp:has(.koiDoor) .lampBody,
+.lamp:has(.woodcutDoor) .lampBody {
   width: min(100%, calc((100svh - clamp(1.25rem, 5vh, 3rem) - clamp(4rem, 10vh, 6.5rem)) * 0.8));
   aspect-ratio: 0.8;
 }
@@ -1400,7 +1405,8 @@
 /* Day 7 in the panel: the pixel cat in the same 4:5 card as day 6. */
 .catDoor,
 .frostDoor,
-.koiDoor {
+.koiDoor,
+.woodcutDoor {
   display: flex;
   min-height: 0;
 }

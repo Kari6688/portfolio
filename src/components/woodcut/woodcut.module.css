@@ -1,0 +1,340 @@
+/* Day 14: a woodcut bench. The block and the paper are drawn in one
+   canvas; the steps sit above, the tools for this one below. */
+
+.bench {
+  --ink: #2a2520;
+  --dim: #8a8075;
+  --chip: rgba(255, 252, 245, 0.75);
+  --line: rgba(60, 45, 25, 0.14);
+  position: relative;
+  width: 100%;
+  height: 100svh;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 50% 40%, rgba(255, 255, 255, 0.4), transparent 70%),
+    #e6dfd2;
+  color: var(--ink);
+  font-family: var(--font-text);
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.bench[data-embedded],
+.bench[data-still] {
+  height: 100%;
+}
+
+.stage {
+  position: absolute;
+  inset: 0;
+  touch-action: none;
+  outline: none;
+  cursor: none;
+}
+
+.bench[data-step="peel"] .stage {
+  cursor: grab;
+}
+
+.bench[data-step="peel"] .stage:active {
+  cursor: grabbing;
+}
+
+.bench[data-step="pulled"] .stage,
+.bench[data-still] .stage {
+  cursor: default;
+}
+
+/* a touch screen has no pointer to hide, but a hybrid has both */
+@media (hover: none) {
+  .stage {
+    cursor: default;
+  }
+}
+
+.stage:focus-visible::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  box-shadow: inset 0 0 0 3px #3b6fd6;
+}
+
+.canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.back {
+  position: absolute;
+  top: 1.25rem;
+  left: 1.25rem;
+  z-index: 3;
+}
+
+/* Carve · Ink · Press · Pull, the one you are on in ink */
+.steps {
+  position: absolute;
+  top: clamp(0.6rem, 2.2%, 1.25rem);
+  left: 50%;
+  z-index: 2;
+  display: flex;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.steps li {
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  color: var(--dim);
+  font-size: 0.75rem;
+  letter-spacing: 0.02em;
+  transition: color 200ms ease, background-color 200ms ease;
+}
+
+.steps li[data-done] {
+  color: #b0a596;
+  text-decoration: line-through;
+  text-decoration-color: rgba(120, 100, 80, 0.35);
+}
+
+.steps li[data-on] {
+  background: var(--ink);
+  color: #fbf8f2;
+}
+
+.hint {
+  position: absolute;
+  top: calc(clamp(0.6rem, 2.2%, 1.25rem) + 1.75rem);
+  left: 50%;
+  z-index: 2;
+  margin: 0;
+  color: var(--dim);
+  font-size: clamp(0.875rem, 2.2vmin, 1.0625rem);
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.bar {
+  position: absolute;
+  left: 50%;
+  bottom: max(clamp(0.6rem, 2.5%, 1.25rem), env(safe-area-inset-bottom));
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.35rem;
+  border-radius: 999px;
+  background: var(--chip);
+  box-shadow:
+    0 0 0 1px var(--line),
+    0 6px 20px rgba(60, 45, 25, 0.1);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+
+.group {
+  display: flex;
+  gap: 0.25rem;
+}
+
+.tool {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+  transition: background-color 150ms ease, box-shadow 150ms ease;
+}
+
+.tool:hover {
+  background: rgba(60, 45, 25, 0.06);
+}
+
+.tool[aria-checked="true"] {
+  background: #fff;
+  box-shadow:
+    0 0 0 1.5px var(--ink),
+    0 2px 6px rgba(60, 45, 25, 0.12);
+}
+
+.swatch {
+  width: 1.25rem;
+  height: 1.25rem;
+  border-radius: 50%;
+  box-shadow: inset 0 -2px 3px rgba(0, 0, 0, 0.25);
+}
+
+.next,
+.quiet {
+  height: 2.5rem;
+  padding: 0 1rem;
+  border: 0;
+  border-radius: 999px;
+  font: inherit;
+  font-size: 0.875rem;
+  cursor: pointer;
+  transition: background-color 150ms ease, transform 120ms ease;
+}
+
+.next {
+  background: var(--ink);
+  color: #fbf8f2;
+}
+
+.next:hover {
+  background: #000;
+}
+
+.quiet {
+  background: transparent;
+  color: var(--ink);
+}
+
+.quiet:hover {
+  background: rgba(60, 45, 25, 0.06);
+}
+
+.next:active,
+.quiet:active,
+.tool:active {
+  transform: scale(0.96);
+}
+
+.next:focus-visible,
+.quiet:focus-visible,
+.tool:focus-visible,
+.galleryOpen:focus-visible,
+.galleryClose:focus-visible {
+  outline: 2px solid #3b6fd6;
+  outline-offset: 2px;
+}
+
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* Karima's own prints, over the bench */
+.galleryOpen {
+  position: absolute;
+  top: 1.1rem;
+  right: 1.1rem;
+  z-index: 3;
+  padding: 0.4rem 0.8rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--chip);
+  box-shadow: 0 0 0 1px var(--line);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.8125rem;
+  cursor: pointer;
+}
+
+.bench[data-embedded] .galleryOpen {
+  top: auto;
+  bottom: calc(max(clamp(0.6rem, 2.5%, 1.25rem), env(safe-area-inset-bottom)) + 3.6rem);
+  right: 50%;
+  transform: translateX(50%);
+}
+
+.gallery {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  background: rgba(236, 230, 219, 0.97);
+  animation: fade 220ms ease both;
+}
+
+.galleryClose {
+  align-self: flex-end;
+  margin: 1rem 1rem 0;
+  padding: 0.4rem 0.8rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: #fbf8f2;
+  font: inherit;
+  font-size: 0.8125rem;
+  cursor: pointer;
+}
+
+.galleryRow {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  gap: clamp(1rem, 4vw, 2.5rem);
+  padding: 1rem clamp(1rem, 6vw, 4rem) 2rem;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+}
+
+.figure {
+  flex: 0 0 auto;
+  height: 100%;
+  max-width: 85%;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  scroll-snap-align: center;
+}
+
+.figure img {
+  display: block;
+  min-height: 0;
+  flex: 1;
+  width: auto;
+  max-width: 100%;
+  object-fit: contain;
+  box-shadow: 0 10px 30px rgba(60, 45, 25, 0.16);
+}
+
+.figure figcaption {
+  display: flex;
+  flex-direction: column;
+  font-size: 0.875rem;
+}
+
+.note {
+  color: var(--dim);
+  font-size: 0.8125rem;
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gallery {
+    animation: none;
+  }
+}
