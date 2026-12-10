@@ -8,24 +8,27 @@ import styles from "./frost.module.css";
 /**
  * A frosted window you wipe clear.
  *
- * Two canvases stacked in a window frame. The bottom one is the valley
- * outside, sharp, with snow coming down in it. The top one is the
- * frost: the same valley smudged to two warm lights, a haze over it,
- * thicker where the glass meets the frame, and fern crystals growing in
- * off the edges. A third canvas nobody sees is how clear each bit of
- * glass is, and the frost is drawn through it.
+ * One pane of glass, edge to edge, with a winter evening behind it. Two
+ * canvases are stacked. The bottom one is the view, sharp, with a little
+ * snow coming down in it. The top one is the fogged glass: the same view
+ * smudged and lifted towards grey, its lights blooming the way they do
+ * through wet glass, a grain of condensation over all of it, frost
+ * thickening towards the edges, and drops of water standing on it.
  *
- * A finger or a pressed mouse wipes into that clearness with a soft
- * round brush, as wide as a fingertip. Water gathers under a long
- * stroke and every so often runs, leaving a thin clear line down the
- * frost behind it. And the frost comes back: from the frame inwards
- * first, then the middle, unevenly, a few seconds after you stop.
+ * Each drop is a lens. It is drawn as a little circle of the view behind
+ * it, upside down and shrunk, with a dark rim underneath and a point of
+ * light on top, which is what a drop on a window actually shows and why
+ * fogged glass looks like glass rather than like a white overlay.
  *
- * Nothing here is a timeline. The glass is a state that the hand and
- * the cold both write into, and whatever it looks like is the sum.
+ * A finger, or a pressed mouse, wipes the fog off. A wipe pushes water
+ * to its edges, so beads gather along both sides of it; a long wipe
+ * leaves enough to run, and a drop runs down in fits leaving a clear
+ * line. Then the cold comes back: from the edges of the pane first, then
+ * the middle, a few seconds after you stop, taking the beads with it.
+ *
+ * Nothing here is a timeline. The glass is a state that the hand and the
+ * cold both write into, and whatever it looks like is the sum.
  */
-
-type Pane = { x0: number; y0: number; x1: number; y1: number };
 
 type Drip = {
   x: number;
@@ -35,26 +38,44 @@ type Drip = {
   max: number;
   v: number;
   phase: number;
-  /* When it stopped running, in ms; it fades as a bead after that. */
-  stopped: number;
 };
 
 type Flake = { x: number; y: number; r: number; v: number; phase: number };
 
-/* The width of the glazing bars, as a share of the glass's width. Kept
-   in step with --mull in the stylesheet. */
-const MULL = 0.028;
-
 /* Frost comes back this long after the last wipe, then ramps up. */
 const REST = 700;
 const RAMP = 1500;
-/* Left alone this long, the glass is frosted over for good. */
+/* Left alone this long, the glass is fogged over for good. */
 const RESET = 22000;
 
-/* A seeded random, so the crystals land in the same places every time
-   the window is drawn at the same size. */
+/* The view: a snowy path at night with its lamps lit, by Eugene, free
+   under the Unsplash License and served from Unsplash at the size the
+   glass needs. Warm lights in the dark are what fog makes beautiful:
+   they bloom through it, so there is something to wipe towards. */
+export const VIEW_SRC =
+  "https://images.unsplash.com/photo-1765883275758-cc4802ed4882?auto=format&fit=crop&q=75";
+export const VIEW_CREDIT = {
+  name: "Eugene",
+  href: "https://unsplash.com/photos/snowy-path-leading-to-a-building-with-lights-Ct-CWBibbzs?utm_source=karima-portfolio&utm_medium=referral",
+};
+
+/* If the photo cannot be had, the drawn valley stands in for it, so the
+   window is never just fog. */
+const FALLBACK_SRC = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(sceneSvg)}`;
+
+/* Unsplash resizes on request: ask for the glass's own size, in device
+   pixels, in steps of 400 so neighbouring sizes share a cache. */
+function sized(src: string, w: number, h: number) {
+  if (!src.startsWith("https://images.unsplash.com/")) return src;
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  const want = Math.min(2400, Math.max(400, Math.ceil((Math.max(w, h) * dpr) / 400) * 400));
+  return `${src}&w=${want}`;
+}
+
+/* A seeded random, so the drops land in the same places every time the
+   glass is drawn at the same size. */
 function rng(seed: number) {
-  let s = seed % 2147483647;
+  let s = Math.floor(Math.abs(seed)) % 2147483647;
   if (s <= 0) s += 2147483646;
   return () => {
     s = (s * 16807) % 2147483647;
@@ -62,7 +83,7 @@ function rng(seed: number) {
   };
 }
 
-/* Value noise, three octaves, 0..1. Cheap and good enough for frost. */
+/* Value noise, three octaves, 0..1. */
 function makeNoise(seed: number) {
   const R = rng(seed);
   const N = 64;
@@ -79,7 +100,7 @@ function makeNoise(seed: number) {
     return a + (b - a) * fy;
   };
   return (x: number, y: number) =>
-    (one(x, y) * 0.55 + one(x * 2.1 + 17, y * 2.1 + 5) * 0.3 + one(x * 4.3 + 3, y * 4.3 + 41) * 0.15);
+    one(x, y) * 0.55 + one(x * 2.1 + 17, y * 2.1 + 5) * 0.3 + one(x * 4.3 + 3, y * 4.3 + 41) * 0.15;
 }
 
 function canvas(w: number, h: number) {
@@ -89,61 +110,124 @@ function canvas(w: number, h: number) {
   return c;
 }
 
-function panesFor(w: number, h: number): Pane[] {
-  const m = w * MULL;
-  const cx = w / 2;
-  const cy = h / 2;
-  return [
-    { x0: 0, y0: 0, x1: cx - m / 2, y1: cy - m / 2 },
-    { x0: cx + m / 2, y0: 0, x1: w, y1: cy - m / 2 },
-    { x0: 0, y0: cy + m / 2, x1: cx - m / 2, y1: h },
-    { x0: cx + m / 2, y0: cy + m / 2, x1: w, y1: h },
-  ];
-}
-
-function paneAt(panes: Pane[], x: number, y: number) {
-  return panes.find((p) => x >= p.x0 && x <= p.x1 && y >= p.y0 && y <= p.y1) ?? null;
-}
-
-/* How close to a pane's edge a point is, in px; 0 on a glazing bar. */
-function edgeDistance(panes: Pane[], x: number, y: number) {
-  const p = paneAt(panes, x, y);
-  if (!p) return 0;
-  return Math.min(x - p.x0, p.x1 - x, y - p.y0, p.y1 - y);
+/* Stepped down and back up: a blur every browser can do, iOS included,
+   and further than a filter would let a phone afford. */
+function smudge(src: HTMLCanvasElement, W: number, H: number, steps: number[]) {
+  let cur = src;
+  for (const k of steps) {
+    const c = canvas(W / k, H / k);
+    const cx = c.getContext("2d")!;
+    cx.imageSmoothingQuality = "high";
+    cx.drawImage(cur, 0, 0, c.width, c.height);
+    cur = c;
+  }
+  return cur;
 }
 
 /**
- * Draws the frost itself, once per size: the scene smudged, a haze over
- * it that thickens towards the frame, speckle, and fern crystals grown
- * in from every edge. Returns it with the texture the frost grows back
- * from, which is the same edge-first shape at a quarter of the size.
+ * One drop of water on the glass, as a lens: the view behind it, turned
+ * upside down and shrunk into the drop, a dark rim along its bottom, a
+ * glint at its top. In CSS pixels, on a context scaled by dpr.
  */
-function buildFrost(scene: HTMLCanvasElement, w: number, h: number, dpr: number) {
+function lens(
+  ctx: CanvasRenderingContext2D,
+  view: HTMLCanvasElement,
+  x: number,
+  y: number,
+  r: number,
+  dpr: number,
+  alpha = 1,
+) {
+  if (r < 0.9) {
+    ctx.globalAlpha = 0.55 * alpha;
+    ctx.fillStyle = "#fff";
+    ctx.fillRect(x - r * 0.5, y - r * 0.6, r, r);
+    ctx.globalAlpha = 1;
+    return;
+  }
+  const ry = r * 1.06;
+  ctx.globalAlpha = alpha;
+
+  /* A soft shadow under it, where it sits on the glass. */
+  ctx.fillStyle = "rgba(10,16,28,0.12)";
+  ctx.beginPath();
+  ctx.ellipse(x, y + r * 0.25, r, ry, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  /* What it sees: a patch around it four times its size, flipped, and
+     lit a little by the light it gathers. */
+  const span = r * 4.5 * dpr;
+  let sx = x * dpr - span;
+  let sy = y * dpr - span;
+  let sw = span * 2;
+  let sh = span * 2;
+  sx = Math.max(0, Math.min(view.width - 2, sx));
+  sy = Math.max(0, Math.min(view.height - 2, sy));
+  sw = Math.max(1, Math.min(sw, view.width - sx));
+  sh = Math.max(1, Math.min(sh, view.height - sy));
+  ctx.save();
+  ctx.beginPath();
+  ctx.ellipse(x, y, r, ry, 0, 0, Math.PI * 2);
+  ctx.clip();
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(-1, -1);
+  ctx.drawImage(view, sx, sy, sw, sh, -r * 1.05, -ry * 1.05, r * 2.1, ry * 2.1);
+  ctx.restore();
+  const g = ctx.createRadialGradient(x, y - r * 0.2, 0, x, y, r * 1.05);
+  g.addColorStop(0, "rgba(255,255,255,0.22)");
+  g.addColorStop(0.7, "rgba(255,255,255,0.06)");
+  g.addColorStop(1, "rgba(8,14,26,0.32)");
+  ctx.fillStyle = g;
+  ctx.fillRect(x - r * 1.1, y - ry * 1.1, r * 2.2, ry * 2.2);
+  ctx.restore();
+
+  /* The rim catching the light along its top, the way the edge of a
+     drop always does. */
+  if (r > 1.4) {
+    ctx.strokeStyle = "rgba(255,255,255,0.42)";
+    ctx.lineWidth = Math.max(0.5, r * 0.16);
+    ctx.beginPath();
+    ctx.ellipse(x, y, r * 0.9, ry * 0.9, 0, Math.PI * 1.05, Math.PI * 1.85);
+    ctx.stroke();
+  }
+
+  /* The glint. */
+  if (r > 1.6) {
+    ctx.fillStyle = "rgba(255,255,255,0.9)";
+    ctx.beginPath();
+    ctx.ellipse(x - r * 0.3, y - r * 0.4, r * 0.2, r * 0.14, -0.5, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+}
+
+/**
+ * The fogged glass, drawn once per size, and the texture the fog grows
+ * back from (edges first, then patches) at a quarter of the size.
+ */
+function buildFog(view: HTMLCanvasElement, w: number, h: number, dpr: number) {
   const W = Math.round(w * dpr);
   const H = Math.round(h * dpr);
   const out = canvas(W, H);
   const ctx = out.getContext("2d")!;
-  const panes = panesFor(w, h);
   const noise = makeNoise(3);
-  const near = Math.min(w, h) * 0.24;
-
-  /* The scene, smudged: stepped down to a few dozen pixels and back up,
-     which every browser can do and which blurs further than a filter
-     would let a phone afford. */
-  let src: HTMLCanvasElement = scene;
-  for (const k of [4, 10, 26, 8]) {
-    const c = canvas(W / k, H / k);
-    const cx = c.getContext("2d")!;
-    cx.imageSmoothingQuality = "high";
-    cx.drawImage(src, 0, 0, c.width, c.height);
-    src = c;
-  }
+  const near = Math.min(w, h) * 0.3;
   ctx.imageSmoothingQuality = "high";
-  ctx.drawImage(src, 0, 0, W, H);
 
-  /* The haze and what the frost grows back from, worked out together
-     on a small grid and drawn up to size: both are mostly "how near the
-     frame is", with some noise so neither is a neat border. */
+  /* The view through fog: smudged, its lights blooming, lifted towards
+     the grey-white of the water on the glass. */
+  ctx.drawImage(smudge(view, W, H, [4, 10, 22, 6]), 0, 0, W, H);
+  ctx.globalCompositeOperation = "screen";
+  ctx.globalAlpha = 0.5;
+  ctx.drawImage(smudge(view, W, H, [4, 12, 40, 10]), 0, 0, W, H);
+  ctx.globalCompositeOperation = "source-over";
+  ctx.globalAlpha = 1;
+  ctx.fillStyle = "rgba(206,216,228,0.34)";
+  ctx.fillRect(0, 0, W, H);
+
+  /* Thicker fog, and then frost, towards the edges of the pane; and the
+     map of where it comes back first, which is the same shape. */
   const gw = Math.max(8, Math.round(w / 4));
   const gh = Math.max(8, Math.round(h / 4));
   const haze = canvas(gw, gh);
@@ -152,21 +236,21 @@ function buildFrost(scene: HTMLCanvasElement, w: number, h: number, dpr: number)
   const rg = regrow.getContext("2d")!;
   const hd = hz.createImageData(gw, gh);
   const rd = rg.createImageData(gw, gh);
+  const edge = (x: number, y: number) => Math.min(x, w - x, y, h - y);
   for (let j = 0; j < gh; j++) {
     for (let i = 0; i < gw; i++) {
       const x = ((i + 0.5) / gw) * w;
       const y = ((j + 0.5) / gh) * h;
-      const n = noise(x / 46, y / 46);
-      const e = Math.pow(1 - Math.min(1, edgeDistance(panes, x, y) / near), 1.6);
+      const n = noise(x / 52, y / 52);
+      const e = Math.pow(1 - Math.min(1, edge(x, y) / near), 1.7);
       const k = (j * gw + i) * 4;
-      const a = Math.min(1, 0.52 + e * 0.38 + (n - 0.5) * 0.22);
-      hd.data[k] = 228;
-      hd.data[k + 1] = 236;
-      hd.data[k + 2] = 246;
+      const a = Math.max(0, Math.min(0.92, 0.1 + e * 0.75 + (n - 0.5) * 0.3));
+      hd.data[k] = 236;
+      hd.data[k + 1] = 242;
+      hd.data[k + 2] = 249;
       hd.data[k + 3] = a * 255;
-      const g = Math.min(1, 0.4 + e * 0.6 + (n - 0.5) * 0.35);
-      rd.data[k] = rd.data[k + 1] = rd.data[k + 2] = 0;
-      rd.data[k + 3] = Math.max(0.3, g) * 255;
+      const g = Math.min(1, 0.42 + e * 0.58 + (n - 0.5) * 0.35);
+      rd.data[k + 3] = Math.max(0.32, g) * 255;
     }
   }
   hz.putImageData(hd, 0, 0);
@@ -175,110 +259,48 @@ function buildFrost(scene: HTMLCanvasElement, w: number, h: number, dpr: number)
 
   ctx.save();
   ctx.scale(dpr, dpr);
-
-  /* Speckle: the grain of ice on glass, which is most of what makes a
-     haze read as frost rather than as fog. */
   const R = rng(11 + Math.round(w) * 7 + Math.round(h));
-  const specks = Math.min(5000, Math.round((w * h) / 140));
-  for (let i = 0; i < specks; i++) {
+
+  /* Grain: the fog is itself water, too fine to see one drop of, and
+     a grain of light and dark is how it reads as that. */
+  const grain = canvas(96, 96);
+  const gc = grain.getContext("2d")!;
+  const gd = gc.createImageData(96, 96);
+  for (let i = 0; i < gd.data.length; i += 4) {
+    const v = R();
+    const light = v > 0.5;
+    gd.data[i] = gd.data[i + 1] = gd.data[i + 2] = light ? 255 : 20;
+    gd.data[i + 3] = Math.pow(Math.abs(v - 0.5) * 2, 3) * 42;
+  }
+  gc.putImageData(gd, 0, 0);
+  /* At the screen's own pixels, not CSS ones, so it is fine as mist. */
+  const pattern = ctx.createPattern(grain, "repeat")!;
+  pattern.setTransform?.(new DOMMatrix().scale(1 / dpr));
+  ctx.fillStyle = pattern;
+  ctx.fillRect(0, 0, w, h);
+
+  /* Drops standing on the fog: many specks, a few you can see into. */
+  const drops = Math.min(900, Math.round((w * h) / 1100));
+  for (let i = 0; i < drops; i++) {
     const x = R() * w;
     const y = R() * h;
-    ctx.fillStyle = `rgba(255,255,255,${0.12 + R() * 0.45})`;
-    const r = 0.25 + R() * R() * 1.1;
-    ctx.fillRect(x - r, y - r, r * 2, r * 2);
-  }
-
-  /* Fern crystals, grown in from every edge of every pane: a stem that
-     bends a little one way, and feathered barbs off both sides of it,
-     longest at the root, each barb barbed again more finely. */
-  const fern = (x: number, y: number, ang: number, len: number, depth: number, width: number) => {
-    const step = Math.max(2.2, len / 40);
-    const steps = Math.max(2, Math.round(len / step));
-    const bend = (R() - 0.5) * 0.04;
-    const spread = 0.85 + R() * 0.3;
-    let a = ang;
-    let px = x;
-    let py = y;
-    ctx.lineWidth = width;
-    ctx.strokeStyle = `rgba(255,255,255,${0.32 + depth * 0.1})`;
-    ctx.beginPath();
-    ctx.moveTo(px, py);
-    const barbs: [number, number, number, number][] = [];
-    for (let i = 0; i < steps; i++) {
-      a += bend + (R() - 0.5) * 0.06;
-      px += Math.cos(a) * step;
-      py += Math.sin(a) * step;
-      ctx.lineTo(px, py);
-      const t = i / steps;
-      if (depth > 0 && t > 0.06 && i % 2 === 0) {
-        const bl = len * 0.34 * Math.pow(1 - t, 0.9) * (0.75 + R() * 0.25);
-        if (bl > 1.5) {
-          barbs.push([px, py, a + spread, bl]);
-          barbs.push([px, py, a - spread, bl * (0.85 + R() * 0.15)]);
-        }
-      }
-    }
-    ctx.stroke();
-    if (depth === 1) {
-      ctx.lineWidth = width * 0.6;
-      ctx.strokeStyle = "rgba(255,255,255,0.28)";
-      ctx.beginPath();
-      for (const [bx, by, ba, bl] of barbs) {
-        ctx.moveTo(bx, by);
-        ctx.lineTo(bx + Math.cos(ba) * bl, by + Math.sin(ba) * bl);
-      }
-      ctx.stroke();
-    } else {
-      for (const [bx, by, ba, bl] of barbs) fern(bx, by, ba, bl, depth - 1, width * 0.6);
-    }
-  };
-  for (const p of panes) {
-    const pw = p.x1 - p.x0;
-    const ph = p.y1 - p.y0;
-    const reach = Math.min(pw, ph) * 0.4;
-    const edges: [number, number, number, number, number][] = [
-      /* x, y, dx, dy, inward angle */
-      [p.x0, p.y0, pw, 0, Math.PI / 2],
-      [p.x0, p.y1, pw, 0, -Math.PI / 2],
-      [p.x0, p.y0, 0, ph, 0],
-      [p.x1, p.y0, 0, ph, Math.PI],
-    ];
-    for (const [ex, ey, dx, dy, inward] of edges) {
-      const length = Math.hypot(dx, dy);
-      const count = Math.round(length / 34);
-      for (let i = 0; i < count; i++) {
-        const t = R();
-        const len = reach * (0.18 + Math.pow(R(), 1.6) * 0.6);
-        fern(ex + dx * t, ey + dy * t, inward + (R() - 0.5) * 1.4, len, 2, 0.8 + R() * 0.5);
-      }
-    }
-    /* Corners grow furthest, where two edges' cold meets. */
-    for (const [cx, cy, ang] of [
-      [p.x0, p.y0, Math.PI / 4],
-      [p.x1, p.y0, (Math.PI * 3) / 4],
-      [p.x0, p.y1, -Math.PI / 4],
-      [p.x1, p.y1, (-Math.PI * 3) / 4],
-    ] as const) {
-      for (let i = 0; i < 2; i++) {
-        fern(cx, cy, ang + (R() - 0.5) * 0.8, reach * (0.75 + R() * 0.45), 2, 1.2);
-      }
-    }
+    const r = 0.5 + Math.pow(R(), 3) * 3.6;
+    lens(ctx, view, x, y, r, dpr, r < 1.5 ? 0.6 : 0.85);
   }
   ctx.restore();
 
-  return { frost: out, regrow, panes };
+  return { fog: out, regrow };
 }
 
-/* The brush: clear in the middle, soft at the rim, the rim a little
-   uneven so a wipe does not have a compass-drawn edge. */
+/* The brush: clear in the middle, soft at the rim. */
 function makeBrush(r: number) {
   const size = Math.ceil(r * 2 + 4);
   const c = canvas(size, size);
   const ctx = c.getContext("2d")!;
   const g = ctx.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, r);
   g.addColorStop(0, "rgba(0,0,0,1)");
-  g.addColorStop(0.55, "rgba(0,0,0,0.95)");
-  g.addColorStop(0.82, "rgba(0,0,0,0.5)");
+  g.addColorStop(0.6, "rgba(0,0,0,0.96)");
+  g.addColorStop(0.85, "rgba(0,0,0,0.55)");
   g.addColorStop(1, "rgba(0,0,0,0)");
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, size, size);
@@ -288,24 +310,27 @@ function makeBrush(r: number) {
 export default function FrostWindow({
   embedded = false,
   still = false,
+  src = VIEW_SRC,
 }: {
   embedded?: boolean;
   /** A still for the wall: one wipe already made, nothing moving. */
   still?: boolean;
+  /** The view behind the glass. */
+  src?: string;
 }) {
   const glassRef = useRef<HTMLDivElement>(null);
-  const sceneRef = useRef<HTMLCanvasElement>(null);
-  const frostRef = useRef<HTMLCanvasElement>(null);
+  const viewRef = useRef<HTMLCanvasElement>(null);
+  const fogRef = useRef<HTMLCanvasElement>(null);
   const ringRef = useRef<HTMLDivElement>(null);
   const [touched, setTouched] = useState(false);
 
   useEffect(() => {
     const glass = glassRef.current;
-    const sceneEl = sceneRef.current;
-    const frostEl = frostRef.current;
-    if (!glass || !sceneEl || !frostEl) return;
-    const sctx = sceneEl.getContext("2d")!;
-    const fctx = frostEl.getContext("2d")!;
+    const viewEl = viewRef.current;
+    const fogEl = fogRef.current;
+    if (!glass || !viewEl || !fogEl) return;
+    const vctx = viewEl.getContext("2d")!;
+    const fctx = fogEl.getContext("2d")!;
     const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     let w = 0;
@@ -313,16 +338,20 @@ export default function FrostWindow({
     let dpr = 1;
     let img: HTMLImageElement | null = null;
     let sharp: HTMLCanvasElement | null = null;
-    let frost: HTMLCanvasElement | null = null;
+    let fog: HTMLCanvasElement | null = null;
     let regrow: HTMLCanvasElement | null = null;
+    /* How clear each bit of glass is. */
     let wipe: HTMLCanvasElement | null = null;
     let wctx: CanvasRenderingContext2D | null = null;
-    let panes: Pane[] = [];
+    /* The beads a wipe leaves along its edges. They fog over with the
+       glass, so they live on a canvas that is eroded with it. */
+    let beads: HTMLCanvasElement | null = null;
+    let bctx: CanvasRenderingContext2D | null = null;
     let brush: HTMLCanvasElement | null = null;
     let brushR = 0;
     let flakes: Flake[] = [];
     const drips: Drip[] = [];
-    const strokes = new Map<number, { x: number; y: number; r: number; travel: number; next: number }>();
+    const strokes = new Map<number, { x: number; y: number; r: number; travel: number; next: number; bead: number }>();
     let wiped = false;
     let lastWipe = 0;
     let lastGrow = 0;
@@ -339,46 +368,69 @@ export default function FrostWindow({
       const nh = Math.round(rect.height);
       if (nw < 4 || nh < 4) return;
       const ndpr = Math.min(2, window.devicePixelRatio || 1);
-      if (nw === w && nh === h && ndpr === dpr && frost) return;
-      const old = wipe;
+      if (nw === w && nh === h && ndpr === dpr && fog) return;
+      const oldWipe = wipe;
+      const oldBeads = beads;
       w = nw;
       h = nh;
       dpr = ndpr;
-      for (const c of [sceneEl, frostEl]) {
+      for (const c of [viewEl, fogEl]) {
         c.width = Math.round(w * dpr);
         c.height = Math.round(h * dpr);
       }
-      /* The scene drawn to cover the glass, the way a photo fills a
-         frame: cropped, never stretched. */
+      /* The view drawn to cover the glass, the way a photo fills a
+         frame: cropped, never stretched, held a little below centre. */
       sharp = canvas(w * dpr, h * dpr);
       const sc = sharp.getContext("2d")!;
-      const s = Math.max(sharp.width / img.width, sharp.height / img.height);
-      const iw = img.width * s;
-      const ih = img.height * s;
-      sc.drawImage(img, (sharp.width - iw) / 2, sharp.height - ih, iw, ih);
-      const built = buildFrost(sharp, w, h, dpr);
-      frost = built.frost;
+      sc.imageSmoothingQuality = "high";
+      const iw0 = img.naturalWidth || img.width;
+      const ih0 = img.naturalHeight || img.height;
+      const s = Math.max(sharp.width / iw0, sharp.height / ih0);
+      const iw = iw0 * s;
+      const ih = ih0 * s;
+      sc.drawImage(img, (sharp.width - iw) / 2, (sharp.height - ih) * 0.6, iw, ih);
+      const built = buildFog(sharp, w, h, dpr);
+      fog = built.fog;
       regrow = built.regrow;
-      panes = built.panes;
       wipe = canvas(w * dpr, h * dpr);
       wctx = wipe.getContext("2d")!;
-      if (old) wctx.drawImage(old, 0, 0, wipe.width, wipe.height);
+      beads = canvas(w * dpr, h * dpr);
+      bctx = beads.getContext("2d")!;
+      if (oldWipe) wctx.drawImage(oldWipe, 0, 0, wipe.width, wipe.height);
+      if (oldBeads) bctx.drawImage(oldBeads, 0, 0, beads.width, beads.height);
       /* A fingertip, about: wide enough to clear something in one pass
          on a phone, narrow enough that the window takes a few. */
       brushR = Math.max(16, Math.min(w, h) * 0.075) * dpr;
       brush = makeBrush(brushR);
-      const count = Math.round(Math.min(170, Math.max(40, (w * h) / 2200)));
+      const count = Math.round(Math.min(150, Math.max(30, (w * h) / 2600)));
       flakes = Array.from({ length: count }, () => {
-        const r = 0.5 + Math.pow(R(), 2.2) * 2.2;
-        return { x: R() * w, y: R() * h, r, v: 10 + r * 16 + R() * 8, phase: R() * Math.PI * 2 };
+        const r = 0.5 + Math.pow(R(), 2.2) * 1.8;
+        return { x: R() * w, y: R() * h, r, v: 12 + r * 14 + R() * 8, phase: R() * Math.PI * 2 };
       });
       if (still) stillWipe();
       dirty = true;
       draw(performance.now(), 0);
     };
 
+    /* Water pushed to the sides of a wipe: a bead or two just outside
+       its edge on either side. */
+    const shed = (x: number, y: number, dx: number, dy: number, r: number) => {
+      if (!bctx || !sharp) return;
+      const d = Math.hypot(dx, dy) || 1;
+      const nx = -dy / d;
+      const ny = dx / d;
+      bctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      for (const side of [-1, 1]) {
+        if (R() < 0.35) continue;
+        const off = r * (0.92 + R() * 0.2);
+        const br = 1 + Math.pow(R(), 1.8) * 3.4;
+        lens(bctx, sharp, x + nx * side * off + (R() - 0.5) * 3, y + ny * side * off + (R() - 0.5) * 3, br, dpr);
+      }
+      bctx.setTransform(1, 0, 0, 1, 0, 0);
+    };
+
     const stamp = (x0: number, y0: number, x1: number, y1: number, r: number) => {
-      if (!wctx || !brush) return;
+      if (!wctx || !brush || !bctx) return;
       const k = r / brushR;
       const size = brush.width * k;
       const d = Math.hypot(x1 - x0, y1 - y0);
@@ -386,111 +438,123 @@ export default function FrostWindow({
       const n = Math.max(1, Math.ceil(d / step));
       wctx.globalCompositeOperation = "source-over";
       wctx.globalAlpha = 1;
+      bctx.globalCompositeOperation = "destination-out";
       for (let i = 0; i <= n; i++) {
         const t = i / n;
         const x = (x0 + (x1 - x0) * t) * dpr;
         const y = (y0 + (y1 - y0) * t) * dpr;
         wctx.drawImage(brush, x - size / 2, y - size / 2, size, size);
+        /* A wipe takes the beads it passes over with it. */
+        bctx.drawImage(brush, x - size / 2, y - size / 2, size, size);
       }
+      bctx.globalCompositeOperation = "source-over";
       wiped = true;
       dirty = true;
     };
 
-    /* The wall's still: one curved wipe across the cabin. */
+    /* The wall's still: one curved wipe across the middle. */
     const stillWipe = () => {
-      if (!wctx) return;
-      wctx.clearRect(0, 0, wipe!.width, wipe!.height);
+      if (!wctx || !wipe || !bctx || !beads) return;
+      wctx.clearRect(0, 0, wipe.width, wipe.height);
+      bctx.clearRect(0, 0, beads.width, beads.height);
       const r = brushR / dpr;
-      let px = w * 0.14;
-      let py = h * 0.64;
+      let px = w * 0.12;
+      let py = h * 0.6;
       for (let i = 1; i <= 40; i++) {
         const t = i / 40;
-        const x = w * (0.14 + t * 0.72);
-        const y = h * (0.64 + Math.sin(t * Math.PI) * -0.07 + t * 0.03);
+        const x = w * (0.12 + t * 0.76);
+        const y = h * (0.6 + Math.sin(t * Math.PI) * -0.08 + t * 0.03);
         stamp(px, py, x, y, r);
+        if (i % 2 === 0) shed(x, y, x - px, y - py, r);
         px = x;
         py = y;
       }
     };
 
     const spawnDrip = (x: number, y: number, r: number) => {
-      if (calm || drips.length > 14) return;
-      const dy = y + r * (0.75 + R() * 0.15);
-      if (!paneAt(panes, x, dy)) return;
+      if (calm || drips.length > 12) return;
+      const dy = y + r * (0.95 + R() * 0.1);
+      if (dy > h - 6) return;
       drips.push({
         x: x + (R() - 0.5) * r,
         y: dy,
-        r: 1.5 + R() * 1.2,
+        r: 2 + R() * 1.6,
         run: 0,
-        max: 40 + R() * Math.min(180, h * 0.35),
+        max: 50 + R() * Math.min(220, h * 0.4),
         v: 0,
         phase: R() * 10,
-        stopped: 0,
       });
     };
 
-    const draw = (now: number, dt: number) => {
-      if (!sharp || !frost || !wipe) return;
+    const erode = (c: CanvasRenderingContext2D, target: HTMLCanvasElement, amount: number) => {
+      if (!regrow) return;
+      c.globalCompositeOperation = "destination-out";
+      c.globalAlpha = amount;
+      c.imageSmoothingEnabled = true;
+      c.drawImage(regrow, 0, 0, target.width, target.height);
+      c.globalAlpha = 1;
+      c.globalCompositeOperation = "source-over";
+    };
 
-      /* The cold coming back. Destination-out with the regrow texture:
-         where it is strong (the frame, then patches) the glass fogs
-         first. */
-      if (wiped && wctx && regrow && !still) {
+    const draw = (now: number, dt: number) => {
+      if (!sharp || !fog || !wipe || !beads) return;
+
+      /* The cold coming back, through the regrow texture: where it is
+         strong (the edges, then patches) the glass fogs first. */
+      if (wiped && wctx && bctx && !still) {
         const idle = now - lastWipe;
         if (idle > RESET) {
           wctx.clearRect(0, 0, wipe.width, wipe.height);
+          bctx.clearRect(0, 0, beads.width, beads.height);
           wiped = false;
           dirty = true;
         } else if (now - lastGrow > 90) {
           lastGrow = now;
           const ramp = Math.max(0, Math.min(1, (idle - REST) / RAMP)) * (1 + Math.max(0, idle - 9000) / 3000);
           if (ramp > 0) {
-            wctx.globalCompositeOperation = "destination-out";
-            wctx.globalAlpha = Math.min(0.5, 0.045 * ramp);
-            wctx.imageSmoothingEnabled = true;
-            wctx.drawImage(regrow, 0, 0, wipe.width, wipe.height);
-            wctx.globalAlpha = 1;
-            wctx.globalCompositeOperation = "source-over";
+            const a = Math.min(0.5, 0.045 * ramp);
+            erode(wctx, wipe, a);
+            erode(bctx, beads, a * 0.8);
             dirty = true;
           }
         }
       }
 
-      /* Water running down out of a wipe. */
+      /* Water running down out of a wipe, in fits: it hangs, gathers,
+         slips, and leaves a clear line behind it. */
       for (let i = drips.length - 1; i >= 0; i--) {
         const d = drips[i];
-        if (!d.stopped) {
-          const pull = 0.5 + 0.5 * Math.sin(now / 260 + d.phase) * Math.sin(now / 610 + d.phase * 2);
-          /* Water on glass goes in fits: it hangs, gathers, slips. */
-          const target = 46 * Math.max(0, pull - 0.15);
-          d.v += (target - d.v) * Math.min(1, dt * 5);
-          const dy = d.v * dt;
-          const nx = d.x + Math.sin(d.y / 9 + d.phase) * 0.04;
-          const ny = d.y + dy;
-          if (wctx && dy > 0) {
-            wctx.globalCompositeOperation = "source-over";
-            wctx.globalAlpha = 0.85;
-            wctx.strokeStyle = "#000";
-            wctx.lineCap = "round";
-            wctx.lineWidth = d.r * 1.1 * dpr;
-            wctx.beginPath();
-            wctx.moveTo(d.x * dpr, d.y * dpr);
-            wctx.lineTo(nx * dpr, ny * dpr);
-            wctx.stroke();
-            wctx.globalAlpha = 1;
-          }
-          d.run += ny - d.y;
-          d.x = nx;
-          d.y = ny;
-          const p = paneAt(panes, d.x, d.y + d.r * 2);
-          if (d.run >= d.max || !p) d.stopped = now;
-          dirty = true;
-        } else if (now - d.stopped > 5000) {
-          drips.splice(i, 1);
-          dirty = true;
-        } else {
-          dirty = true;
+        const pull = 0.5 + 0.5 * Math.sin(now / 260 + d.phase) * Math.sin(now / 610 + d.phase * 2);
+        const target = 52 * Math.max(0, pull - 0.15);
+        d.v += (target - d.v) * Math.min(1, dt * 5);
+        const dy = d.v * dt;
+        const nx = d.x + Math.sin(d.y / 9 + d.phase) * 0.05;
+        const ny = d.y + dy;
+        if (wctx && dy > 0) {
+          wctx.globalCompositeOperation = "source-over";
+          wctx.globalAlpha = 0.9;
+          wctx.strokeStyle = "#000";
+          wctx.lineCap = "round";
+          wctx.lineWidth = d.r * 1.3 * dpr;
+          wctx.beginPath();
+          wctx.moveTo(d.x * dpr, d.y * dpr);
+          wctx.lineTo(nx * dpr, ny * dpr);
+          wctx.stroke();
+          wctx.globalAlpha = 1;
         }
+        d.run += ny - d.y;
+        d.x = nx;
+        d.y = ny;
+        if (d.run >= d.max || d.y > h - d.r * 2) {
+          /* It stops as a bead, which fogs over with the rest. */
+          if (bctx) {
+            bctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            lens(bctx, sharp, d.x, d.y, d.r * 1.1, dpr);
+            bctx.setTransform(1, 0, 0, 1, 0, 0);
+          }
+          drips.splice(i, 1);
+        }
+        dirty = true;
       }
 
       /* A keyboard wipe: one sweep across the middle. */
@@ -501,6 +565,7 @@ export default function FrostWindow({
         const [ax, ay] = at(auto.from);
         const [bx, by] = at(t);
         stamp(ax, ay, bx, by, brushR / dpr);
+        shed(bx, by, bx - ax, by - ay, brushR / dpr);
         lastWipe = now;
         auto.from = t;
         if (t >= 1) auto = null;
@@ -510,12 +575,12 @@ export default function FrostWindow({
       if (!dirty && !snowing) return;
       dirty = false;
 
-      /* Outside. Only worth drawing while some of it can be seen. */
-      sctx.setTransform(1, 0, 0, 1, 0, 0);
-      sctx.drawImage(sharp, 0, 0);
+      /* Outside. */
+      vctx.setTransform(1, 0, 0, 1, 0, 0);
+      vctx.drawImage(sharp, 0, 0);
       if (wiped || still) {
-        sctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        sctx.fillStyle = "rgba(255,255,255,0.88)";
+        vctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        vctx.fillStyle = "rgba(255,255,255,0.8)";
         for (const f of flakes) {
           if (snowing) {
             f.y += f.v * dt;
@@ -525,40 +590,28 @@ export default function FrostWindow({
               f.x = R() * w;
             }
           }
-          sctx.beginPath();
-          sctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-          sctx.fill();
+          vctx.beginPath();
+          vctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          vctx.fill();
         }
       }
 
-      /* The frost, through the clearness. */
+      /* The glass: fog through the clearness, beads on top. */
       fctx.setTransform(1, 0, 0, 1, 0, 0);
       fctx.globalCompositeOperation = "source-over";
-      fctx.clearRect(0, 0, frostEl.width, frostEl.height);
-      fctx.drawImage(frost, 0, 0);
+      fctx.clearRect(0, 0, fogEl.width, fogEl.height);
+      fctx.drawImage(fog, 0, 0);
       if (wiped || still) {
         fctx.globalCompositeOperation = "destination-out";
         fctx.drawImage(wipe, 0, 0);
         fctx.globalCompositeOperation = "source-over";
+        fctx.drawImage(beads, 0, 0);
       }
-
-      /* The drops themselves: a lens of water, dark at its lower rim,
-         a point of light at the top. */
-      fctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      for (const d of drips) {
-        const fade = d.stopped ? Math.max(0, 1 - (now - d.stopped) / 5000) : 1;
-        if (fade <= 0) continue;
-        fctx.globalAlpha = fade;
-        const g = fctx.createRadialGradient(d.x - d.r * 0.3, d.y - d.r * 0.4, d.r * 0.1, d.x, d.y, d.r * 1.3);
-        g.addColorStop(0, "rgba(255,255,255,0.75)");
-        g.addColorStop(0.45, "rgba(200,215,235,0.18)");
-        g.addColorStop(1, "rgba(20,32,58,0.42)");
-        fctx.fillStyle = g;
-        fctx.beginPath();
-        fctx.ellipse(d.x, d.y, d.r, d.r * 1.2, 0, 0, Math.PI * 2);
-        fctx.fill();
+      if (drips.length) {
+        fctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        for (const d of drips) lens(fctx, sharp, d.x, d.y, d.r, dpr);
+        fctx.setTransform(1, 0, 0, 1, 0, 0);
       }
-      fctx.globalAlpha = 1;
     };
 
     let last = performance.now();
@@ -603,7 +656,7 @@ export default function FrostWindow({
       glass.setPointerCapture?.(e.pointerId);
       const p = local(e);
       const r = radiusFor(e);
-      strokes.set(e.pointerId, { ...p, r, travel: 0, next: 70 + R() * 90 });
+      strokes.set(e.pointerId, { ...p, r, travel: 0, next: 80 + R() * 90, bead: 0 });
       stamp(p.x, p.y, p.x, p.y, r);
       lastWipe = performance.now();
       setTouched(true);
@@ -618,12 +671,19 @@ export default function FrostWindow({
       for (const ev of list.length ? list : [e]) {
         const p = local(ev);
         const r = s.r * 0.8 + radiusFor(ev) * 0.2;
-        const d = Math.hypot(p.x - s.x, p.y - s.y);
+        const dx = p.x - s.x;
+        const dy = p.y - s.y;
+        const d = Math.hypot(dx, dy);
         stamp(s.x, s.y, p.x, p.y, r);
+        s.bead += d;
+        if (s.bead > r * 0.45) {
+          s.bead = 0;
+          shed(p.x, p.y, dx, dy, r);
+        }
         s.travel += d;
         if (s.travel > s.next) {
           s.travel = 0;
-          s.next = 90 + R() * 140;
+          s.next = 100 + R() * 150;
           if (R() < 0.7) spawnDrip(p.x, p.y, r);
         }
         s.x = p.x;
@@ -649,11 +709,7 @@ export default function FrostWindow({
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== "Enter" && e.key !== " ") return;
       e.preventDefault();
-      if (calm) {
-        auto = { t0: performance.now() - 900, from: 0 };
-      } else {
-        auto = { t0: performance.now(), from: 0 };
-      }
+      auto = { t0: performance.now() - (calm ? 900 : 0), from: 0 };
       setTouched(true);
     };
 
@@ -666,11 +722,18 @@ export default function FrostWindow({
 
     const image = new Image();
     image.decoding = "async";
+    if (!src.startsWith("data:")) image.crossOrigin = "anonymous";
     image.onload = () => {
       img = image;
       build();
     };
-    image.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(sceneSvg)}`;
+    image.onerror = () => {
+      image.onerror = null;
+      image.removeAttribute("crossorigin");
+      image.src = FALLBACK_SRC;
+    };
+    const first = glass.getBoundingClientRect();
+    image.src = sized(src, first.width || 800, first.height || 1000);
 
     if (!still) {
       glass.addEventListener("pointerdown", onDown);
@@ -687,6 +750,7 @@ export default function FrostWindow({
       ro.disconnect();
       io.disconnect();
       image.onload = null;
+      image.onerror = null;
       glass.removeEventListener("pointerdown", onDown);
       glass.removeEventListener("pointermove", onMove);
       glass.removeEventListener("pointerup", onUp);
@@ -694,7 +758,7 @@ export default function FrostWindow({
       glass.removeEventListener("pointerleave", onLeave);
       glass.removeEventListener("keydown", onKey);
     };
-  }, [still]);
+  }, [still, src]);
 
   return (
     <div
@@ -702,31 +766,32 @@ export default function FrostWindow({
       data-embedded={embedded ? "" : undefined}
       data-still={still ? "" : undefined}
     >
-      {!embedded && !still && <BackLink className={styles.back} />}
-      <div className={styles.window}>
-        <div
-          ref={glassRef}
-          className={styles.glass}
-          {...(still
-            ? { role: "img", "aria-label": "A frosted window with one wipe across it, a snowy valley behind" }
-            : {
-                role: "button",
-                tabIndex: 0,
-                "aria-label": "A frosted window. Drag across the glass to wipe it clear; Enter wipes a stroke for you.",
-              })}
-        >
-          <canvas ref={sceneRef} className={styles.canvas} aria-hidden="true" />
-          <canvas ref={frostRef} className={styles.canvas} aria-hidden="true" />
-          <div className={styles.mullV} aria-hidden="true" />
-          <div className={styles.mullH} aria-hidden="true" />
-          {!still && <div ref={ringRef} className={styles.ring} aria-hidden="true" />}
-        </div>
-        {!still && (
-          <p className={`${styles.rail} bit`} data-gone={touched ? "" : undefined} aria-hidden="true">
-            Wipe the glass
-          </p>
-        )}
+      <div
+        ref={glassRef}
+        className={styles.glass}
+        {...(still
+          ? { role: "img", "aria-label": "A fogged window with one wipe across it, a winter evening behind" }
+          : {
+              role: "button",
+              tabIndex: 0,
+              "aria-label": "A fogged window. Drag across the glass to wipe it clear; Enter wipes a stroke for you.",
+            })}
+      >
+        <canvas ref={viewRef} className={styles.canvas} aria-hidden="true" />
+        <canvas ref={fogRef} className={styles.canvas} aria-hidden="true" />
+        {!still && <div ref={ringRef} className={styles.ring} aria-hidden="true" />}
       </div>
+      {!embedded && !still && <BackLink className={styles.back} />}
+      {!still && src === VIEW_SRC && (
+        <a className={styles.credit} href={VIEW_CREDIT.href} target="_blank" rel="noreferrer">
+          Photo: {VIEW_CREDIT.name} / Unsplash
+        </a>
+      )}
+      {!still && (
+        <p className={`${styles.hint} bit`} data-gone={touched ? "" : undefined} aria-hidden="true">
+          Wipe the glass
+        </p>
+      )}
     </div>
   );
 }
