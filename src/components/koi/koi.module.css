@@ -1,0 +1,82 @@
+/* The koi pond, from above: the whole window at /koi, the whole card
+   in the wall's panel, the whole tile on the wall. */
+
+.stage {
+  position: relative;
+  width: 100%;
+  height: 100svh;
+  overflow: hidden;
+  background: #10241f;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.stage[data-embedded],
+.stage[data-still] {
+  height: 100%;
+}
+
+.water {
+  position: absolute;
+  inset: 0;
+  cursor: pointer;
+  touch-action: none;
+  outline: none;
+}
+
+.stage[data-still] .water {
+  cursor: inherit;
+}
+
+.water:focus-visible::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  box-shadow: inset 0 0 0 3px #3b6fd6;
+}
+
+.canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.back {
+  position: absolute;
+  top: 1.25rem;
+  left: 1.25rem;
+  z-index: 2;
+  color: #fff;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.35);
+}
+
+/* What to do, low on the water, until you have done it. */
+.hint {
+  position: absolute;
+  left: 50%;
+  bottom: clamp(1.25rem, 6%, 2.5rem);
+  z-index: 1;
+  margin: 0;
+  color: rgba(255, 255, 255, 0.92);
+  font-size: clamp(0.9375rem, 2.4vmin, 1.25rem);
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  text-shadow: 0 1px 8px rgba(5, 16, 12, 0.6);
+  transform: translateX(-50%);
+  pointer-events: none;
+  transition: opacity 600ms ease;
+}
+
+.hint[data-gone] {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hint {
+    transition: none;
+  }
+}

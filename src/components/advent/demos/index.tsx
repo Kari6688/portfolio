@@ -7,6 +7,8 @@ import CoffeeMapBoard from "./CoffeeMapBoard";
 import CoffeeMapTile from "./CoffeeMapTile";
 import FrostDoor from "./FrostDoor";
 import FrostTile from "./FrostTile";
+import KoiDoor from "./KoiDoor";
+import KoiTile from "./KoiTile";
 import LibraryShelf from "./LibraryShelf";
 import LampDoor from "./LampDoor";
 import LampTile from "./LampTile";
@@ -57,6 +59,9 @@ export const demos: Partial<Record<number, () => ReactNode>> = {
      what it did", which was day 9, waits for a day of its own, in
      ./SaidSwitch.tsx. */
   9: FrostDoor,
+  /* 10 is the koi pond, also at /koi. "A tooltip that knows the
+     edge", which was day 10, waits for a day of its own. */
+  10: KoiDoor,
   /* 15 is the stamp you set yourself, also at /postage with its dials.
      "An empty state that fills itself", which was day 15, waits for a
      day of its own. */
@@ -81,6 +86,7 @@ export const previews: Partial<Record<number, () => ReactNode>> = {
   7: CatTile,
   8: ShelfTile,
   9: FrostTile,
+  10: KoiTile,
   15: PostageTile,
 };
 

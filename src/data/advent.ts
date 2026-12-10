@@ -105,10 +105,10 @@ export const doors: Door[] = [
   },
   {
     day: 10,
-    kind: "Layout",
-    title: "A tooltip that knows the edge",
+    kind: "Gesture",
+    title: "A koi pond",
     premise:
-      "Near the right-hand side of the window a tooltip either flips or gets clipped. Flipping is not hard; knowing when to is the interaction.",
+      "A koi pond from above, lilies at its edges, the fish turning slowly under them. Touch the water and it rings, and everything under the rings bends. The fish answer the way fish do: poke one and it bolts, and the fright goes through the ones around it; tap the water gently somewhere else and the bold ones come up to see whether it was food, mouthing at the surface where your finger was. Keep poking and they stop coming.",
   },
   {
     day: 11,
