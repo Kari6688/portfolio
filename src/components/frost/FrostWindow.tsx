@@ -8,12 +8,19 @@ import styles from "./frost.module.css";
 /**
  * A frosted window you wipe clear.
  *
- * One pane of glass, edge to edge, with a winter evening behind it. Two
- * canvases are stacked. The bottom one is the view, sharp, with a little
- * snow coming down in it. The top one is the fogged glass: the same view
- * smudged and lifted towards grey, its lights blooming the way they do
- * through wet glass, a grain of condensation over all of it, frost
- * thickening towards the edges, and drops of water standing on it.
+ * A window with a winter city behind it, and four canvases stacked on
+ * it. The bottom one is the view, sharp. The next is the snow coming down
+ * outside, in three depths: fine and slow far off, heavier and quicker
+ * close to the glass, close enough to be out of focus, all of it leaning
+ * with the wind. Over that is the fogged glass: the same view smudged and
+ * lifted towards grey, its lights blooming the way they do through wet
+ * glass, a grain of condensation over all of it, frost thickening towards
+ * the edges, and drops of water standing on it. On top, the nearer snow
+ * as it shows through the fog, soft movement and nothing more, which is
+ * how you know it is snowing before you have wiped anything. The view and
+ * the glass are only redrawn when something happens to them; the two
+ * snow canvases every frame, at the page's pixels or fewer, so a phone
+ * can keep up.
  *
  * Each drop is a lens. It is drawn as a little circle of the view behind
  * it, upside down and shrunk, with a dark rim underneath and a point of
@@ -39,6 +46,33 @@ type Drip = {
   v: number;
   phase: number;
 };
+
+/* A snowflake outside. depth runs from far (0.5) to right by the glass
+   (1.25): nearer flakes are bigger, quicker, blown further, and soft. */
+type Flake = {
+  x: number;
+  y: number;
+  r: number;
+  v: number;
+  a: number;
+  depth: number;
+  sway: number;
+  phase: number;
+  soft: boolean;
+};
+
+/* The three depths of snow: share of flakes, radius, fall speed in px a
+   second, opacity, depth. */
+const LAYERS = [
+  { share: 0.62, r: [1, 1.7], v: [26, 40], a: 0.8, depth: 0.5 },
+  { share: 0.28, r: [1.6, 2.6], v: [50, 76], a: 0.95, depth: 0.8 },
+  { share: 0.1, r: [3.2, 6], v: [105, 150], a: 0.8, depth: 1.25 },
+] as const;
+
+/* The snow's canvas, and the canvas of the snow seen through the fog,
+   in pixels per CSS pixel. */
+const SNOW = 1;
+const HAZE = 0.5;
 
 /* Frost comes back this long after the last wipe, then ramps up. */
 const REST = 700;
@@ -325,6 +359,31 @@ function buildFog(view: HTMLCanvasElement, w: number, h: number, dpr: number, re
   return { fog: out, regrow };
 }
 
+/* One flake, drawn once and stamped everywhere. A sharp one is white
+   with the faintest grey rim, so it still reads against a white sky,
+   the way real snow does; a soft one is just a blur of light. */
+function makeFlake(soft: boolean) {
+  const px = 32;
+  const c = canvas(px, px);
+  const ctx = c.getContext("2d")!;
+  const m = px / 2;
+  const g = ctx.createRadialGradient(m, m, 0, m, m, m);
+  if (soft) {
+    g.addColorStop(0, "rgba(255,255,255,0.9)");
+    g.addColorStop(0.35, "rgba(255,255,255,0.55)");
+    g.addColorStop(1, "rgba(255,255,255,0)");
+  } else {
+    g.addColorStop(0, "rgba(255,255,255,1)");
+    g.addColorStop(0.28, "rgba(255,255,255,0.92)");
+    g.addColorStop(0.55, "rgba(242,246,251,0.45)");
+    g.addColorStop(0.78, "rgba(60,70,88,0.12)");
+    g.addColorStop(1, "rgba(60,70,88,0)");
+  }
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, px, px);
+  return c;
+}
+
 /* The brush: clear in the middle, soft at the rim. */
 function makeBrush(r: number) {
   const size = Math.ceil(r * 2 + 4);
@@ -350,7 +409,9 @@ export default function FrostWindow({
 }) {
   const glassRef = useRef<HTMLDivElement>(null);
   const viewRef = useRef<HTMLCanvasElement>(null);
+  const snowRef = useRef<HTMLCanvasElement>(null);
   const fogRef = useRef<HTMLCanvasElement>(null);
+  const hazeRef = useRef<HTMLCanvasElement>(null);
   const ringRef = useRef<HTMLDivElement>(null);
   const [touched, setTouched] = useState(false);
   /* Whether the photograph on show is the credited one, not a backup. */
@@ -359,9 +420,13 @@ export default function FrostWindow({
   useEffect(() => {
     const glass = glassRef.current;
     const viewEl = viewRef.current;
+    const snowEl = snowRef.current;
     const fogEl = fogRef.current;
-    if (!glass || !viewEl || !fogEl) return;
+    const hazeEl = hazeRef.current;
+    if (!glass || !viewEl || !snowEl || !fogEl || !hazeEl) return;
     const vctx = viewEl.getContext("2d")!;
+    const sctx = snowEl.getContext("2d")!;
+    const hctx = hazeEl.getContext("2d")!;
     const fctx = fogEl.getContext("2d")!;
     const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -385,6 +450,12 @@ export default function FrostWindow({
     let rects: Rect[] = [];
     let view: View = VIEW;
     const drips: Drip[] = [];
+    let flakes: Flake[] = [];
+    /* Where the snow falls: the panes, and the frame between them,
+       which hides what passes behind it. */
+    let sky = { x0: 0, y0: 0, x1: 0, y1: 0 };
+    const crisp = makeFlake(false);
+    const blur = makeFlake(true);
     const strokes = new Map<number, { x: number; y: number; r: number; travel: number; next: number; bead: number }>();
     let wiped = false;
     let lastWipe = 0;
@@ -412,6 +483,13 @@ export default function FrostWindow({
         c.width = Math.round(w * dpr);
         c.height = Math.round(h * dpr);
       }
+      /* The snow is redrawn every frame, so it is drawn at the page's
+         own pixels, not the screen's, and the snow seen through the fog,
+         which is only ever a blur, at half that. */
+      snowEl.width = Math.round(w * SNOW);
+      snowEl.height = Math.round(h * SNOW);
+      hazeEl.width = Math.round(w * HAZE);
+      hazeEl.height = Math.round(h * HAZE);
       /* The view drawn to cover the glass, the way a photo fills a
          frame: cropped, never stretched, held to the middle. */
       sharp = canvas(w * dpr, h * dpr);
@@ -446,9 +524,114 @@ export default function FrostWindow({
          on a phone, narrow enough that the window takes a few. */
       brushR = Math.max(16, Math.min(w, h) * 0.075) * dpr;
       brush = makeBrush(brushR);
+      makeSnow();
       if (still) stillWipe();
       dirty = true;
       draw(performance.now(), 0);
+    };
+
+    /* A heavy fall: about a thousand flakes on a phone, more and bigger
+       on a big screen. */
+    const makeSnow = () => {
+      sky = {
+        x0: Math.min(...rects.map((p) => p.x0)),
+        y0: Math.min(...rects.map((p) => p.y0)),
+        x1: Math.max(...rects.map((p) => p.x1)),
+        y1: Math.max(...rects.map((p) => p.y1)),
+      };
+      const sw = sky.x1 - sky.x0;
+      const sh = sky.y1 - sky.y0;
+      const k = Math.max(0.85, Math.min(1.6, Math.min(w, h) / 420));
+      const count = Math.round(Math.max(150, Math.min(2400, (sw * sh) / 200)));
+      flakes = Array.from({ length: count }, () => {
+        let u = R();
+        const layer = LAYERS.find((l) => (u -= l.share) < 0) ?? LAYERS[0];
+        const r = (layer.r[0] + R() * (layer.r[1] - layer.r[0])) * k;
+        return {
+          x: sky.x0 + R() * sw,
+          y: sky.y0 + R() * sh,
+          r,
+          v: (layer.v[0] + R() * (layer.v[1] - layer.v[0])) * k,
+          a: layer.a * (0.7 + R() * 0.3),
+          depth: layer.depth,
+          sway: (5 + R() * 12) * k * layer.depth,
+          phase: R() * Math.PI * 2,
+          soft: layer.depth > 1,
+        };
+      });
+    };
+
+    /* The snow moving: falling at its own speed, rocking side to side,
+       and all of it leaning with a wind that comes and goes. */
+    const fall = (now: number, dt: number) => {
+      const k = Math.max(0.85, Math.min(1.6, Math.min(w, h) / 420));
+      const wind = (Math.sin(now / 5200) * 0.6 + Math.sin(now / 2300 + 1.3) * 0.4 + 0.25) * 26 * k;
+      const sw = sky.x1 - sky.x0;
+      for (const f of flakes) {
+        f.y += f.v * dt;
+        f.x += (wind * f.depth + Math.sin((now / 1000) * (0.7 + f.depth * 0.6) + f.phase) * f.sway) * dt;
+        if (f.y - f.r * 2 > sky.y1) {
+          f.y = sky.y0 - f.r * 2 - R() * 24;
+          f.x = sky.x0 + R() * sw;
+        }
+        if (f.x < sky.x0 - 30) f.x += sw + 60;
+        else if (f.x > sky.x1 + 30) f.x -= sw + 60;
+      }
+    };
+
+    const panes = (c: CanvasRenderingContext2D) => {
+      c.beginPath();
+      for (const p of rects) c.rect(p.x0, p.y0, p.x1 - p.x0, p.y1 - p.y0);
+      c.clip();
+    };
+
+    const drawSnow = () => {
+      sctx.setTransform(1, 0, 0, 1, 0, 0);
+      sctx.clearRect(0, 0, snowEl.width, snowEl.height);
+      hctx.setTransform(1, 0, 0, 1, 0, 0);
+      hctx.clearRect(0, 0, hazeEl.width, hazeEl.height);
+      if (!flakes.length) return;
+
+      /* Outside, behind the glass. */
+      sctx.setTransform(SNOW, 0, 0, SNOW, 0, 0);
+      sctx.save();
+      panes(sctx);
+      sctx.fillStyle = "#fff";
+      for (const f of flakes) {
+        sctx.globalAlpha = f.a;
+        /* The far snow is a point or two of light: a square is as good
+           as a circle at that size, and a lot cheaper. */
+        if (f.depth < 0.6) {
+          const s = f.r * 1.3;
+          sctx.fillRect(f.x - s / 2, f.y - s / 2, s, s);
+          continue;
+        }
+        const s = f.r * (f.soft ? 3 : 3.6);
+        sctx.drawImage(f.soft ? blur : crisp, f.x - s / 2, f.y - s / 2, s, s);
+      }
+      sctx.restore();
+      sctx.globalAlpha = 1;
+
+      /* The nearer snow through the fog: no flakes, only something
+         light moving behind it; and only where the fog is, so whatever
+         has been wiped clear is cut out of it. */
+      hctx.setTransform(HAZE, 0, 0, HAZE, 0, 0);
+      hctx.save();
+      panes(hctx);
+      for (const f of flakes) {
+        if (f.depth < 0.7) continue;
+        const s = f.r * (f.soft ? 5 : 6);
+        hctx.globalAlpha = f.soft ? 0.5 : 0.22;
+        hctx.drawImage(blur, f.x - s / 2, f.y - s / 2, s, s);
+      }
+      hctx.restore();
+      hctx.globalAlpha = 1;
+      if ((wiped || still) && wipe) {
+        hctx.setTransform(1, 0, 0, 1, 0, 0);
+        hctx.globalCompositeOperation = "destination-out";
+        hctx.drawImage(wipe, 0, 0, hazeEl.width, hazeEl.height);
+        hctx.globalCompositeOperation = "source-over";
+      }
     };
 
     /* Water pushed to the sides of a wipe: a bead or two just outside
@@ -614,6 +797,9 @@ export default function FrostWindow({
         if (t >= 1) auto = null;
       }
 
+      const snowing = !calm && !still && flakes.length > 0;
+      if (snowing) fall(now, dt);
+      if (snowing || dirty) drawSnow();
       if (!dirty) return;
       dirty = false;
 
@@ -796,7 +982,7 @@ export default function FrostWindow({
         ref={glassRef}
         className={styles.glass}
         {...(still
-          ? { role: "img", "aria-label": "A fogged window with one wipe across it, a winter evening behind" }
+          ? { role: "img", "aria-label": "A fogged window with one wipe across it, snow falling on the city behind" }
           : {
               role: "button",
               tabIndex: 0,
@@ -804,7 +990,9 @@ export default function FrostWindow({
             })}
       >
         <canvas ref={viewRef} className={styles.canvas} aria-hidden="true" />
+        <canvas ref={snowRef} className={styles.canvas} aria-hidden="true" />
         <canvas ref={fogRef} className={styles.canvas} aria-hidden="true" />
+        <canvas ref={hazeRef} className={styles.canvas} aria-hidden="true" />
         {!still && <div ref={ringRef} className={styles.ring} aria-hidden="true" />}
       </div>
       {!embedded && !still && <BackLink className={styles.back} />}
