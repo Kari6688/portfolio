@@ -19,6 +19,8 @@ import PostageDoor from "./PostageDoor";
 import PostageTile from "./PostageTile";
 import SearchDoor from "./SearchDoor";
 import SearchTile from "./SearchTile";
+import ShapeDoor from "./ShapeDoor";
+import ShapeTile from "./ShapeTile";
 import ShelfDoor from "./ShelfDoor";
 import ShelfTile from "./ShelfTile";
 import StampDoor from "./StampDoor";
@@ -68,6 +70,10 @@ export const demos: Partial<Record<number, () => ReactNode>> = {
      that keeps its place", which was day 11, waits for a day of its
      own. */
   11: HapticsDoor,
+  /* 12 is the prompt you shape by hand, also at /shape. "A date picker
+     that reads as a sentence", which was day 12, waits for a day of
+     its own. */
+  12: ShapeDoor,
   /* 15 is the stamp you set yourself, also at /postage with its dials.
      "An empty state that fills itself", which was day 15, waits for a
      day of its own. */
@@ -94,6 +100,7 @@ export const previews: Partial<Record<number, () => ReactNode>> = {
   9: FrostTile,
   10: KoiTile,
   11: HapticsTile,
+  12: ShapeTile,
   15: PostageTile,
 };
 

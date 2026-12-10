@@ -119,10 +119,10 @@ export const doors: Door[] = [
   },
   {
     day: 12,
-    kind: "Layout",
-    title: "A date picker that reads as a sentence",
+    kind: "Gesture",
+    title: "A prompt you shape by hand",
     premise:
-      "Nobody thinks in a grid of numbered squares. They think \"Friday next week\" — so the field says that back, and the grid is there for when it is wrong.",
+      "What if prompting were a gesture? One line asks for a Saturday in Montreal, and from then on the asking is done on the answer. Stretch a paragraph and it says more; squeeze it and it says less, down to a single word. Drag an idea up and the day is re-planned around it, each moved idea's first sentence rewritten for its new place. And push sideways while a paragraph is still writing, and the sentence under the cursor turns, practical one way and dreamy the other.",
   },
   {
     day: 13,
