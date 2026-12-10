@@ -112,10 +112,10 @@ export const doors: Door[] = [
   },
   {
     day: 11,
-    kind: "Layout",
-    title: "An accordion that keeps its place",
+    kind: "Gesture",
+    title: "A prompt you shape by hand",
     premise:
-      "Closing a section above the one you are reading pulls the page out from under you. The scroll position has to be held while the height changes.",
+      "What if prompting were a gesture? One line asks for a Saturday in Montreal, and from then on the asking is done on the answer. Stretch a paragraph and it says more; squeeze it and it says less, down to a single word. Drag an idea up and the day is re-planned around it, each moved idea's first sentence rewritten for its new place. And push sideways while a paragraph is still writing, and the sentence under the cursor turns, practical one way and dreamy the other.",
   },
   {
     day: 12,

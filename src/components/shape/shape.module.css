@@ -1,0 +1,575 @@
+/* A sheet of paper on the site's ground: the prompt is one quiet line at
+   the top, and everything below it is shaped by hand. Practical
+   sentences are set in the text face, dreamy ones in the display face,
+   so a steer shows in the paragraph as well as on the dial. */
+
+.page {
+  --accent: var(--blue);
+  --line: rgba(0, 0, 0, 0.07);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100svh;
+  background: var(--ground);
+  color: var(--ink);
+  font-family: var(--font-text);
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.page[data-embedded] {
+  height: 100%;
+  min-height: 0;
+}
+
+.back {
+  position: absolute;
+  top: 24px;
+  left: 24px;
+  z-index: 2;
+}
+
+.scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 4.5rem 1rem 1rem;
+}
+
+.page[data-embedded] .scroll {
+  padding-top: 1.25rem;
+}
+
+.sheet {
+  width: 100%;
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 1.25rem 1.25rem 1.5rem;
+  container-type: inline-size;
+  border-radius: 1.125rem;
+  background: #fff;
+  box-shadow:
+    0 0 0 1px var(--line),
+    0 12px 32px -18px rgba(0, 0, 0, 0.18);
+}
+
+/* ------------------------------------------------------------- prompt */
+.prompt {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.4rem 0.4rem 0.4rem 0.75rem;
+  border-radius: 999px;
+  background: var(--chip);
+  font-size: 0.875rem;
+}
+
+.spark {
+  flex: none;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--muted-3);
+  transition: background 200ms;
+}
+
+.spark[data-on] {
+  background: var(--accent);
+  animation: pulse 1s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  50% {
+    transform: scale(0.6);
+    opacity: 0.6;
+  }
+}
+
+.promptText {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.status {
+  flex: none;
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+.again {
+  flex: none;
+  padding: 0.35rem 0.7rem;
+  border: 0;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.8125rem;
+  cursor: pointer;
+  box-shadow: 0 0 0 1px var(--line);
+}
+
+.again:hover {
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.18);
+}
+
+.again:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* ----------------------------------------------------------- headline */
+.title {
+  margin: 1.25rem 0 0.25rem;
+  font-family: var(--font-display);
+  font-size: clamp(1.75rem, 5cqi, 2.25rem);
+  font-weight: 400;
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+}
+
+.sub {
+  min-height: 1.45em;
+  margin: 0 0 1rem;
+  color: var(--muted-5);
+  font-size: 0.9375rem;
+}
+
+/* -------------------------------------------------------------- ideas */
+.list {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+}
+
+.para {
+  position: relative;
+  display: grid;
+  grid-template-columns: 2.25rem minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  column-gap: 0.25rem;
+  padding: 0.75rem 0.75rem 0.25rem 0.25rem;
+  border-radius: 0.875rem;
+  background: #fff;
+  box-shadow: 0 0 0 1px var(--line);
+  transition:
+    transform 220ms var(--ease-out),
+    box-shadow 200ms,
+    scale 120ms;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: pan-y;
+  outline: none;
+}
+
+.para:focus-visible {
+  box-shadow: 0 0 0 2px var(--accent);
+}
+
+.para[data-busy] {
+  box-shadow:
+    0 0 0 1px rgba(38, 0, 255, 0.22),
+    0 6px 20px -12px rgba(38, 0, 255, 0.35);
+}
+
+.para[data-lifted] {
+  z-index: 2;
+  transition: box-shadow 200ms;
+  box-shadow:
+    0 0 0 1px rgba(0, 0, 0, 0.1),
+    0 18px 36px -14px rgba(0, 0, 0, 0.3);
+}
+
+.grip {
+  grid-row: 1 / 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.1rem 0 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  cursor: grab;
+  touch-action: none;
+}
+
+.para[data-lifted] .grip {
+  cursor: grabbing;
+}
+
+.rank {
+  font-family: var(--font-bit);
+  font-size: 1.125rem;
+  line-height: 1;
+}
+
+.para[data-rank="0"] .rank {
+  color: var(--accent);
+}
+
+/* six dots, a handle */
+.dots {
+  width: 0.5rem;
+  height: 0.85rem;
+  background: radial-gradient(circle, currentColor 1.1px, transparent 1.6px) 0 0 / 0.25rem 0.2833rem;
+  opacity: 0.6;
+}
+
+.grip:hover .dots {
+  opacity: 1;
+}
+
+.body {
+  min-height: 1.5rem;
+  cursor: default;
+}
+
+/* With a mouse the paragraph itself is the handle: up and down for
+   detail, sideways for the voice. */
+@media (pointer: fine) {
+  .body {
+    cursor: ns-resize;
+  }
+
+  .para[data-busy] .body {
+    cursor: move;
+  }
+}
+
+.text {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.5;
+  text-wrap: pretty;
+  color: #262626;
+}
+
+/* The first idea is the one the day is built around, and reads that way. */
+.para[data-rank="0"] .text {
+  font-size: 1.125rem;
+  color: var(--ink);
+}
+
+.sentence[data-tone="d"] {
+  font-family: var(--font-display);
+  font-size: 1.06em;
+  /* 1.06 × 1.4 stays inside the paragraph's own 1.5, so a dreamy line
+     is not taller than a practical one */
+  line-height: 1.4;
+  letter-spacing: -0.005em;
+}
+
+.caret {
+  display: inline-block;
+  width: 0.45em;
+  height: 1em;
+  margin-left: 0.12em;
+  vertical-align: -0.12em;
+  border-radius: 1px;
+  background: var(--accent);
+  animation: blink 0.9s steps(2, start) infinite;
+}
+
+@keyframes blink {
+  to {
+    visibility: hidden;
+  }
+}
+
+.pending {
+  color: var(--muted-3);
+  font-size: 0.9375rem;
+}
+
+.chip {
+  display: inline-block;
+  padding: 0.2rem 0.65rem;
+  border-radius: 999px;
+  background: var(--blue-soft);
+  color: var(--accent);
+  font-size: 0.9375rem;
+}
+
+/* ---------------------------------------------- foot: voice, edge, detail */
+.foot {
+  grid-column: 2;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  min-height: 1.75rem;
+  margin-top: 0.25rem;
+}
+
+.steer {
+  justify-self: start;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.3rem 0;
+  font-size: 0.6875rem;
+  color: var(--muted);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 200ms;
+  touch-action: none;
+  cursor: ew-resize;
+}
+
+.steer[data-show],
+.para:hover .steer,
+.para:focus-visible .steer {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.steerEnd[data-on] {
+  color: var(--accent);
+}
+
+.track {
+  position: relative;
+  width: clamp(2.5rem, 12cqi, 4.5rem);
+  height: 2px;
+  border-radius: 1px;
+  background: rgba(0, 0, 0, 0.12);
+}
+
+.track::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: -3px;
+  width: 1px;
+  height: 8px;
+  background: rgba(0, 0, 0, 0.18);
+}
+
+.knob {
+  position: absolute;
+  top: 50%;
+  width: 0.7rem;
+  height: 0.7rem;
+  border-radius: 50%;
+  background: var(--accent);
+  transform: translate(-50%, -50%);
+  box-shadow: 0 0 0 3px #fff;
+  transition: left 80ms linear;
+}
+
+.edge {
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 1.5rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: ns-resize;
+  touch-action: none;
+}
+
+.edge span {
+  width: 1.75rem;
+  height: 4px;
+  border-radius: 2px;
+  background: rgba(0, 0, 0, 0.12);
+  transition:
+    background 150ms,
+    width 150ms;
+}
+
+.edge:hover span,
+.para[data-shaping="detail"] .edge span {
+  width: 2.25rem;
+  background: var(--accent);
+}
+
+.detail {
+  justify-self: end;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  color: var(--muted);
+  font-size: 0.6875rem;
+}
+
+.detailName {
+  margin-right: 0.3rem;
+  opacity: 0;
+  transition: opacity 200ms;
+}
+
+.para:hover .detailName,
+.para[data-shaping="detail"] .detailName {
+  opacity: 1;
+}
+
+.para[data-shaping="detail"] .detailName {
+  color: var(--accent);
+}
+
+.detail i {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.12);
+  transition: background 150ms;
+}
+
+.detail i[data-on] {
+  background: var(--muted);
+}
+
+.para[data-shaping="detail"] .detail i[data-on] {
+  background: var(--accent);
+}
+
+/* -------------------------------------------------------------- hints */
+.hints {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.35rem 1.25rem;
+  margin: 0;
+  padding: 0.75rem 1rem max(0.9rem, env(safe-area-inset-bottom));
+  list-style: none;
+  color: var(--muted);
+  font-size: 0.75rem;
+  text-align: center;
+}
+
+.hints b {
+  color: var(--muted-5);
+  font-weight: 500;
+}
+
+@media (max-width: 640px) {
+  .scroll {
+    padding-inline: 0.625rem;
+  }
+
+  .sheet {
+    padding: 0.875rem 0.75rem 1rem;
+  }
+
+  /* clear of the panel's close button */
+  .page[data-embedded] .scroll {
+    padding-top: 3.75rem;
+  }
+
+  .hints {
+    flex-direction: column;
+    gap: 0.2rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spark[data-on],
+  .caret {
+    animation: none;
+  }
+}
+
+/* ------------------------------------------------- the tile on the wall */
+.tile {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 3.2cqi;
+  padding: 8cqi;
+  background: var(--ground);
+  font-family: var(--font-text);
+  color: var(--ink);
+  text-align: left;
+  pointer-events: none;
+}
+
+.tileTitle {
+  margin: 0 0 1cqi;
+  font-family: var(--font-display);
+  font-size: 7.5cqi;
+  line-height: 1;
+}
+
+.tileCard {
+  position: relative;
+  display: flex;
+  gap: 2.5cqi;
+  padding: 3.2cqi 3.6cqi;
+  border-radius: 3cqi;
+  background: #fff;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.06);
+  font-size: 3.6cqi;
+  line-height: 1.4;
+  color: #333;
+}
+
+.tileCard b {
+  font-family: var(--font-bit);
+  font-weight: 400;
+  font-size: 4.4cqi;
+  line-height: 1;
+  color: var(--muted);
+}
+
+.tileCard[data-on] {
+  box-shadow:
+    0 0 0 1px rgba(38, 0, 255, 0.3),
+    0 3cqi 7cqi -4cqi rgba(38, 0, 255, 0.4);
+}
+
+.tileCard[data-on] b {
+  color: var(--blue);
+}
+
+.tileCard em {
+  font-style: normal;
+  font-family: var(--font-display);
+  font-size: 1.08em;
+}
+
+.tileCaret {
+  display: inline-block;
+  width: 1.8cqi;
+  height: 3.6cqi;
+  margin-left: 0.6cqi;
+  vertical-align: -0.5cqi;
+  background: var(--blue);
+}
+
+/* two fingertips, drawing the paragraph apart */
+.tileFinger {
+  position: absolute;
+  right: 9cqi;
+  width: 8cqi;
+  height: 8cqi;
+  border-radius: 50%;
+  background: rgba(38, 0, 255, 0.16);
+  box-shadow: inset 0 0 0 1.5px var(--blue);
+}
+
+.tileFinger[data-at="top"] {
+  top: -5cqi;
+}
+
+.tileFinger[data-at="bottom"] {
+  bottom: -5cqi;
+}
+
+.tileChip {
+  align-self: flex-start;
+  padding: 0.8cqi 2.8cqi;
+  border-radius: 99px;
+  background: var(--blue-soft);
+  color: var(--blue);
+}

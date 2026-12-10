@@ -1217,7 +1217,8 @@
 .lamp:has(.postageDoor) .lampScroll,
 .lamp:has(.catDoor) .lampScroll,
 .lamp:has(.frostDoor) .lampScroll,
-.lamp:has(.koiDoor) .lampScroll {
+.lamp:has(.koiDoor) .lampScroll,
+.lamp:has(.shapeDoor) .lampScroll {
   display: flex;
   flex: 1;
   min-height: 0;
@@ -1232,7 +1233,8 @@
 .lamp:has(.postageDoor) .lampArt,
 .lamp:has(.catDoor) .lampArt,
 .lamp:has(.frostDoor) .lampArt,
-.lamp:has(.koiDoor) .lampArt {
+.lamp:has(.koiDoor) .lampArt,
+.lamp:has(.shapeDoor) .lampArt {
   flex: 1;
   min-height: 0;
   padding: 0;
@@ -1247,7 +1249,8 @@
 .lamp:has(.postageDoor) .lampNav,
 .lamp:has(.catDoor) .lampNav,
 .lamp:has(.frostDoor) .lampNav,
-.lamp:has(.koiDoor) .lampNav {
+.lamp:has(.koiDoor) .lampNav,
+.lamp:has(.shapeDoor) .lampNav {
   z-index: 3;
 }
 
@@ -1259,7 +1262,8 @@
 .postageDoor,
 .catDoor,
 .frostDoor,
-.koiDoor {
+.koiDoor,
+.shapeDoor {
   width: 100%;
   height: 100%;
 }
@@ -1348,7 +1352,8 @@
    most, as tall as their art), with the search bar's page filling it.
    Height, not min-height: the page scrolls inside rather than growing
    the card as a run comes in. */
-.lamp:has(.searchDoor) .lampArt {
+.lamp:has(.searchDoor) .lampArt,
+.lamp:has(.shapeDoor) .lampArt {
   height: min(70svh, 40rem);
 }
 
@@ -1361,7 +1366,8 @@
   aspect-ratio: 0.8;
 }
 
-.searchDoor {
+.searchDoor,
+.shapeDoor {
   display: flex;
   min-height: 0;
 }
@@ -1388,11 +1394,13 @@
    the same, so it isn't a shorter card than its neighbours and the bar
    has room for its suggestions. */
 @media (max-width: 640px) {
-  .lamp:has(.searchDoor) .lampBody {
+  .lamp:has(.searchDoor) .lampBody,
+  .lamp:has(.shapeDoor) .lampBody {
     height: 100%;
   }
 
-  .lamp:has(.searchDoor) .lampArt {
+  .lamp:has(.searchDoor) .lampArt,
+  .lamp:has(.shapeDoor) .lampArt {
     height: auto;
   }
 }
