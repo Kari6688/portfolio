@@ -154,10 +154,10 @@ export const doors: Door[] = [
   },
   {
     day: 17,
-    kind: "Gesture",
-    title: "A file drop that catches",
+    kind: "Feedback",
+    title: "A card that remembers",
     premise:
-      "The target has to be bigger than it looks, say yes before the file lands, and say no to the ones it cannot take — before the upload, not after.",
+      "Interfaces look the same on the thousandth use as on the first, as if nothing had happened to them. This card keeps what happens to it. A press leaves a fingerprint, a rub greys it and lifts the print, a corner pulled over springs back with a crease, and every visit is stamped in its table with a pencil tally of how often it was touched. It yellows with handling and with time, so it is a little older whenever you come back. Under it is its life as a timeline: drag back and the card goes back with it, younger and cleaner, to the day it was first held.",
   },
   {
     day: 18,

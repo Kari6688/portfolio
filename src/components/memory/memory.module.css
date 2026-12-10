@@ -1,0 +1,159 @@
+/* The card on a blotter: the whole window at /memory, the whole card in
+   the wall's panel, the whole tile on the wall. */
+
+.stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100svh;
+  overflow: hidden;
+  color: #f4eedf;
+  background:
+    radial-gradient(120% 90% at 50% 38%, #3a4a42 0%, #2a3631 55%, #1d2622 100%);
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.stage[data-embedded],
+.stage[data-still] {
+  height: 100%;
+}
+
+.desk {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  touch-action: none;
+  outline: none;
+}
+
+.desk:focus-visible::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  box-shadow: inset 0 0 0 3px #3b6fd6;
+}
+
+.canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.back {
+  position: absolute;
+  top: 1.25rem;
+  left: 1.25rem;
+  z-index: 2;
+  color: #f4eedf;
+}
+
+/* The card's life, under it. */
+.timeline {
+  flex: none;
+  width: min(100%, 40rem);
+  margin: 0 auto;
+  padding: 0 clamp(0.75rem, 3vw, 1.5rem) clamp(0.75rem, 2.5vh, 1.5rem);
+}
+
+.caption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0 0.6em;
+  min-height: 2.6em;
+  margin: 0;
+  padding: 0 0.875rem;
+  text-align: center;
+  line-height: 1.3;
+}
+
+.when {
+  color: rgba(244, 238, 223, 0.6);
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.what {
+  font-family: var(--font-display, "PP Editorial Old", Georgia, serif);
+  font-size: 1.125rem;
+}
+
+.track {
+  position: relative;
+  height: 3rem;
+  cursor: ew-resize;
+  touch-action: none;
+  outline: none;
+  border-radius: 0.5rem;
+}
+
+.track:focus-visible {
+  box-shadow: 0 0 0 2px #3b6fd6;
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.25rem 0.5rem;
+  margin-top: 0.25rem;
+}
+
+.btn {
+  min-height: 2.25rem;
+  padding: 0.25rem 0.75rem;
+  border: 1px solid rgba(244, 238, 223, 0.22);
+  border-radius: 999px;
+  color: rgba(244, 238, 223, 0.85);
+  background: transparent;
+  font-size: 0.75rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .btn:hover {
+    border-color: rgba(244, 238, 223, 0.5);
+    background: rgba(244, 238, 223, 0.06);
+  }
+}
+
+.btn:active {
+  background: rgba(244, 238, 223, 0.12);
+}
+
+.btn[data-sure] {
+  border-color: #e88c68;
+  color: #f3b49a;
+}
+
+.btn:focus-visible {
+  outline: 2px solid #3b6fd6;
+  outline-offset: 2px;
+}
+
+/* In the panel, the buttons are smaller and the caption one line. */
+.stage[data-embedded] .what {
+  font-size: 1rem;
+}
+
+.stage[data-embedded] .btn {
+  min-height: 2rem;
+  padding: 0.125rem 0.625rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn {
+    transition: none;
+  }
+}
