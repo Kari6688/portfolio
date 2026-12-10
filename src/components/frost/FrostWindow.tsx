@@ -95,10 +95,22 @@ type View = {
 
 const ALL_GLASS: Pane[] = [[0, 0, 1, 1]];
 
-/* The view: New York through an old sash window, by Sven Godec, free
-   under the Unsplash License, served from here. Its two panes were
-   measured off the photograph, where the dark frame meets the glass. */
+/* The view: New York in the snow through an old sash window, generated
+   after Karima's pick below, so the city outside is having the same
+   weather as the window. Its two panes were measured off the picture,
+   where the dark frame meets the glass. */
 const VIEW: View = {
+  src: "/frost/window-snow.webp",
+  panes: [
+    [0.1592, 0.069, 0.8408, 0.444],
+    [0.1611, 0.472, 0.8408, 0.8652],
+  ],
+};
+
+/* New York through an old sash window, by Sven Godec, free under the
+   Unsplash License, served from here: the photograph the view above was
+   made after, and the first to stand in for it. */
+const SVEN: View = {
   src: "/frost/window.webp",
   panes: [
     [0.0859, 0.1001, 0.9288, 0.4557],
@@ -110,10 +122,11 @@ const VIEW: View = {
   },
 };
 
-/* If the photograph cannot be had, the generated New York street stands
-   in, and if even that fails the drawn valley does, so the window is
-   never just fog. */
+/* If the view cannot be had, the photograph stands in, then the
+   generated New York street, and if even that fails the drawn valley
+   does, so the window is never just fog. */
 const BACKUPS: View[] = [
+  SVEN,
   { src: "/frost/nyc.webp", panes: ALL_GLASS },
   { src: `data:image/svg+xml;charset=utf-8,${encodeURIComponent(sceneSvg)}`, panes: ALL_GLASS },
 ];
@@ -414,8 +427,8 @@ export default function FrostWindow({
   const hazeRef = useRef<HTMLCanvasElement>(null);
   const ringRef = useRef<HTMLDivElement>(null);
   const [touched, setTouched] = useState(false);
-  /* Whether the photograph on show is the credited one, not a backup. */
-  const [credited, setCredited] = useState(false);
+  /* Who took the picture on show, if anyone did. */
+  const [credit, setCredit] = useState<View["credit"]>();
 
   useEffect(() => {
     const glass = glassRef.current;
@@ -931,7 +944,7 @@ export default function FrostWindow({
     image.decoding = "async";
     image.onload = () => {
       img = image;
-      setCredited(view === VIEW);
+      setCredit(view.credit);
       build();
     };
     /* Down the list until one loads. */
@@ -996,9 +1009,9 @@ export default function FrostWindow({
         {!still && <div ref={ringRef} className={styles.ring} aria-hidden="true" />}
       </div>
       {!embedded && !still && <BackLink className={styles.back} />}
-      {!still && credited && VIEW.credit && (
-        <a className={styles.credit} href={VIEW.credit.href} target="_blank" rel="noreferrer">
-          Photo: {VIEW.credit.name} / Unsplash
+      {!still && credit && (
+        <a className={styles.credit} href={credit.href} target="_blank" rel="noreferrer">
+          Photo: {credit.name} / Unsplash
         </a>
       )}
       {!still && (
