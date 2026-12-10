@@ -1,7 +1,7 @@
 import styles from "./shape.module.css";
 
 /**
- * Day 11 on the wall: the sheet with one idea being stretched open by
+ * Day 12 on the wall: the sheet with one idea being stretched open by
  * two fingertips and another folded down to its name. Drawn, not run.
  */
 export default function ShapeTile() {
