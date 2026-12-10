@@ -48,7 +48,8 @@ type Drip = {
 };
 
 /* A snowflake outside. depth runs from far (0.5) to right by the glass
-   (1.25): nearer flakes are bigger, quicker, blown further, and soft. */
+   (1.7): nearer flakes are bigger, quicker, blown further, and soft.
+   kind is which of the drawn shapes it is; spin is how fast it tumbles. */
 type Flake = {
   x: number;
   y: number;
@@ -58,16 +59,32 @@ type Flake = {
   depth: number;
   sway: number;
   phase: number;
+  spin: number;
+  kind: number;
   soft: boolean;
 };
 
-/* The three depths of snow: share of flakes, radius, fall speed in px a
-   second, opacity, depth. */
+/* The depths of snow: share of flakes, radius, fall speed in px a
+   second, opacity, depth. Far off it is a fine grain in the air; then
+   flakes; then big soft ones close by; and now and then one so close to
+   the glass it is only a blur going past. */
 const LAYERS = [
-  { share: 0.62, r: [1, 1.7], v: [26, 40], a: 0.8, depth: 0.5 },
-  { share: 0.28, r: [1.6, 2.6], v: [50, 76], a: 0.95, depth: 0.8 },
-  { share: 0.1, r: [3.2, 6], v: [105, 150], a: 0.8, depth: 1.25 },
+  { share: 0.6, r: [1, 1.7], v: [26, 40], a: 0.8, depth: 0.5 },
+  { share: 0.29, r: [1.6, 2.6], v: [50, 76], a: 0.95, depth: 0.8 },
+  { share: 0.104, r: [3.2, 6], v: [105, 150], a: 0.8, depth: 1.25 },
+  { share: 0.006, r: [8, 13], v: [170, 240], a: 0.42, depth: 1.7 },
 ] as const;
+
+/* How many shapes of flake there are, and the two colours of snow:
+   lit, against anything darker than it, and in shadow, against a bright
+   sky, where real snow shows up grey. */
+const KINDS = 6;
+const LIT = "255,255,255";
+const SHADE = "158,165,178";
+/* Out of focus, a shaded flake is only a slightly darker smudge. */
+const SOFT_SHADE = "190,196,206";
+/* How far a falling flake smears in the eye, in seconds of its fall. */
+const SMEAR = 0.022;
 
 /* The snow's canvas, and the canvas of the snow seen through the fog,
    in pixels per CSS pixel. */
@@ -372,29 +389,39 @@ function buildFog(view: HTMLCanvasElement, w: number, h: number, dpr: number, re
   return { fog: out, regrow };
 }
 
-/* One flake, drawn once and stamped everywhere. A sharp one is white
-   with the faintest grey rim, so it still reads against a white sky,
-   the way real snow does; a soft one is just a blur of light. */
-function makeFlake(soft: boolean) {
+/**
+ * The shapes of flake, drawn once and stamped everywhere. A snowflake
+ * falling is not a dot: it is a loose clump of crystals, lumpy, never
+ * the same twice, so each shape is a few soft lobes thrown together
+ * around a middle. A soft one, for the flakes close enough to be out of
+ * focus, is the same thing blurred. The seed keeps the lit and shaded
+ * versions of a shape the same shape.
+ */
+function makeFlakes(soft: boolean, rgb: string) {
+  const R = rng(soft ? 71 : 37);
   const px = 32;
-  const c = canvas(px, px);
-  const ctx = c.getContext("2d")!;
   const m = px / 2;
-  const g = ctx.createRadialGradient(m, m, 0, m, m, m);
-  if (soft) {
-    g.addColorStop(0, "rgba(255,255,255,0.9)");
-    g.addColorStop(0.35, "rgba(255,255,255,0.55)");
-    g.addColorStop(1, "rgba(255,255,255,0)");
-  } else {
-    g.addColorStop(0, "rgba(255,255,255,1)");
-    g.addColorStop(0.28, "rgba(255,255,255,0.92)");
-    g.addColorStop(0.55, "rgba(242,246,251,0.45)");
-    g.addColorStop(0.78, "rgba(60,70,88,0.12)");
-    g.addColorStop(1, "rgba(60,70,88,0)");
-  }
-  ctx.fillStyle = g;
-  ctx.fillRect(0, 0, px, px);
-  return c;
+  return Array.from({ length: KINDS }, () => {
+    const c = canvas(px, px);
+    const ctx = c.getContext("2d")!;
+    const lobes = soft ? 3 : 3 + Math.floor(R() * 4);
+    for (let i = 0; i < lobes; i++) {
+      const a = R() * Math.PI * 2;
+      const d = i === 0 ? 0 : (soft ? 0.08 : 0.1 + R() * 0.12) * px;
+      const x = m + Math.cos(a) * d;
+      const y = m + Math.sin(a) * d;
+      const r = (i === 0 ? (soft ? 0.42 : 0.3) : soft ? 0.3 : 0.16 + R() * 0.1) * px;
+      const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+      g.addColorStop(0, `rgba(${rgb},${soft ? 0.7 : 0.95})`);
+      g.addColorStop(soft ? 0.4 : 0.55, `rgba(${rgb},${soft ? 0.4 : 0.7})`);
+      g.addColorStop(1, `rgba(${rgb},0)`);
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    return c;
+  });
 }
 
 /* The brush: clear in the middle, soft at the rim. */
@@ -467,8 +494,17 @@ export default function FrostWindow({
     /* Where the snow falls: the panes, and the frame between them,
        which hides what passes behind it. */
     let sky = { x0: 0, y0: 0, x1: 0, y1: 0 };
-    const crisp = makeFlake(false);
-    const blur = makeFlake(true);
+    const art = {
+      lit: makeFlakes(false, LIT),
+      shade: makeFlakes(false, SHADE),
+      softLit: makeFlakes(true, LIT),
+      softShade: makeFlakes(true, SOFT_SHADE),
+    };
+    /* How bright the view is behind each bit of the sky, coarsely: 0
+       where snow shows white against it, 1 where it shows grey. */
+    let tone = new Float32Array(0);
+    let toneW = 0;
+    let toneH = 0;
     const strokes = new Map<number, { x: number; y: number; r: number; travel: number; next: number; bead: number }>();
     let wiped = false;
     let lastWipe = 0;
@@ -524,6 +560,7 @@ export default function FrostWindow({
       }));
       vctx.setTransform(1, 0, 0, 1, 0, 0);
       vctx.drawImage(sharp, 0, 0);
+      readTone();
       const built = buildFog(sharp, w, h, dpr, rects);
       fog = built.fog;
       regrow = built.regrow;
@@ -541,6 +578,33 @@ export default function FrostWindow({
       if (still) stillWipe();
       dirty = true;
       draw(performance.now(), 0);
+    };
+
+    /* The light behind the snow, read off the view at a coarse grid. */
+    const readTone = () => {
+      if (!sharp) return;
+      toneW = 40;
+      toneH = Math.max(1, Math.round((40 * h) / w));
+      tone = new Float32Array(toneW * toneH);
+      const c = canvas(toneW, toneH);
+      const cx = c.getContext("2d", { willReadFrequently: true })!;
+      cx.drawImage(sharp, 0, 0, toneW, toneH);
+      try {
+        const d = cx.getImageData(0, 0, toneW, toneH).data;
+        for (let i = 0; i < tone.length; i++) {
+          const l = (d[i * 4] * 0.2126 + d[i * 4 + 1] * 0.7152 + d[i * 4 + 2] * 0.0722) / 255;
+          tone[i] = Math.max(0, Math.min(1, (l - 0.6) / 0.24));
+        }
+      } catch {
+        /* A picture the page may not read: all of the snow is lit. */
+      }
+    };
+
+    const toneAt = (x: number, y: number) => {
+      if (!tone.length) return 0;
+      const i = Math.max(0, Math.min(toneW - 1, Math.floor((x / w) * toneW)));
+      const j = Math.max(0, Math.min(toneH - 1, Math.floor((y / h) * toneH)));
+      return tone[j * toneW + i];
     };
 
     /* A heavy fall: about a thousand flakes on a phone, more and bigger
@@ -569,20 +633,27 @@ export default function FrostWindow({
           depth: layer.depth,
           sway: (5 + R() * 12) * k * layer.depth,
           phase: R() * Math.PI * 2,
+          spin: 1.5 + R() * 3,
+          kind: Math.floor(R() * KINDS),
           soft: layer.depth > 1,
         };
       });
     };
 
-    /* The snow moving: falling at its own speed, rocking side to side,
-       and all of it leaning with a wind that comes and goes. */
+    /* The snow moving. Each flake falls at its own speed, faster and
+       slower as it tumbles, and rocks from side to side; all of it leans
+       with a wind that comes and goes; and the air is not one wind but
+       eddies, so flakes a little way apart drift differently. */
     const fall = (now: number, dt: number) => {
       const k = Math.max(0.85, Math.min(1.6, Math.min(w, h) / 420));
-      const wind = (Math.sin(now / 5200) * 0.6 + Math.sin(now / 2300 + 1.3) * 0.4 + 0.25) * 26 * k;
+      const t = now / 1000;
+      const wind = (Math.sin(t / 5.2) * 0.6 + Math.sin(t / 2.3 + 1.3) * 0.4 + 0.25) * 26 * k;
       const sw = sky.x1 - sky.x0;
       for (const f of flakes) {
-        f.y += f.v * dt;
-        f.x += (wind * f.depth + Math.sin((now / 1000) * (0.7 + f.depth * 0.6) + f.phase) * f.sway) * dt;
+        const eddy = Math.sin(f.y / 120 + t * 0.55 + f.x / 340) * Math.cos(f.x / 190 - t * 0.4);
+        f.y += f.v * (1 + 0.22 * Math.sin(t * f.spin * 0.5 + f.phase * 1.7)) * dt;
+        f.x +=
+          (wind * f.depth + eddy * 18 * k * f.depth + Math.sin(t * (0.7 + f.depth * 0.6) + f.phase) * f.sway) * dt;
         if (f.y - f.r * 2 > sky.y1) {
           f.y = sky.y0 - f.r * 2 - R() * 24;
           f.x = sky.x0 + R() * sw;
@@ -598,7 +669,7 @@ export default function FrostWindow({
       c.clip();
     };
 
-    const drawSnow = () => {
+    const drawSnow = (now: number) => {
       sctx.setTransform(1, 0, 0, 1, 0, 0);
       sctx.clearRect(0, 0, snowEl.width, snowEl.height);
       hctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -609,18 +680,40 @@ export default function FrostWindow({
       sctx.setTransform(SNOW, 0, 0, SNOW, 0, 0);
       sctx.save();
       panes(sctx);
-      sctx.fillStyle = "#fff";
-      for (const f of flakes) {
-        sctx.globalAlpha = f.a;
-        /* The far snow is a point or two of light: a square is as good
-           as a circle at that size, and a lot cheaper. */
-        if (f.depth < 0.6) {
+      /* The far snow is a point or two of light: a square is as good as
+         anything at that size, and a lot cheaper. White against the
+         buildings, grey against the sky. */
+      for (const lit of [true, false]) {
+        sctx.fillStyle = lit ? `rgb(${LIT})` : `rgb(${SHADE})`;
+        for (const f of flakes) {
+          if (f.depth >= 0.6 || toneAt(f.x, f.y) < 0.5 !== lit) continue;
+          sctx.globalAlpha = lit ? f.a : f.a * 0.7;
           const s = f.r * 1.3;
           sctx.fillRect(f.x - s / 2, f.y - s / 2, s, s);
-          continue;
         }
-        const s = f.r * (f.soft ? 3 : 3.6);
-        sctx.drawImage(f.soft ? blur : crisp, f.x - s / 2, f.y - s / 2, s, s);
+      }
+      /* The rest are shapes, tumbling as they fall, so they turn from
+         broad to narrow and back, and smeared a little down the way
+         they are going; lit or shaded by what is behind them, and both
+         where the light changes. */
+      const t = now / 1000;
+      for (const f of flakes) {
+        if (f.depth < 0.6) continue;
+        const turn = Math.sin(t * f.spin + f.phase) * 0.22;
+        const s = f.r * (f.soft ? 3 : 3.2);
+        const fw = s * (1 + turn);
+        const fh = s * (1 - turn) + f.v * SMEAR;
+        const x = f.x - fw / 2;
+        const y = f.y - fh / 2;
+        const k = toneAt(f.x, f.y);
+        if (k < 0.92) {
+          sctx.globalAlpha = f.a * (1 - k);
+          sctx.drawImage((f.soft ? art.softLit : art.lit)[f.kind], x, y, fw, fh);
+        }
+        if (k > 0.08) {
+          sctx.globalAlpha = f.a * k * (f.soft ? 0.6 : 0.72);
+          sctx.drawImage((f.soft ? art.softShade : art.shade)[f.kind], x, y, fw, fh);
+        }
       }
       sctx.restore();
       sctx.globalAlpha = 1;
@@ -633,9 +726,9 @@ export default function FrostWindow({
       panes(hctx);
       for (const f of flakes) {
         if (f.depth < 0.7) continue;
-        const s = f.r * (f.soft ? 5 : 6);
-        hctx.globalAlpha = f.soft ? 0.5 : 0.22;
-        hctx.drawImage(blur, f.x - s / 2, f.y - s / 2, s, s);
+        const s = f.r * (f.depth > 1.5 ? 3.5 : f.soft ? 5 : 6);
+        hctx.globalAlpha = f.depth > 1.5 ? 0.3 : f.soft ? 0.5 : 0.22;
+        hctx.drawImage(art.softLit[f.kind], f.x - s / 2, f.y - s / 2, s, s);
       }
       hctx.restore();
       hctx.globalAlpha = 1;
@@ -812,7 +905,7 @@ export default function FrostWindow({
 
       const snowing = !calm && !still && flakes.length > 0;
       if (snowing) fall(now, dt);
-      if (snowing || dirty) drawSnow();
+      if (snowing || dirty) drawSnow(now);
       if (!dirty) return;
       dirty = false;
 
