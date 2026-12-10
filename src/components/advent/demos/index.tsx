@@ -10,6 +10,8 @@ import FrostTile from "./FrostTile";
 import KoiDoor from "./KoiDoor";
 import KoiTile from "./KoiTile";
 import LibraryShelf from "./LibraryShelf";
+import MemoryDoor from "./MemoryDoor";
+import MemoryTile from "./MemoryTile";
 import LampDoor from "./LampDoor";
 import LampTile from "./LampTile";
 import LibraryStack from "./LibraryStack";
@@ -66,6 +68,9 @@ export const demos: Partial<Record<number, () => ReactNode>> = {
      "An empty state that fills itself", which was day 15, waits for a
      day of its own. */
   15: PostageDoor,
+  /* 17 is the card that remembers, also at /memory. "A file drop
+     that catches", which was day 17, waits for a day of its own. */
+  17: MemoryDoor,
 };
 
 /**
@@ -88,6 +93,7 @@ export const previews: Partial<Record<number, () => ReactNode>> = {
   9: FrostTile,
   10: KoiTile,
   15: PostageTile,
+  17: MemoryTile,
 };
 
 /**
