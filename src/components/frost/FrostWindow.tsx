@@ -40,41 +40,61 @@ type Drip = {
   phase: number;
 };
 
-type Flake = { x: number; y: number; r: number; v: number; phase: number };
-
 /* Frost comes back this long after the last wipe, then ramps up. */
 const REST = 700;
 const RAMP = 1500;
 /* Left alone this long, the glass is fogged over for good. */
 const RESET = 22000;
 
-/* The view: New York from a window, by Sven Godec, free under the
-   Unsplash License and served from Unsplash at the size the glass
-   needs. */
-export const VIEW_SRC =
-  "https://images.unsplash.com/photo-1707557467748-f97c71bfcd31?auto=format&fit=crop&q=75";
-export const VIEW_CREDIT = {
-  name: "Sven Godec",
-  href: "https://unsplash.com/photos/a-view-of-a-city-from-a-window-czB1-ZFy6S8?utm_source=karima-portfolio&utm_medium=referral",
+/* A pane of glass, as a share of the photograph's width and height:
+   x0, y0, x1, y1. The fog is only ever on glass. */
+type Pane = [number, number, number, number];
+
+type View = {
+  src: string;
+  /* Where the glass is in the picture. A photo taken through a window
+     has its frame in it, and fog on a window frame would give the game
+     away; a photo of only the view is all glass. */
+  panes: Pane[];
+  credit?: { name: string; href: string };
 };
 
-/* If Unsplash cannot be reached, the generated New York street (served
-   from here) stands in; if even that fails, the drawn valley does, so
-   the window is never just fog. */
-const BACKUP_SRC = "/frost/nyc.webp";
+const ALL_GLASS: Pane[] = [[0, 0, 1, 1]];
 
-/* Unsplash resizes on request: ask for the glass's own size, in device
-   pixels, in steps of 400 so neighbouring sizes share a cache. */
-function sized(src: string, w: number, h: number) {
-  if (!src.startsWith("https://images.unsplash.com/")) return src;
-  const dpr = Math.min(2, window.devicePixelRatio || 1);
-  const want = Math.min(2400, Math.max(400, Math.ceil((Math.max(w, h) * dpr) / 400) * 400));
-  return `${src}&w=${want}`;
-}
+/* The view: New York through an old sash window, by Sven Godec, free
+   under the Unsplash License, served from here. Its two panes were
+   measured off the photograph, where the dark frame meets the glass. */
+const VIEW: View = {
+  src: "/frost/window.webp",
+  panes: [
+    [0.0859, 0.1001, 0.9288, 0.4557],
+    [0.0788, 0.4809, 0.947, 0.8655],
+  ],
+  credit: {
+    name: "Sven Godec",
+    href: "https://unsplash.com/photos/a-view-of-a-city-from-a-window-czB1-ZFy6S8?utm_source=karima-portfolio&utm_medium=referral",
+  },
+};
 
-/* If the photo cannot be had, the drawn valley stands in for it, so the
-   window is never just fog. */
-const FALLBACK_SRC = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(sceneSvg)}`;
+/* If the photograph cannot be had, the generated New York street stands
+   in, and if even that fails the drawn valley does, so the window is
+   never just fog. */
+const BACKUPS: View[] = [
+  { src: "/frost/nyc.webp", panes: ALL_GLASS },
+  { src: `data:image/svg+xml;charset=utf-8,${encodeURIComponent(sceneSvg)}`, panes: ALL_GLASS },
+];
+
+/* A pane on screen, in CSS pixels. */
+type Rect = { x0: number; y0: number; x1: number; y1: number };
+
+const paneAt = (rects: Rect[], x: number, y: number) =>
+  rects.find((p) => x >= p.x0 && x <= p.x1 && y >= p.y0 && y <= p.y1) ?? null;
+
+/* How far a point is from the nearest edge of its pane; 0 off the glass. */
+const edgeOf = (rects: Rect[], x: number, y: number) => {
+  const p = paneAt(rects, x, y);
+  return p ? Math.min(x - p.x0, p.x1 - x, y - p.y0, p.y1 - y) : 0;
+};
 
 /* A seeded random, so the drops land in the same places every time the
    glass is drawn at the same size. */
@@ -210,7 +230,7 @@ function lens(
  * The fogged glass, drawn once per size, and the texture the fog grows
  * back from (edges first, then patches) at a quarter of the size.
  */
-function buildFog(view: HTMLCanvasElement, w: number, h: number, dpr: number) {
+function buildFog(view: HTMLCanvasElement, w: number, h: number, dpr: number, rects: Rect[]) {
   const W = Math.round(w * dpr);
   const H = Math.round(h * dpr);
   const out = canvas(W, H);
@@ -218,6 +238,7 @@ function buildFog(view: HTMLCanvasElement, w: number, h: number, dpr: number) {
   const noise = makeNoise(3);
   const near = Math.min(w, h) * 0.3;
   ctx.imageSmoothingQuality = "high";
+  const edge = (x: number, y: number) => edgeOf(rects, x, y);
 
   /* The view through fog: smudged, its lights blooming, lifted towards
      the grey-white of the water on the glass. */
@@ -240,7 +261,6 @@ function buildFog(view: HTMLCanvasElement, w: number, h: number, dpr: number) {
   const rg = regrow.getContext("2d")!;
   const hd = hz.createImageData(gw, gh);
   const rd = rg.createImageData(gw, gh);
-  const edge = (x: number, y: number) => Math.min(x, w - x, y, h - y);
   for (let j = 0; j < gh; j++) {
     for (let i = 0; i < gw; i++) {
       const x = ((i + 0.5) / gw) * w;
@@ -289,8 +309,17 @@ function buildFog(view: HTMLCanvasElement, w: number, h: number, dpr: number) {
     const x = R() * w;
     const y = R() * h;
     const r = 0.5 + Math.pow(R(), 3) * 3.6;
+    if (edge(x, y) < r + 1) continue;
     lens(ctx, view, x, y, r, dpr, r < 1.5 ? 0.6 : 0.85);
   }
+
+  /* Only the glass fogs: everything off the panes is cut away. */
+  ctx.globalCompositeOperation = "destination-in";
+  ctx.fillStyle = "#000";
+  ctx.beginPath();
+  for (const p of rects) ctx.rect(p.x0, p.y0, p.x1 - p.x0, p.y1 - p.y0);
+  ctx.fill();
+  ctx.globalCompositeOperation = "source-over";
   ctx.restore();
 
   return { fog: out, regrow };
@@ -314,13 +343,10 @@ function makeBrush(r: number) {
 export default function FrostWindow({
   embedded = false,
   still = false,
-  src = VIEW_SRC,
 }: {
   embedded?: boolean;
   /** A still for the wall: one wipe already made, nothing moving. */
   still?: boolean;
-  /** The view behind the glass. */
-  src?: string;
 }) {
   const glassRef = useRef<HTMLDivElement>(null);
   const viewRef = useRef<HTMLCanvasElement>(null);
@@ -355,7 +381,9 @@ export default function FrostWindow({
     let bctx: CanvasRenderingContext2D | null = null;
     let brush: HTMLCanvasElement | null = null;
     let brushR = 0;
-    let flakes: Flake[] = [];
+    /* The panes, on screen. */
+    let rects: Rect[] = [];
+    let view: View = VIEW;
     const drips: Drip[] = [];
     const strokes = new Map<number, { x: number; y: number; r: number; travel: number; next: number; bead: number }>();
     let wiped = false;
@@ -394,8 +422,18 @@ export default function FrostWindow({
       const s = Math.max(sharp.width / iw0, sharp.height / ih0);
       const iw = iw0 * s;
       const ih = ih0 * s;
-      sc.drawImage(img, (sharp.width - iw) / 2, (sharp.height - ih) * 0.5, iw, ih);
-      const built = buildFog(sharp, w, h, dpr);
+      const ox = (sharp.width - iw) / 2;
+      const oy = (sharp.height - ih) * 0.5;
+      sc.drawImage(img, ox, oy, iw, ih);
+      rects = view.panes.map(([x0, y0, x1, y1]) => ({
+        x0: Math.max(0, (ox + x0 * iw) / dpr),
+        y0: Math.max(0, (oy + y0 * ih) / dpr),
+        x1: Math.min(w, (ox + x1 * iw) / dpr),
+        y1: Math.min(h, (oy + y1 * ih) / dpr),
+      }));
+      vctx.setTransform(1, 0, 0, 1, 0, 0);
+      vctx.drawImage(sharp, 0, 0);
+      const built = buildFog(sharp, w, h, dpr, rects);
       fog = built.fog;
       regrow = built.regrow;
       wipe = canvas(w * dpr, h * dpr);
@@ -408,11 +446,6 @@ export default function FrostWindow({
          on a phone, narrow enough that the window takes a few. */
       brushR = Math.max(16, Math.min(w, h) * 0.075) * dpr;
       brush = makeBrush(brushR);
-      const count = Math.round(Math.min(150, Math.max(30, (w * h) / 2600)));
-      flakes = Array.from({ length: count }, () => {
-        const r = 0.5 + Math.pow(R(), 2.2) * 1.8;
-        return { x: R() * w, y: R() * h, r, v: 12 + r * 14 + R() * 8, phase: R() * Math.PI * 2 };
-      });
       if (still) stillWipe();
       dirty = true;
       draw(performance.now(), 0);
@@ -430,7 +463,10 @@ export default function FrostWindow({
         if (R() < 0.35) continue;
         const off = r * (0.92 + R() * 0.2);
         const br = 1 + Math.pow(R(), 1.8) * 3.4;
-        lens(bctx, sharp, x + nx * side * off + (R() - 0.5) * 3, y + ny * side * off + (R() - 0.5) * 3, br, dpr);
+        const bx = x + nx * side * off + (R() - 0.5) * 3;
+        const by = y + ny * side * off + (R() - 0.5) * 3;
+        if (edgeOf(rects, bx, by) < br + 1) continue;
+        lens(bctx, sharp, bx, by, br, dpr);
       }
       bctx.setTransform(1, 0, 0, 1, 0, 0);
     };
@@ -480,7 +516,7 @@ export default function FrostWindow({
     const spawnDrip = (x: number, y: number, r: number) => {
       if (calm || drips.length > 12) return;
       const dy = y + r * (0.95 + R() * 0.1);
-      if (dy > h - 6) return;
+      if (edgeOf(rects, x, dy) < 4) return;
       drips.push({
         x: x + (R() - 0.5) * r,
         y: dy,
@@ -551,7 +587,8 @@ export default function FrostWindow({
         d.run += ny - d.y;
         d.x = nx;
         d.y = ny;
-        if (d.run >= d.max || d.y > h - d.r * 2) {
+        /* It runs until it has run out, or until the glass does. */
+        if (d.run >= d.max || edgeOf(rects, d.x, d.y + d.r * 2) <= 0) {
           /* It stops as a bead, which fogs over with the rest. */
           if (bctx) {
             bctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -577,30 +614,8 @@ export default function FrostWindow({
         if (t >= 1) auto = null;
       }
 
-      const snowing = !calm && !still && wiped;
-      if (!dirty && !snowing) return;
+      if (!dirty) return;
       dirty = false;
-
-      /* Outside. */
-      vctx.setTransform(1, 0, 0, 1, 0, 0);
-      vctx.drawImage(sharp, 0, 0);
-      if (wiped || still) {
-        vctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        vctx.fillStyle = "rgba(255,255,255,0.8)";
-        for (const f of flakes) {
-          if (snowing) {
-            f.y += f.v * dt;
-            f.x += Math.sin(now / 1300 + f.phase) * f.r * 6 * dt;
-            if (f.y > h + 4) {
-              f.y = -4;
-              f.x = R() * w;
-            }
-          }
-          vctx.beginPath();
-          vctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-          vctx.fill();
-        }
-      }
 
       /* The glass: fog through the clearness, beads on top. */
       fctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -730,23 +745,21 @@ export default function FrostWindow({
     image.decoding = "async";
     image.onload = () => {
       img = image;
-      setCredited(image.src.startsWith("https://images.unsplash.com/"));
+      setCredited(view === VIEW);
       build();
     };
     /* Down the list until one loads. */
-    const backups = [BACKUP_SRC, FALLBACK_SRC].filter((b) => b !== src);
+    const backups = [...BACKUPS];
     image.onerror = () => {
       const next = backups.shift();
       if (!next) {
         image.onerror = null;
         return;
       }
-      image.removeAttribute("crossorigin");
-      image.src = next;
+      view = next;
+      image.src = next.src;
     };
-    if (src.startsWith("http")) image.crossOrigin = "anonymous";
-    const first = glass.getBoundingClientRect();
-    image.src = sized(src, first.width || 800, first.height || 1000);
+    image.src = view.src;
 
     if (!still) {
       glass.addEventListener("pointerdown", onDown);
@@ -771,7 +784,7 @@ export default function FrostWindow({
       glass.removeEventListener("pointerleave", onLeave);
       glass.removeEventListener("keydown", onKey);
     };
-  }, [still, src]);
+  }, [still]);
 
   return (
     <div
@@ -795,9 +808,9 @@ export default function FrostWindow({
         {!still && <div ref={ringRef} className={styles.ring} aria-hidden="true" />}
       </div>
       {!embedded && !still && <BackLink className={styles.back} />}
-      {!still && credited && (
-        <a className={styles.credit} href={VIEW_CREDIT.href} target="_blank" rel="noreferrer">
-          Photo: {VIEW_CREDIT.name} / Unsplash
+      {!still && credited && VIEW.credit && (
+        <a className={styles.credit} href={VIEW.credit.href} target="_blank" rel="noreferrer">
+          Photo: {VIEW.credit.name} / Unsplash
         </a>
       )}
       {!still && (
