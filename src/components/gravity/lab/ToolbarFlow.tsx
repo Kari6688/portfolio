@@ -21,9 +21,16 @@ import styles from "./lab.module.css";
 const TEXT =
   "A toolbar that floats over text has to go somewhere, and wherever it goes it covers something. The usual answer is to move the toolbar: up above the selection, or down below it when there is no room. The other answer is to move the text. Let the paragraph part round the toolbar like water round a stone, so what you were reading is still there, just a little to one side. Drag the toolbar over these lines and see whether that feels calmer or busier than the jump.";
 
-const BAR_W = 168;
-const BAR_H = 40;
 const MARGIN = 10;
+
+type Fmt = "bold" | "italic" | "underline" | "strike";
+
+const BUTTONS: { id: Fmt; label: string; name: string }[] = [
+  { id: "bold", label: "B", name: "Bold" },
+  { id: "italic", label: "I", name: "Italic" },
+  { id: "underline", label: "U", name: "Underline" },
+  { id: "strike", label: "S", name: "Strikethrough" },
+];
 
 type Place = { x: number; y: number };
 
@@ -38,6 +45,12 @@ export default function ToolbarFlow() {
   const [mode, setMode] = useState<"reflow" | "jump">("reflow");
   const [drag, setDrag] = useState(false);
   const [smooth, setSmooth] = useState(false);
+  /* The buttons work: they set the paragraph, which reflows to suit. */
+  const [fmt, setFmt] = useState<Set<Fmt>>(new Set());
+  const barRef = useRef<HTMLDivElement>(null);
+  const [size, setSize] = useState({ w: 150, h: 38 });
+  const BAR_W = size.w;
+  const BAR_H = size.h;
   const grab = useRef<{ dx: number; dy: number; s: number } | null>(null);
 
   const words = TEXT.split(" ");
@@ -52,6 +65,8 @@ export default function ToolbarFlow() {
       space.current = spans[words.length]?.offsetWidth || 5;
       lh.current = parseFloat(getComputedStyle(box).lineHeight) || 24;
       setW(box.offsetWidth);
+      const b = barRef.current;
+      if (b) setSize({ w: b.offsetWidth, h: b.offsetHeight });
     };
     measure();
     const ro = new ResizeObserver(measure);
@@ -64,7 +79,7 @@ export default function ToolbarFlow() {
       clearTimeout(t);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [fmt]);
 
   /* ---- the line breaker ---- */
   const L = lh.current;
@@ -122,7 +137,21 @@ export default function ToolbarFlow() {
     }
   }
 
+  /* A press on a button is a press until it travels; then it is a
+     drag, and the button lets it go without toggling. On a phone the
+     buttons are most of the bar, so a drag has to be able to start on one. */
+  const pending = useRef<{ x: number; y: number; id: number } | null>(null);
+  const swallow = useRef(false);
   const down = (e: React.PointerEvent<HTMLDivElement>) => {
+    swallow.current = false;
+    if ((e.target as HTMLElement).closest("button")) {
+      pending.current = { x: e.clientX, y: e.clientY, id: e.pointerId };
+      return;
+    }
+    begin(e);
+  };
+  const begin = (e: React.PointerEvent<HTMLDivElement>) => {
+    pending.current = null;
     e.currentTarget.setPointerCapture(e.pointerId);
     const box = boxRef.current!;
     const r = box.getBoundingClientRect();
@@ -135,7 +164,12 @@ export default function ToolbarFlow() {
     setBar(shown);
     setDrag(true);
   };
-  const move = (e: React.PointerEvent) => {
+  const move = (e: React.PointerEvent<HTMLDivElement>) => {
+    const p = pending.current;
+    if (p && p.id === e.pointerId && Math.hypot(e.clientX - p.x, e.clientY - p.y) > 6) {
+      swallow.current = true;
+      begin(e);
+    }
     const g = grab.current;
     if (!g) return;
     const box = boxRef.current!;
@@ -148,6 +182,7 @@ export default function ToolbarFlow() {
     });
   };
   const up = () => {
+    pending.current = null;
     grab.current = null;
     setDrag(false);
   };
@@ -168,6 +203,10 @@ export default function ToolbarFlow() {
         ref={boxRef}
         className={styles.flowBox}
         data-smooth={(smooth && reflow) || undefined}
+        data-bold={fmt.has("bold") || undefined}
+        data-italic={fmt.has("italic") || undefined}
+        data-underline={fmt.has("underline") || undefined}
+        data-strike={fmt.has("strike") || undefined}
         style={{ height: H }}
         aria-label={TEXT}
         role="group"
@@ -190,6 +229,7 @@ export default function ToolbarFlow() {
             </span>
           ))}
         <div
+          ref={barRef}
           className={styles.bar}
           data-drag={drag || undefined}
           data-follow={shown === bar || undefined}
@@ -201,17 +241,33 @@ export default function ToolbarFlow() {
           onKeyDown={key}
           tabIndex={0}
           role="toolbar"
-          aria-label="A floating toolbar. Drag it, or use the arrow keys, to move it over the text."
+          aria-label="Formatting. Drag the toolbar, or use the arrow keys on it, to move it over the text."
         >
           <span className={styles.barGrip} aria-hidden="true" />
-          <span className={styles.barBtn}>B</span>
-          <span className={styles.barBtn} style={{ fontStyle: "italic" }}>
-            I
-          </span>
-          <span className={styles.barBtn} style={{ textDecoration: "underline" }}>
-            U
-          </span>
-          <span className={styles.barBtn}>↗</span>
+          {BUTTONS.map((btn) => (
+            <button
+              key={btn.id}
+              type="button"
+              className={styles.barBtn}
+              data-fmt={btn.id}
+              aria-pressed={fmt.has(btn.id)}
+              aria-label={btn.name}
+              onClick={() => {
+                if (swallow.current) {
+                  swallow.current = false;
+                  return;
+                }
+                setFmt((f) => {
+                  const next = new Set(f);
+                  if (next.has(btn.id)) next.delete(btn.id);
+                  else next.add(btn.id);
+                  return next;
+                });
+              }}
+            >
+              {btn.label}
+            </button>
+          ))}
         </div>
       </div>
 

@@ -6,11 +6,11 @@ import styles from "./lab.module.css";
 /**
  * A word that answers back.
  *
- * A passage from Walden. Press and hold any word and a note opens in
- * the margin, level with the line you are reading, rather than in a
- * panel somewhere else. A few words already have notes (dotted
- * underline); any other word takes one of yours, typed into the note
- * as it opens. Notes are kept in this browser.
+ * A passage from Walden. Hover a word with a note (dotted underline)
+ * and the note opens in the margin, level with the line you are
+ * reading, rather than in a panel somewhere else. Click a word, or
+ * press and hold it on a touch screen, to keep its note open and write
+ * your own. Notes are kept in this browser.
  *
  * On a narrow screen there is no margin, so the note opens just under
  * the line instead: still where you are reading.
@@ -28,6 +28,8 @@ const SAMPLE: Record<number, string> = {
 
 const KEY = "gravity-lab-margin-notes";
 const HOLD = 450;
+const HOVER_IN = 90;
+const HOVER_OUT = 220;
 
 export default function MarginNotes() {
   const bookRef = useRef<HTMLDivElement>(null);
@@ -37,6 +39,11 @@ export default function MarginNotes() {
   const [holding, setHolding] = useState<number | null>(null);
   const timer = useRef(0);
   const startAt = useRef<{ x: number; y: number } | null>(null);
+  /* A note opened by hover closes when the pointer leaves; one opened
+     by click or hold stays until dismissed. */
+  const pinned = useRef(false);
+  const hoverT = useRef(0);
+  const areaRef = useRef<HTMLTextAreaElement>(null);
 
   useEffect(() => {
     try {
@@ -63,6 +70,16 @@ export default function MarginNotes() {
     return () => window.removeEventListener("keydown", esc);
   }, []);
 
+  /* The note grows to fit, so a hovered note reads whole. */
+  const openI = open?.i;
+  const text = openI === undefined ? "" : notes[openI];
+  useLayoutEffect(() => {
+    const t = areaRef.current;
+    if (!t) return;
+    t.style.height = "auto";
+    t.style.height = `${t.scrollHeight}px`;
+  }, [openI, text]);
+
   const save = (next: Record<number, string>) => {
     setNotes(next);
     try {
@@ -72,7 +89,8 @@ export default function MarginNotes() {
     }
   };
 
-  const openAt = (i: number, el: HTMLElement) => {
+  const openAt = (i: number, el: HTMLElement, pin = true) => {
+    pinned.current = pin;
     /* Level with the line in the margin; under it without one. */
     let top = 0;
     let n: HTMLElement | null = el;
@@ -87,6 +105,17 @@ export default function MarginNotes() {
     clearTimeout(timer.current);
     setHolding(null);
     startAt.current = null;
+  };
+
+  const hoverIn = (i: number, el: HTMLElement) => {
+    clearTimeout(hoverT.current);
+    if (pinned.current && open) return;
+    hoverT.current = window.setTimeout(() => openAt(i, el, false), HOVER_IN);
+  };
+  const hoverOut = () => {
+    clearTimeout(hoverT.current);
+    if (pinned.current) return;
+    hoverT.current = window.setTimeout(() => setOpen(null), HOVER_OUT);
   };
 
   const words = EXCERPT.split(" ");
@@ -114,7 +143,16 @@ export default function MarginNotes() {
                   tabIndex={0}
                   role="button"
                   aria-label={notes[i] ? `${clean(w)}, has a note` : clean(w)}
+                  onPointerEnter={(e) => {
+                    if (e.pointerType === "mouse" && notes[i]) hoverIn(i, e.currentTarget);
+                  }}
                   onPointerDown={(e) => {
+                    if (e.pointerType === "mouse") {
+                      /* A click keeps the note open, and lets you write one. */
+                      clearTimeout(hoverT.current);
+                      openAt(i, e.currentTarget);
+                      return;
+                    }
                     const el = e.currentTarget;
                     startAt.current = { x: e.clientX, y: e.clientY };
                     setHolding(i);
@@ -132,7 +170,8 @@ export default function MarginNotes() {
                   onPointerUp={() => {
                     if (holding === i) cancel();
                   }}
-                  onPointerLeave={() => {
+                  onPointerLeave={(e) => {
+                    if (e.pointerType === "mouse") hoverOut();
                     if (holding === i) cancel();
                   }}
                   onPointerCancel={cancel}
@@ -154,12 +193,27 @@ export default function MarginNotes() {
 
         <div className={styles.margin}>
           {open && (
-            <div className={styles.mnote} style={{ top: open.top }} key={open.i}>
+            <div
+              className={styles.mnote}
+              style={{ top: open.top }}
+              key={open.i}
+              onPointerEnter={(e) => {
+                if (e.pointerType === "mouse") clearTimeout(hoverT.current);
+              }}
+              onPointerLeave={(e) => {
+                if (e.pointerType === "mouse") hoverOut();
+              }}
+              onFocus={() => {
+                pinned.current = true;
+              }}
+            >
               <b>{clean(words[open.i])}</b>
               <textarea
+                ref={areaRef}
+                rows={1}
                 value={notes[open.i] ?? ""}
                 placeholder="Your note…"
-                autoFocus={!notes[open.i]}
+                autoFocus={pinned.current && !notes[open.i]}
                 onChange={(e) => {
                   const next = { ...notes };
                   if (e.target.value) next[open.i] = e.target.value;
