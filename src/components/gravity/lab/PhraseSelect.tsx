@@ -29,12 +29,6 @@ export default function PhraseSelect() {
   const [letters, setLetters] = useState(false);
   const drag = useRef<number | null>(null);
 
-  /* Letters, with the word each one is in. */
-  const chars: { c: string; word: number }[] = [];
-  TEXT.split(" ").forEach((w, i) => {
-    for (const c of w) chars.push({ c, word: i });
-  });
-
   const measure = () => {
     const box = boxRef.current;
     if (!box) return;
@@ -165,21 +159,6 @@ export default function PhraseSelect() {
   const hl = range && hi > lo ? lines(lo, hi) : [];
   const raw = range && rawHi > rawLo && !precise ? lines(rawLo, rawHi) : [];
 
-  let picked = "";
-  if (hi > lo) {
-    const first = list[lo]?.word ?? 0;
-    const lastW = list[hi - 1]?.word ?? 0;
-    if (precise) {
-      let s = "";
-      for (let i = lo; i < hi; i++) {
-        if (i > lo && list[i].word !== list[i - 1].word) s += " ";
-        s += chars[i]?.c ?? "";
-      }
-      picked = s;
-    } else picked = TEXT.split(" ").slice(first, lastW + 1).join(" ");
-  }
-  const count = picked ? picked.split(/\s+/).filter(Boolean).length : 0;
-
   let n = 0;
   return (
     <div className={styles.sheet}>
@@ -223,31 +202,16 @@ export default function PhraseSelect() {
         ))}
       </div>
 
-      <div className={styles.readout} aria-live="polite">
-        {picked ? (
-          <>
-            <q>{picked}</q>{" "}
-            <span className={styles.small}>
-              {precise ? `${picked.replace(/\s/g, "").length} letters` : `${count} word${count === 1 ? "" : "s"}`}
-            </span>
-          </>
-        ) : (
-          <span className={styles.small}>Nothing selected yet.</span>
-        )}
-      </div>
-
       <div className={styles.toolbar}>
         <button
           type="button"
           className={styles.toggle}
           aria-pressed={precise}
           onClick={() => setLetters((v) => !v)}
+          title="Or hold Option / Alt"
         >
           {precise ? "Letters" : "Words"}
         </button>
-        <span className={styles.small}>
-          Hold <kbd>⌥</kbd> / <kbd>Alt</kbd> for letters
-        </span>
       </div>
     </div>
   );

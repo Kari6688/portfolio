@@ -95,15 +95,6 @@ export default function ReadingTrail() {
     });
   };
 
-  const keptText = [...kept]
-    .sort((a, b) => a - b)
-    .map((p) =>
-      words
-        .filter((_, i) => phrase[i] === p)
-        .join(" ")
-        .replace(/[,;:.]$/, ""),
-    );
-
   return (
     <div className={styles.sheet}>
       <p
@@ -138,11 +129,6 @@ export default function ReadingTrail() {
           </span>
         ))}
       </p>
-      <div className={styles.kept} aria-live="polite">
-        {keptText.length
-          ? `Kept: ${keptText.map((t) => `“${t}”`).join(", ")}`
-          : "Click or tap a phrase to keep its mark."}
-      </div>
     </div>
   );
 }

@@ -31,9 +31,8 @@ const BLOCKS: Block[] = [
   { kind: "head", text: "Every word has weight." },
   {
     kind: "body",
-    text: "Bring the cursor near and it bends towards them. A long word pulls harder than a short one, and from further off; come close enough and it catches, and you have to mean it to get away.",
+    text: "Long words pull harder than short ones. Come close enough and the cursor catches.",
   },
-  { kind: "foot", text: "Try the five ways below; speed, strength and distance are yours to set." },
 ];
 
 /* Where the cursor waits before anyone has touched it: caught on this. */
