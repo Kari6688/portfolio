@@ -52,9 +52,6 @@ export const MODES: { id: Mode; label: string; line: string }[] = [
   { id: "ripple", label: "Ripple", line: "Move or tap, and the words ripple like water." },
 ];
 
-/* How much of the distance each mode reaches, for the ring. */
-const REACH: Record<Mode, number> = { gravity: 1, repel: 0.7, lens: 0.8, magnet: 0.3, ripple: 1 };
-
 /* Where a picked-up letter sits in the pile: a sunflower spiral. */
 const pile = (i: number, fs: number) => {
   const r = Math.sqrt(i + 0.5) * fs * 0.42;
@@ -121,12 +118,8 @@ export default function GravityText({
 }) {
   const fieldRef = useRef<HTMLDivElement>(null);
   const cursorRef = useRef<HTMLDivElement>(null);
-  const reachRef = useRef<HTMLDivElement>(null);
-  const handRef = useRef<SVGCircleElement>(null);
-  const tetherRef = useRef<SVGLineElement>(null);
   const tune = useRef<Tune>({ ...DEFAULT });
   const wake = useRef<() => void>(() => {});
-  const showReach = useRef(0);
   const modeRef = useRef<Mode>("gravity");
   const modeChanged = useRef<() => void>(() => {});
   const [t, setT] = useState<Tune>(DEFAULT);
@@ -135,10 +128,7 @@ export default function GravityText({
   useEffect(() => {
     const field = fieldRef.current;
     const cursor = cursorRef.current;
-    const reach = reachRef.current;
-    const hand = handRef.current;
-    const tether = tetherRef.current;
-    if (!field || !cursor || !reach || !hand || !tether) return;
+    if (!field || !cursor) return;
     const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     let words: Word[] = [];
@@ -296,7 +286,6 @@ export default function GravityText({
       [C.h, C.vh] = spring(C.h, C.vh, toH, wC * 0.9, dt);
       [C.s, C.vs] = spring(C.s, C.vs, caught ? 1 : 0, wC, dt);
       C.seen += ((P.on || !started ? 1 : 0.35) - C.seen) * Math.min(1, dt * 8);
-      showReach.current = Math.max(0, showReach.current - dt * 0.8);
 
       /* ---- the letters ---- */
       const D = tune.current.distance;
@@ -398,8 +387,7 @@ export default function GravityText({
       }
       const settled =
         Math.abs(C.vx) + Math.abs(C.vy) + Math.abs(C.vw) + Math.abs(C.vh) < 0.05 &&
-        Math.abs(C.x - tx) + Math.abs(C.y - ty) < 0.1 &&
-        showReach.current <= 0;
+        Math.abs(C.x - tx) + Math.abs(C.y - ty) < 0.1;
       return !(settled && !moving);
     };
 
@@ -409,21 +397,6 @@ export default function GravityText({
       cursor.style.height = `${C.h}px`;
       cursor.style.setProperty("--s", Math.max(0, Math.min(1, C.s)).toFixed(3));
       cursor.style.opacity = C.seen.toFixed(3);
-      const R = tune.current.distance * REACH[modeRef.current];
-      reach.style.transform = `translate(${C.x - R}px, ${C.y - R}px)`;
-      reach.style.width = reach.style.height = `${R * 2}px`;
-      const ringOn = P.on && (!P.touch || modeRef.current === "lens") ? 0.45 : 0;
-      reach.style.opacity = Math.min(1, ringOn + showReach.current).toFixed(3);
-      const gap = Math.hypot(C.x - P.x, C.y - P.y);
-      const show = P.on && gap > 8 ? Math.min(1, (gap - 8) / 16) : 0;
-      hand.setAttribute("cx", P.x.toFixed(1));
-      hand.setAttribute("cy", P.y.toFixed(1));
-      hand.style.opacity = show.toFixed(3);
-      tether.setAttribute("x1", P.x.toFixed(1));
-      tether.setAttribute("y1", P.y.toFixed(1));
-      tether.setAttribute("x2", C.x.toFixed(1));
-      tether.setAttribute("y2", C.y.toFixed(1));
-      tether.style.opacity = (show * 0.7).toFixed(3);
       for (const l of letters) {
         const sc = Math.abs(l.sc - 1) > 0.002 ? ` scale(${l.sc.toFixed(3)})` : "";
         l.el.style.transform =
@@ -617,7 +590,6 @@ export default function GravityText({
 
   const set = (k: keyof Tune, v: number) => {
     tune.current = { ...tune.current, [k]: v };
-    if (k === "distance") showReach.current = 1;
     setT(tune.current);
     wake.current();
   };
@@ -667,11 +639,6 @@ export default function GravityText({
           ))}
         </div>
 
-        <div ref={reachRef} className={styles.reach} aria-hidden="true" />
-        <svg className={styles.overlay} aria-hidden="true">
-          <line ref={tetherRef} className={styles.tether} />
-          <circle ref={handRef} className={styles.hand} r={4} />
-        </svg>
         <div ref={cursorRef} className={styles.cursor} aria-hidden="true" />
       </div>
 
