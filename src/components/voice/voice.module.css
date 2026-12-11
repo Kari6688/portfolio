@@ -1,0 +1,480 @@
+/* A voice note you edit like text: the ribbon it is drawn into while
+   you talk, then the card it folds into. Sized off the stage, so the
+   same page works in a whole window, in the 4:5 card on the wall and
+   as the still on the tile. */
+
+.stage {
+  --ink: #111111;
+  --paper: #f2f1ee;
+  --card: #ffffff;
+  --blue: #2600ff;
+  --blue-soft: rgba(38, 0, 255, 0.09);
+  --line: rgba(17, 17, 17, 0.1);
+  --mute: #8b8681;
+
+  position: relative;
+  display: flex;
+  width: 100%;
+  height: 100svh;
+  overflow: hidden;
+  container-type: size;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-text);
+  text-align: left;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.stage input {
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.stage[data-embedded],
+.stage[data-still] {
+  height: 100%;
+}
+
+.back {
+  position: absolute;
+  top: 1.25rem;
+  left: 1.25rem;
+  z-index: 2;
+}
+
+.column {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  width: 100%;
+  max-width: 44rem;
+  min-height: 0;
+  margin: 0 auto;
+  padding: clamp(1rem, 6cqmin, 3rem);
+}
+
+.stage:not([data-embedded]):not([data-still]) .column {
+  padding-top: clamp(3.5rem, 9cqmin, 5rem);
+}
+
+/* ---- recording ----------------------------------------------------- */
+
+.record {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(0.75rem, 3cqmin, 1.25rem);
+  min-height: 0;
+}
+
+.ribbonBox {
+  position: relative;
+  height: clamp(11rem, 46cqh, 22rem);
+  border-radius: 1.1rem;
+  background: var(--card);
+  box-shadow: 0 1px 0 var(--line);
+  overflow: hidden;
+  transition:
+    transform 460ms cubic-bezier(0.3, 0.7, 0.2, 1),
+    opacity 460ms ease;
+  transform-origin: 50% 0;
+}
+
+.record[data-folding] .ribbonBox {
+  transform: scaleY(0.22);
+  opacity: 0;
+}
+
+.record[data-folding] .recRow,
+.record[data-folding] .notice {
+  opacity: 0;
+  transition: opacity 200ms ease;
+}
+
+.ribbon {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  font-family: var(--font-text);
+}
+
+.empty {
+  position: absolute;
+  left: clamp(1rem, 5cqmin, 1.75rem);
+  right: clamp(1rem, 5cqmin, 1.75rem);
+  top: 22%;
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.35rem, 6cqmin, 2.25rem);
+  line-height: 1.08;
+  text-wrap: balance;
+  pointer-events: none;
+}
+
+.recRow {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.hold {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  min-height: 3.25rem;
+  padding: 0 1.4rem 0 1.1rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: #fff;
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 500;
+  cursor: pointer;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  transition:
+    background 160ms ease,
+    transform 160ms ease;
+}
+
+.hold:active,
+.hold[data-on] {
+  transform: scale(0.97);
+}
+
+.hold[data-on] {
+  background: var(--blue);
+}
+
+.holdDot {
+  width: 0.7rem;
+  height: 0.7rem;
+  border-radius: 50%;
+  background: #ff4b3a;
+  box-shadow: 0 0 0 calc(var(--lv, 0) * 6px) rgba(255, 75, 58, 0.25);
+  transition: box-shadow 80ms linear;
+}
+
+.hold[data-on] .holdDot {
+  background: #fff;
+  animation: beat 1.2s ease-in-out infinite;
+}
+
+@keyframes beat {
+  50% {
+    box-shadow: 0 0 0 5px rgba(255, 255, 255, 0.28);
+  }
+}
+
+.quiet {
+  min-height: 2.75rem;
+  padding: 0 0.25rem;
+  border: 0;
+  background: none;
+  color: var(--mute);
+  font: inherit;
+  font-size: 0.9375rem;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  text-decoration-color: rgba(17, 17, 17, 0.2);
+  cursor: pointer;
+}
+
+.quiet:hover {
+  color: var(--ink);
+}
+
+.notice {
+  min-height: 1.3em;
+  margin: 0;
+  color: var(--mute);
+  font-size: clamp(0.8125rem, 2.8cqmin, 0.9375rem);
+}
+
+/* ---- the note ------------------------------------------------------ */
+
+.note {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(0.75rem, 3.2cqmin, 1.25rem);
+  min-height: 0;
+  max-height: 100%;
+  padding: clamp(1rem, 4.5cqmin, 1.75rem);
+  border-radius: 1.1rem;
+  background: var(--card);
+  box-shadow: 0 1px 0 var(--line);
+  animation: unfold 480ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@keyframes unfold {
+  from {
+    transform: scaleY(0.6);
+    transform-origin: 50% 0;
+    opacity: 0;
+  }
+}
+
+.stage[data-still] .note {
+  animation: none;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.play {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 0;
+  border-radius: 50%;
+  background: var(--blue);
+  color: #fff;
+  cursor: pointer;
+}
+
+.play svg {
+  width: 0.95rem;
+  height: 0.95rem;
+  fill: currentColor;
+}
+
+.play:disabled {
+  cursor: default;
+}
+
+.strip {
+  flex: 1;
+  min-width: 0;
+  height: 2.5rem;
+  cursor: ew-resize;
+  touch-action: none;
+  border-radius: 0.4rem;
+}
+
+.time {
+  flex: none;
+  color: var(--mute);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.tx {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  gap: 0.2em 0;
+  min-height: 0;
+  overflow-y: auto;
+  font-size: clamp(1.05rem, 5.4cqmin, 1.75rem);
+  line-height: 1.2;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.word {
+  position: relative;
+  padding: 0.12em 0.2em 0.85em;
+  border-radius: 0.3em;
+  cursor: text;
+  outline: none;
+  transition:
+    background 140ms ease,
+    color 140ms ease;
+}
+
+.word canvas {
+  position: absolute;
+  left: 0.2em;
+  right: 0.2em;
+  bottom: 0.14em;
+  width: calc(100% - 0.4em);
+  height: 0.6em;
+}
+
+.word[data-blank] {
+  min-width: var(--len);
+}
+
+.word[data-sel] {
+  background: var(--blue-soft);
+}
+
+.word[data-now] {
+  color: var(--blue);
+}
+
+.word:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--blue);
+}
+
+.word[data-fresh] {
+  animation: arrive 520ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: var(--d, 0ms);
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(0.3em);
+    filter: blur(4px);
+  }
+}
+
+.word[data-pulse] {
+  animation: listen 900ms ease-in-out infinite;
+}
+
+@keyframes listen {
+  50% {
+    background: rgba(38, 0, 255, 0.18);
+  }
+}
+
+.emptyNote {
+  margin: 0;
+  color: var(--mute);
+  font-size: 1rem;
+}
+
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 2.75rem;
+}
+
+.hint {
+  color: var(--mute);
+  font-size: clamp(0.8125rem, 2.8cqmin, 0.9375rem);
+}
+
+.toolGap {
+  flex: 1;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 2.75rem;
+  padding: 0 1rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.chip:hover {
+  background: #e8e6e2;
+}
+
+.chip:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.alt {
+  background: var(--blue);
+  color: #fff;
+}
+
+.alt:hover {
+  background: #1d00c4;
+}
+
+.ink {
+  background: var(--ink);
+  color: #fff;
+}
+
+.ink:hover {
+  background: #333;
+}
+
+.resay[data-on] {
+  background: var(--blue);
+  color: #fff;
+}
+
+.resay[data-on] .holdDot {
+  background: #fff;
+  box-shadow: 0 0 0 calc(var(--lv, 0) * 6px) rgba(255, 255, 255, 0.35);
+}
+
+.say {
+  position: relative;
+  flex: 1 1 13rem;
+  min-width: 0;
+  margin: 0;
+}
+
+.say input {
+  display: block;
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0 5.25rem 0 1rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  font-size: 1rem;
+}
+
+.say .chip {
+  position: absolute;
+  top: 0.25rem;
+  right: 0.25rem;
+  min-height: 2.25rem;
+  padding: 0 0.9rem;
+}
+
+.chip:focus-visible,
+.hold:focus-visible,
+.play:focus-visible,
+.quiet:focus-visible,
+.say input:focus-visible,
+.strip:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+
+/* On the tile the card is all there is, a little smaller. */
+.stage[data-still] .column {
+  padding: 7cqmin;
+}
+
+.stage[data-still] .tx {
+  overflow: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .note,
+  .word[data-fresh],
+  .word[data-pulse],
+  .hold[data-on] .holdDot {
+    animation: none;
+  }
+
+  .ribbonBox {
+    transition: none;
+  }
+}
