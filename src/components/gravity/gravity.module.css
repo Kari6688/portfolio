@@ -1,5 +1,5 @@
 /* Text with its own gravity: a sheet of words with a cursor that is
-   pulled about by them, and three sliders under it. Sized off the
+   pulled about by them. Sized off the
    stage, so the same page works in a whole window, in the 4:5 card on
    the wall and as the still on the tile. */
 
@@ -187,12 +187,6 @@
   height: auto;
 }
 
-/* Inside the lab, the sliders sit tighter to the switch below. */
-.stage[data-bare] .dials {
-  padding-bottom: clamp(0.5rem, 2.5cqmin, 1rem);
-}
-
-
 /* ---- the modes ----------------------------------------------------- */
 
 .modes {
@@ -246,124 +240,6 @@
   line-height: 1.4;
   text-align: center;
   opacity: 0.58;
-}
-
-/* ---- the sliders --------------------------------------------------- */
-
-.dials {
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: minmax(0, 1fr);
-  gap: clamp(0.75rem, 4cqmin, 2rem);
-  width: 100%;
-  max-width: 40rem;
-  margin: 0 auto;
-  padding: 0 clamp(1rem, 6cqmin, 2rem) clamp(1rem, 5cqmin, 2.25rem);
-}
-
-.dial {
-  display: flex;
-  flex-direction: column;
-  gap: 0.4rem;
-  min-width: 0;
-  color: var(--muted);
-  font-size: clamp(0.75rem, 2.9cqmin, 0.875rem);
-  cursor: pointer;
-}
-
-.dialHead {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  column-gap: 0.5rem;
-  white-space: nowrap;
-}
-
-.dialValue {
-  font-variant-numeric: tabular-nums;
-  opacity: 0.4;
-}
-
-.dial input {
-  --track: #e6e6e6;
-  appearance: none;
-  -webkit-appearance: none;
-  width: 100%;
-  height: 1.5rem;
-  margin: 0;
-  background: transparent;
-  cursor: pointer;
-  touch-action: pan-y;
-}
-
-.dial input::-webkit-slider-runnable-track {
-  height: 3px;
-  border-radius: 3px;
-  background: linear-gradient(to right, var(--ink) calc(var(--at) * 100%), var(--track) 0);
-}
-
-.dial input::-moz-range-track {
-  height: 3px;
-  border-radius: 3px;
-  background: linear-gradient(to right, var(--ink) calc(var(--at) * 100%), var(--track) 0);
-}
-
-.dial input::-webkit-slider-thumb {
-  -webkit-appearance: none;
-  width: 1.125rem;
-  height: 1.125rem;
-  margin-top: calc((3px - 1.125rem) / 2);
-  border: 0;
-  border-radius: 50%;
-  background: var(--paper);
-  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.25), 0 1px 3px rgba(0, 0, 0, 0.12);
-  transition: scale 140ms ease;
-}
-
-.dial input::-moz-range-thumb {
-  width: 1.125rem;
-  height: 1.125rem;
-  border: 0;
-  border-radius: 50%;
-  background: var(--paper);
-  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.25), 0 1px 3px rgba(0, 0, 0, 0.12);
-}
-
-.dial input:active::-webkit-slider-thumb {
-  scale: 1.15;
-}
-
-.dial input:focus-visible {
-  outline: 2px solid #3b6fd6;
-  outline-offset: 2px;
-  border-radius: 4px;
-}
-
-/* On the wall's card, the close button sits top right; on a phone
-   the dials need to be thumb-sized. */
-@media (pointer: coarse) {
-  .dial input {
-    height: 2.25rem;
-  }
-
-  .dial input::-webkit-slider-thumb {
-    width: 1.5rem;
-    height: 1.5rem;
-    margin-top: calc((3px - 1.5rem) / 2);
-  }
-
-  .dial input::-moz-range-thumb {
-    width: 1.5rem;
-    height: 1.5rem;
-  }
-}
-
-/* Too narrow for a label and its value side by side in every column:
-   stack them, so the four tracks still line up. */
-@container (max-width: 34rem) {
-  .dialHead {
-    flex-direction: column;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {

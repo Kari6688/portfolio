@@ -19,7 +19,7 @@ import styles from "./lab.module.css";
  */
 
 const TEXT =
-  "“It had long since come to my attention that people of accomplishment rarely sat back and let things happen to them. They went out and happened to things.”";
+  "“Good design is innovative. Good design must be useful. Good design is aesthetic design. Good design makes a product understandable. Good design is honest. Good design is unobtrusive. Good design is long-lasting. Good design is consistent in every detail. Good design is environmentally friendly. And last but not least, good design is as little design as possible.”";
 
 const MARGIN = 10;
 
@@ -270,7 +270,7 @@ export default function ToolbarFlow() {
           ))}
         </div>
       </div>
-      <p className={styles.src}>Leonardo da Vinci</p>
+      <p className={styles.src}>Dieter Rams</p>
 
       <div className={styles.toolbar} role="radiogroup" aria-label="When the toolbar is over text">
         <button
