@@ -6,7 +6,7 @@ import styles from "./lab.module.css";
 /**
  * A word that answers back.
  *
- * A passage from Walden. Hover a word with a note (dotted underline)
+ * Dieter Rams on good design. Hover a word with a note (dotted underline)
  * and the note opens in the margin, level with the line you are
  * reading, rather than in a panel somewhere else. Click a word, or
  * press and hold it on a touch screen, to keep its note open and write
@@ -17,16 +17,19 @@ import styles from "./lab.module.css";
  */
 
 const EXCERPT =
-  "I went to the woods because I wished to live deliberately, to front only the essential facts of life, and see if I could not learn what it had to teach, and not, when I came to die, discover that I had not lived. I did not wish to live what was not life, living is so dear.";
+  "“Good design is innovative. Good design must be useful. Good design is aesthetic design. Good design makes a product understandable. Good design is honest. Good design is unobtrusive. Good design is long-lasting. Good design is consistent in every detail. Good design is environmentally friendly. And last but not least, good design is as little design as possible.”";
 
 /* Keyed by word position, so the same word twice can hold two notes. */
 const SAMPLE: Record<number, string> = {
-  10: "On purpose, and slowly. He means both at once.",
-  12: "Face, as in confront. An older use than the one we have now.",
-  57: "Precious, and costly. Living is both.",
+  3: "New for a reason. Innovation comes with new technology, never as an end in itself.",
+  23: "It does not make a product seem more innovative, powerful or valuable than it is.",
+  27: "A tool, not a decoration. Neutral and restrained, leaving room for the person using it.",
+  31: "It avoids being fashionable, so it never looks dated.",
+  53: "Less, but better. Weniger, aber besser.",
 };
 
-const KEY = "gravity-lab-margin-notes";
+/* Notes are keyed by word position, so a new text needs a new key. */
+const KEY = "gravity-lab-margin-notes-rams";
 const HOLD = 450;
 const HOVER_IN = 90;
 const HOVER_OUT = 220;
@@ -188,7 +191,7 @@ export default function MarginNotes() {
               </span>
             ))}
           </p>
-          <p className={styles.src}>Thoreau, Walden</p>
+          <p className={styles.src}>Dieter Rams</p>
         </div>
 
         <div className={styles.margin}>

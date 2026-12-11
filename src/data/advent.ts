@@ -106,9 +106,9 @@ export const doors: Door[] = [
   {
     day: 10,
     kind: "Gesture",
-    title: "A koi pond",
+    title: "Text with its own pull",
     premise:
-      "A koi pond from above, lilies at its edges, the fish turning slowly under them. Touch the water and it rings, and everything under the rings bends. The fish answer the way fish do: poke one and it bolts, and the fright goes through the ones around it; tap the water gently somewhere else and the bold ones come up to see whether it was food, mouthing at the surface where your finger was. Keep poking and they stop coming.",
+      "What if text had gravity, and what else could a cursor do to it? Seven ways for a cursor and text to meet, on one sheet. Words pull the cursor in and catch it; letters scatter, swell under a lens, sweep up like filings or ripple like water. A paragraph parts round a toolbar, and a word answers in the margin as you hover it.",
   },
   {
     day: 11,
@@ -127,9 +127,9 @@ export const doors: Door[] = [
   {
     day: 13,
     kind: "Gesture",
-    title: "Text with its own pull",
+    title: "A koi pond",
     premise:
-      "What if text had gravity, and what else could a cursor do to it? Seven ways for a cursor and text to meet, on one sheet. Words pull the cursor in and catch it; letters scatter, swell under a lens, sweep up like filings or ripple like water. A paragraph parts round a toolbar, and a word answers in the margin as you hover it.",
+      "A koi pond from above, lilies at its edges, the fish turning slowly under them. Touch the water and it rings, and everything under the rings bends. The fish answer the way fish do: poke one and it bolts, and the fright goes through the ones around it; tap the water gently somewhere else and the bold ones come up to see whether it was food, mouthing at the surface where your finger was. Keep poking and they stop coming.",
   },
   {
     day: 14,

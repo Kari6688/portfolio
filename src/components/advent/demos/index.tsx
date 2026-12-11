@@ -71,9 +71,9 @@ export const demos: Partial<Record<number, () => ReactNode>> = {
      what it did", which was day 9, waits for a day of its own, in
      ./SaidSwitch.tsx. */
   9: FrostDoor,
-  /* 10 is the koi pond, also at /koi. "A tooltip that knows the
-     edge", which was day 10, waits for a day of its own. */
-  10: KoiDoor,
+  /* 10 is text with its own pull, also at /gravity. It swapped with
+     the koi pond, which was day 10, so it could open on the 10th. */
+  10: GravityDoor,
   /* 11 is the pad you read by touch, also at /haptics. "An accordion
      that keeps its place", which was day 11, waits for a day of its
      own. */
@@ -84,9 +84,10 @@ export const demos: Partial<Record<number, () => ReactNode>> = {
   12: ShapeDoor,
   /* 14 is the woodcut bench, also at /woodcut. "A slider with
      detents", which was day 14, waits for a day of its own. */
-  /* 13 is text with its own pull, also at /gravity. "Search results
-     that settle", which was day 13, waits for a day of its own. */
-  13: GravityDoor,
+  /* 13 is the koi pond, also at /koi, moved from day 10. "A tooltip
+     that knows the edge" and "Search results that settle" each wait
+     for a day of their own. */
+  13: KoiDoor,
   14: WoodcutDoor,
   /* 15 is the stamp you set yourself, also at /postage with its dials.
      "An empty state that fills itself", which was day 15, waits for a
@@ -118,10 +119,10 @@ export const previews: Partial<Record<number, () => ReactNode>> = {
   7: CatTile,
   8: ShelfTile,
   9: FrostTile,
-  10: KoiTile,
+  10: GravityTile,
   11: HapticsTile,
   12: ShapeTile,
-  13: GravityTile,
+  13: KoiTile,
   14: WoodcutTile,
   15: PostageTile,
   16: VoiceTile,
@@ -135,7 +136,7 @@ export const previews: Partial<Record<number, () => ReactNode>> = {
  * soon" — on its date and after it — until its number is added here by
  * hand, however finished the demo above looks. Nothing opens on its own.
  */
-export const released: ReadonlySet<number> = new Set([1, 2, 3, 4, 5, 6, 7, 8, 9]);
+export const released: ReadonlySet<number> = new Set([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
 
 export const isReleased = (day: number) => released.has(day) && !!demos[day];
 

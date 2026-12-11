@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState } from "react";
 import BackLink from "@/components/shell/BackLink";
 import styles from "./gravity.module.css";
 
@@ -19,8 +19,8 @@ import styles from "./gravity.module.css";
  * The pull goes both ways. The letters lean towards the cursor as it
  * passes, a little, by how close it is.
  *
- * Three sliders: speed (how quickly the cursor and the letters answer),
- * strength (how hard the words pull, and how wide the catch is) and
+ * Each mode plays at fixed settings for speed (how quickly the cursor
+ * and the letters answer), strength (how hard the words pull) and
  * distance (how far the pull reaches). On a phone the finger is the
  * hand, and the cursor rides a little above it so it can be seen.
  */
@@ -39,8 +39,8 @@ const PARKED = "relationships.";
 type Tune = { speed: number; strength: number; distance: number; capture: number };
 
 /**
- * Five ways for a cursor and text to meet. The sliders mean the same
- * thing in each: how quickly it answers, how hard, and how far.
+ * Five ways for a cursor and text to meet, each at its own fixed speed,
+ * strength and distance.
  */
 export type Mode = "gravity" | "repel" | "lens" | "magnet" | "ripple";
 
@@ -61,12 +61,13 @@ const pile = (i: number, fs: number) => {
 
 const DEFAULT: Tune = { speed: 1, strength: 1, distance: 140, capture: 14 };
 
-/* Each mode keeps its own settings. Ripple starts where Karima tuned it. */
+/* Each mode plays at the settings Karima tuned it to; there are no
+   sliders on the page. */
 const START: Record<Mode, Tune> = {
   gravity: DEFAULT,
-  repel: DEFAULT,
-  lens: DEFAULT,
-  magnet: DEFAULT,
+  repel: { ...DEFAULT, speed: 2, strength: 1.3, distance: 215 },
+  lens: { ...DEFAULT, speed: 1.9, strength: 0.4, distance: 270 },
+  magnet: { ...DEFAULT, speed: 0.8, strength: 0.3, distance: 75 },
   ripple: { ...DEFAULT, speed: 1.4, strength: 0.1, distance: 255 },
 };
 
@@ -131,7 +132,6 @@ export default function GravityText({
   const wake = useRef<() => void>(() => {});
   const modeRef = useRef<Mode>("gravity");
   const modeChanged = useRef<() => void>(() => {});
-  const [t, setT] = useState<Tune>(DEFAULT);
   const [mode, setModeState] = useState<Mode>("gravity");
 
   useEffect(() => {
@@ -210,7 +210,7 @@ export default function GravityText({
 
     /* How far a word reaches, and how close catches, at these settings. */
     const reachOf = (w: Word) => tune.current.distance * (0.6 + 0.4 * w.k);
-    /* Capture is its own dial: how close is close enough to catch. */
+    /* Capture: how close is close enough to catch. */
     const catchOf = (w: Word) => Math.max(0.01, tune.current.capture * (0.4 + 0.6 * w.k));
 
     const park = () => {
@@ -575,13 +575,10 @@ export default function GravityText({
     };
   }, [still]);
 
-  const tunes = useRef<Record<Mode, Tune>>({ ...START });
-
   const setMode = (m: Mode) => {
     modeRef.current = m;
     setModeState(m);
-    tune.current = tunes.current[m];
-    setT(tune.current);
+    tune.current = START[m];
     modeChanged.current();
   };
 
@@ -589,12 +586,6 @@ export default function GravityText({
     if (wanted && wanted !== modeRef.current) setMode(wanted);
   }, [wanted]);
 
-  const set = (k: keyof Tune, v: number) => {
-    tune.current = { ...tune.current, [k]: v };
-    tunes.current[modeRef.current] = tune.current;
-    setT(tune.current);
-    wake.current();
-  };
 
   return (
     <div
@@ -665,75 +656,6 @@ export default function GravityText({
           </p>
         </div>
       )}
-
-      {/* Gravity has no sliders: it is set where it feels right. */}
-      {!still && mode !== "gravity" && (
-        <div className={styles.dials}>
-          <Dial
-            label="Speed"
-            value={t.speed}
-            min={0.2}
-            max={2.5}
-            step={0.05}
-            shown={`${t.speed.toFixed(1)}×`}
-            onChange={(v) => set("speed", v)}
-          />
-          <Dial
-            label="Strength"
-            value={t.strength}
-            min={0}
-            max={2}
-            step={0.05}
-            shown={`${Math.round(t.strength * 100)}%`}
-            onChange={(v) => set("strength", v)}
-          />
-          <Dial
-            label="Distance"
-            value={t.distance}
-            min={40}
-            max={320}
-            step={5}
-            shown={`${Math.round(t.distance)} px`}
-            onChange={(v) => set("distance", v)}
-          />
-        </div>
-      )}
     </div>
-  );
-}
-
-function Dial({
-  label,
-  value,
-  min,
-  max,
-  step,
-  shown,
-  onChange,
-}: {
-  label: string;
-  value: number;
-  min: number;
-  max: number;
-  step: number;
-  shown: string;
-  onChange: (v: number) => void;
-}) {
-  const at = (value - min) / (max - min);
-  return (
-    <label className={styles.dial} style={{ "--at": at } as CSSProperties}>
-      <span className={styles.dialHead}>
-        <span>{label}</span>
-        <span className={styles.dialValue}>{shown}</span>
-      </span>
-      <input
-        type="range"
-        min={min}
-        max={max}
-        step={step}
-        value={value}
-        onChange={(e) => onChange(Number(e.target.value))}
-      />
-    </label>
   );
 }
