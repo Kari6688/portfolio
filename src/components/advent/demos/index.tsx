@@ -29,6 +29,8 @@ import ShelfDoor from "./ShelfDoor";
 import ShelfTile from "./ShelfTile";
 import StampDoor from "./StampDoor";
 import StampPrints from "./StampPrints";
+import VoiceDoor from "./VoiceDoor";
+import VoiceTile from "./VoiceTile";
 import WoodcutDoor from "./WoodcutDoor";
 import WoodcutTile from "./WoodcutTile";
 
@@ -90,6 +92,9 @@ export const demos: Partial<Record<number, () => ReactNode>> = {
      "An empty state that fills itself", which was day 15, waits for a
      day of its own. */
   15: PostageDoor,
+  /* 16 is the voice note you edit like text, also at /voice. "Multi-
+     select that counts", which was day 16, waits for a day of its own. */
+  16: VoiceDoor,
   /* 17 is the card that remembers, also at /memory. "A file drop
      that catches", which was day 17, waits for a day of its own. */
   17: MemoryDoor,
@@ -119,6 +124,7 @@ export const previews: Partial<Record<number, () => ReactNode>> = {
   13: GravityTile,
   14: WoodcutTile,
   15: PostageTile,
+  16: VoiceTile,
   17: MemoryTile,
 };
 
