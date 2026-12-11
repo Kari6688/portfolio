@@ -19,7 +19,7 @@ import styles from "./lab.module.css";
  */
 
 const TEXT =
-  "A toolbar that floats over text has to go somewhere, and wherever it goes it covers something. The usual answer is to move the toolbar: up above the selection, or down below it when there is no room. The other answer is to move the text. Let the paragraph part round the toolbar like water round a stone, so what you were reading is still there, just a little to one side. Drag the toolbar over these lines and see whether that feels calmer or busier than the jump.";
+  "“It had long since come to my attention that people of accomplishment rarely sat back and let things happen to them. They went out and happened to things.”";
 
 const MARGIN = 10;
 
@@ -270,6 +270,7 @@ export default function ToolbarFlow() {
           ))}
         </div>
       </div>
+      <p className={styles.src}>Leonardo da Vinci</p>
 
       <div className={styles.toolbar} role="radiogroup" aria-label="When the toolbar is over text">
         <button
