@@ -4,7 +4,7 @@ import { share } from "@/lib/meta";
 
 export const metadata: Metadata = share(
   "Text with its own pull",
-  "A cursor lab: ten ways for a cursor to meet text. Gravity, a lens, a magnet, ripples, notes between the lines, a paragraph that parts round a toolbar, margin notes, a letter to carve and print, and a reading trail.",
+  "A cursor lab: seven ways for a cursor to meet text. Gravity, repel, a lens, a magnet, ripples, a paragraph that parts round a toolbar, and margin notes that open as you hover.",
 );
 
 export default function GravityPage() {

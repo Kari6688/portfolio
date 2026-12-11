@@ -61,6 +61,15 @@ const pile = (i: number, fs: number) => {
 
 const DEFAULT: Tune = { speed: 1, strength: 1, distance: 140, capture: 14 };
 
+/* Each mode keeps its own settings. Ripple starts where Karima tuned it. */
+const START: Record<Mode, Tune> = {
+  gravity: DEFAULT,
+  repel: DEFAULT,
+  lens: DEFAULT,
+  magnet: DEFAULT,
+  ripple: { ...DEFAULT, speed: 1.4, strength: 0.1, distance: 255 },
+};
+
 type Letter = {
   el: HTMLSpanElement;
   word: HTMLSpanElement;
@@ -566,30 +575,23 @@ export default function GravityText({
     };
   }, [still]);
 
+  const tunes = useRef<Record<Mode, Tune>>({ ...START });
+
   const setMode = (m: Mode) => {
     modeRef.current = m;
     setModeState(m);
+    tune.current = tunes.current[m];
+    setT(tune.current);
     modeChanged.current();
   };
 
   useEffect(() => {
-    if (wanted && wanted !== modeRef.current) {
-      modeRef.current = wanted;
-      setModeState(wanted);
-      modeChanged.current();
-    }
+    if (wanted && wanted !== modeRef.current) setMode(wanted);
   }, [wanted]);
-
-  /* How it feels at these settings, said plainly. */
-  const feel =
-    t.strength < 0.35 || t.capture < 4
-      ? "Barely there"
-      : t.capture > 32 || t.strength > 1.5
-        ? "Sticky"
-        : "Helpful";
 
   const set = (k: keyof Tune, v: number) => {
     tune.current = { ...tune.current, [k]: v };
+    tunes.current[modeRef.current] = tune.current;
     setT(tune.current);
     wake.current();
   };
@@ -664,7 +666,8 @@ export default function GravityText({
         </div>
       )}
 
-      {!still && (
+      {/* Gravity has no sliders: it is set where it feels right. */}
+      {!still && mode !== "gravity" && (
         <div className={styles.dials}>
           <Dial
             label="Speed"
@@ -693,23 +696,7 @@ export default function GravityText({
             shown={`${Math.round(t.distance)} px`}
             onChange={(v) => set("distance", v)}
           />
-          {mode === "gravity" && (
-            <Dial
-              label="Capture"
-              value={t.capture}
-              min={0}
-              max={60}
-              step={1}
-              shown={`${Math.round(t.capture)} px`}
-              onChange={(v) => set("capture", v)}
-            />
-          )}
         </div>
-      )}
-      {!still && mode === "gravity" && (
-        <p className={styles.feel} aria-live="polite">
-          Feels <strong>{feel.toLowerCase()}</strong>
-        </p>
       )}
     </div>
   );

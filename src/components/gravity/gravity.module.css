@@ -192,16 +192,6 @@
   padding-bottom: clamp(0.5rem, 2.5cqmin, 1rem);
 }
 
-.feel {
-  margin: calc(clamp(0.25rem, 1.5cqmin, 0.75rem) * -1) auto clamp(0.5rem, 2.5cqmin, 1rem);
-  font-size: clamp(0.6875rem, 2.6cqmin, 0.8125rem);
-  opacity: 0.6;
-}
-
-.feel strong {
-  font-weight: 500;
-  opacity: 1;
-}
 
 /* ---- the modes ----------------------------------------------------- */
 
