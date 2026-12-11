@@ -147,10 +147,10 @@ export const doors: Door[] = [
   },
   {
     day: 16,
-    kind: "Controls",
-    title: "Multi-select that counts",
+    kind: "Feedback",
+    title: "A voice note you edit like text",
     premise:
-      "Ticking boxes is a running total nobody prints. The action at the bottom should say how many it is about to act on.",
+      "What if editing speech felt as easy as editing text? Hold to talk, and your voice draws itself as it arrives: a ribbon that thickens when you are louder and lifts when you go higher, with the words surfacing above it grey and settling into ink once they are sure. Let go and it folds into a transcript where every word carries its own slice of waveform. Tap a word to hear it from there, drag along the strip to scrub, and select a few words to say them again, swap them or take them out, the way you would fix a sentence.",
   },
   {
     day: 17,
