@@ -39,7 +39,7 @@ const BLOCKS: Block[] = [
 /* Where the cursor waits before anyone has touched it: caught on this. */
 const PARKED = "weight.";
 
-type Tune = { speed: number; strength: number; distance: number };
+type Tune = { speed: number; strength: number; distance: number; capture: number };
 
 /**
  * Five ways for a cursor and text to meet. The sliders mean the same
@@ -47,7 +47,7 @@ type Tune = { speed: number; strength: number; distance: number };
  */
 export type Mode = "gravity" | "repel" | "lens" | "magnet" | "ripple";
 
-const MODES: { id: Mode; label: string; line: string }[] = [
+export const MODES: { id: Mode; label: string; line: string }[] = [
   { id: "gravity", label: "Gravity", line: "Words pull the cursor in, and catch it." },
   { id: "repel", label: "Repel", line: "Letters get out of the cursor’s way." },
   { id: "lens", label: "Lens", line: "The cursor is a magnifying glass." },
@@ -65,7 +65,7 @@ const pile = (i: number, fs: number) => {
   return { x: Math.cos(a) * r, y: Math.sin(a) * r };
 };
 
-const DEFAULT: Tune = { speed: 1, strength: 1, distance: 140 };
+const DEFAULT: Tune = { speed: 1, strength: 1, distance: 140, capture: 14 };
 
 type Letter = {
   el: HTMLSpanElement;
@@ -111,10 +111,16 @@ const nearest = (wd: Word, x: number, y: number) => {
 export default function GravityText({
   embedded = false,
   still = false,
+  bare = false,
+  mode: wanted,
 }: {
   embedded?: boolean;
   /** A still for the wall: the cursor caught on a word, nothing moving. */
   still?: boolean;
+  /** Inside the lab: no back link and no mode switch of its own. */
+  bare?: boolean;
+  /** Set from outside, when the lab is choosing. */
+  mode?: Mode;
 }) {
   const fieldRef = useRef<HTMLDivElement>(null);
   const cursorRef = useRef<HTMLDivElement>(null);
@@ -208,7 +214,8 @@ export default function GravityText({
 
     /* How far a word reaches, and how close catches, at these settings. */
     const reachOf = (w: Word) => tune.current.distance * (0.6 + 0.4 * w.k);
-    const catchOf = (w: Word) => (4 + 9 * w.k) * tune.current.strength * Math.min(1.4, tune.current.distance / 140 + 0.3);
+    /* Capture is its own dial: how close is close enough to catch. */
+    const catchOf = (w: Word) => Math.max(0.01, tune.current.capture * (0.4 + 0.6 * w.k));
 
     const park = () => {
       const w = words.find((x) => x.text === PARKED) ?? words[0];
@@ -595,6 +602,22 @@ export default function GravityText({
     modeChanged.current();
   };
 
+  useEffect(() => {
+    if (wanted && wanted !== modeRef.current) {
+      modeRef.current = wanted;
+      setModeState(wanted);
+      modeChanged.current();
+    }
+  }, [wanted]);
+
+  /* How it feels at these settings, said plainly. */
+  const feel =
+    t.strength < 0.35 || t.capture < 4
+      ? "Barely there"
+      : t.capture > 32 || t.strength > 1.5
+        ? "Sticky"
+        : "Helpful";
+
   const set = (k: keyof Tune, v: number) => {
     tune.current = { ...tune.current, [k]: v };
     if (k === "distance") showReach.current = 1;
@@ -605,11 +628,12 @@ export default function GravityText({
   return (
     <div
       className={styles.stage}
-      data-embedded={embedded || undefined}
+      data-embedded={embedded || bare || undefined}
       data-still={still || undefined}
+      data-bare={bare || undefined}
       data-mode={mode}
     >
-      {!embedded && !still && <BackLink className={styles.back} />}
+      {!embedded && !still && !bare && <BackLink className={styles.back} />}
 
       <div
         ref={fieldRef}
@@ -654,7 +678,7 @@ export default function GravityText({
         <div ref={cursorRef} className={styles.cursor} aria-hidden="true" />
       </div>
 
-      {!still && (
+      {!still && !bare && (
         <div className={styles.modes}>
           <div className={styles.seg} role="radiogroup" aria-label="How the cursor meets the text">
             {MODES.map((m) => (
@@ -705,7 +729,23 @@ export default function GravityText({
             shown={`${Math.round(t.distance)} px`}
             onChange={(v) => set("distance", v)}
           />
+          {mode === "gravity" && (
+            <Dial
+              label="Capture"
+              value={t.capture}
+              min={0}
+              max={60}
+              step={1}
+              shown={`${Math.round(t.capture)} px`}
+              onChange={(v) => set("capture", v)}
+            />
+          )}
         </div>
+      )}
+      {!still && mode === "gravity" && (
+        <p className={styles.feel} aria-live="polite">
+          Feels <strong>{feel.toLowerCase()}</strong>
+        </p>
       )}
     </div>
   );
