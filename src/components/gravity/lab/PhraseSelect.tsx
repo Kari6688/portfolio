@@ -14,8 +14,7 @@ import styles from "./lab.module.css";
  * the snap is something you can see happen.
  */
 
-const TEXT =
-  "A selection is a guess about what you meant. Most of the time you meant whole words, so the edges should find them for you; once in a while you need one letter exactly, and then they should get out of the way.";
+const TEXT = "Design is relationships. Design is a relationship between form and content.";
 
 type Box = { x: number; y: number; w: number; h: number; word: number };
 

@@ -16,9 +16,9 @@ import styles from "./lab.module.css";
  */
 
 const R = 640;
-const INK = "#1b1a18";
-const BLOCK = "#d2d2d0";
-const GROOVE = "#efefed";
+const INK = "#000";
+const BLOCK = "#d9d9d9";
+const GROOVE = "#f2f2f2";
 const WALL = "rgba(60, 60, 60, 0.35)";
 const GOUGE = 15;
 
@@ -63,7 +63,7 @@ export default function CarveLetter() {
     if (m) {
       const a = 1 - (performance.now() - m.at) / 900;
       if (a > 0 && m.pts.length) {
-        g.strokeStyle = `rgba(47, 84, 214, ${(a * 0.85).toFixed(3)})`;
+        g.strokeStyle = `rgba(92, 92, 92, ${(a * 0.7).toFixed(3)})`;
         g.lineWidth = GOUGE + 6;
         g.lineCap = g.lineJoin = "round";
         g.beginPath();

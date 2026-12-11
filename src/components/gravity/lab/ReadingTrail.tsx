@@ -13,8 +13,7 @@ import styles from "./lab.module.css";
  * commas or stops is kept. Click a kept phrase again to let it go.
  */
 
-const TEXT =
-  "On paper, a finger under the line was how you kept your place. On a screen the eye drifts, the line is lost, and you read the same sentence twice. So let the cursor leave a trail as it passes, fading behind you like a wake; and when a phrase is worth coming back to, click it, and the mark stays.";
+const TEXT = "Design is relationships. Design is a relationship between form and content.";
 
 const FADE = 1600;
 
