@@ -129,7 +129,7 @@ export const doors: Door[] = [
     kind: "Gesture",
     title: "Text with its own pull",
     premise:
-      "What if text had gravity? Every word weighs what its ink weighs, so a heading outweighs a footnote and a long word a short one. Bring the cursor near and it bends towards them, drawn to wherever the weight of the page is; come close enough to one and it catches, and holds on until you mean to leave. The letters lean back towards it as it passes. Three sliders set how quickly it all answers, how hard the words pull, and how far.",
+      "What if text had gravity, and what else could a cursor do to it? Eleven ways for a cursor and text to meet, on one sheet. Words pull the cursor in and catch it, with dials for where that stops helping and starts sticking; letters scatter, swell under a lens, sweep up like filings or ripple like water. A drag snaps to whole words. Notes hide between lines until you pull them apart, a paragraph parts round a toolbar, a held word answers in the margin, a letter is carved and printed, and reading leaves a trail that fades behind you.",
   },
   {
     day: 14,

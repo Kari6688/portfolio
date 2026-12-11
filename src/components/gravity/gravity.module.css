@@ -207,6 +207,28 @@
   border-color: rgba(27, 26, 24, 0.12);
 }
 
+.stage[data-bare] {
+  flex: 1;
+  min-height: 0;
+  height: auto;
+}
+
+/* Inside the lab, the sliders sit tighter to the switch below. */
+.stage[data-bare] .dials {
+  padding-bottom: clamp(0.5rem, 2.5cqmin, 1rem);
+}
+
+.feel {
+  margin: calc(clamp(0.25rem, 1.5cqmin, 0.75rem) * -1) auto clamp(0.5rem, 2.5cqmin, 1rem);
+  font-size: clamp(0.6875rem, 2.6cqmin, 0.8125rem);
+  opacity: 0.6;
+}
+
+.feel strong {
+  font-weight: 500;
+  opacity: 1;
+}
+
 /* ---- the modes ----------------------------------------------------- */
 
 .modes {
@@ -266,7 +288,8 @@
 
 .dials {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
   gap: clamp(0.75rem, 4cqmin, 2rem);
   width: 100%;
   max-width: 40rem;
@@ -285,8 +308,9 @@
 
 .dialHead {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
-  gap: 0.5rem;
+  column-gap: 0.5rem;
   white-space: nowrap;
 }
 
@@ -366,6 +390,14 @@
   .dial input::-moz-range-thumb {
     width: 1.5rem;
     height: 1.5rem;
+  }
+}
+
+/* Too narrow for a label and its value side by side in every column:
+   stack them, so the four tracks still line up. */
+@container (max-width: 34rem) {
+  .dialHead {
+    flex-direction: column;
   }
 }
 
