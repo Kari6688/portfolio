@@ -109,7 +109,6 @@ function Gap({ tag, text }: { tag: string; text: string }) {
 export default function BetweenLines() {
   return (
     <div className={styles.sheet}>
-      <h2 className={styles.title}>Leading</h2>
       {LINES.map((l, i) => (
         <div key={i}>
           <p className={styles.line}>{l}</p>

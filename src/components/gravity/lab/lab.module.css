@@ -4,11 +4,11 @@
    in the wall's 4:5 card. */
 
 .lab {
-  --ink: #1b1a18;
-  --paper: #f2eee6;
+  --ink: #1f1f1f;
+  --paper: #fbfbfb;
   --blue: #2f54d6;
   --blueSoft: rgba(47, 84, 214, 0.14);
-  --line: rgba(27, 26, 24, 0.14);
+  --line: rgba(31, 31, 31, 0.1);
 
   position: relative;
   display: flex;
@@ -50,9 +50,7 @@
   flex-direction: column;
   align-items: center;
   gap: 0.4rem;
-  padding: 0 0 clamp(0.75rem, 3.5cqmin, 1.5rem);
-  border-top: 1px solid var(--line);
-  padding-top: clamp(0.5rem, 2.5cqmin, 0.875rem);
+  padding: clamp(0.25rem, 1.5cqmin, 0.5rem) 0 clamp(0.875rem, 4cqmin, 1.75rem);
 }
 
 .chips {
@@ -74,21 +72,24 @@
   flex: none;
   padding: 0.35rem clamp(0.55rem, 2.6cqmin, 0.85rem);
   border: 0;
-  border-radius: 999px;
-  background: rgba(27, 26, 24, 0.06);
+  border-radius: 8px;
+  background: transparent;
   color: inherit;
   font: inherit;
-  font-size: clamp(0.75rem, 2.9cqmin, 0.875rem);
+  font-size: clamp(0.8125rem, 3cqmin, 0.9375rem);
   white-space: nowrap;
-  opacity: 0.62;
+  opacity: 0.45;
   cursor: pointer;
   scroll-snap-align: center;
   transition: background 160ms ease, color 160ms ease, opacity 160ms ease;
 }
 
+.chip:hover {
+  opacity: 0.75;
+}
+
 .chip[aria-checked="true"] {
-  background: var(--ink);
-  color: var(--paper);
+  background: #efefef;
   opacity: 1;
 }
 
@@ -139,7 +140,6 @@
 
 .title {
   margin: 0 0 clamp(0.75rem, 3.5cqmin, 1.5rem);
-  font-family: var(--font-display);
   font-size: clamp(1.75rem, 8.5cqmin, 3.25rem);
   font-weight: 400;
   line-height: 1.05;
@@ -406,7 +406,6 @@
 
 .excerpt {
   margin: 0;
-  font-family: var(--font-display);
   font-size: clamp(1.0625rem, 4.4cqmin, 1.5rem);
   line-height: 1.5;
   user-select: none;
@@ -577,7 +576,7 @@
   box-shadow:
     0 1px 0 rgba(255, 255, 255, 0.4) inset,
     0 10px 24px rgba(27, 26, 24, 0.22),
-    0 2px 0 #8d8270;
+    0 2px 0 #a9a9a6;
   cursor: crosshair;
   touch-action: none;
   transition: transform 300ms cubic-bezier(0.3, 1.3, 0.5, 1);
@@ -590,7 +589,7 @@
 .paper {
   position: absolute;
   inset: 0;
-  background: #fbf8f1;
+  background: #fff;
   box-shadow: 0 6px 18px rgba(27, 26, 24, 0.12);
   opacity: 0.35;
   transition: opacity 400ms ease;

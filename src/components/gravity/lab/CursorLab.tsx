@@ -141,15 +141,13 @@ export default function CursorLab({ embedded = false }: { embedded?: boolean }) 
               aria-checked={e.id === id}
               tabIndex={e.id === id ? 0 : -1}
               className={styles.chip}
+              title={e.line}
               onClick={() => setId(e.id)}
             >
               {e.label}
             </button>
           ))}
         </div>
-        <p className={styles.caption} aria-live="polite">
-          {exp.line}
-        </p>
       </div>
     </div>
   );

@@ -4,8 +4,8 @@
    the wall and as the still on the tile. */
 
 .stage {
-  --ink: #1b1a18;
-  --paper: #f2eee6;
+  --ink: #1f1f1f;
+  --paper: #fbfbfb;
   --well: #2f54d6;
   --line: rgba(27, 26, 24, 0.14);
 
@@ -82,11 +82,10 @@
 }
 
 .head {
-  font-family: var(--font-display);
-  font-size: clamp(2rem, 11.5cqmin, 4.75rem);
+  font-size: clamp(1.75rem, 8.5cqmin, 3.5rem);
   font-weight: 400;
-  line-height: 1.02;
-  letter-spacing: -0.01em;
+  line-height: 1.05;
+  letter-spacing: -0.025em;
 }
 
 .body {
@@ -302,6 +301,7 @@
   flex-direction: column;
   gap: 0.4rem;
   min-width: 0;
+  color: rgba(31, 31, 31, 0.6);
   font-size: clamp(0.75rem, 2.9cqmin, 0.875rem);
   cursor: pointer;
 }
@@ -316,11 +316,11 @@
 
 .dialValue {
   font-variant-numeric: tabular-nums;
-  opacity: 0.55;
+  opacity: 0.4;
 }
 
 .dial input {
-  --track: rgba(27, 26, 24, 0.14);
+  --track: rgba(31, 31, 31, 0.1);
   appearance: none;
   -webkit-appearance: none;
   width: 100%;
@@ -334,13 +334,13 @@
 .dial input::-webkit-slider-runnable-track {
   height: 3px;
   border-radius: 3px;
-  background: linear-gradient(to right, var(--ink) calc(var(--at) * 100%), var(--track) 0);
+  background: linear-gradient(to right, rgba(31, 31, 31, 0.55) calc(var(--at) * 100%), var(--track) 0);
 }
 
 .dial input::-moz-range-track {
   height: 3px;
   border-radius: 3px;
-  background: linear-gradient(to right, var(--ink) calc(var(--at) * 100%), var(--track) 0);
+  background: linear-gradient(to right, rgba(31, 31, 31, 0.55) calc(var(--at) * 100%), var(--track) 0);
 }
 
 .dial input::-webkit-slider-thumb {
@@ -351,7 +351,7 @@
   border: 0;
   border-radius: 50%;
   background: var(--paper);
-  box-shadow: 0 0 0 1.5px var(--ink), 0 1px 3px rgba(27, 26, 24, 0.2);
+  box-shadow: 0 0 0 1px rgba(31, 31, 31, 0.25), 0 1px 3px rgba(31, 31, 31, 0.12);
   transition: scale 140ms ease;
 }
 
@@ -361,7 +361,7 @@
   border: 0;
   border-radius: 50%;
   background: var(--paper);
-  box-shadow: 0 0 0 1.5px var(--ink), 0 1px 3px rgba(27, 26, 24, 0.2);
+  box-shadow: 0 0 0 1px rgba(31, 31, 31, 0.25), 0 1px 3px rgba(31, 31, 31, 0.12);
 }
 
 .dial input:active::-webkit-slider-thumb {

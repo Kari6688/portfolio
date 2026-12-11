@@ -149,7 +149,7 @@ export default function MarginNotes() {
               </span>
             ))}
           </p>
-          <p className={styles.src}>Henry David Thoreau, Walden (1854). Press and hold a word.</p>
+          <p className={styles.src}>Thoreau, Walden</p>
         </div>
 
         <div className={styles.margin}>

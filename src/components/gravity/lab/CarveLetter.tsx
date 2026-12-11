@@ -17,9 +17,9 @@ import styles from "./lab.module.css";
 
 const R = 640;
 const INK = "#1b1a18";
-const BLOCK = "#c2b59c";
-const GROOVE = "#e3d8c2";
-const WALL = "rgba(90, 74, 50, 0.45)";
+const BLOCK = "#d2d2d0";
+const GROOVE = "#efefed";
+const WALL = "rgba(60, 60, 60, 0.35)";
 const GOUGE = 15;
 
 const canvas = (w: number, h: number) => {
@@ -258,7 +258,6 @@ export default function CarveLetter() {
           <div className={styles.paper} data-printed={printed || undefined}>
             <canvas ref={paperRef} style={{ width: "100%", height: "100%", display: "block" }} aria-hidden="true" />
           </div>
-          {!printed && <span className={styles.paperLabel}>Paper</span>}
         </div>
       </div>
       <div className={styles.carveTools}>
