@@ -28,15 +28,13 @@ import styles from "./gravity.module.css";
 type Block = { kind: "head" | "body" | "foot"; text: string };
 
 const BLOCKS: Block[] = [
-  { kind: "head", text: "Every word has weight." },
-  {
-    kind: "body",
-    text: "Long words pull harder than short ones. Come close enough and the cursor catches.",
-  },
+  { kind: "head", text: "Design is relationships." },
+  { kind: "body", text: "Design is a relationship between form and content." },
+  { kind: "foot", text: "Paul Rand" },
 ];
 
 /* Where the cursor waits before anyone has touched it: caught on this. */
-const PARKED = "weight.";
+const PARKED = "relationships.";
 
 type Tune = { speed: number; strength: number; distance: number; capture: number };
 
@@ -641,7 +639,7 @@ export default function GravityText({
         role={still ? "img" : "application"}
         aria-label={
           still
-            ? "A paragraph with the cursor caught on the word weight"
+            ? "Design is relationships, with the cursor caught on the word relationships"
             : "Text with its own gravity. Move the pointer, or use the arrow keys, near the words."
         }
       >

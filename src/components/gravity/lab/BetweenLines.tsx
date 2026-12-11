@@ -6,32 +6,27 @@ import styles from "./lab.module.css";
 /**
  * Detail between the lines.
  *
- * Four lines about leading, and in the space between each pair a note
- * that is folded away: a definition, an example, a footnote. Take hold
+ * Paul Rand's line on four lines, and in the space between each pair a note
+ * that is folded away: a footnote or a definition. Take hold
  * of the gap and pull down, and the lines part to show it, following
  * the hand and then resisting past the note's own height. Let go and
  * it folds back in, with a little overshoot, like paper.
  */
 
-const LINES = [
-  "A line of type sits on a strip of space called leading,",
-  "and a page reads best with about half the type size of it.",
-  "Too little and the lines climb over each other;",
-  "too much and they stop reading as one paragraph.",
-];
+const LINES = ["Design is relationships.", "Design is a relationship", "between form", "and content."];
 
 const NOTES = [
   {
-    tag: "Definition",
-    text: "Leading, rhymes with sledding. Named for the strips of lead a compositor laid between rows of metal type.",
-  },
-  {
-    tag: "Example",
-    text: "Type set at 16 px reads easily with its lines 22 to 24 px apart. This page uses 1.5.",
-  },
-  {
     tag: "Footnote",
-    text: "The tails of one line meet the tops of the next, and the eye loses its place at every line break.",
+    text: "Paul Rand (1914–1996), who designed the logos of IBM, ABC and UPS.",
+  },
+  {
+    tag: "Definition",
+    text: "Relationship: how two things bear on each other. Change one and the other reads differently.",
+  },
+  {
+    tag: "Definition",
+    text: "Form: the shape a thing takes. Type, colour, size, space.",
   },
 ];
 
