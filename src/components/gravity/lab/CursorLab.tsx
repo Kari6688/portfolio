@@ -6,19 +6,18 @@ import GravityText, { MODES, type Mode } from "../GravityText";
 import BetweenLines from "./BetweenLines";
 import CarveLetter from "./CarveLetter";
 import MarginNotes from "./MarginNotes";
-import PhraseSelect from "./PhraseSelect";
 import ReadingTrail from "./ReadingTrail";
 import ToolbarFlow from "./ToolbarFlow";
 import styles from "./lab.module.css";
 
 /**
- * A cursor lab: eleven ways for a cursor and text to meet, on one
+ * A cursor lab: ten ways for a cursor and text to meet, on one
  * sheet, with a row of chips to move between them.
  *
  * The first five are fields, and share one page of type and three
  * sliders (see ../GravityText.tsx): gravity, repel, a lens, a magnet,
- * ripples. The other six are each their own small interaction, with
- * text written for it: a selection that snaps to words, notes folded
+ * ripples. The other five are each their own small interaction, with
+ * text written for it: notes folded
  * between lines, a paragraph that parts round a toolbar, notes in the
  * margin, a letter you carve and print, and a trail you leave reading.
  */
@@ -37,12 +36,6 @@ const field = (m: (typeof MODES)[number]): Exp => ({
 
 const EXPS: Exp[] = [
   ...MODES.map(field),
-  {
-    id: "select",
-    label: "Select",
-    line: "Drag across the text and the selection snaps to whole words.",
-    render: () => <PhraseSelect />,
-  },
   {
     id: "between",
     label: "Between",
