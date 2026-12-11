@@ -193,6 +193,79 @@
   opacity: 0;
 }
 
+/* Repel: a hollow ring that clears a space. Magnet: a solid disc that
+   grows while it holds. Lens: a ring the size of the glass shows
+   whenever the pointer is on the page. */
+.stage[data-mode="repel"] .cursor::before {
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px var(--ink);
+}
+
+.stage[data-mode="magnet"] .cursor::before {
+  background: var(--well);
+}
+
+.stage[data-mode="lens"] .reach,
+.stage[data-mode="repel"] .reach {
+  border-style: solid;
+  border-color: rgba(27, 26, 24, 0.12);
+}
+
+/* ---- the modes ----------------------------------------------------- */
+
+.modes {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+  padding: 0 clamp(0.75rem, 4cqmin, 2rem) clamp(0.75rem, 3.5cqmin, 1.5rem);
+}
+
+.seg {
+  display: flex;
+  max-width: 100%;
+  padding: 3px;
+  border-radius: 999px;
+  background: rgba(27, 26, 24, 0.07);
+}
+
+.segItem {
+  flex: 0 1 auto;
+  min-width: 0;
+  padding: 0.35rem clamp(0.5rem, 2.6cqmin, 0.9rem);
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: clamp(0.75rem, 2.9cqmin, 0.875rem);
+  white-space: nowrap;
+  opacity: 0.6;
+  cursor: pointer;
+  transition: background 160ms ease, opacity 160ms ease;
+}
+
+.segItem[aria-checked="true"] {
+  background: #fbf9f4;
+  box-shadow: 0 1px 2px rgba(27, 26, 24, 0.14);
+  opacity: 1;
+}
+
+.segItem:focus-visible {
+  outline: 2px solid #3b6fd6;
+  outline-offset: 1px;
+}
+
+.line {
+  margin: 0;
+  min-height: 1.4em;
+  font-size: clamp(0.75rem, 2.9cqmin, 0.875rem);
+  line-height: 1.4;
+  text-align: center;
+  opacity: 0.58;
+}
+
 /* ---- the sliders --------------------------------------------------- */
 
 .dials {
@@ -301,7 +374,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .word {
+  .word,
+  .segItem {
     transition: none;
   }
 }
