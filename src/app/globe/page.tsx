@@ -4,7 +4,7 @@ import { share } from "@/lib/meta";
 
 export const metadata: Metadata = share(
   "Snow globe",
-  "A little deer in a red scarf under glass. Grab the globe and shake it, or shake your phone, and watch the snow swirl and settle.",
+  "Two spotted fawns, nose to nose, under glass. Grab the globe and shake it, or shake your phone, and watch the snow swirl and settle.",
 );
 
 export default function GlobePage() {

@@ -1,26 +1,26 @@
-import { Glass, Scene } from "./SnowGlobe";
+import { GLOBE_SRC } from "./SnowGlobe";
 import s from "./globe.module.css";
 
-/* a fixed scatter of snow, so the tile is the same every time */
-const FLAKES = Array.from({ length: 90 }, (_, i) => {
+/* a fixed scatter of snow over the glass, in percent of the picture */
+const FLAKES = Array.from({ length: 70 }, (_, i) => {
   const a = (i * 137.508 * Math.PI) / 180;
-  const d = Math.sqrt((i + 0.5) / 90) * 168;
-  return { x: 200 + Math.cos(a) * d, y: 190 + Math.sin(a) * d * 0.85, r: 0.8 + ((i * 7) % 10) / 7 };
-}).filter((f) => f.y < 300);
+  const d = Math.sqrt((i + 0.5) / 70) * 34;
+  return { x: 49.7 + Math.cos(a) * d, y: 42 + Math.sin(a) * d * 0.9, r: 2 + ((i * 7) % 10) / 4 };
+}).filter((f) => f.y < 63);
 
 /**
  * Day 12 on the wall: the snow globe still, mid-fall. Nothing moves.
  */
 export default function GlobeTile() {
   return (
-    <div className={s.tile} role="img" aria-label="A clear snow globe with two fawns under white birch trees, snow falling">
-      <svg viewBox="0 0 400 480">
-        <Scene p="sgt-" />
+    <div className={s.tile} role="img" aria-label="A snow globe with two spotted fawns nose to nose, snow falling">
+      <div className={s.tileGlobe}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={GLOBE_SRC} alt="" />
         {FLAKES.map((f, i) => (
-          <circle key={i} cx={f.x} cy={f.y} r={f.r} fill="#fff" stroke="#8a878c" strokeOpacity="0.35" strokeWidth="0.6" />
+          <span key={i} className={s.tileFlake} style={{ left: `${f.x}%`, top: `${f.y}%`, width: f.r, height: f.r }} />
         ))}
-        <Glass p="sgt-" />
-      </svg>
+      </div>
     </div>
   );
 }
