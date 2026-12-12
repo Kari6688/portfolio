@@ -2,7 +2,8 @@
 
 import { useEffect, useRef } from "react";
 import { AUTO_INTERVAL, MAX_RIPPLES } from "./data";
-import { displacement, makeGrid, prune } from "./simulation";
+import { drawElement } from "./draw-element";
+import { displacement, makeGrid, prune, scatter, wander } from "./simulation";
 import type { FieldParams, Ripple } from "./types";
 import { useReducedMotion } from "./use-reduced-motion";
 import { useTokenColor } from "./use-token-color";
@@ -49,13 +50,21 @@ export function RippleCanvas({ params }: { params: FieldParams }) {
 
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, w, h);
-      for (const dot of makeGrid(w, h, p.spacing)) {
+      if (p.element === "ascii") {
+        // Glyphs scale with spacing so the grid stays legible at any density.
+        ctx.font = `${Math.round(p.spacing * 0.7 + p.dotSize * 2)}px ${getComputedStyle(canvas).fontFamily}`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+      }
+      for (const cell of makeGrid(w, h, p.spacing)) {
+        const rest = p.element === "particles" ? scatter(cell, p.spacing) : cell;
+        const drift = wander(rest, t, p.drift, p.spacing);
+        const dot = { x: rest.x + drift.x, y: rest.y + drift.y, seed: rest.seed };
         const { dx, dy, lift } = displacement(dot, ripples.current, t, p);
         ctx.globalAlpha = 0.35 + 0.65 * lift;
         ctx.fillStyle = lift > 0.5 ? bright : dim;
-        ctx.beginPath();
-        ctx.arc(dot.x + dx, dot.y + dy, p.dotSize * (1 + lift * 0.6), 0, Math.PI * 2);
-        ctx.fill();
+        ctx.strokeStyle = ctx.fillStyle;
+        drawElement(ctx, { ...dot, dx, dy, lift }, p);
       }
       ctx.globalAlpha = 1;
       if (!reduced) raf = requestAnimationFrame(draw);
@@ -79,5 +88,5 @@ export function RippleCanvas({ params }: { params: FieldParams }) {
     };
   }, [dim, bright, reduced]);
 
-  return <canvas ref={canvasRef} className="absolute inset-0 size-full touch-manipulation" aria-label="Ripple field. Tap to make a ripple." />;
+  return <canvas ref={canvasRef} className="absolute inset-0 size-full touch-manipulation font-mono" aria-label="Ripple field. Tap to make a ripple." />;
 }

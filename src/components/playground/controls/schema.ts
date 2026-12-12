@@ -3,7 +3,7 @@
 
 export type SliderControl = { type: "slider"; label: string; min: number; max: number; step: number; default: number; unit?: string };
 export type ToggleControl = { type: "toggle"; label: string; default: boolean };
-export type SelectControl = { type: "select"; label: string; options: readonly string[]; default: string };
+export type SelectControl<O extends string = string> = { type: "select"; label: string; options: readonly O[]; default: O };
 /** For a prototype's own subject (a particle, a shape). Never for UI chrome: that uses tokens. */
 export type ColorControl = { type: "color"; label: string; default: string };
 
@@ -14,11 +14,16 @@ export type ValueOf<C extends Control> = C extends SliderControl
   ? number
   : C extends ToggleControl
     ? boolean
-    : string;
+    : C extends SelectControl<infer O>
+      ? O
+      : string;
 export type Values<S extends Schema> = { [K in keyof S]: ValueOf<S[K]> };
 
-/** Identity helper that keeps literal types, so `values.speed` is a number. */
-export function defineControls<S extends Schema>(schema: S): S {
+/**
+ * Identity helper that keeps literal types, so `values.speed` is a number
+ * and a select's value is the union of its options.
+ */
+export function defineControls<const S extends Schema>(schema: S): S {
   return schema;
 }
 
