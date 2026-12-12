@@ -122,7 +122,7 @@ export const doors: Door[] = [
     kind: "Gesture",
     title: "A snow globe you shake",
     premise:
-      "Two fawns under white birches, in clear glass. Grab the globe and shake it, or shake your phone, and the water lags behind the glass the way real water does: the snow lifts off the drift and swirls round, faster the harder you shook, then slows, drifts down and settles on the snow again, big flakes first. Leave it be and everything goes still.",
+      "Two spotted fawns, nose to nose on a drift of snow, under glass on a wooden base. Grab the globe and shake it, or shake your phone, and the water lags behind the glass the way real water does: the snow lifts off the drift and swirls round, faster the harder you shook, then slows, drifts down and settles on the snow again, big flakes first. Leave it be and everything goes still.",
   },
   {
     day: 13,

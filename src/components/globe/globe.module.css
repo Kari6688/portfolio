@@ -21,8 +21,8 @@
 
 .wrap {
   position: relative;
-  width: min(84vw, 62svh, 460px);
-  aspect-ratio: 400 / 480;
+  width: min(92vw, 74svh, 600px);
+  aspect-ratio: 1;
   margin-top: -4svh;
 }
 
@@ -30,8 +30,8 @@
   position: absolute;
   left: 8%;
   right: 8%;
-  bottom: -2%;
-  height: 7%;
+  bottom: 5%;
+  height: 6%;
   border-radius: 50%;
   background: radial-gradient(closest-side, rgba(40, 25, 10, 0.32), rgba(40, 25, 10, 0));
 }
@@ -81,7 +81,7 @@
 }
 
 .embedded .wrap {
-  width: min(84cqw, 66cqh);
+  width: min(94cqw, 82cqh);
   margin-top: -6cqh;
 }
 
@@ -96,8 +96,17 @@
   background: radial-gradient(120% 90% at 50% 35%, #ece8e2 0%, #d9d3ca 70%, #cbc3b7 100%);
 }
 
-.tile svg {
-  width: 74%;
-  height: auto;
-  display: block;
+.tileGlobe {
+  position: relative;
+  width: 86%;
+  aspect-ratio: 1;
+}
+
+.tileGlobe img { width: 100%; height: 100%; display: block; }
+
+.tileFlake {
+  position: absolute;
+  border-radius: 50%;
+  background: #fff;
+  transform: translate(-50%, -50%);
 }
