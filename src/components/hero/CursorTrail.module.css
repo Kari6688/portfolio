@@ -1,0 +1,31 @@
+.layer {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.particle {
+  position: absolute;
+  font-family: var(--font-ascii), ui-monospace, monospace;
+  font-size: 15px;
+  color: rgba(255, 255, 255, 0.85);
+  pointer-events: none;
+  translate: -50% -50%;
+  animation: trail-fade 0.8s ease-out forwards;
+}
+
+@keyframes trail-fade {
+  from {
+    opacity: 0.9;
+    rotate: var(--rotate, 0deg);
+    scale: 1;
+  }
+  to {
+    opacity: 0;
+    translate: calc(-50% + var(--drift, 0px)) calc(-50% - 16px);
+    rotate: var(--rotate, 0deg);
+    scale: 0.6;
+  }
+}
