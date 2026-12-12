@@ -1,4 +1,4 @@
-import { backdrop, GLOBE_BACK, GLOBE_FAWNS, GLOBE_GLASS, LOOK } from "./SnowGlobe";
+import { backdrop, GLOBE_BANK, GLOBE_FAWNS, GLOBE_WATER, GLOBE_GLASS, LOOK } from "./SnowGlobe";
 import s from "./globe.module.css";
 
 /* a fixed scatter of snow over the glass, in percent of the picture */
@@ -18,7 +18,9 @@ export default function GlobeTile() {
     <div className={s.tile} style={{ background: backdrop(LOOK.background) }} role="img" aria-label="A snow globe with two spotted fawns nose to nose, snow falling">
       <div className={s.tileGlobe}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={GLOBE_BACK} alt="" />
+        <img src={GLOBE_WATER} alt="" style={{ opacity: LOOK.tint }} />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={GLOBE_BANK} alt="" />
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img className={s.fawns} src={GLOBE_FAWNS} alt="" style={{ width: `${fw}%`, left: `${(620 / 1254) * 100 - fw / 2}%`, top: `${(842 / 1254) * 100 - fw * (656 / 880)}%` }} />
         {FLAKES.map((f, i) => (

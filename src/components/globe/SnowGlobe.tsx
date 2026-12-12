@@ -11,10 +11,10 @@ import s from "./globe.module.css";
    lifts off the drift, swirls, and drifts back down to settle.
 
    ── LAYERS ───────────────────────────────────────────────
-   Three pictures, all 1254 px square and lined up: the water and
-   the snowbank at the back, the fawns (placed by the dials), and
-   the glass and its base in front. The snow is a canvas between
-   the fawns and the glass.
+   Four pictures, all 1254 px square and lined up: a grey tint for
+   the water (faint, so the globe reads as clear), the snowbank, the
+   fawns (placed by the dials), and the glass and its base in front.
+   The snow is a canvas between the fawns and the glass.
 
    ── THE WATER, NOT THE FLAKES, IS PUSHED ─────────────────
    Shaking moves the glass and the water lags behind it. So the
@@ -50,20 +50,24 @@ const FAWN_FOOT = 842;
 /* the fawns picture's own shape */
 const FAWN_ASPECT = 656 / 880;
 
-export const GLOBE_BACK = "/globe/back.webp";
+export const GLOBE_WATER = "/globe/water.webp";
+export const GLOBE_BANK = "/globe/bank.webp";
 export const GLOBE_FAWNS = "/globe/fawns.webp";
 export const GLOBE_GLASS = "/globe/glass.webp";
 
 export const LOOK = {
-  fawnSize: 0.4,
-  fawnX: 0,
+  fawnSize: 0.34,
+  fawnX: -1,
   fawnY: 0,
-  amount: 1600,
-  flake: 1,
+  amount: 3400,
+  flake: 1.45,
   fall: 1,
-  swirl: 1,
-  calm: 1,
+  swirl: 1.9,
+  calm: 1.7,
+  blur: 0.5,
+  wander: 1,
   water: 1,
+  tint: 0.3,
   background: "#2e2a27",
 };
 
@@ -72,6 +76,8 @@ type Look = typeof LOOK;
 type Flake = {
   x: number; y: number; vx: number; vy: number;
   r: number; a: number; z: number; ph: number; settled: boolean;
+  /* its own wander: how fast it drifts about, and which way now */
+  fq: number; wx: number; wy: number;
 };
 
 function make(n: number, settled: boolean): Flake[] {
@@ -89,6 +95,7 @@ function make(n: number, settled: boolean): Flake[] {
       r: 0.45 + z * z * 1.5,
       a: 0.6 + z * 0.4,
       z, ph: Math.random() * Math.PI * 2, settled,
+      fq: 0.5 + Math.random() * 1.5, wx: 0, wy: 0,
     });
   }
   return out;
@@ -115,10 +122,15 @@ export default function SnowGlobe({ embedded = false }: { embedded?: boolean }) 
       swirl: [LOOK.swirl, 0.2, 3, 0.05],
       /* how fast the water goes still again */
       calm: [LOOK.calm, 0.3, 3, 0.05],
+      /* how soft the flakes are; the far ones go softer */
+      blur: [LOOK.blur, 0, 1, 0.01],
+      /* how much each flake drifts about on its own */
+      wander: [LOOK.wander, 0, 3, 0.05],
     },
     scene: {
-      /* the water's brightness */
+      /* the water's brightness, and how much grey is in it */
       water: [LOOK.water, 0.5, 1.5, 0.01],
+      tint: [LOOK.tint, 0, 1, 0.01],
       background: { type: "color", default: LOOK.background },
     },
   });
@@ -126,7 +138,8 @@ export default function SnowGlobe({ embedded = false }: { embedded?: boolean }) 
   const look: Look = {
     fawnSize: d.fawns.size, fawnX: d.fawns.x, fawnY: d.fawns.y,
     amount: d.snow.amount, flake: d.snow.size, fall: d.snow.fall, swirl: d.snow.swirl, calm: d.snow.calm,
-    water: d.scene.water, background: d.scene.background,
+    blur: d.snow.blur, wander: d.snow.wander,
+    water: d.scene.water, tint: d.scene.tint, background: d.scene.background,
   };
   const lookRef = useRef(look);
   useEffect(() => { lookRef.current = look; });
@@ -149,6 +162,24 @@ export default function SnowGlobe({ embedded = false }: { embedded?: boolean }) 
     let gx = 0, gy = 0, tx = 0, ty = 0, pvx = 0, pvy = 0;
     let dragging = false, grabX = 0, grabY = 0;
     let pxPerUnit = 1;
+
+    /* a flake is a soft white dot, drawn from a few ready-made
+       sprites, from sharp to blurred */
+    const SPR = 64;
+    const sprites = [0, 1, 2, 3, 4].map((i) => {
+      const c = document.createElement("canvas");
+      c.width = c.height = SPR;
+      const x = c.getContext("2d")!;
+      const core = 0.62 - i * 0.14;
+      const gr = x.createRadialGradient(SPR / 2, SPR / 2, 0, SPR / 2, SPR / 2, SPR / 2);
+      gr.addColorStop(0, "rgba(255,255,255,1)");
+      gr.addColorStop(Math.max(0.02, core), "rgba(255,255,255,1)");
+      gr.addColorStop(Math.min(1, core + 0.08 + i * 0.12), "rgba(255,255,255,0.35)");
+      gr.addColorStop(1, "rgba(255,255,255,0)");
+      x.fillStyle = gr;
+      x.fillRect(0, 0, SPR, SPR);
+      return c;
+    });
 
     const size = () => {
       const rect = cv.getBoundingClientRect();
@@ -262,8 +293,8 @@ export default function SnowGlobe({ embedded = false }: { embedded?: boolean }) 
       const strength = Math.hypot(ux, uy) + Math.abs(w) * 50 + churn * 0.6;
 
       ctx.clearRect(0, 0, IMG, IMG);
-      ctx.fillStyle = "#fff";
       const sz = 2.6 * L.flake;
+      const wan = L.wander;
 
       for (const f of flakes) {
         if (f.settled) {
@@ -278,8 +309,12 @@ export default function SnowGlobe({ embedded = false }: { embedded?: boolean }) 
         const dx = f.x - CX, dy = f.y - CY;
         /* the current here: drift, spin round the middle, and churn,
            which wanders differently for every flake */
-        const cx = ux - w * dy + Math.sin(t * 1.7 + f.ph + f.y * 0.04) * (5 + churn);
-        const cy = uy + w * dx + Math.cos(t * 1.3 + f.ph * 1.7 + f.x * 0.04) * (4 + churn * 0.8);
+        /* and its own wander, a random walk that keeps turning, so no
+           two flakes fall the same way */
+        f.wx += (Math.random() - 0.5) * 60 * f.fq * dt * wan - f.wx * 0.8 * dt;
+        f.wy += (Math.random() - 0.5) * 40 * f.fq * dt * wan - f.wy * 0.8 * dt;
+        const cx = ux - w * dy + Math.sin(t * f.fq * 1.7 + f.ph + f.y * 0.04) * (2 * wan + churn) + f.wx * 6 * wan;
+        const cy = uy + w * dx + Math.cos(t * f.fq * 1.3 + f.ph * 1.7 + f.x * 0.04) * (1.5 * wan + churn * 0.8) + f.wy * 4 * wan;
         /* big flakes sink faster; the water's drag holds them all back */
         const sink = (7 + f.r * 9) * L.fall;
         const pull = 2.2;
@@ -305,10 +340,11 @@ export default function SnowGlobe({ embedded = false }: { embedded?: boolean }) 
           if (strength < 60) { f.settled = true; continue; }
           f.vy = -Math.abs(f.vy) * 0.5;
         }
-        ctx.globalAlpha = f.a;
-        ctx.beginPath();
-        ctx.arc(GX + (f.x - CX) * K, GY + (f.y - CY) * K, f.r * sz, 0, Math.PI * 2);
-        ctx.fill();
+        /* far flakes (small z) are softer; the blur dial sets how much */
+        const soft = Math.min(4, Math.round(L.blur * (1 + (1 - f.z) * 3)));
+        const rr = f.r * sz * (1 + soft * 0.25);
+        ctx.globalAlpha = f.a * (1 - soft * 0.1);
+        ctx.drawImage(sprites[soft], GX + (f.x - CX) * K - rr, GY + (f.y - CY) * K - rr, rr * 2, rr * 2);
       }
       ctx.globalAlpha = 1;
       raf = requestAnimationFrame(tick);
@@ -348,7 +384,9 @@ export default function SnowGlobe({ embedded = false }: { embedded?: boolean }) 
           aria-label="Snow globe with two fawns inside. Drag it, or press space, to shake it."
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img className={s.layer} src={GLOBE_BACK} alt="" draggable={false} style={{ filter: `brightness(${look.water})` }} />
+          <img className={s.layer} src={GLOBE_WATER} alt="" draggable={false} style={{ filter: `brightness(${look.water})`, opacity: look.tint }} />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img className={s.layer} src={GLOBE_BANK} alt="" draggable={false} />
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             className={s.fawns}
