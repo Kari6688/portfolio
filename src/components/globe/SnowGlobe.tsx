@@ -1,74 +1,136 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useDialKit } from "dialkit";
 import BackLink from "@/components/shell/BackLink";
 import s from "./globe.module.css";
 
 /* ══ Snow globe ═══════════════════════════════════════════
-   Karima's two fawns, nose to nose, under glass. Grab the globe and shake it
-   (or shake the phone) and the water swirls the snow up; let go and
-   it drifts back down and settles on the drift round the deer.
+   Karima's two fawns, nose to nose, under glass on a black base.
+   Grab the globe and shake it (or shake the phone) and the snow
+   lifts off the drift, swirls, and drifts back down to settle.
+
+   ── LAYERS ───────────────────────────────────────────────
+   Three pictures, all 1254 px square and lined up: the water and
+   the snowbank at the back, the fawns (placed by the dials), and
+   the glass and its base in front. The snow is a canvas between
+   the fawns and the glass.
 
    ── THE WATER, NOT THE FLAKES, IS PUSHED ─────────────────
-   Shaking moves the glass, and the water lags behind it. So the
-   globe's acceleration goes into one current for the whole globe:
-   a drift (u) and a spin (w) round the middle, both easing back to
-   still over a couple of seconds. Each flake is pulled towards the
-   current where it is and sinks slowly, as snow in water does.
+   Shaking moves the glass and the water lags behind it. So the
+   globe's acceleration goes into one current for the whole globe,
+   a drift and a spin round the middle, plus a churn that tosses
+   flakes about on their own; all three ease back to still over a
+   few seconds. Each flake is pulled towards the current where it
+   is and sinks slowly, as snow in water does, big flakes first.
 
    ── SETTLING ─────────────────────────────────────────────
-   A flake that reaches the drift stops and stays there, piling a
-   little white on the snowbank, until the water moves hard enough
-   to lift it again.
+   A flake that reaches the drift stays there, part of the white,
+   until the water moves hard enough to lift it again. A hard
+   shake lifts nearly all of it at once.
 
-   Everything is in the drawing's own units: a 400 × 480 box with
-   the glass a circle of radius R round (CX, CY). */
+   The snow is worked out in its own units, a circle of radius R
+   round (CX, CY), and drawn onto the picture's glass, a circle
+   round (GX, GY) cut flat where it meets the base. */
 
 const CX = 200;
 const CY = 200;
 const R = 176;
-const FLAKES = 650;
 
-/* the top of the snowbank inside the glass, at x */
-const ground = (x: number) => 301 + 0.0004 * (x - CX) * (x - CX);
-
-/* The picture: Karima's fawns in their globe, 1254 px square. The
-   snow is worked out in the units above and drawn onto the picture's
-   glass, which sits at (GX, GY) and is a touch wider than tall. */
 const IMG = 1254;
-const GX = 623;
-const GY = 560;
-const SX = 470 / R;
-const SY = 452 / R;
-export const GLOBE_SRC = "/globe/fawns-globe.webp";
+const GX = 620;
+const GY = 603;
+const K = 480 / R;
+
+/* the top of the snowbank inside the glass, in snow units */
+const ground = (x: number) => 279 + 0.00033 * (x - CX) * (x - CX);
+
+/* where the fawns' hooves meet the snow, in picture px */
+const FAWN_FOOT = 842;
+/* the fawns picture's own shape */
+const FAWN_ASPECT = 656 / 880;
+
+export const GLOBE_BACK = "/globe/back.webp";
+export const GLOBE_FAWNS = "/globe/fawns.webp";
+export const GLOBE_GLASS = "/globe/glass.webp";
+
+export const LOOK = {
+  fawnSize: 0.4,
+  fawnX: 0,
+  fawnY: 0,
+  amount: 1600,
+  flake: 1,
+  fall: 1,
+  swirl: 1,
+  calm: 1,
+  water: 1,
+  background: "#2e2a27",
+};
+
+type Look = typeof LOOK;
 
 type Flake = {
   x: number; y: number; vx: number; vy: number;
   r: number; a: number; z: number; ph: number; settled: boolean;
 };
 
-function seed(): Flake[] {
+function make(n: number, settled: boolean): Flake[] {
   const out: Flake[] = [];
-  for (let i = 0; i < FLAKES; i++) {
-    /* start everywhere, as if just shaken */
+  for (let i = 0; i < n; i++) {
     let x = 0, y = 0;
     do {
       x = CX + (Math.random() * 2 - 1) * R;
       y = CY + (Math.random() * 2 - 1) * R;
     } while (Math.hypot(x - CX, y - CY) > R - 6 || y > ground(x) - 2);
     const z = Math.random();
+    if (settled) y = ground(x) + z * 6;
     out.push({
       x, y, vx: 0, vy: 0,
-      r: 0.7 + z * 1.6,
-      a: 0.55 + z * 0.45,
-      z, ph: Math.random() * Math.PI * 2, settled: false,
+      r: 0.45 + z * z * 1.5,
+      a: 0.6 + z * 0.4,
+      z, ph: Math.random() * Math.PI * 2, settled,
     });
   }
   return out;
 }
 
+/* the page background, lit a little in the middle */
+export const backdrop = (c: string) =>
+  `radial-gradient(110% 80% at 50% 38%, color-mix(in oklab, ${c}, white 14%) 0%, ${c} 60%, color-mix(in oklab, ${c}, black 30%) 100%)`;
+
 export default function SnowGlobe({ embedded = false }: { embedded?: boolean }) {
-  const wrap = useRef<HTMLDivElement>(null);
+  const d = useDialKit("Snow globe", {
+    fawns: {
+      /* their width, as a share of the globe's */
+      size: [LOOK.fawnSize, 0.2, 0.6, 0.01],
+      x: [LOOK.fawnX, -200, 200, 1],
+      y: [LOOK.fawnY, -120, 120, 1],
+    },
+    snow: {
+      amount: [LOOK.amount, 200, 4000, 50],
+      size: [LOOK.flake, 0.4, 2.5, 0.05],
+      /* how fast it sinks */
+      fall: [LOOK.fall, 0.3, 3, 0.05],
+      /* how hard a shake stirs it */
+      swirl: [LOOK.swirl, 0.2, 3, 0.05],
+      /* how fast the water goes still again */
+      calm: [LOOK.calm, 0.3, 3, 0.05],
+    },
+    scene: {
+      /* the water's brightness */
+      water: [LOOK.water, 0.5, 1.5, 0.01],
+      background: { type: "color", default: LOOK.background },
+    },
+  });
+
+  const look: Look = {
+    fawnSize: d.fawns.size, fawnX: d.fawns.x, fawnY: d.fawns.y,
+    amount: d.snow.amount, flake: d.snow.size, fall: d.snow.fall, swirl: d.snow.swirl, calm: d.snow.calm,
+    water: d.scene.water, background: d.scene.background,
+  };
+  const lookRef = useRef(look);
+  useEffect(() => { lookRef.current = look; });
+
   const globe = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const [phone, setPhone] = useState(false);
@@ -78,39 +140,40 @@ export default function SnowGlobe({ embedded = false }: { embedded?: boolean }) 
     const cv = canvas.current!;
     const g = globe.current!;
     const ctx = cv.getContext("2d")!;
-    const flakes = seed();
+    /* it opens just shaken: most of the snow in the water */
+    let flakes = make(lookRef.current.amount, false);
 
-    /* the water's current: drift and spin. It starts stirred. */
-    let ux = 0, uy = -20, w = 1.4;
+    /* the water: drift (u), spin (w) and churn. Stirred at first. */
+    let ux = 0, uy = -10, w = 0.8, churn = 60;
     /* the globe's offset from rest while dragged, in px */
-    let gx = 0, gy = 0, tx = 0, ty = 0;
-    let pvx = 0, pvy = 0;
-    let dragging = false;
-    let grabX = 0, grabY = 0;
-    let scale = 1;
+    let gx = 0, gy = 0, tx = 0, ty = 0, pvx = 0, pvy = 0;
+    let dragging = false, grabX = 0, grabY = 0;
+    let pxPerUnit = 1;
 
     const size = () => {
       const rect = cv.getBoundingClientRect();
       const dpr = Math.min(2, window.devicePixelRatio || 1);
       cv.width = Math.round(rect.width * dpr);
       cv.height = Math.round(rect.height * dpr);
-      /* px per snow unit, for turning a shake into a push */
-      scale = (rect.width / IMG) * SX;
-      ctx.setTransform(dpr * rect.width / IMG, 0, 0, dpr * rect.width / IMG, 0, 0);
+      pxPerUnit = (rect.width / IMG) * K;
+      ctx.setTransform((dpr * rect.width) / IMG, 0, 0, (dpr * rect.width) / IMG, 0, 0);
     };
     size();
     const ro = new ResizeObserver(size);
     ro.observe(cv);
 
-    /* a push on the water, in drawing units per second² */
+    /* a push on the water, in snow units per second² */
     const stir = (ax: number, ay: number, dt: number) => {
-      ux -= ax * dt * 1.6;
-      uy -= ay * dt * 1.6;
-      /* a sideways shake turns into a spin more than a drift */
-      w += (ax * 0.006 - ay * 0.003) * dt + Math.sign(w || 1) * Math.hypot(ax, ay) * 0.0025 * dt;
+      const k = lookRef.current.swirl;
+      const m = Math.hypot(ax, ay);
+      ux -= ax * dt * 0.9 * k;
+      uy -= ay * dt * 0.9 * k;
+      w += ((ax * 0.004 - ay * 0.002) * dt + Math.sign(w || 1) * m * 0.0018 * dt) * k;
+      churn += m * dt * 0.5 * k;
       const sp = Math.hypot(ux, uy);
-      if (sp > 170) { ux *= 170 / sp; uy *= 170 / sp; }
-      w = Math.max(-5, Math.min(5, w));
+      if (sp > 140) { ux *= 140 / sp; uy *= 140 / sp; }
+      w = Math.max(-4, Math.min(4, w));
+      churn = Math.min(220, churn);
     };
 
     /* ── pointer: grab the globe and shake it ── */
@@ -127,8 +190,8 @@ export default function SnowGlobe({ embedded = false }: { embedded?: boolean }) 
       ty = e.clientY - grabY;
       /* it is heavy: it follows, but less the further it goes */
       const lim = 110;
-      const d = Math.hypot(tx, ty);
-      if (d > lim) { const k = (lim + (d - lim) * 0.25) / d; tx *= k; ty *= k; }
+      const dd = Math.hypot(tx, ty);
+      if (dd > lim) { const k = (lim + (dd - lim) * 0.25) / dd; tx *= k; ty *= k; }
     };
     const up = () => { dragging = false; tx = 0; ty = 0; };
     g.addEventListener("pointerdown", down);
@@ -141,25 +204,31 @@ export default function SnowGlobe({ embedded = false }: { embedded?: boolean }) 
     const onMotion = (e: DeviceMotionEvent) => {
       const a = e.acceleration;
       if (!a || a.x == null || a.y == null) return;
-      const m = Math.hypot(a.x, a.y ?? 0);
-      if (m < 2.5) return;
+      if (Math.hypot(a.x, a.y) < 2.5) return;
       /* screen y runs down, the phone's y runs up */
-      stir(a.x * 55, -(a.y ?? 0) * 55, 1 / 60);
+      stir(a.x * 45, -a.y * 45, 1 / 60);
     };
+    type DM = { requestPermission?: () => Promise<string> };
     const askMotion = () => {
       if (motionOn) return;
       motionOn = true;
-      const DM = window.DeviceMotionEvent as unknown as { requestPermission?: () => Promise<string> };
-      if (DM && typeof DM.requestPermission === "function") {
-        DM.requestPermission().then((r) => { if (r === "granted") window.addEventListener("devicemotion", onMotion); }).catch(() => {});
+      const dm = window.DeviceMotionEvent as unknown as DM | undefined;
+      if (dm && typeof dm.requestPermission === "function") {
+        dm.requestPermission().then((r) => { if (r === "granted") window.addEventListener("devicemotion", onMotion); }).catch(() => {});
       } else if ("DeviceMotionEvent" in window) {
         window.addEventListener("devicemotion", onMotion);
       }
     };
-    if (!(window.DeviceMotionEvent as unknown as { requestPermission?: unknown })?.requestPermission && "DeviceMotionEvent" in window) {
+    if ("DeviceMotionEvent" in window && !(window.DeviceMotionEvent as unknown as DM).requestPermission) {
       motionOn = true;
       window.addEventListener("devicemotion", onMotion);
     }
+
+    /* shake on a key too */
+    const key = (e: KeyboardEvent) => {
+      if (e.key === " " || e.key === "Enter") { e.preventDefault(); stir(-1600, 700, 0.25); }
+    };
+    g.addEventListener("keydown", key);
 
     let raf = 0;
     let last = performance.now();
@@ -168,6 +237,12 @@ export default function SnowGlobe({ embedded = false }: { embedded?: boolean }) 
       const dt = Math.min(0.033, (now - last) / 1000);
       last = now;
       t += dt;
+      const L = lookRef.current;
+
+      /* the amount dial: add or take away flakes, new ones on the drift */
+      const want = Math.round(L.amount);
+      if (flakes.length < want) flakes = flakes.concat(make(want - flakes.length, true));
+      else if (flakes.length > want) flakes.length = want;
 
       /* the globe chases the pointer on a spring, and back to rest */
       const k = dragging ? 260 : 90, damp = dragging ? 26 : 9;
@@ -175,73 +250,70 @@ export default function SnowGlobe({ embedded = false }: { embedded?: boolean }) 
       const ay = (ty - gy) * k - pvy * damp;
       pvx += ax * dt; pvy += ay * dt;
       gx += pvx * dt; gy += pvy * dt;
-      g.style.transform = `translate(${gx}px, ${gy}px) rotate(${gx * 0.06}deg)`;
-      if (Math.abs(ax) + Math.abs(ay) > 30) stir(ax / scale, ay / scale, dt);
+      g.style.transform = `translate(${gx}px, ${gy}px) rotate(${gx * 0.05}deg)`;
+      if (Math.abs(ax) + Math.abs(ay) > 30) stir(ax / pxPerUnit, ay / pxPerUnit, dt);
 
-      /* the current eases back to still */
-      const fade = Math.exp(-dt * 0.75);
-      ux *= fade; uy *= fade; w *= Math.exp(-dt * 0.6);
-      const strength = Math.hypot(ux, uy) + Math.abs(w) * 60;
+      /* the water goes still again */
+      const c = L.calm;
+      ux *= Math.exp(-dt * 0.55 * c);
+      uy *= Math.exp(-dt * 0.55 * c);
+      w *= Math.exp(-dt * 0.45 * c);
+      churn *= Math.exp(-dt * 0.4 * c);
+      const strength = Math.hypot(ux, uy) + Math.abs(w) * 50 + churn * 0.6;
 
       ctx.clearRect(0, 0, IMG, IMG);
       ctx.fillStyle = "#fff";
+      const sz = 2.6 * L.flake;
 
       for (const f of flakes) {
         if (f.settled) {
-          /* a strong enough swirl lifts settled snow back up */
-          if (strength > 50 && Math.random() < strength * 0.006) {
+          /* the harder the water moves, the more of the drift it lifts */
+          if (strength > 25 && Math.random() < (strength - 25) * 0.004) {
             f.settled = false;
-            f.vx = ux * 0.5 + (Math.random() - 0.5) * strength * 1.2;
-            f.vy = -40 - Math.random() * strength * 1.4;
+            f.vx = ux * 0.4 + (Math.random() - 0.5) * strength * 1.4;
+            f.vy = -30 - Math.random() * strength * 1.6;
           }
-        } else {
-          const dx = f.x - CX, dy = f.y - CY;
-          /* the current here: drift plus spin round the middle,
-             with a little wander so it never looks like a machine */
-          const tur = 6 + strength * 0.9;
-          const cx = ux - w * dy + Math.sin(t * 2.3 + f.ph + f.y * 0.03) * tur;
-          const cy = uy + w * dx + Math.cos(t * 1.9 + f.ph * 1.7 + f.x * 0.03) * tur * 0.8;
-          /* big flakes sink faster */
-          const sink = 14 + f.r * 9;
-          const pull = 2.6;
-          f.vx += (cx - f.vx) * pull * dt;
-          f.vy += (cy + sink - f.vy) * pull * dt;
-          f.x += f.vx * dt;
-          f.y += f.vy * dt;
-
-          /* keep inside the glass */
-          const ddx = f.x - CX, ddy = f.y - CY;
-          const dist = Math.hypot(ddx, ddy);
-          const lim = R - 3 - f.r;
-          if (dist > lim) {
-            const nx = ddx / dist, ny = ddy / dist;
-            f.x = CX + nx * lim; f.y = CY + ny * lim;
-            const vn = f.vx * nx + f.vy * ny;
-            if (vn > 0) { f.vx -= vn * nx * 1.3; f.vy -= vn * ny * 1.3; }
-          }
-          /* land on the snowbank */
-          const gy0 = ground(f.x) - f.r * 0.6 + f.z * 6;
-          if (f.y > gy0) {
-            if (strength < 90) { f.y = gy0; f.settled = true; }
-            else { f.y = gy0; f.vy = -Math.abs(f.vy) * 0.4; }
-          }
+          continue;
         }
-        if (f.settled) continue;
+        const dx = f.x - CX, dy = f.y - CY;
+        /* the current here: drift, spin round the middle, and churn,
+           which wanders differently for every flake */
+        const cx = ux - w * dy + Math.sin(t * 1.7 + f.ph + f.y * 0.04) * (5 + churn);
+        const cy = uy + w * dx + Math.cos(t * 1.3 + f.ph * 1.7 + f.x * 0.04) * (4 + churn * 0.8);
+        /* big flakes sink faster; the water's drag holds them all back */
+        const sink = (7 + f.r * 9) * L.fall;
+        const pull = 2.2;
+        f.vx += (cx - f.vx) * pull * dt;
+        f.vy += (cy + sink - f.vy) * pull * dt;
+        f.x += f.vx * dt;
+        f.y += f.vy * dt;
+
+        /* keep inside the glass */
+        const ddx = f.x - CX, ddy = f.y - CY;
+        const dist = Math.hypot(ddx, ddy);
+        const lim = R - 3 - f.r;
+        if (dist > lim) {
+          const nx = ddx / dist, ny = ddy / dist;
+          f.x = CX + nx * lim; f.y = CY + ny * lim;
+          const vn = f.vx * nx + f.vy * ny;
+          if (vn > 0) { f.vx -= vn * nx * 1.4; f.vy -= vn * ny * 1.4; }
+        }
+        /* land on the snowbank, a little in front or behind */
+        const top = ground(f.x) + f.z * 6;
+        if (f.y > top) {
+          f.y = top;
+          if (strength < 60) { f.settled = true; continue; }
+          f.vy = -Math.abs(f.vy) * 0.5;
+        }
         ctx.globalAlpha = f.a;
         ctx.beginPath();
-        ctx.arc(GX + (f.x - CX) * SX, GY + (f.y - CY) * SY, f.r * 2.4, 0, Math.PI * 2);
+        ctx.arc(GX + (f.x - CX) * K, GY + (f.y - CY) * K, f.r * sz, 0, Math.PI * 2);
         ctx.fill();
       }
       ctx.globalAlpha = 1;
       raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
-
-    /* shake on a key too */
-    const key = (e: KeyboardEvent) => {
-      if (e.key === " " || e.key === "Enter") { e.preventDefault(); stir(-1800, 900, 0.2); w += 1.6; }
-    };
-    g.addEventListener("keydown", key);
 
     return () => {
       cancelAnimationFrame(raf);
@@ -255,21 +327,43 @@ export default function SnowGlobe({ embedded = false }: { embedded?: boolean }) 
     };
   }, []);
 
+  const fw = look.fawnSize * IMG;
+  const fh = fw * FAWN_ASPECT;
+  const pct = (v: number) => `${(v / IMG) * 100}%`;
+
   return (
-    <Shell embedded={embedded} className={embedded ? `${s.stage} ${s.embedded}` : s.stage}>
+    <Shell
+      embedded={embedded}
+      className={embedded ? `${s.stage} ${s.embedded}` : s.stage}
+      style={{ background: backdrop(look.background) }}
+    >
       {!embedded && <BackLink className={s.back} />}
-      <div ref={wrap} className={s.wrap}>
+      <div className={s.wrap}>
         <div className={s.shadow} aria-hidden="true" />
         <div
           ref={globe}
           className={s.globe}
           role="button"
           tabIndex={0}
-          aria-label="Snow globe with a deer inside. Drag it, or press space, to shake it."
+          aria-label="Snow globe with two fawns inside. Drag it, or press space, to shake it."
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img className={s.layer} src={GLOBE_SRC} alt="" draggable={false} />
+          <img className={s.layer} src={GLOBE_BACK} alt="" draggable={false} style={{ filter: `brightness(${look.water})` }} />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            className={s.fawns}
+            src={GLOBE_FAWNS}
+            alt=""
+            draggable={false}
+            style={{
+              width: pct(fw),
+              left: pct(GX - fw / 2 + look.fawnX),
+              top: pct(FAWN_FOOT - fh + look.fawnY),
+            }}
+          />
           <canvas ref={canvas} className={s.layer} />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img className={s.layer} src={GLOBE_GLASS} alt="" draggable={false} />
         </div>
       </div>
       <p className={`${s.hint} bit`}>{phone ? "Shake your phone, or drag the globe" : "Grab the globe and shake it"}</p>
@@ -278,6 +372,10 @@ export default function SnowGlobe({ embedded = false }: { embedded?: boolean }) 
 }
 
 /* the page is a <main>; in the advent panel it is a plain box */
-function Shell({ className, embedded, children }: { className: string; embedded: boolean; children: ReactNode }) {
-  return embedded ? <div className={className}>{children}</div> : <main className={className}>{children}</main>;
+function Shell({ className, embedded, style, children }: { className: string; embedded: boolean; style: CSSProperties; children: ReactNode }) {
+  return embedded ? (
+    <div className={className} style={style}>{children}</div>
+  ) : (
+    <main className={className} style={style}>{children}</main>
+  );
 }
