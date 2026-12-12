@@ -7,6 +7,8 @@ import CoffeeMapBoard from "./CoffeeMapBoard";
 import CoffeeMapTile from "./CoffeeMapTile";
 import FrostDoor from "./FrostDoor";
 import FrostTile from "./FrostTile";
+import GlobeDoor from "./GlobeDoor";
+import GlobeTile from "./GlobeTile";
 import GravityDoor from "./GravityDoor";
 import GravityTile from "./GravityTile";
 import HapticsDoor from "./HapticsDoor";
@@ -78,11 +80,13 @@ export const demos: Partial<Record<number, () => ReactNode>> = {
      that keeps its place", which was day 11, waits for a day of its
      own. */
   11: HapticsDoor,
-  /* 12 is not built yet. The prompt you shape by hand, which was day
-     12, moved to 18; "Progress that admits it is stuck", which was day
-     18, waits for a day of its own, and so does "A date picker that
-     reads as a sentence". The cracker you pull, in ./CrackerDoor.tsx
-     and at /cracker, is parked and not on the wall. */
+  /* 12 is the snow globe you shake, also at /globe. The prompt you
+     shape by hand, which was day 12, moved to 18; "Progress that
+     admits it is stuck", which was day 18, waits for a day of its
+     own, and so does "A date picker that reads as a sentence". The
+     cracker you pull, in ./CrackerDoor.tsx and at /cracker, is parked
+     and not on the wall. */
+  12: GlobeDoor,
   /* 14 is the woodcut bench, also at /woodcut. "A slider with
      detents", which was day 14, waits for a day of its own. */
   /* 13 is the koi pond, also at /koi, moved from day 10. "A tooltip
@@ -123,6 +127,7 @@ export const previews: Partial<Record<number, () => ReactNode>> = {
   9: FrostTile,
   10: GravityTile,
   11: HapticsTile,
+  12: GlobeTile,
   13: KoiTile,
   14: WoodcutTile,
   15: PostageTile,
@@ -138,7 +143,7 @@ export const previews: Partial<Record<number, () => ReactNode>> = {
  * soon" — on its date and after it — until its number is added here by
  * hand, however finished the demo above looks. Nothing opens on its own.
  */
-export const released: ReadonlySet<number> = new Set([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+export const released: ReadonlySet<number> = new Set([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12]);
 
 export const isReleased = (day: number) => released.has(day) && !!demos[day];
 

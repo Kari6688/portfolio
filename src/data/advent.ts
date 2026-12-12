@@ -120,9 +120,9 @@ export const doors: Door[] = [
   {
     day: 12,
     kind: "Gesture",
-    title: "A cracker you pull",
+    title: "A snow globe you shake",
     premise:
-      "A Christmas cracker, and the one thing anyone does with it. Take an end, or both with two fingers, and pull. It holds: the ends hardly move, the paper strains and the whole thing trembles, a little at first and then all at once. Let go early and it settles back. Pull past the point it gives and it snaps, the halves fly off with ragged edges, and left on the table are a paper crown and a joke that is exactly as bad as it should be.",
+      "Two fawns under white birches, in clear glass. Grab the globe and shake it, or shake your phone, and the water lags behind the glass the way real water does: the snow lifts off the drift and swirls round, faster the harder you shook, then slows, drifts down and settles on the snow again, big flakes first. Leave it be and everything goes still.",
   },
   {
     day: 13,
