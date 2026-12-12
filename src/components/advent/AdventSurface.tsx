@@ -742,7 +742,12 @@ export default function AdventSurface({ open: from }: { open?: number }) {
           {/* What the month is for, and where it is posted day by day. */}
           <header className={styles.head}>
             <h1 className={`${styles.title} display`}>
-              Exploring interactions and bringing tactile elements to the web.
+              Exploring interactions and bringing tactile elements to the web
+              {/* The full stop is the way into the prototype playground:
+                  a real link, but nothing on the page says so. */}
+              <a href="/playground" className={styles.secret} aria-label="Playground">
+                .
+              </a>
             </h1>
             <p className={styles.blurb}>
               Follow me on{" "}

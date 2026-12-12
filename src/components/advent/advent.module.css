@@ -111,6 +111,27 @@
   text-decoration-color: currentColor;
 }
 
+/* The full stop of the title, which is also a hidden link to the
+   playground. It looks and behaves like the rest of the title; only its
+   hit area is bigger than the dot, so a thumb can find it. */
+.secret {
+  position: relative;
+  color: inherit;
+  text-decoration: none;
+  cursor: text;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.secret::after {
+  content: "";
+  position: absolute;
+  inset: -0.5rem -0.75rem;
+}
+
+.secret:focus-visible {
+  outline-offset: 1px;
+}
+
 .head + .controls {
   margin-top: var(--title-below, 2.25rem);
 }

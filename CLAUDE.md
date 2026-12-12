@@ -10,4 +10,4 @@ Keep them brief and to the point. No over-explaining.
 
 ## Prototype playground
 
-`playground/` is a separate Next.js app, unrelated to the portfolio and the advent wall. When working there, follow `playground/CLAUDE.md`.
+The prototype playground lives at `/playground` on this site (code in `src/app/playground/`, `src/components/playground/`, `src/lib/playground/`). It is password-gated, not in the nav, and its only way in is the hidden link on the full stop of the advent page title. Before working on it, read `src/app/playground/CLAUDE.md` and follow it.

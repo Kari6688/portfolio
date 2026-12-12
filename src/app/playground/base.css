@@ -1,0 +1,54 @@
+/*
+  The parts of Tailwind's preflight that shadcn/ui relies on, plus the
+  overrides of the site's globals.css that the playground needs. Each
+  selector starts with :where(:root:has(.pg)) so it only applies while a
+  playground page is on screen (portals included) and adds no specificity
+  beyond its own element or pseudo-class.
+*/
+:root:has(.pg) {
+  /* The site scales rem with the viewport; the playground uses plain 16px rem. */
+  font-size: 16px;
+}
+
+:root:has(.pg) body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+  line-height: 1.5;
+  -webkit-tap-highlight-color: transparent;
+}
+
+:where(:root:has(.pg)) *,
+:where(:root:has(.pg)) ::before,
+:where(:root:has(.pg)) ::after {
+  border: 0 solid var(--border);
+  outline-color: color-mix(in oklab, var(--ring) 50%, transparent);
+}
+
+:where(:root:has(.pg)) :focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+  border-radius: 0;
+}
+
+:where(:root:has(.pg)) ::selection {
+  background: color-mix(in oklab, var(--primary) 25%, transparent);
+  color: inherit;
+}
+
+:where(:root:has(.pg)) :where(input, select, textarea) {
+  font: inherit;
+  color: inherit;
+  background: transparent;
+}
+
+:where(:root:has(.pg)) :where(pre, code) {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* The site's globals leave headings at the browser's sizes; preflight does not. */
+:where(:root:has(.pg)) :where(h1, h2, h3, h4, h5, h6) {
+  font-size: inherit;
+  font-weight: inherit;
+}
