@@ -54,6 +54,9 @@ export const GLOBE_WATER = "/globe/water.webp";
 export const GLOBE_BANK = "/globe/bank.webp";
 export const GLOBE_FAWNS = "/globe/fawns.webp";
 export const GLOBE_GLASS = "/globe/glass.webp";
+/* the inside of the glass, a little in from the wall: the snow is
+   kept to it and clipped to it */
+const GLOBE_INSIDE = "/globe/interior.png";
 
 export const LOOK = {
   fawnSize: 0.34,
@@ -153,11 +156,34 @@ export default function SnowGlobe({ embedded = false }: { embedded?: boolean }) 
     const cv = canvas.current!;
     const g = globe.current!;
     const ctx = cv.getContext("2d")!;
-    /* it opens just shaken: most of the snow in the water */
-    let flakes = make(lookRef.current.amount, false);
+    /* it opens with the snow lying on the bottom */
+    let flakes = make(lookRef.current.amount, true);
 
-    /* the water: drift (u), spin (w) and churn. Stirred at first. */
-    let ux = 0, uy = -10, w = 0.8, churn = 60;
+    /* the water: drift (u), spin (w) and churn. Still at first. */
+    let ux = 0, uy = 0, w = 0, churn = 0;
+
+    /* the glass's real inside, as a picture to clip to and a coarse
+       grid to keep the flakes in */
+    const GRID = 157;
+    let inside: Uint8Array | null = null;
+    const mask = new Image();
+    mask.onload = () => {
+      const c = document.createElement("canvas");
+      c.width = c.height = GRID;
+      const x = c.getContext("2d")!;
+      x.drawImage(mask, 0, 0, GRID, GRID);
+      const data = x.getImageData(0, 0, GRID, GRID).data;
+      inside = new Uint8Array(GRID * GRID);
+      for (let i = 0; i < GRID * GRID; i++) inside[i] = data[i * 4 + 3] > 128 ? 1 : 0;
+    };
+    mask.src = GLOBE_INSIDE;
+    const isIn = (sx: number, sy: number, pad: number) => {
+      if (!inside) return Math.hypot(sx - CX, sy - CY) < R - 3 - pad;
+      const ix = Math.floor(((GX + (sx - CX) * K) / IMG) * GRID);
+      const iy = Math.floor(((GY + (sy - CY) * K) / IMG) * GRID);
+      if (ix < 0 || iy < 0 || ix >= GRID || iy >= GRID) return false;
+      return inside[iy * GRID + ix] === 1;
+    };
     /* the globe's offset from rest while dragged, in px */
     let gx = 0, gy = 0, tx = 0, ty = 0, pvx = 0, pvy = 0;
     let dragging = false, grabX = 0, grabY = 0;
@@ -300,9 +326,10 @@ export default function SnowGlobe({ embedded = false }: { embedded?: boolean }) 
         if (f.settled) {
           /* the harder the water moves, the more of the drift it lifts */
           if (strength > 25 && Math.random() < (strength - 25) * 0.004) {
+            /* it comes up off the floor where it lay */
             f.settled = false;
-            f.vx = ux * 0.4 + (Math.random() - 0.5) * strength * 1.4;
-            f.vy = -30 - Math.random() * strength * 1.6;
+            f.vx = ux * 0.3 + (Math.random() - 0.5) * strength * 0.6;
+            f.vy = -40 - Math.random() * strength * 2;
           }
           continue;
         }
@@ -320,18 +347,20 @@ export default function SnowGlobe({ embedded = false }: { embedded?: boolean }) 
         const pull = 2.2;
         f.vx += (cx - f.vx) * pull * dt;
         f.vy += (cy + sink - f.vy) * pull * dt;
+        const px = f.x, py = f.y;
         f.x += f.vx * dt;
         f.y += f.vy * dt;
 
-        /* keep inside the glass */
-        const ddx = f.x - CX, ddy = f.y - CY;
-        const dist = Math.hypot(ddx, ddy);
-        const lim = R - 3 - f.r;
-        if (dist > lim) {
+        /* keep inside the glass: a flake that would go through the
+           wall stays where it was and comes off it inwards */
+        if (!isIn(f.x, f.y, f.r)) {
+          f.x = px; f.y = py;
+          const ddx = f.x - CX, ddy = f.y - CY;
+          const dist = Math.hypot(ddx, ddy) || 1;
           const nx = ddx / dist, ny = ddy / dist;
-          f.x = CX + nx * lim; f.y = CY + ny * lim;
           const vn = f.vx * nx + f.vy * ny;
-          if (vn > 0) { f.vx -= vn * nx * 1.4; f.vy -= vn * ny * 1.4; }
+          if (vn > 0) { f.vx -= vn * nx * 1.5; f.vy -= vn * ny * 1.5; }
+          if (!isIn(f.x, f.y, f.r)) { f.x -= nx * 2; f.y -= ny * 2; }
         }
         /* land on the snowbank, a little in front or behind */
         const top = ground(f.x) + f.z * 6;
@@ -347,11 +376,20 @@ export default function SnowGlobe({ embedded = false }: { embedded?: boolean }) 
         ctx.drawImage(sprites[soft], GX + (f.x - CX) * K - rr, GY + (f.y - CY) * K - rr, rr * 2, rr * 2);
       }
       ctx.globalAlpha = 1;
+      /* nothing shows past the glass */
+      if (mask.complete && mask.naturalWidth) {
+        ctx.globalCompositeOperation = "destination-in";
+        ctx.drawImage(mask, 0, 0, IMG, IMG);
+        ctx.globalCompositeOperation = "source-over";
+      }
       raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
+    /* a soft stir as it opens, so the snow rises off the floor */
+    const open = window.setTimeout(() => { churn = 90; uy = -30; w = 0.6; }, 500);
 
     return () => {
+      window.clearTimeout(open);
       cancelAnimationFrame(raf);
       ro.disconnect();
       g.removeEventListener("pointerdown", down);
