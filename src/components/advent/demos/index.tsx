@@ -143,7 +143,7 @@ export const previews: Partial<Record<number, () => ReactNode>> = {
  * soon" — on its date and after it — until its number is added here by
  * hand, however finished the demo above looks. Nothing opens on its own.
  */
-export const released: ReadonlySet<number> = new Set([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12]);
+export const released: ReadonlySet<number> = new Set([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
 
 export const isReleased = (day: number) => released.has(day) && !!demos[day];
 
