@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
 import { useDialKit } from "dialkit";
 import BackLink from "@/components/shell/BackLink";
 import s from "./globe.module.css";
@@ -59,6 +59,7 @@ export const LOOK = {
   fawnSize: 0.34,
   fawnX: -1,
   fawnY: 0,
+  fawnSat: 0.7,
   amount: 3450,
   flake: 1.45,
   fall: 0.55,
@@ -112,6 +113,7 @@ export default function SnowGlobe({ embedded = false }: { embedded?: boolean }) 
       size: [LOOK.fawnSize, 0.2, 0.6, 0.01],
       x: [LOOK.fawnX, -200, 200, 1],
       y: [LOOK.fawnY, -120, 120, 1],
+      saturation: [LOOK.fawnSat, 0, 1.5, 0.01],
     },
     snow: {
       amount: [LOOK.amount, 200, 4000, 50],
@@ -136,7 +138,7 @@ export default function SnowGlobe({ embedded = false }: { embedded?: boolean }) 
   });
 
   const look: Look = {
-    fawnSize: d.fawns.size, fawnX: d.fawns.x, fawnY: d.fawns.y,
+    fawnSize: d.fawns.size, fawnX: d.fawns.x, fawnY: d.fawns.y, fawnSat: d.fawns.saturation,
     amount: d.snow.amount, flake: d.snow.size, fall: d.snow.fall, swirl: d.snow.swirl, calm: d.snow.calm,
     blur: d.snow.blur, wander: d.snow.wander,
     water: d.scene.water, tint: d.scene.tint, background: d.scene.background,
@@ -146,10 +148,8 @@ export default function SnowGlobe({ embedded = false }: { embedded?: boolean }) 
 
   const globe = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
-  const [phone, setPhone] = useState(false);
 
   useEffect(() => {
-    setPhone(window.matchMedia("(pointer: coarse)").matches);
     const cv = canvas.current!;
     const g = globe.current!;
     const ctx = cv.getContext("2d")!;
@@ -397,6 +397,7 @@ export default function SnowGlobe({ embedded = false }: { embedded?: boolean }) 
               width: pct(fw),
               left: pct(GX - fw / 2 + look.fawnX),
               top: pct(FAWN_FOOT - fh + look.fawnY),
+              filter: `saturate(${look.fawnSat})`,
             }}
           />
           <canvas ref={canvas} className={s.layer} />
@@ -404,7 +405,6 @@ export default function SnowGlobe({ embedded = false }: { embedded?: boolean }) 
           <img className={s.layer} src={GLOBE_GLASS} alt="" draggable={false} />
         </div>
       </div>
-      <p className={`${s.hint} bit`}>{phone ? "Shake your phone, or drag the globe" : "Grab the globe and shake it"}</p>
     </Shell>
   );
 }
