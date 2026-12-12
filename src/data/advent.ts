@@ -120,9 +120,9 @@ export const doors: Door[] = [
   {
     day: 12,
     kind: "Gesture",
-    title: "A prompt you shape by hand",
+    title: "A cracker you pull",
     premise:
-      "What if prompting were a gesture? One line asks for a Saturday in Montreal, and from then on the asking is done on the answer. Stretch a paragraph and it says more; squeeze it and it says less, down to a single word. Drag an idea up and the day is re-planned around it, each moved idea's first sentence rewritten for its new place. And push sideways while a paragraph is still writing, and the sentence under the cursor turns, practical one way and dreamy the other.",
+      "A Christmas cracker, and the one thing anyone does with it. Take an end, or both with two fingers, and pull. It holds: the ends hardly move, the paper strains and the whole thing trembles, a little at first and then all at once. Let go early and it settles back. Pull past the point it gives and it snaps, the halves fly off with ragged edges, and left on the table are a paper crown and a joke that is exactly as bad as it should be.",
   },
   {
     day: 13,
@@ -161,10 +161,10 @@ export const doors: Door[] = [
   },
   {
     day: 18,
-    kind: "Feedback",
-    title: "Progress that admits it is stuck",
+    kind: "Gesture",
+    title: "A prompt you shape by hand",
     premise:
-      "A bar that creeps to 90% and sits there is lying. A bar that says what it is waiting for is doing its job.",
+      "What if prompting were a gesture? One line asks for a Saturday in Montreal, and from then on the asking is done on the answer. Stretch a paragraph and it says more; squeeze it and it says less, down to a single word. Drag an idea up and the day is re-planned around it, each moved idea's first sentence rewritten for its new place. And push sideways while a paragraph is still writing, and the sentence under the cursor turns, practical one way and dreamy the other.",
   },
   {
     day: 19,

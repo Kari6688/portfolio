@@ -1,0 +1,301 @@
+/* Day 12: a cracker you pull. The warm paper room the other days use,
+   one cracker across the middle, and what falls out of it above. Sized
+   off the stage so it works in the 4:5 card and in a whole window. */
+
+.stage {
+  --ink: #1c1a17;
+  --paper: #efe8da;
+  --t: 0;
+
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100svh;
+  overflow: hidden;
+  container-type: size;
+  background:
+    radial-gradient(60% 40% at 50% 52%, rgba(255, 196, 90, calc(0.1 + var(--t) * 0.16)), transparent 70%),
+    radial-gradient(70% 50% at 50% 50%, #f7f1e5, transparent 70%),
+    var(--paper);
+  color: var(--ink);
+  font-family: var(--font-text);
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: none;
+}
+
+.stage[data-embedded] {
+  height: 100%;
+}
+
+.back {
+  position: absolute;
+  top: 1.25rem;
+  left: 1.25rem;
+  z-index: 3;
+}
+
+.table {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  flex: 1;
+}
+
+/* ---- the cracker -------------------------------------------------- */
+
+.cracker {
+  position: relative;
+  --fly: 46%;
+  width: min(86cqw, 150cqh, 640px);
+  aspect-ratio: 408 / 96;
+  z-index: 1;
+}
+
+/* On a narrow screen the halves fly a shorter way, so they land on
+   the table rather than off it. */
+@container (max-width: 760px) {
+  .cracker {
+    --fly: 26%;
+  }
+}
+
+@container (max-width: 560px) {
+  .cracker {
+    --fly: 16%;
+    width: 78cqw;
+  }
+}
+
+/* Strain, as a tremble that grows with the square of the pull: barely
+   there at first, then all at once just before it goes. */
+.tremble {
+  position: absolute;
+  inset: 0;
+}
+
+.stage[data-state="held"] .tremble {
+  animation: tremble 90ms linear infinite;
+}
+
+@keyframes tremble {
+  0% { transform: translate(0, 0) rotate(0); }
+  25% { transform: translate(calc(var(--t) * var(--t) * 2.5px), calc(var(--t) * var(--t) * -2px)) rotate(calc(var(--t) * var(--t) * 0.6deg)); }
+  50% { transform: translate(0, calc(var(--t) * var(--t) * 2px)) rotate(0); }
+  75% { transform: translate(calc(var(--t) * var(--t) * -2.5px), 0) rotate(calc(var(--t) * var(--t) * -0.6deg)); }
+}
+
+/* The snap strip, behind: it only shows in the gap the pull opens. */
+.tremble::before {
+  content: "";
+  position: absolute;
+  left: 40%;
+  right: 40%;
+  top: 36%;
+  bottom: 36%;
+  background: repeating-linear-gradient(90deg, #f6efe1 0 3px, #e4d8c1 3px 5px);
+  border-radius: 2px;
+}
+
+.stage[data-state="popped"] .tremble::before {
+  opacity: 0;
+}
+
+.half {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50.98%;
+  cursor: grab;
+  touch-action: none;
+  filter: drop-shadow(0 calc(1.4cqmin + var(--t) * 0.6cqmin) 1.6cqmin rgba(60, 30, 10, 0.22));
+  transition: transform 420ms cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+.stage[data-state="held"] .half {
+  cursor: grabbing;
+  transition: transform 40ms linear;
+}
+
+.stage[data-state="popped"] .half {
+  cursor: default;
+  transition: transform 700ms cubic-bezier(0.12, 0.9, 0.25, 1.05);
+}
+
+.half[data-side="l"] {
+  left: 0;
+}
+
+.half[data-side="r"] {
+  right: 0;
+  z-index: 1;
+}
+
+.half svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.half[data-side="r"] svg {
+  transform: scaleX(-1);
+}
+
+/* ---- what falls out ----------------------------------------------- */
+
+.prize {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3cqmin;
+  padding-bottom: 12cqmin;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.crown {
+  width: min(30cqmin, 150px);
+  animation: crown 900ms cubic-bezier(0.2, 1.5, 0.4, 1) both;
+  filter: drop-shadow(0 1cqmin 1.2cqmin rgba(60, 30, 10, 0.2));
+}
+
+.crown svg {
+  display: block;
+  width: 100%;
+}
+
+@keyframes crown {
+  0% { transform: translateY(12cqmin) scale(0.2) rotate(-30deg); opacity: 0; }
+  100% { transform: translateY(0) scale(1) rotate(-6deg); opacity: 1; }
+}
+
+.slip {
+  max-width: min(78cqw, 26rem);
+  padding: 2.4cqmin 3.6cqmin;
+  background: #fffdf8;
+  box-shadow: 0 0.8cqmin 2cqmin rgba(60, 30, 10, 0.16);
+  text-align: center;
+  transform-origin: 50% 0;
+  animation: slip 700ms 160ms cubic-bezier(0.2, 1.3, 0.4, 1) both;
+}
+
+@keyframes slip {
+  0% { transform: translateY(-8cqmin) scaleY(0.1) rotate(2deg); opacity: 0; }
+  100% { transform: translateY(0) scaleY(1) rotate(1.5deg); opacity: 1; }
+}
+
+.q,
+.a {
+  margin: 0;
+  font-size: clamp(0.8125rem, 3.4cqmin, 1.125rem);
+  line-height: 1.3;
+}
+
+.a {
+  margin-top: 0.4em;
+  font-weight: 600;
+  animation: answer 400ms 1400ms ease-out both;
+}
+
+@keyframes answer {
+  from { opacity: 0; transform: translateY(0.3em); }
+  to { opacity: 1; transform: none; }
+}
+
+/* The bang: bits of paper thrown out from the middle. */
+.burst {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.burst span {
+  position: absolute;
+  width: 1.4cqmin;
+  height: 2.4cqmin;
+  margin: -1.2cqmin -0.7cqmin;
+  background: var(--c);
+  border-radius: 1px;
+  animation: bit 900ms cubic-bezier(0.15, 0.8, 0.3, 1) both;
+}
+
+@keyframes bit {
+  0% { transform: rotate(var(--a)) translateY(0) scale(0.4); opacity: 1; }
+  70% { opacity: 1; }
+  100% { transform: rotate(var(--a)) translateY(calc(-1 * var(--r))) rotate(200deg) scale(1); opacity: 0; }
+}
+
+/* ---- foot --------------------------------------------------------- */
+
+.foot {
+  display: grid;
+  place-items: center;
+  min-height: 3rem;
+  padding-bottom: clamp(1.25rem, 6cqh, 3rem);
+}
+
+.hint {
+  margin: 0;
+  font-size: 0.8125rem;
+  opacity: 0.55;
+  transition: opacity 400ms ease;
+}
+
+.hint[data-gone] {
+  opacity: 0;
+}
+
+.again {
+  font: inherit;
+  font-size: 0.875rem;
+  color: var(--ink);
+  padding: 0.6rem 1.1rem;
+  border: 1px solid rgba(28, 26, 23, 0.2);
+  border-radius: 999px;
+  background: #fffaf0;
+  cursor: pointer;
+  animation: answer 400ms 1800ms ease-out both;
+}
+
+.again:active {
+  transform: scale(0.96);
+}
+
+/* ---- the tile on the wall ----------------------------------------- */
+
+.tile {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  container-type: size;
+  background:
+    radial-gradient(55% 40% at 50% 50%, rgba(255, 196, 90, 0.2), transparent 70%),
+    #efe8da;
+}
+
+.tile .cracker {
+  width: 84cqw;
+  transform: rotate(-8deg);
+}
+
+.tile .half {
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stage[data-state="held"] .tremble {
+    animation: none;
+  }
+}
