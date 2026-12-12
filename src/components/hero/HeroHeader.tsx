@@ -5,8 +5,8 @@ import { useEffect, useState } from "react";
 import { site } from "@/data/site";
 import styles from "./header.module.css";
 
-/* The four the template asked for, pointed at the rooms that exist:
-   the work is the homepage, and the playground is the advent wall. */
+/* Pointed at the rooms that exist: the work is the homepage, and the
+   playground is the advent wall. */
 const links = [
   { href: "/", label: "Work" },
   { href: "/31", label: "Playground" },
@@ -14,14 +14,11 @@ const links = [
   { href: "/resume.pdf", label: "Resume", external: true },
 ];
 
-/**
- * A sticky bar: the name on the left, the pages on the right. Below
- * 720px the pages fold into a two-bar button that drops a list.
- */
+const ext = { target: "_blank", rel: "noopener noreferrer" };
+
 export default function HeroHeader() {
   const [open, setOpen] = useState(false);
 
-  /* Escape closes the list, as it would any menu. */
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
@@ -29,53 +26,52 @@ export default function HeroHeader() {
     return () => window.removeEventListener("keydown", onKey);
   }, [open]);
 
-  const external = { target: "_blank", rel: "noopener noreferrer" };
-
   return (
     <header className={styles.header}>
-      <Link href="/" className={styles.logo}>
-        {site.name}
-      </Link>
+      <nav className={styles.bar} aria-label="Main">
+        <Link href="/" className={styles.link}>
+          {site.name}
+        </Link>
 
-      <nav className={styles.nav} aria-label="Main">
-        {links.map((l) => (
-          <a key={l.label} href={l.href} className={styles.link} {...(l.external ? external : {})}>
-            {l.label}
-          </a>
-        ))}
+        <div className={styles.links}>
+          {links.map((l) => (
+            <a key={l.label} href={l.href} className={styles.link} {...(l.external ? ext : {})}>
+              {l.label}
+            </a>
+          ))}
+        </div>
+
+        <button
+          type="button"
+          className={styles.menuButton}
+          aria-label={open ? "Close menu" : "Open menu"}
+          aria-expanded={open}
+          aria-controls="hero-mobile-menu"
+          onClick={() => setOpen((o) => !o)}
+        >
+          <span className={`${styles.line} ${open ? styles.lineTopOpen : ""}`} />
+          <span className={`${styles.line} ${open ? styles.lineBottomOpen : ""}`} />
+        </button>
       </nav>
 
-      <button
-        type="button"
-        className={styles.menuButton}
-        aria-label={open ? "Close menu" : "Open menu"}
-        aria-expanded={open}
-        aria-controls="hero-mobile-nav"
-        onClick={() => setOpen((o) => !o)}
-      >
-        <span className={`${styles.bar} ${styles.barTop} ${open ? styles.barTopOpen : ""}`} />
-        <span className={`${styles.bar} ${styles.barBottom} ${open ? styles.barBottomOpen : ""}`} />
-      </button>
-
-      <nav
-        id="hero-mobile-nav"
-        className={`${styles.mobileNav} ${open ? styles.mobileNavOpen : ""}`}
-        aria-label="Mobile"
-        aria-hidden={!open}
-        inert={!open}
-      >
-        {links.map((l) => (
-          <a
-            key={l.label}
-            href={l.href}
-            className={styles.mobileLink}
-            onClick={() => setOpen(false)}
-            {...(l.external ? external : {})}
-          >
-            {l.label}
-          </a>
-        ))}
-      </nav>
+      {/* Opens by transitioning grid rows 0fr -> 1fr. */}
+      <div id="hero-mobile-menu" className={`${styles.drawer} ${open ? styles.drawerOpen : ""}`}>
+        <div className={styles.drawerInner} inert={!open}>
+          <div className={styles.drawerLinks}>
+            {links.map((l) => (
+              <a
+                key={l.label}
+                href={l.href}
+                className={styles.drawerLink}
+                onClick={() => setOpen(false)}
+                {...(l.external ? ext : {})}
+              >
+                {l.label}
+              </a>
+            ))}
+          </div>
+        </div>
+      </div>
     </header>
   );
 }

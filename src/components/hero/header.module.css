@@ -1,154 +1,144 @@
 .header {
   position: sticky;
   top: 0;
-  z-index: 50;
+  z-index: 40;
+  width: 100%;
+  background: color-mix(in srgb, var(--paper) 85%, transparent);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+}
+
+.bar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 20px clamp(20px, 5vw, 64px);
-  padding-top: max(20px, env(safe-area-inset-top));
-  background: color-mix(in srgb, var(--paper) 85%, transparent);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  width: 100%;
+  max-width: 1512px;
+  height: 52px;
+  margin: 0 auto;
+  padding: 0 24px;
+  white-space: nowrap;
+  font-family: var(--font-dm-mono), ui-monospace, monospace;
+  font-size: 14px;
+  text-transform: uppercase;
+  color: #b3b3b3;
 }
 
-.logo {
-  font-family: var(--font-text);
-  font-weight: 500;
-  font-size: 1.0625rem;
-  letter-spacing: -0.01em;
-  color: var(--ink);
-  text-decoration: none;
-}
-
-.nav {
-  display: flex;
-  gap: 32px;
+.links {
+  display: none;
+  align-items: center;
+  gap: 24px;
 }
 
 .link {
-  position: relative;
-  font-size: 0.9375rem;
-  color: var(--muted-5);
+  color: inherit;
   text-decoration: none;
-  transition: color 0.2s ease;
+  transition: color 0.15s ease;
 }
 
-.link::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  bottom: -4px;
-  width: 100%;
-  height: 1px;
-  background: currentColor;
-  transform: scaleX(0);
-  transform-origin: left;
-  transition: transform 0.25s ease;
+.link:hover {
+  color: #262626;
 }
 
-.link:focus-visible {
-  color: var(--ink);
-  outline: none;
-}
+/* ---------- mobile ---------- */
 
-.link:focus-visible::after {
-  transform: scaleX(1);
-}
-
-@media (hover: hover) {
-  .link:hover {
-    color: var(--ink);
-  }
-
-  .link:hover::after {
-    transform: scaleX(1);
-  }
-}
-
-/* ------------------------------------------------------------ phone */
 .menuButton {
-  display: none;
   position: relative;
   width: 44px;
   height: 44px;
-  margin-right: -10px;
+  margin-right: -8px;
   border: none;
   background: none;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
+  transition: transform 0.1s ease-out;
 }
 
-.bar {
+.menuButton:active {
+  transform: scale(0.97);
+}
+
+.line {
   position: absolute;
-  left: 12px;
-  width: 20px;
+  left: 13px;
+  width: 18px;
   height: 1.5px;
-  background: var(--ink);
-  transition: transform 0.25s ease;
+  background: #8a8a8a;
+  transition: transform 0.25s cubic-bezier(0.23, 1, 0.32, 1);
 }
 
-.barTop {
+.line:first-child {
   top: 18px;
 }
 
-.barBottom {
+.line:last-child {
   top: 25px;
 }
 
-.barTopOpen {
+.lineTopOpen {
   transform: translateY(3.5px) rotate(45deg);
 }
 
-.barBottomOpen {
+.lineBottomOpen {
   transform: translateY(-3.5px) rotate(-45deg);
 }
 
-.mobileNav {
-  display: none;
+.drawer {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.2s cubic-bezier(0.23, 1, 0.32, 1);
 }
 
-@media (max-width: 720px) {
-  .nav {
-    display: none;
+.drawerOpen {
+  grid-template-rows: 1fr;
+}
+
+.drawerInner {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.drawerLinks {
+  display: flex;
+  flex-direction: column;
+  padding: 0 24px 16px;
+  font-family: var(--font-dm-mono), ui-monospace, monospace;
+  font-size: 14px;
+  text-transform: uppercase;
+}
+
+.drawerLink {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  color: #b3b3b3;
+  text-decoration: none;
+  transition: color 0.15s ease;
+}
+
+.drawerLink:hover {
+  color: #262626;
+}
+
+@media (min-width: 640px) {
+  .bar {
+    height: auto;
+    padding: 20px 48px;
   }
 
-  .menuButton {
-    display: block;
-  }
-
-  .mobileNav {
+  .links {
     display: flex;
-    flex-direction: column;
-    position: absolute;
-    top: 100%;
-    left: 0;
-    right: 0;
-    padding: 0 20px;
-    background: var(--paper);
-    max-height: 0;
-    overflow: hidden;
-    transition: max-height 0.3s ease, padding 0.3s ease;
   }
 
-  .mobileNavOpen {
-    max-height: 300px;
-    padding: 8px 20px 24px;
-    border-bottom: 1px solid var(--ph-line);
-  }
-
-  .mobileLink {
-    padding: 12px 0;
-    font-size: 1.125rem;
-    color: var(--ink);
-    text-decoration: none;
+  .menuButton,
+  .drawer {
+    display: none;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .bar,
-  .mobileNav,
-  .link::after {
+  .drawer,
+  .line {
     transition: none;
   }
 }
