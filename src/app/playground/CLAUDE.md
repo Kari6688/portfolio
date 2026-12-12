@@ -4,9 +4,10 @@ Read this whole file before you change anything in the playground. These rules a
 
 ## What this is
 
-A private set of small, self-contained prototypes (apps, games, simulations, tools) that lives at **`/playground` on the portfolio site** (karidesign.studio). It shares the site's Next.js app and Vercel deploy, and nothing else:
+An unlisted set of small, self-contained prototypes (apps, games, simulations, tools) that lives at **`/playground` on the portfolio site** (karidesign.studio). It shares the site's Next.js app and Vercel deploy, and nothing else:
 
-- It is password-gated (`src/middleware.ts`, which matches `/playground` and `/api/playground` only).
+- It has no password: anyone who finds the hidden link can open it. Treat everything in it as visible to the public, and never put secrets, private work or personal data in a prototype.
+- It is `noindex`, so search engines leave it out.
 - It is not in the site nav. The one way in is a hidden link: the full stop at the end of the advent page title (`src/components/advent/AdventSurface.tsx`, `.secret`). Never add a visible link anywhere on the site.
 - Tailwind, shadcn/ui and the playground tokens are scoped to playground pages (see `playground.css`). **Nothing you do here may change how the rest of the site looks.** The rest of the site is plain CSS modules with no Tailwind.
 - Never touch the portfolio pages or the advent wall while working on a prototype.
@@ -20,7 +21,6 @@ src/app/playground/
 ├── playground.css            Tailwind + tokens, scoped (see the comment at its top)
 ├── base.css                  the slice of preflight the playground needs, scoped
 ├── page.tsx                  gallery
-├── login/                    password page
 ├── p/[slug]/                 public route, only "public": true prototypes
 └── prototypes/
     ├── [slug]/               404 for anything that is not a real folder
@@ -29,12 +29,11 @@ src/app/playground/
         ├── page.tsx
         ├── metadata.json
         └── HOW_IT_WORKS.md
-src/app/api/playground/       API routes: auth/ is the gate; add per-prototype routes as api/playground/<slug>/
+src/app/api/playground/       API routes, one folder per prototype: api/playground/<slug>/
 src/components/playground/ui/ shadcn/ui, vendored. Do not edit; see below
 src/components/playground/    gallery, theme toggle, controls library
-src/lib/playground/           prototypes.ts (registry reader), auth.ts, utils.ts
+src/lib/playground/           prototypes.ts (registry reader), utils.ts
 src/lib/playground/prototypes.generated.ts   GENERATED, gitignored, never edit
-src/middleware.ts             password gate for /playground and /api/playground only
 public/playground/thumbnails/ <slug>-light.png, <slug>-dark.png
 public/playground/og/         <slug>.png, <slug>.mp4 (public prototypes only)
 scripts/playground-registry.mjs, scripts/playground-thumbnails.mjs
@@ -162,7 +161,7 @@ Every prototype has `HOW_IT_WORKS.md`, updated in the same commit as every chang
 - If a model generates UI or layout, put explicit layout constraints in the system prompt (max columns, no wide tables, mobile width). Defensive CSS is a backup, not the fix.
 - Parse JSON from model output defensively: extract the first `{...}` block, `JSON.parse` in try/catch, validate the shape.
 - Wrap every API route body in try/catch and return proper status codes (400 bad input, 401, 500, 502 upstream failure) with a JSON `{ error }`.
-- API routes are behind the password gate. A public prototype that calls an API needs its route added to `OPEN` in `src/middleware.ts`. Only do that when the owner asked for that prototype to be public.
+- There is no gate, so any API route is callable by anyone. A route that spends money (a model call) must rate-limit or check something before calling out; say so in the PR.
 
 ### Storage
 - Wrap every `localStorage` access in try/catch. Use `readJSON` / `writeJSON` / `storageKey` from `src/components/playground/controls`.
@@ -176,17 +175,17 @@ Every prototype has `HOW_IT_WORKS.md`, updated in the same commit as every chang
 - **Open and look at both images before committing.** A stale or broken thumbnail is worse than none. Elements marked `data-thumbnail-hide` (header, control panel) are hidden in captures; mark any other chrome the same way.
 - The script needs Chromium: `npx playwright install chromium` once, or set `CHROMIUM_PATH`.
 
-### Public prototypes
-- Private by default. Only flip `"public": true` when the owner explicitly asks for that prototype.
-- When a prototype is public, **always** create its share assets: `npm run playground:thumbnails -- --og <slug>` writes `public/playground/og/<slug>.png` (1200×630) and `.mp4` (needs `ffmpeg`). Look at both. `/playground/p/<slug>` sets og:image and og:video from them.
-- Public URL: `/playground/p/<slug>`. Unknown and private slugs 404 there; never redirect them to login.
+### Shared ("public") prototypes
+- `"public": true` gives a prototype a share page at `/playground/p/<slug>`: no link back to the gallery, and og:image + og:video so the link looks good when posted. Every other slug 404s there.
+- Only flip it when the owner explicitly asks to share that prototype.
+- When a prototype is public, **always** create its share assets: `npm run playground:thumbnails -- --og <slug>` writes `public/playground/og/<slug>.png` (1200×630) and `.mp4` (needs `ffmpeg`). Look at both.
 
 ## Workflow
 
 - Work on a branch, push, and open a pull request when done. The PR gets a build check and a Vercel preview.
 - Before finishing, run `npm run lint`, `npm run typecheck` and `npm run build`. All must pass (the lint errors under `.claude/skills/` predate the playground).
 - Check the result at 375px and desktop width, in dark and light, with Playwright or a browser. Do not hand over something you have not looked at.
-- End every task by posting the preview link so the owner can open the prototype straight from their phone: `<preview-url>/playground/prototypes/<slug>`. Previews are behind the same password as production.
+- End every task by posting the preview link so the owner can open the prototype straight from their phone: `<preview-url>/playground/prototypes/<slug>`.
 - When something goes wrong and gets fixed, add the lesson to "Lessons" below in the same PR. This file should grow over time.
 
 ## Suggested libraries
@@ -208,12 +207,11 @@ Add when a prototype needs one, installed at the repo root.
 
 ## Environment
 
-- `PLAYGROUND_PASSWORD`: the gate password, set on the portfolio Vercel project for Production and Preview. Without it, nobody can sign in (the gate stays shut).
-- The gate only runs in production builds (`next build` + `next start`, and every Vercel deployment). `npm run dev` is open.
 
 ## Lessons
 
-- The playground used to be a separate Next 16 app; it moved into the site (Next 15), so the gate is `src/middleware.ts`, not `proxy.ts`.
+- The playground used to be a separate Next 16 app; it moved into the site, which runs Next 15. Check APIs against Next 15.
+- The password gate was removed on purpose (Karima, Dec 12): the hidden link is the only "lock". Do not add one back unless she asks.
 - Tailwind's preflight and layered utilities break a site whose own CSS is unlayered. Keep utilities unlayered, no preflight, and every token and base rule under `:root:has(.pg)`.
 - Portalled UI (sheets, dialogs, menus) renders outside `.pg`, so anything it needs (tokens, fonts, border colour) must live on `:root:has(.pg)`, not on `.pg`.
 - The site's globals.css leaves headings at browser sizes; `base.css` resets them for the playground.

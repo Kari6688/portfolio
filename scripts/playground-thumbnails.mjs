@@ -14,7 +14,6 @@
  * Chromium: `npx playwright install chromium` once, or set CHROMIUM_PATH.
  */
 import { spawn, spawnSync } from "node:child_process";
-import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -56,16 +55,11 @@ function run(cmd, cmdArgs, env = {}) {
   if (r.status !== 0) fail(`${cmd} ${cmdArgs.join(" ")} failed`);
 }
 
-// A throwaway password for the local server, so the production gate stays on.
-const password = crypto.randomBytes(16).toString("hex");
-const token = crypto.createHash("sha256").update(`playground-gate:${password}`).digest("hex");
-
 if (!flag("--no-build")) run("npm", ["run", "build"]);
 
 // Own process group, so stopping it also stops next-server's children.
 const server = spawn(path.join(root, "node_modules", ".bin", "next"), ["start", "-p", String(PORT), "-H", "127.0.0.1"], {
   cwd: root,
-  env: { ...process.env, PLAYGROUND_PASSWORD: password },
   stdio: "ignore",
   detached: true,
 });
@@ -83,7 +77,7 @@ process.on("SIGINT", () => process.exit(130));
 async function waitForServer() {
   for (let i = 0; i < 120; i++) {
     try {
-      const r = await fetch(`${BASE}/playground/login`);
+      const r = await fetch(`${BASE}/playground`);
       if (r.ok) return;
     } catch {}
     await new Promise((r) => setTimeout(r, 500));
@@ -100,7 +94,6 @@ async function open(browser, { theme, width, height }) {
     colorScheme: theme,
     reducedMotion: "no-preference",
   });
-  await context.addCookies([{ name: "playground_auth", value: token, url: BASE }]);
   await context.addInitScript((t) => {
     try {
       localStorage.setItem("playground-theme", t);
