@@ -31,6 +31,8 @@ import LampTile from "./LampTile";
 import LibraryStack from "./LibraryStack";
 import RecorderDoor from "./RecorderDoor";
 import RecorderTile from "./RecorderTile";
+import PostcardDoor from "./PostcardDoor";
+import PostcardTile from "./PostcardTile";
 import RippleDoor from "./RippleDoor";
 import RippleTile from "./RippleTile";
 import SearchDoor from "./SearchDoor";
@@ -131,6 +133,9 @@ export const demos: Partial<Record<number, () => ReactNode>> = {
      "A carousel you can throw", which was day 19, waits for a day of
      its own. */
   19: XmasStampDoor,
+  /* 20 is the Christmas postcard, also at /postcard. "A checkbox that
+     signs its name", which was day 20, waits for a day of its own. */
+  20: PostcardDoor,
   /* 21 is the knowledge map, also at /knowledge. Days 22 to 25 grow
      the same map. "A field that waits to judge", which was day 21,
      waits for a day of its own. */
@@ -175,6 +180,7 @@ export const previews: Partial<Record<number, () => ReactNode>> = {
   17: StitchTile,
   18: LaceTile,
   19: XmasStampTile,
+  20: PostcardTile,
   21: KnowledgeTile,
   22: KnowledgePhotoTile,
   23: RecorderTile,

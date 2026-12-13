@@ -176,9 +176,9 @@ export const doors: Door[] = [
   {
     day: 20,
     kind: "Controls",
-    title: "A checkbox that signs its name",
+    title: "A Christmas postcard",
     premise:
-      "The tick is drawn in one stroke, the way a hand would. Thirty frames of work for something nobody will mention, which is the point.",
+      "What if a card were made rather than picked? Choose the picture on the front, or use a photo of your own, and press a stamp on it that you can push into whichever corner you like. Turn it over to write the message and cross-stitch a little patch of aida beside it, square by square under your finger, or sew out a heart, a tree or a star. Then send it: it turns on its side, drops into an envelope, the flap folds over and it turns round to show who it is for.",
   },
   {
     day: 21,

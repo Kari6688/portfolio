@@ -1,0 +1,1007 @@
+/* Day 20: a postcard on a warm desk, the choices beside it on a wide
+   screen and under it on a phone. */
+
+.desk {
+  --ink: #23211e;
+  --dim: #7a746b;
+  --line: rgba(35, 30, 20, 0.12);
+  --paper: #fbf8f1;
+  container-type: inline-size;
+  position: relative;
+  width: 100%;
+  min-height: 100svh;
+  display: flex;
+  background:
+    radial-gradient(70% 60% at 38% 45%, #f6f2ea, transparent 75%),
+    #ebe6dc;
+  color: var(--ink);
+  font-family: var(--font-text);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.embedded {
+  min-height: 0;
+  height: 100%;
+}
+
+.layout {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 18.5rem;
+  gap: clamp(1rem, 3cqw, 2.5rem);
+  padding: clamp(1.25rem, 4cqw, 2.5rem);
+}
+
+.desk:not(.embedded) .layout {
+  min-height: 100svh;
+  max-width: 72rem;
+  margin: 0 auto;
+  padding-top: clamp(3.5rem, 8vh, 5rem);
+}
+
+@container (max-width: 44rem) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto;
+    gap: 0.75rem;
+    padding: 1rem 0.9rem max(0.9rem, env(safe-area-inset-bottom));
+  }
+}
+
+/* ------------------------------------------------------------- stage */
+
+.stage {
+  position: relative;
+  min-height: 0;
+  min-width: 0;
+}
+
+.stage:not([data-phase="edit"]) {
+  pointer-events: none;
+}
+
+/* The card: 5:7, centred, and turned over by a flip on a 3D card. */
+.mover {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  top: 50%;
+  width: var(--cw);
+  height: calc(var(--cw) * 1.4);
+  margin: calc(var(--cw) * -0.7) 0 0 calc(var(--cw) * -0.5);
+  perspective: 1800px;
+  transition:
+    transform 760ms cubic-bezier(0.55, 0.05, 0.25, 1),
+    opacity 120ms linear;
+}
+
+.card {
+  container-type: inline-size;
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 680ms cubic-bezier(0.45, 0, 0.2, 1);
+}
+
+.card[data-side="back"] {
+  transform: rotateY(180deg);
+}
+
+.face {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 1.4cqw;
+  background: var(--paper);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  box-shadow:
+    0 0.5px 0 rgba(255, 255, 255, 0.7) inset,
+    0 1px 2px rgba(40, 30, 15, 0.14),
+    0 10px 26px -6px rgba(40, 30, 15, 0.22),
+    0 28px 50px -24px rgba(40, 30, 15, 0.28);
+}
+
+.back {
+  transform: rotateY(180deg);
+  display: flex;
+  flex-direction: column;
+  padding: 6cqw 6.5cqw 6.5cqw;
+  /* a little tooth to the card */
+  background:
+    radial-gradient(120% 90% at 30% 20%, rgba(255, 255, 255, 0.6), transparent 60%),
+    #f8f3e8;
+}
+
+/* ----------------------------------------------------------- picture */
+
+.pic {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #d9d3c8;
+  container-type: inline-size;
+}
+
+.photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.greet {
+  position: absolute;
+  z-index: 1;
+  left: 0;
+  right: 0;
+  top: 9%;
+  text-align: center;
+  font-family: var(--font-display);
+  font-size: 10cqw;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  color: #f7ecd6;
+}
+
+/* clear of the stamp, which starts in the top right */
+.greetLeft {
+  left: 8%;
+  right: auto;
+  top: 8%;
+  text-align: left;
+  font-size: 11.5cqw;
+  line-height: 0.95;
+}
+
+.greetLow {
+  top: auto;
+  bottom: 8%;
+  font-size: 8.5cqw;
+}
+
+.fawns {
+  background:
+    radial-gradient(circle at 50% 50%, rgba(255, 250, 240, 0.85) 0.55cqw, transparent 0.75cqw) 0 0 / 11cqw 11cqw,
+    radial-gradient(circle at 50% 50%, rgba(255, 250, 240, 0.55) 0.4cqw, transparent 0.6cqw) 5.5cqw 4cqw / 11cqw 13cqw,
+    linear-gradient(180deg, #7d1820, #9a2530 70%);
+}
+
+.fawnsArt {
+  position: absolute;
+  z-index: 1;
+  left: 9%;
+  bottom: 13%;
+  width: 82%;
+  height: auto;
+  user-select: none;
+}
+
+.drift {
+  position: absolute;
+  left: -10%;
+  right: -10%;
+  bottom: -6%;
+  height: 24%;
+  border-radius: 50% 50% 0 0 / 60% 60% 0 0;
+  background: linear-gradient(180deg, #fbf6ec, #e9e1d3);
+}
+
+.bauble {
+  background:
+    radial-gradient(80% 60% at 50% 35%, #2c6145, transparent 75%),
+    #1c4430;
+}
+
+.baubleArt {
+  position: absolute;
+  left: 50%;
+  top: 9%;
+  height: 66%;
+  aspect-ratio: 249 / 640;
+  transform: translateX(-50%);
+  background: #f1e2bf;
+  -webkit-mask: url("/postage/ornament.png") center / contain no-repeat;
+  mask: url("/postage/ornament.png") center / contain no-repeat;
+}
+
+/* ------------------------------------------------------------- stamp */
+
+.stamp {
+  position: absolute;
+  z-index: 2;
+  width: 24%;
+  aspect-ratio: 300 / 380;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: grab;
+  touch-action: none;
+  transform: rotate(2.5deg);
+  filter: drop-shadow(0 1px 1px rgba(30, 20, 10, 0.3)) drop-shadow(0 4px 6px rgba(30, 20, 10, 0.18));
+}
+
+.stamp:active {
+  cursor: grabbing;
+}
+
+.stamp:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+
+/* a new stamp is pressed on: down, a hair too far, and back */
+.stampArt {
+  display: block;
+  width: 100%;
+  height: 100%;
+  animation: press 380ms cubic-bezier(0.3, 0.7, 0.4, 1);
+}
+
+@keyframes press {
+  0% {
+    transform: scale(1.18) translateY(-4%);
+    opacity: 0;
+  }
+  45% {
+    transform: scale(0.96);
+    opacity: 1;
+  }
+  100% {
+    transform: none;
+  }
+}
+
+/* -------------------------------------------------------------- back */
+
+.postcardWord {
+  font-family: var(--font-display);
+  font-size: 4.2cqw;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  text-align: center;
+  color: #8a8276;
+  padding-bottom: 3cqw;
+}
+
+.message {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  resize: none;
+  border: 0;
+  outline: none;
+  padding: 0;
+  margin: 0;
+  background: transparent
+    repeating-linear-gradient(
+      to bottom,
+      transparent 0,
+      transparent calc(1.5em - 1px),
+      rgba(80, 60, 35, 0.16) calc(1.5em - 1px),
+      rgba(80, 60, 35, 0.16) 1.5em
+    );
+  background-attachment: local;
+  font-family: var(--font-display);
+  font-size: max(16px, 5.4cqw);
+  line-height: 1.5em;
+  color: #2b2520;
+  overflow: auto;
+}
+
+.message::placeholder {
+  color: #aaa294;
+}
+
+.nudge {
+  animation: nudge 420ms cubic-bezier(0.3, 0.7, 0.4, 1);
+}
+
+@keyframes nudge {
+  0%,
+  100% {
+    transform: none;
+  }
+  25% {
+    transform: translateX(-1.6cqw);
+  }
+  60% {
+    transform: translateX(1.1cqw);
+  }
+}
+
+.lower {
+  display: grid;
+  grid-template-columns: 46cqw minmax(0, 1fr);
+  gap: 5cqw;
+  align-items: end;
+  padding-top: 4.5cqw;
+  margin-top: 3cqw;
+  border-top: 1px dashed rgba(80, 60, 35, 0.3);
+}
+
+.cloth {
+  display: block;
+  width: 100%;
+  height: auto;
+  touch-action: none;
+  cursor: crosshair;
+  transform: rotate(-1.5deg);
+  filter: drop-shadow(0 1px 1px rgba(40, 30, 15, 0.16));
+}
+
+.cross path {
+  fill: none;
+  stroke-linecap: round;
+}
+
+/* each leg is sewn: the thread runs across, under leg then over */
+.leg path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: sew 150ms cubic-bezier(0.4, 0, 0.6, 1) forwards;
+  animation-delay: calc(var(--d) + var(--leg));
+}
+
+@keyframes sew {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.address {
+  display: flex;
+  flex-direction: column;
+  gap: 5.6cqw;
+  padding-bottom: 1cqw;
+}
+
+.toLabel {
+  display: flex;
+  align-items: baseline;
+  gap: 1.6cqw;
+  font-size: 3.4cqw;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #8a8276;
+  border-bottom: 1px solid rgba(80, 60, 35, 0.3);
+  padding-bottom: 0.6cqw;
+}
+
+.to {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: none;
+  background: none;
+  padding: 0;
+  font-family: var(--font-display);
+  font-size: max(16px, 5.2cqw);
+  letter-spacing: 0;
+  text-transform: none;
+  color: #2b2520;
+}
+
+.to::placeholder {
+  color: #aaa294;
+}
+
+.rule {
+  display: block;
+  height: 1px;
+  background: rgba(80, 60, 35, 0.3);
+}
+
+/* ---------------------------------------------------------- envelope */
+
+/* Every piece of the envelope sits in the same box, a landscape
+   envelope just under the middle, and they move together. */
+.env {
+  position: absolute;
+  left: calc(50% - var(--cw) * 0.54);
+  top: calc(50% - var(--cw) * 0.15);
+  width: calc(var(--cw) * 1.08);
+  height: calc(var(--cw) * 0.8);
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(calc(var(--cw) * 0.9));
+  transition:
+    transform 760ms cubic-bezier(0.2, 0.8, 0.25, 1),
+    opacity 320ms linear;
+}
+
+.env svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.envBack {
+  z-index: 1;
+  border-radius: 1.2% / 1.6%;
+  background:
+    radial-gradient(circle, rgba(232, 190, 110, 0.55) 0.9px, transparent 1.3px) 0 0 / 11px 11px,
+    linear-gradient(180deg, #7e1822, #962431);
+  box-shadow: 0 1px 2px rgba(40, 30, 15, 0.12);
+}
+
+.pocket {
+  z-index: 3;
+  filter: drop-shadow(0 12px 22px rgba(40, 30, 15, 0.2)) drop-shadow(0 1px 1px rgba(40, 30, 15, 0.12));
+}
+
+.flap {
+  z-index: 0;
+  height: calc(var(--cw) * 0.46);
+  transform-origin: 50% 0;
+  filter: drop-shadow(0 1.5px 1.5px rgba(90, 65, 30, 0.2));
+  transform: translateY(calc(var(--cw) * 0.9)) scaleX(1) perspective(900px) rotateX(180deg);
+}
+
+.flapOut,
+.flapIn {
+  position: absolute;
+  inset: 0;
+}
+
+/* outside: paper, point down, with a crease along its edges */
+.flapOut {
+  background: linear-gradient(180deg, #f6eedf, #efe5d2);
+  clip-path: polygon(0 0, 100% 0, 53.5% 96%, 50% 100%, 46.5% 96%);
+}
+
+/* inside: the lining, seen when the flap stands open */
+/* Which face shows is switched halfway through the fold, when the flap
+   is edge on, rather than left to backface-visibility, which a 3D
+   flap inside a transformed, transitioning box does not keep to. */
+.flapIn {
+  transform: rotateX(180deg);
+  background:
+    radial-gradient(circle, rgba(232, 190, 110, 0.55) 0.9px, transparent 1.3px) 0 0 / 11px 11px,
+    #8f1d27;
+  clip-path: polygon(0 100%, 100% 100%, 53.5% 4%, 50% 0, 46.5% 4%);
+}
+
+.envFront {
+  z-index: 5;
+  overflow: hidden;
+  border-radius: 1.2% / 1.6%;
+  background: #f4ecdc;
+  transform: scaleX(0);
+  box-shadow: 0 12px 22px -6px rgba(40, 30, 15, 0.22), 0 1px 2px rgba(40, 30, 15, 0.12);
+}
+
+/* airmail, at Christmas: a border of red and green */
+.envFront::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  padding: calc(var(--cw) * 0.022);
+  background: repeating-linear-gradient(-45deg, #a3222c 0 12px, transparent 12px 20px, #2f6b45 20px 32px, transparent 32px 40px);
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  opacity: 0.85;
+}
+
+.env .postmark {
+  position: absolute;
+  top: 11%;
+  right: 7%;
+  width: 40%;
+  height: auto;
+}
+
+.envTo {
+  position: absolute;
+  left: 11%;
+  right: 30%;
+  bottom: 16%;
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--cw) * 0.045);
+}
+
+.envToWord {
+  font-size: calc(var(--cw) * 0.03);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #8a8276;
+  margin-bottom: calc(var(--cw) * -0.03);
+}
+
+.envName {
+  font-family: var(--font-display);
+  font-size: calc(var(--cw) * 0.075);
+  line-height: 1.1;
+  color: #2b2520;
+  border-bottom: 1px solid rgba(80, 60, 35, 0.3);
+  padding-bottom: calc(var(--cw) * 0.012);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ------------------------------------------------------------ phases */
+
+[data-phase="lift"] .mover {
+  transform: translateY(calc(var(--cw) * -0.35)) rotate(-90deg) scale(0.7);
+}
+
+[data-phase="in"] .mover,
+[data-phase="seal"] .mover {
+  transform: translateY(calc(var(--cw) * 0.28)) rotate(-90deg) scale(0.7);
+  transition: transform 700ms cubic-bezier(0.5, 0, 0.3, 1);
+}
+
+[data-phase="squeeze"] .mover,
+[data-phase="sent"] .mover {
+  transform: translateY(calc(var(--cw) * 0.28)) rotate(-90deg) scale(0.7);
+  opacity: 0;
+  transition: none;
+}
+
+[data-phase="lift"] .env:not(.envFront),
+[data-phase="in"] .env:not(.envFront),
+[data-phase="seal"] .env:not(.envFront) {
+  opacity: 1;
+  transform: none;
+}
+
+[data-phase="lift"] .env.flap,
+[data-phase="in"] .env.flap {
+  transform: translateY(0) scaleX(1) perspective(900px) rotateX(180deg);
+}
+
+[data-phase="seal"] .env.flap {
+  z-index: 4;
+  transform: translateY(0) scaleX(1) perspective(900px) rotateX(0deg);
+  transition: transform 560ms cubic-bezier(0.5, 0, 0.25, 1);
+}
+
+[data-phase="seal"] .flapIn,
+[data-phase="squeeze"] .flapIn {
+  visibility: hidden;
+  transition: visibility 0s 250ms;
+}
+
+[data-phase="seal"] .flapOut,
+[data-phase="squeeze"] .flapOut {
+  visibility: visible;
+  transition: visibility 0s 250ms;
+}
+
+.flapOut {
+  visibility: hidden;
+}
+
+/* turned over: everything on the back narrows to nothing… */
+[data-phase="sent"] .env:not(.envFront) {
+  opacity: 0;
+  transform: scaleX(0);
+  transition: none;
+}
+
+[data-phase="squeeze"] .env:not(.envFront) {
+  opacity: 1;
+  transform: scaleX(0);
+  transition: transform 260ms cubic-bezier(0.5, 0, 0.9, 0.5);
+}
+
+[data-phase="squeeze"] .env.flap {
+  z-index: 4;
+  transform: translateY(0) scaleX(0) perspective(900px) rotateX(0deg);
+}
+
+/* …and the front opens out from it */
+[data-phase="sent"] .envFront {
+  opacity: 1;
+  transform: none;
+  /* then it rises to the middle, where the card was */
+  translate: 0 calc(var(--cw) * -0.22);
+  transition:
+    transform 300ms cubic-bezier(0.1, 0.5, 0.5, 1),
+    translate 700ms 500ms cubic-bezier(0.3, 0.7, 0.3, 1);
+}
+
+[data-phase="sent"] .postmark {
+  animation: postmark 360ms 260ms cubic-bezier(0.3, 0.7, 0.4, 1) both;
+}
+
+@keyframes postmark {
+  from {
+    opacity: 0;
+    transform: scale(1.25) rotate(-6deg);
+  }
+  to {
+    opacity: 1;
+    transform: rotate(-4deg);
+  }
+}
+
+/* ---------------------------------------------------------- controls */
+
+.controls {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1.1rem;
+  min-width: 0;
+}
+
+@container (max-width: 44rem) {
+  .controls {
+    gap: 0.6rem;
+  }
+}
+
+.sides {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 3px;
+  border-radius: 999px;
+  background: rgba(35, 30, 20, 0.07);
+}
+
+.sideTab {
+  position: relative;
+  z-index: 1;
+  height: 2.1rem;
+  border: 0;
+  background: none;
+  border-radius: 999px;
+  font: inherit;
+  font-size: 0.8rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--dim);
+  cursor: pointer;
+  transition: color 200ms;
+  touch-action: manipulation;
+}
+
+.sideTab[aria-selected="true"] {
+  color: var(--ink);
+}
+
+.sidePill {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  left: 3px;
+  width: calc(50% - 3px);
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08), 0 2px 8px rgba(0, 0, 0, 0.05);
+  transition: transform 320ms cubic-bezier(0.3, 0.7, 0.3, 1);
+}
+
+.sidePill[data-side="back"] {
+  transform: translateX(100%);
+}
+
+.row {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.label {
+  font-size: 0.7rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--dim);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.thumb {
+  position: relative;
+  width: 2.6rem;
+  height: 3.4rem;
+  padding: 0;
+  border: 0;
+  border-radius: 5px;
+  overflow: hidden;
+  background: #fff;
+  cursor: pointer;
+  box-shadow: 0 0 0 1px var(--line), 0 1px 2px rgba(0, 0, 0, 0.06);
+  transition: box-shadow 160ms, transform 160ms;
+  touch-action: manipulation;
+}
+
+.thumb[aria-pressed="true"] {
+  box-shadow: 0 0 0 2px var(--paper), 0 0 0 3.5px var(--ink);
+}
+
+.thumb:active {
+  transform: scale(0.96);
+}
+
+.upload {
+  display: grid;
+  place-items: center;
+  font-size: 1.2rem;
+  color: var(--dim);
+  background: rgba(255, 255, 255, 0.6);
+  box-shadow: inset 0 0 0 1px rgba(35, 30, 20, 0.22);
+}
+
+.upload:has(.file:focus-visible) {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.file {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.stampChip {
+  width: 2.6rem;
+  height: 3.3rem;
+  padding: 0.15rem;
+  border: 0;
+  border-radius: 5px;
+  background: none;
+  cursor: pointer;
+  transition: box-shadow 160ms, transform 160ms;
+  touch-action: manipulation;
+}
+
+.stampChip[aria-pressed="true"] {
+  box-shadow: 0 0 0 1.5px var(--ink);
+}
+
+.stampChip:active {
+  transform: scale(0.96);
+}
+
+.stampChipArt {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.swatch {
+  width: 2.1rem;
+  height: 2.1rem;
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+  background:
+    repeating-linear-gradient(60deg, rgba(255, 255, 255, 0.22) 0 1.5px, transparent 1.5px 4px),
+    var(--thread);
+  box-shadow: inset 0 -2px 4px rgba(0, 0, 0, 0.2);
+  transition: box-shadow 160ms, transform 160ms;
+  touch-action: manipulation;
+}
+
+.swatch[aria-pressed="true"] {
+  box-shadow: inset 0 -2px 4px rgba(0, 0, 0, 0.2), 0 0 0 2px var(--paper), 0 0 0 3.5px var(--ink);
+}
+
+.swatch:active {
+  transform: scale(0.94);
+}
+
+.chip {
+  height: 2.1rem;
+  padding: 0 0.85rem;
+  border: 0;
+  border-radius: 999px;
+  background: #fff;
+  font: inherit;
+  font-size: 0.82rem;
+  color: var(--ink);
+  cursor: pointer;
+  box-shadow: 0 0 0 1px var(--line), 0 1px 2px rgba(0, 0, 0, 0.05);
+  transition: transform 160ms, opacity 160ms;
+  touch-action: manipulation;
+}
+
+.chip:active {
+  transform: scale(0.96);
+}
+
+.chipQuiet {
+  background: none;
+  color: var(--dim);
+}
+
+.chip:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.hint {
+  margin: 0;
+  font-size: 0.78rem;
+  line-height: 1.4;
+  color: var(--dim);
+}
+
+.primary {
+  height: 2.75rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: #f7f3ea;
+  font: inherit;
+  font-size: 0.8rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: transform 160ms, opacity 160ms;
+  touch-action: manipulation;
+}
+
+.primary:active {
+  transform: scale(0.97);
+}
+
+.primary:disabled {
+  opacity: 0.5;
+}
+
+.done {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  animation: rise 420ms 200ms cubic-bezier(0.2, 0.8, 0.3, 1) both;
+}
+
+.doneLine {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  line-height: 1.2;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@media (hover: hover) {
+  .chip:hover,
+  .thumb:hover {
+    box-shadow: 0 0 0 1px rgba(35, 30, 20, 0.3), 0 2px 6px rgba(0, 0, 0, 0.08);
+  }
+  .thumb[aria-pressed="true"]:hover {
+    box-shadow: 0 0 0 2px var(--paper), 0 0 0 3.5px var(--ink);
+  }
+  .primary:hover {
+    opacity: 0.88;
+  }
+}
+
+/* On a phone the controls sit in one tight block under the card. */
+@container (max-width: 44rem) {
+  .hint {
+    display: none;
+  }
+  .row {
+    flex-direction: row;
+    align-items: center;
+    gap: 0.6rem;
+  }
+  .label {
+    width: 3.6rem;
+    flex: none;
+  }
+  .chips {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding: 4px;
+    margin: -4px;
+  }
+  .chip,
+  .thumb,
+  .stampChip,
+  .swatch {
+    flex: none;
+  }
+  .thumb {
+    width: 2.3rem;
+    height: 3rem;
+  }
+  .stampChip {
+    width: 2.3rem;
+    height: 2.95rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card,
+  .mover,
+  .env,
+  .sidePill {
+    transition: none !important;
+  }
+  .stampArt,
+  .leg path,
+  .postmark,
+  .nudge,
+  .done {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+  }
+}
+
+/* -------------------------------------------------------------- tile */
+
+.tile {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background:
+    radial-gradient(70% 60% at 50% 40%, #f6f2ea, transparent 75%),
+    #ebe6dc;
+}
+
+.tileEnv,
+.tilePocket {
+  position: absolute;
+  left: 12%;
+  right: 12%;
+  top: 52%;
+  height: 34%;
+  border-radius: 2px;
+}
+
+.tileEnv {
+  background: linear-gradient(180deg, #7e1822, #962431);
+}
+
+.tilePocket {
+  background: #efe5d2;
+  clip-path: polygon(0 0, 50% 46%, 100% 0, 100% 100%, 0 100%);
+  filter: drop-shadow(0 10px 16px rgba(40, 30, 15, 0.2));
+  box-shadow: 0 10px 20px rgba(40, 30, 15, 0.18);
+}
+
+.tileCard {
+  position: absolute;
+  left: 27%;
+  top: 9%;
+  width: 46%;
+  aspect-ratio: 5 / 7;
+  overflow: hidden;
+  border-radius: 3px;
+  transform: rotate(-5deg);
+  box-shadow: 0 1px 2px rgba(40, 30, 15, 0.16), 0 10px 22px -6px rgba(40, 30, 15, 0.26);
+}
+
+.tileStamp {
+  position: absolute;
+  right: 6%;
+  top: 4%;
+  width: 24%;
+  aspect-ratio: 300 / 380;
+  transform: rotate(3deg);
+  filter: drop-shadow(0 1px 1px rgba(30, 20, 10, 0.3));
+}
+
+.tileStamp .stampArt {
+  animation: none;
+}
