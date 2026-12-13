@@ -1,4 +1,5 @@
 import type { StampSettings } from "@/components/postage/defaults";
+import { flosses } from "@/components/stitch/patterns";
 
 /**
  * What a postcard is made of: a picture on the front, a stamp on it,
@@ -35,11 +36,15 @@ export const STAMPS: (StampSettings & { name: string })[] = [
 
 /* ------------------------------------------------------------ stitch */
 
+/* The same DMC flosses as day 17's charts, so a patch here is sewn in
+   the threads from there. */
+const floss = (dmc: string) => flosses.find((f) => f.dmc === dmc)!.hex;
+
 export const THREADS = {
-  red: { name: "Red", color: "#b3262f" },
-  green: { name: "Green", color: "#2f6b45" },
-  gold: { name: "Gold", color: "#c0912e" },
-  blue: { name: "Blue", color: "#2b44b4" },
+  red: { name: "Red", color: floss("321") },
+  green: { name: "Green", color: floss("699") },
+  gold: { name: "Gold", color: floss("725") },
+  blue: { name: "Blue", color: floss("312") },
 } as const;
 export type Thread = keyof typeof THREADS;
 export const threadIds = Object.keys(THREADS) as Thread[];
