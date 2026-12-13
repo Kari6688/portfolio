@@ -37,6 +37,8 @@ import VoiceDoor from "./VoiceDoor";
 import VoiceTile from "./VoiceTile";
 import WishlistDoor from "./WishlistDoor";
 import WishlistTile from "./WishlistTile";
+import XmasStampDoor from "./XmasStampDoor";
+import XmasStampTile from "./XmasStampTile";
 
 /**
  * What is behind each door, by day.
@@ -117,6 +119,10 @@ export const demos: Partial<Record<number, () => ReactNode>> = {
      which was day 18, waits for a day of its own, in ./ShapeDoor.tsx
      and at /shape. */
   18: LaceDoor,
+  /* 19 is a Christmas stamp of your own, also at /christmas-stamps.
+     "A carousel you can throw", which was day 19, waits for a day of
+     its own. */
+  19: XmasStampDoor,
   /* 21 is the knowledge map, also at /knowledge. Days 22 to 25 grow
      the same map. "A field that waits to judge", which was day 21,
      waits for a day of its own. */
@@ -150,6 +156,7 @@ export const previews: Partial<Record<number, () => ReactNode>> = {
   16: VoiceTile,
   17: StitchTile,
   18: LaceTile,
+  19: XmasStampTile,
   21: KnowledgeTile,
 };
 
