@@ -23,52 +23,52 @@ export default function Hero() {
     {
       colours: {
         /* The five blobs, by where they sit, and the ground under them. */
-        topRight: { type: "color", default: "#a9c2d8" },
-        right: { type: "color", default: "#c8c48e" },
-        left: { type: "color", default: "#f2a46c" },
-        centre: { type: "color", default: "#ec6a70" },
+        topRight: { type: "color", default: "#3e7dae" },
+        right: { type: "color", default: "#9ed0c0c4" },
+        left: { type: "color", default: "#96f4d7" },
+        centre: { type: "color", default: "#a6d5ef" },
         topLeft: { type: "color", default: "#f7e4d6" },
-        ground: { type: "color", default: "#eea08f" },
+        ground: { type: "color", default: "#939de0" },
         /* The koi, the rings and the trail. */
         fish: { type: "color", default: "#ffffff" },
       },
       gradient: {
         /* How far each blob reaches: 1 is as drawn. */
-        spread: [1, 0.4, 2, 0.01],
+        spread: [1.03, 0.4, 2, 0.01],
         grain: [0.35, 0, 1, 0.01],
         /* The fade into the page, as a share of the height. */
-        fade: [24, 0, 70, 1],
+        fade: [25, 0, 70, 1],
         /* Height as a % of the width on desktop, and of the screen on a phone. */
         height: [49, 25, 80, 1],
-        phoneHeight: [70, 40, 100, 1],
+        phoneHeight: [60, 40, 100, 1],
       },
       animation: {
         /* The entrance: seconds, and how far it rises in px. */
-        fadeIn: [0.8, 0, 2.5, 0.05],
-        rise: [16, 0, 80, 1],
+        fadeIn: [1.25, 0, 2.5, 0.05],
+        rise: [30, 0, 80, 1],
         replay: { type: "action", label: "Replay entrance" },
         /* Fish on desktop; a phone gets about 60% of them. */
-        koi: [5, 1, 12, 1],
-        size: [1, 0.5, 2, 0.05],
-        speed: [1, 0.2, 3, 0.05],
-        tailBeat: [1, 0.2, 3, 0.05],
+        koi: [6, 1, 12, 1],
+        size: [1.6, 0.5, 2.5, 0.05],
+        speed: [1.4, 0.2, 3, 0.05],
+        tailBeat: [1.5, 0.2, 3, 0.05],
         /* How much they meander. 0 swims dead straight. */
-        wander: [1, 0, 2, 0.05],
+        wander: [1.4, 0, 2, 0.05],
         /* Pixels per character: lower is finer. */
-        detail: [6.5, 4, 12, 0.5],
+        detail: [5.5, 4, 12, 0.5],
         brightness: [0.9, 0.2, 1, 0.01],
       },
       interaction: {
         /* How hard a touched fish bolts. */
-        dart: [1, 0, 2, 0.05],
+        dart: [0.95, 0, 2, 0.05],
         /* How far away a tap on the water draws fish, as a share of the hero. */
-        curiosity: [0.45, 0, 1, 0.01],
-        ripple: [1, 0.3, 2.5, 0.05],
+        curiosity: [0.64, 0, 1, 0.01],
+        ripple: [1.1, 0.3, 2.5, 0.05],
         trail: true,
         /* px the mouse travels between characters */
-        trailSpacing: [18, 6, 60, 1],
+        trailSpacing: [17, 6, 60, 1],
         /* seconds each one lasts */
-        trailLife: [0.8, 0.2, 2, 0.05],
+        trailLife: [1.05, 0.2, 2, 0.05],
       },
     },
     {

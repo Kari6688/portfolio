@@ -34,6 +34,7 @@ type Fish = {
   phase: number; // tail-beat phase
   dart: number; // 0..1 after a fright
   target: { x: number; y: number; until: number } | null; // a tap it is coming to
+  bumpedUntil: number; // no second bump ring before this
   spine: Pt[];
 };
 
@@ -127,7 +128,7 @@ export default function AsciiKoi(props: KoiSettings) {
     // ---------- setup ----------
 
     const makeFish = (): Fish => {
-      const scale = clamp(W / 1200, 0.85, 1.3);
+      const scale = clamp(W / 1200, 0.6, 1.3);
       const size = rand(120, 180) * scale;
       const x = rand(0.15, 0.85) * W;
       const y = rand(0.15, 0.7) * H;
@@ -144,6 +145,7 @@ export default function AsciiKoi(props: KoiSettings) {
         phase: rand(0, Math.PI * 2),
         dart: 0,
         target: null,
+        bumpedUntil: 0,
         spine: Array.from({ length: SEG }, (_, i) => ({
           x: x - Math.cos(heading) * gap * i,
           y: y - Math.sin(heading) * gap * i,
@@ -195,10 +197,11 @@ export default function AsciiKoi(props: KoiSettings) {
       while (fish.length < want0) fish.push(makeFish());
       if (fish.length > want0) fish.length = want0;
 
-      const margin = Math.min(W, H) * 0.08;
       for (const f of fish) {
         const size = f.size * cfg.size;
         const speed = f.speed * cfg.speed;
+        // the edges, measured so a big fish turns before its body leaves
+        const margin = Math.max(Math.min(W, H) * 0.08, size * 0.7);
         // wander: a slow, smooth turn that drifts between left and right
         // capped so a turn is never tighter than about one body length,
         // or the spine curls up on itself
@@ -219,10 +222,43 @@ export default function AsciiKoi(props: KoiSettings) {
         const out =
           f.x < margin || f.x > W - margin || f.y < margin * 0.6 || f.y > H * 0.82 - margin * 0.4;
         if (out && !f.target) {
-          want = angleTo(f.heading, Math.atan2(H * 0.45 - f.y, W / 2 - f.x)) * maxTurn;
+          want = angleTo(f.heading, Math.atan2(H * 0.45 - f.y, W / 2 - f.x)) * maxTurn * 1.5;
         }
 
-        f.turn += (clamp(want, -maxTurn, maxTurn) - f.turn) * Math.min(1, dt * 1.5);
+        // the others: steer away from any part of another fish that comes
+        // within about half a body length, harder the closer it is
+        const reach = size * 0.55;
+        let avoid = 0;
+        for (const o of fish) {
+          if (o === f) continue;
+          for (let i = 0; i < SEG; i += 2) {
+            const p = o.spine[i];
+            const d = Math.hypot(p.x - f.x, p.y - f.y);
+            if (d > reach) continue;
+            const away = angleTo(f.heading, Math.atan2(f.y - p.y, f.x - p.x));
+            avoid += away * (1 - d / reach) * 2;
+
+            // and if they touch anyway: a ring where they met, and both
+            // flick off in their own directions
+            if (d < size * 0.13 && t > f.bumpedUntil && t > o.bumpedUntil) {
+              ripples.push({
+                x: (p.x + f.x) / 2,
+                y: (p.y + f.y) / 2,
+                t0: performance.now() / 1000,
+                big: false,
+              });
+              f.bumpedUntil = o.bumpedUntil = t + 2;
+              f.dart = Math.max(f.dart, 0.6);
+              o.dart = Math.max(o.dart, 0.6);
+              f.heading += away * 0.5;
+              o.heading += angleTo(o.heading, Math.atan2(o.y - f.y, o.x - f.x)) * 0.5;
+              f.target = o.target = null;
+            }
+          }
+        }
+        want += avoid * maxTurn;
+
+        f.turn += (clamp(want, -maxTurn * 1.5, maxTurn * 1.5) - f.turn) * Math.min(1, dt * 2);
         f.heading += f.turn * dt * (1 + f.dart);
 
         const k = 1 + f.dart * 4 + (f.target ? 0.5 : 0);
