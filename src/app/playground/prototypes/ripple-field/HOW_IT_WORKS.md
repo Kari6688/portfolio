@@ -22,6 +22,7 @@ controls (useControls) ──► params ──► requestAnimationFrame loop
 - **Drift**: every element wanders slowly around its rest position, from still (0) to about half a cell (1). Seeds come from a hash of the grid cell, so they stay put across resizes.
 - **Colours**: dots use `--muted-foreground` and `--foreground`, resolved to rgb by `useTokenColor` and re-read when `resolvedTheme` changes.
 - **Responsive**: the canvas fills the space beside the control panel. The panel is a side column from `lg`, a bottom sheet (floating button, bottom right) below it. Canvas resolution follows `devicePixelRatio`, capped at 2.
+- **Generate code**: a button under Reset / Randomize opens a dialog with the current settings as a standalone `<canvas>` + `<script>` (no dependencies), with a Copy button. `snippet.ts` builds it and includes only the drawing code for the chosen element. Colours follow the canvas's CSS `color`, so it fits any page. Its maths mirrors `simulation.ts` and `draw-element.ts`: change them together.
 - **Touch**: `pointerdown` works for mouse, pen and touch. No hover interactions.
 - **Reduced motion**: time is frozen; each tap draws one still ring, no auto ripples, no loop.
 
@@ -38,6 +39,7 @@ page.tsx
 └── RippleField (ripple-field.tsx)
     └── PrototypeStage
         ├── RippleCanvas (ripple-canvas.tsx)
+        ├── CodeDialog (code-dialog.tsx, passed as the panel's `extra`)
         ├── ControlPanelAside   (lg and up)
         └── ControlPanelSheet   (below lg)
 ```
@@ -46,6 +48,7 @@ page.tsx
 - No 2D context: the canvas stays blank, nothing throws.
 - Stored control values are sanitised against the schema; bad or stale values fall back to defaults.
 - `localStorage` failures are swallowed; values still work for the visit.
+- Clipboard blocked: Copy does nothing visible, and the code block stays selectable.
 
 ## File Structure
 ```
@@ -57,6 +60,8 @@ ripple-field/
 ├── data.ts               control schema and constants
 ├── simulation.ts         pure grid, scatter, drift, wave and glyph maths
 ├── draw-element.ts       draws one element per type
+├── snippet.ts            builds the copy-paste code (pure string)
+├── code-dialog.tsx       "Generate code" button, dialog and Copy
 ├── ripple-field.tsx      wires controls to the canvas
 ├── ripple-canvas.tsx     animation loop and input
 ├── use-token-color.ts    design token → canvas colour

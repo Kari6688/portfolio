@@ -131,7 +131,7 @@ Every prototype has `HOW_IT_WORKS.md`, updated in the same commit as every chang
   const api = useControls(SLUG, controls);
   return <PrototypeStage api={api}><Subject params={api.values} /></PrototypeStage>;
   ```
-  You get the panel, `localStorage` persistence, Reset and Randomize for free.
+  You get the panel, `localStorage` persistence, Reset and Randomize for free. Pass `extra={...}` to `PrototypeStage` to add something under them in both the side panel and the sheet (Ripple Field's "Generate code" does this).
 - Every control panel has Randomize next to Reset. If you build a custom panel, it must have both.
 - `PrototypeStage` puts the panel beside the subject from `lg` up, and in a bottom sheet behind a floating button below `lg`. The panel must never cover the subject on desktop.
 
