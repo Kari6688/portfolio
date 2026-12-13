@@ -204,9 +204,9 @@ export const doors: Door[] = [
   {
     day: 24,
     kind: "Feedback",
-    title: "A notification you can live with",
+    title: "Thoughts you say out loud",
     premise:
-      "It has to arrive without taking the page, stay long enough to be read, and leave without being dismissed. All three, or it is an interruption.",
+      "What if a thought I say out loud could become a card I can build on? The map from day 21 gets a microphone. Record a short thought with yesterday's recorder and the words come up as you speak; stop, fix whatever it misheard, and save. The card leads with the first line, and opens to the rest and to your own voice saying it. Its words join the map like any other card's, so an idea said in passing finds the quote it was half-remembering.",
   },
   {
     day: 25,

@@ -43,6 +43,8 @@ import StampDoor from "./StampDoor";
 import StampPrints from "./StampPrints";
 import StitchDoor from "./StitchDoor";
 import StitchTile from "./StitchTile";
+import VoiceMapDoor from "./VoiceMapDoor";
+import VoiceMapTile from "./VoiceMapTile";
 import WishlistDoor from "./WishlistDoor";
 import WishlistTile from "./WishlistTile";
 import XmasStampDoor from "./XmasStampDoor";
@@ -146,6 +148,10 @@ export const demos: Partial<Record<number, () => ReactNode>> = {
      saves voice notes to it with this recorder. "A scrubber with a
      preview", which was day 23, waits for a day of its own. */
   23: RecorderDoor,
+  /* 24 saves voice notes to the knowledge map, with day 23's recorder;
+     also at /knowledge. "A notification you can live with", which was
+     day 24, waits for a day of its own. */
+  24: VoiceMapDoor,
   /* 25 is the knowledge map's cards, joined by hand, also at /connect.
      "A thank-you that takes a bow", which was day 25, waits for a day
      of its own. */
@@ -184,6 +190,7 @@ export const previews: Partial<Record<number, () => ReactNode>> = {
   21: KnowledgeTile,
   22: KnowledgePhotoTile,
   23: RecorderTile,
+  24: VoiceMapTile,
   25: ConnectTile,
 };
 

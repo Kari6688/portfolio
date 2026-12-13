@@ -73,6 +73,10 @@ type Pan = {
 export type ComposerApi = {
   /** Places a card near the middle of the view, where nothing is, and lands it. */
   add: (card: NewCard, height: number) => Card;
+  /** Changes a card already on the board (day 24: its words, edited when opened). */
+  patch: (id: string, patch: Partial<Card>) => void;
+  /** Takes a card off the board, and whatever its kind keeps beside it. */
+  remove: (id: string) => void;
 };
 
 export type KnowledgeMapProps = {
@@ -790,7 +794,7 @@ export default function KnowledgeMap({
                   }
                 }}
               />
-              {typeof composerActions === "function" ? composerActions({ add: place }) : composerActions}
+              {typeof composerActions === "function" ? composerActions({ add: place, patch: patchCard, remove: removeCard }) : composerActions}
               <button type="submit" className={styles.save} disabled={!canSave}>
                 Save
               </button>

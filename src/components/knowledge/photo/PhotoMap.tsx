@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import KnowledgeMap, { type ComposerApi, type KnowledgeMapProps } from "../KnowledgeMap";
 import { uid } from "../store";
 import type { Card, PhotoCard } from "../types";
@@ -25,7 +25,16 @@ import styles from "../knowledge.module.css";
 
 type Pending = Resized & { url: string };
 
-export default function PhotoMap(props: Omit<KnowledgeMapProps, "composerActions" | "onOpenCard" | "onFiles">) {
+export default function PhotoMap({
+  moreActions,
+  onOpenCard,
+  ...props
+}: Omit<KnowledgeMapProps, "composerActions" | "onOpenCard" | "onFiles"> & {
+  /** Buttons a later day adds beside the photo one (day 24's microphone). */
+  moreActions?: (api: ComposerApi) => ReactNode;
+  /** Opening a card that is not a photo. */
+  onOpenCard?: (card: Card) => void;
+}) {
   const [pending, setPending] = useState<Pending | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -123,6 +132,8 @@ export default function PhotoMap(props: Omit<KnowledgeMapProps, "composerActions
           </svg>
         </button>
 
+        {moreActions?.(api)}
+
         {(pending || error) && (
           <div className={styles.photoPanel} role="group" aria-label="New photo">
             {pending && (
@@ -168,7 +179,7 @@ export default function PhotoMap(props: Omit<KnowledgeMapProps, "composerActions
         {...props}
         composerActions={actions}
         onFiles={(files) => void take(files)}
-        onOpenCard={(c: Card) => c.kind === "photo" && setViewing(c)}
+        onOpenCard={(c: Card) => (c.kind === "photo" ? setViewing(c) : onOpenCard?.(c))}
       />
       {viewing && <PhotoView card={viewing} onClose={() => setViewing(null)} />}
     </>
