@@ -3,6 +3,8 @@ import BillDoor from "./BillDoor";
 import BillTile from "./BillTile";
 import CatDoor from "./CatDoor";
 import CatTile from "./CatTile";
+import ConnectDoor from "./ConnectDoor";
+import ConnectTile from "./ConnectTile";
 import CoffeeMapBoard from "./CoffeeMapBoard";
 import CoffeeMapTile from "./CoffeeMapTile";
 import FrostDoor from "./FrostDoor";
@@ -113,6 +115,10 @@ export const demos: Partial<Record<number, () => ReactNode>> = {
      which was day 18, waits for a day of its own, in ./ShapeDoor.tsx
      and at /shape. */
   18: LaceDoor,
+  /* 25 is the knowledge map's cards, joined by hand, also at /connect.
+     "A thank-you that takes a bow", which was day 25, waits for a day
+     of its own. */
+  25: ConnectDoor,
 };
 
 /**
@@ -142,6 +148,7 @@ export const previews: Partial<Record<number, () => ReactNode>> = {
   16: VoiceTile,
   17: StitchTile,
   18: LaceTile,
+  25: ConnectTile,
 };
 
 /**

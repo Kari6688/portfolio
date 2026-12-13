@@ -1252,7 +1252,8 @@
 .lamp:has(.woodcutDoor) .lampScroll,
 .lamp:has(.gravityDoor) .lampScroll,
 .lamp:has(.voiceDoor) .lampScroll,
-.lamp:has(.giftDoor) .lampScroll {
+.lamp:has(.giftDoor) .lampScroll,
+.lamp:has(.connectDoor) .lampScroll {
   display: flex;
   flex: 1;
   min-height: 0;
@@ -1279,7 +1280,8 @@
 .lamp:has(.woodcutDoor) .lampArt,
 .lamp:has(.gravityDoor) .lampArt,
 .lamp:has(.voiceDoor) .lampArt,
-.lamp:has(.giftDoor) .lampArt {
+.lamp:has(.giftDoor) .lampArt,
+.lamp:has(.connectDoor) .lampArt {
   flex: 1;
   min-height: 0;
   padding: 0;
@@ -1306,7 +1308,8 @@
 .lamp:has(.woodcutDoor) .lampNav,
 .lamp:has(.gravityDoor) .lampNav,
 .lamp:has(.voiceDoor) .lampNav,
-.lamp:has(.giftDoor) .lampNav {
+.lamp:has(.giftDoor) .lampNav,
+.lamp:has(.connectDoor) .lampNav {
   z-index: 3;
 }
 
@@ -1330,7 +1333,8 @@
 .woodcutDoor,
 .gravityDoor,
 .voiceDoor,
-.giftDoor {
+.giftDoor,
+.connectDoor {
   width: 100%;
   height: 100%;
 }
@@ -1534,6 +1538,26 @@
     width: 100%;
     height: min(100%, 48rem);
     aspect-ratio: auto;
+  }
+}
+
+/* Day 25 in the panel: a wide board, so the cards have room to sit
+   apart and the lines between them have room to bend. On a phone it
+   takes the whole panel. */
+.lamp:has(.connectDoor) .lampBody {
+  width: min(100%, 64rem);
+  height: min(100%, 42rem);
+  background: var(--paper);
+}
+
+.connectDoor {
+  display: flex;
+  min-height: 0;
+}
+
+@media (max-width: 640px) {
+  .lamp:has(.connectDoor) .lampBody {
+    height: 100%;
   }
 }
 
