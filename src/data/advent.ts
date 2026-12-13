@@ -112,10 +112,10 @@ export const doors: Door[] = [
   },
   {
     day: 11,
-    kind: "Feedback",
-    title: "An interface you can feel",
+    kind: "Gesture",
+    title: "A field that ripples",
     premise:
-      "What if a screen could be read with your eyes shut? Twelve buzzes, each a word: things you did, what the thing is doing, and how it feels about it. They differ in what a fingertip can tell apart (how many, how long, speeding up or slowing down, even or ragged), so press the pad and learn them, then switch to Guess, close your eyes, and say which one your phone just said. Where nothing can vibrate, the pad shakes and hums instead.",
+      "What if a page answered a tap the way water does? A field of dots, at rest until you touch it: tap anywhere and a ring travels out, pushing everything it passes and fading as it goes. Make the field squares, lines, dust or ASCII, and the same wave reads differently in each. Then take it with you: the code for whatever you picked, as one HTML file or one React component, with nothing to install.",
   },
   {
     day: 12,

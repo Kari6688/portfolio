@@ -111,6 +111,27 @@
   text-decoration-color: currentColor;
 }
 
+/* The full stop of the title, which is also a hidden link to the
+   playground. It looks and behaves like the rest of the title; only its
+   hit area is bigger than the dot, so a thumb can find it. */
+.secret {
+  position: relative;
+  color: inherit;
+  text-decoration: none;
+  cursor: text;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.secret::after {
+  content: "";
+  position: absolute;
+  inset: -0.5rem -0.75rem;
+}
+
+.secret:focus-visible {
+  outline-offset: 1px;
+}
+
 .head + .controls {
   margin-top: var(--title-below, 2.25rem);
 }
@@ -1192,18 +1213,20 @@
   }
 }
 
-/* Day 3: the stamp desk itself, filling the whole window. No margin
+/* Day 3: the stamp desk itself (and day 11, the ripple field), filling the whole window. No margin
    round the card and no padding inside it: the tabletop is the panel.
    The close button and the before/after pill sit over it. */
 .lamp:has(.stampDesk),
 .lamp:has(.lampDoor),
-.lamp:has(.billDoor) {
+.lamp:has(.billDoor),
+.lamp:has(.rippleDoor) {
   padding: 0;
 }
 
 .lamp:has(.stampDesk) .lampBody,
 .lamp:has(.lampDoor) .lampBody,
-.lamp:has(.billDoor) .lampBody {
+.lamp:has(.billDoor) .lampBody,
+.lamp:has(.rippleDoor) .lampBody {
   width: 100%;
   height: 100%;
   border-radius: 0;
@@ -1218,8 +1241,8 @@
 .lamp:has(.catDoor) .lampScroll,
 .lamp:has(.frostDoor) .lampScroll,
 .lamp:has(.koiDoor) .lampScroll,
+.lamp:has(.rippleDoor) .lampScroll,
 .lamp:has(.heroDoor) .lampScroll,
-.lamp:has(.hapticsDoor) .lampScroll,
 .lamp:has(.crackerDoor) .lampScroll,
 .lamp:has(.globeDoor) .lampScroll,
 .lamp:has(.shapeDoor) .lampScroll,
@@ -1242,8 +1265,8 @@
 .lamp:has(.catDoor) .lampArt,
 .lamp:has(.frostDoor) .lampArt,
 .lamp:has(.koiDoor) .lampArt,
+.lamp:has(.rippleDoor) .lampArt,
 .lamp:has(.heroDoor) .lampArt,
-.lamp:has(.hapticsDoor) .lampArt,
 .lamp:has(.crackerDoor) .lampArt,
 .lamp:has(.globeDoor) .lampArt,
 .lamp:has(.shapeDoor) .lampArt,
@@ -1266,8 +1289,8 @@
 .lamp:has(.catDoor) .lampNav,
 .lamp:has(.frostDoor) .lampNav,
 .lamp:has(.koiDoor) .lampNav,
+.lamp:has(.rippleDoor) .lampNav,
 .lamp:has(.heroDoor) .lampNav,
-.lamp:has(.hapticsDoor) .lampNav,
 .lamp:has(.crackerDoor) .lampNav,
 .lamp:has(.globeDoor) .lampNav,
 .lamp:has(.shapeDoor) .lampNav,
@@ -1287,8 +1310,8 @@
 .catDoor,
 .frostDoor,
 .koiDoor,
+.rippleDoor,
 .heroDoor,
-.hapticsDoor,
 .crackerDoor,
 .globeDoor,
 .shapeDoor,
@@ -1395,7 +1418,6 @@
 .lamp:has(.frostDoor) .lampBody,
 .lamp:has(.koiDoor) .lampBody,
 .lamp:has(.heroDoor) .lampBody,
-.lamp:has(.hapticsDoor) .lampBody,
 .lamp:has(.crackerDoor) .lampBody,
 .lamp:has(.globeDoor) .lampBody,
 .lamp:has(.memoryDoor) .lampBody,
@@ -1449,8 +1471,8 @@
 .catDoor,
 .frostDoor,
 .koiDoor,
+.rippleDoor,
 .heroDoor,
-.hapticsDoor,
 .crackerDoor,
 .globeDoor,
 .memoryDoor,
