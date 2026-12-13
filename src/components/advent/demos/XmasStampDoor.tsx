@@ -6,8 +6,8 @@ import styles from "../advent.module.css";
 /**
  * Day 19 — a Christmas stamp of your own.
  *
- * The maker live in the panel. It wears day 15's panel (the class is
- * shared), since it is the same press with more in the drawer.
+ * The maker live in the panel. It wears the stamp maker's panel
+ * (.postageDoor, shared with /postage's maker), since it is the same press.
  * /christmas-stamps has it full-window, with the stamp in the link.
  */
 export default function XmasStampDoor() {
