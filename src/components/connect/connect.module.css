@@ -435,6 +435,7 @@
 }
 
 .port:hover i,
+.port[data-source] i,
 .card[data-source] .port i {
   transform: scale(1.3);
   background: var(--blue);
@@ -607,4 +608,28 @@
 .stage[data-narrow] .feel,
 .stage[data-narrow] .hint {
   font-size: 0.6875rem;
+}
+
+/* ---- on the knowledge map ------------------------------------------ */
+
+/* Under the cards, in the map's world, so it pans and zooms with them.
+   Only the lines themselves take a tap. */
+.mapLines {
+  position: absolute;
+  top: 0;
+  left: 0;
+  /* The world is 0 wide, and the site's svg reset caps an svg at its
+     parent's width; at 0 wide Chrome paints nothing, overflow or not. */
+  max-width: none;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.mapLines .line {
+  stroke: rgba(0, 0, 0, 0.32);
+  stroke-width: 1.5;
+}
+
+.mapLines .knot {
+  fill: #fff;
 }

@@ -11,6 +11,7 @@ import {
   type ReactNode,
 } from "react";
 import BackLink from "@/components/shell/BackLink";
+import { useConnect } from "@/components/connect/useConnect";
 import { conceptsOf, shared, type Concepts, type Shared } from "./concepts";
 import { kindOf, type Lit } from "./kinds";
 import { asUrl, freeSpot, siteOf, useMapStore, type NewCard } from "./store";
@@ -100,6 +101,12 @@ export type KnowledgeMapProps = {
   onFiles?: (files: File[]) => void;
   /** Extra children drawn inside each card (a connection dot). */
   cardExtras?: (card: Card) => ReactNode;
+  /**
+   * Day 25: cards can be joined by hand. Each gets a dot to drag a line
+   * from, or tap to fire; a line takes a tap to cut. See
+   * components/connect/useConnect.
+   */
+  connect?: boolean;
 };
 
 /** Where the line between two card centres leaves a card's edge. */
@@ -120,8 +127,9 @@ export default function KnowledgeMap({
   focus = STILL_FOCUS,
   onOpenCard,
   onFiles,
+  connect = false,
 }: KnowledgeMapProps) {
-  const { state, ready, addCard, patchCard, moveCard, removeCard: dropCard } = useMapStore({ still });
+  const { state, ready, update, addCard, patchCard, moveCard, removeCard: dropCard } = useMapStore({ still });
   const kindKey = kinds?.join(",");
   const cards = useMemo(
     () => (kinds ? state.cards.filter((c) => kinds.includes(c.kind)) : state.cards),
@@ -264,6 +272,17 @@ export default function KnowledgeMap({
     const v = viewRef.current;
     return { x: (clientX - r.left - v.x) / v.scale, y: (clientY - r.top - v.y) / v.scale };
   }, []);
+
+  const joining = useConnect({
+    enabled: connect,
+    still,
+    cards,
+    width: CARD_W,
+    heightOf,
+    connections,
+    setConnections: (fn) => update((st) => ({ ...st, connections: fn(st.connections) })),
+    toWorld,
+  });
 
   const zoomAt = useCallback((sx: number, sy: number, next: number) => {
     setView((v) => {
@@ -617,7 +636,7 @@ export default function KnowledgeMap({
         }}
       >
         <svg className={styles.threads} width="1" height="1" aria-hidden="true">
-          {connections.map((k) => {
+          {!connect && connections.map((k) => {
             const a = byId.get(k.from);
             const b = byId.get(k.to);
             if (!a || !b) return null;
@@ -649,6 +668,8 @@ export default function KnowledgeMap({
           })}
         </svg>
 
+        {joining.under}
+
         {cards.map((c) => {
           const K = kindOf(c);
           const held = dragging === c.id;
@@ -664,6 +685,7 @@ export default function KnowledgeMap({
               data-kin={kin.has(c.id) || undefined}
               data-lit={lit.has(c.id) || undefined}
               data-fresh={fresh === c.id || undefined}
+              data-caught={joining.caught === c.id || undefined}
               style={{
                 left: c.x,
                 top: c.y,
@@ -711,6 +733,7 @@ export default function KnowledgeMap({
                 open={onOpenCard && !still ? () => onOpenCard(c) : undefined}
               />
               {cardExtras?.(c)}
+              {joining.port(c)}
             </div>
           );
         })}
@@ -756,8 +779,10 @@ export default function KnowledgeMap({
 
       {!still && (
         <>
-          <p className={`${styles.hint} bit`} data-gone={touched || undefined}>
-            Drag cards near each other to see what they share
+          <p className={`${styles.hint} bit`} data-gone={(connect ? joining.touched : touched) || undefined}>
+            {connect
+              ? "Drag from a dot to join two cards. Tap a dot to fire it"
+              : "Drag cards near each other to see what they share"}
           </p>
 
           <div className={styles.toolbar} data-toolbar>
