@@ -27,6 +27,8 @@ import LibraryShelf from "./LibraryShelf";
 import LampDoor from "./LampDoor";
 import LampTile from "./LampTile";
 import LibraryStack from "./LibraryStack";
+import RecorderDoor from "./RecorderDoor";
+import RecorderTile from "./RecorderTile";
 import RippleDoor from "./RippleDoor";
 import RippleTile from "./RippleTile";
 import SearchDoor from "./SearchDoor";
@@ -131,6 +133,11 @@ export const demos: Partial<Record<number, () => ReactNode>> = {
      the same map. "A field that waits to judge", which was day 21,
      waits for a day of its own. */
   21: KnowledgeDoor,
+  /* 23 is the recorder you can see listening, also at /recorder. Days
+     21 to 25 are one knowledge map built a day at a time, and day 24
+     saves voice notes to it with this recorder. "A scrubber with a
+     preview", which was day 23, waits for a day of its own. */
+  23: RecorderDoor,
   /* 25 is the knowledge map's cards, joined by hand, also at /connect.
      "A thank-you that takes a bow", which was day 25, waits for a day
      of its own. */
@@ -166,6 +173,7 @@ export const previews: Partial<Record<number, () => ReactNode>> = {
   18: LaceTile,
   19: XmasStampTile,
   21: KnowledgeTile,
+  23: RecorderTile,
   25: ConnectTile,
 };
 
