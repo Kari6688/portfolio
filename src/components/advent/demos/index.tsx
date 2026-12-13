@@ -17,6 +17,8 @@ import HeroDoor from "./HeroDoor";
 import HeroTile from "./HeroTile";
 import LaceDoor from "./LaceDoor";
 import LaceTile from "./LaceTile";
+import LetteringDoor from "./LetteringDoor";
+import LetteringTile from "./LetteringTile";
 import LibraryShelf from "./LibraryShelf";
 import LampDoor from "./LampDoor";
 import LampTile from "./LampTile";
@@ -33,8 +35,6 @@ import StampDoor from "./StampDoor";
 import StampPrints from "./StampPrints";
 import StitchDoor from "./StitchDoor";
 import StitchTile from "./StitchTile";
-import VoiceDoor from "./VoiceDoor";
-import VoiceTile from "./VoiceTile";
 
 /**
  * What is behind each door, by day.
@@ -101,9 +101,11 @@ export const demos: Partial<Record<number, () => ReactNode>> = {
      "An empty state that fills itself", which was day 15, waits for a
      day of its own. */
   15: PostageDoor,
-  /* 16 is the voice note you edit like text, also at /voice. "Multi-
-     select that counts", which was day 16, waits for a day of its own. */
-  16: VoiceDoor,
+  /* 16 is type you can sew, pixels or cross stitch, also at
+     /lettering. The voice note you edit like text, which was day 16,
+     is still at /voice and in ./VoiceDoor.tsx, waiting for a day of
+     its own; so is "Multi-select that counts", which was 16 before. */
+  16: LetteringDoor,
   /* 17 is cross stitch patterns, also at /stitch. The card that
      remembers, which was day 17, waits for a day of its own, in
      ./MemoryDoor.tsx and at /memory, and so does "A file drop that
@@ -139,7 +141,7 @@ export const previews: Partial<Record<number, () => ReactNode>> = {
   13: HeroTile,
   14: GiftTile,
   15: PostageTile,
-  16: VoiceTile,
+  16: LetteringTile,
   17: StitchTile,
   18: LaceTile,
 };

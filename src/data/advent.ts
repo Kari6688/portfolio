@@ -147,10 +147,10 @@ export const doors: Door[] = [
   },
   {
     day: 16,
-    kind: "Feedback",
-    title: "A voice note you edit like text",
+    kind: "Controls",
+    title: "Type you can sew",
     premise:
-      "What if editing speech felt as easy as editing text? Hold to talk, and your voice draws itself as it arrives: a ribbon that thickens when you are louder and lifts when you go higher, with the words surfacing above it grey and settling into ink once they are sure. Let go and it folds into a transcript where every word carries its own slice of waveform. Tap a word to hear it from there, drag along the strip to scrub, and select a few words to say them again, swap them or take them out, the way you would fix a sentence.",
+      "A pixel face and a cross-stitch alphabet are the same idea in two materials: a letter drawn in squares. Type a line and it is set in one face, seven squares tall, either lit on a screen or sewn into aida, and switching between them goes square by square in the order a hand would sew. New letters are stitched in cross by cross with the needle still in the thread. And the face is yours: tap a square of any letter to redraw it, and every other one of that letter changes with it.",
   },
   {
     day: 17,
