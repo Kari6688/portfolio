@@ -46,7 +46,25 @@ export type QuoteCard = Base & {
   source?: string;
 };
 
-export type Card = LinkCard | QuoteCard;
+/**
+ * Day 24: a thought said out loud. The words are the card; the sound
+ * it came from is kept beside the board (see voice/clips.ts), keyed by
+ * the card's id, because a minute of audio would not fit where the
+ * board is kept.
+ */
+export type VoiceCard = Base & {
+  kind: "voice";
+  /** What was said, as heard and then corrected by hand. May be empty. */
+  transcript: string;
+  /** Seconds. */
+  duration: number;
+  /** Loudness, 0–1: a small waveform of the whole take, for the card. */
+  levels: number[];
+  /** Whether the sound was kept in this browser. */
+  audio?: boolean;
+};
+
+export type Card = LinkCard | QuoteCard | VoiceCard;
 export type CardKind = Card["kind"];
 
 export type Connection = {

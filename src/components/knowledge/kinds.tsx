@@ -1,10 +1,13 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useContext, type ReactNode } from "react";
 import { stem, themesOf, WORD } from "./concepts";
 import { slugWords } from "./store";
-import type { Card, CardKind, LinkCard, QuoteCard } from "./types";
+import type { Card, CardKind, LinkCard, QuoteCard, VoiceCard } from "./types";
+import ClipPlayer from "./voice/ClipPlayer";
+import { VoiceCtx, firstLine } from "./voice/context";
 import styles from "./knowledge.module.css";
+import vstyles from "./voice/voice.module.css";
 
 /**
  * Every kind of card: how it draws, and what text the reveal reads from
@@ -83,7 +86,48 @@ const quote: Kind<QuoteCard> = {
   ),
 };
 
-export const KINDS: { [K in CardKind]: Kind<Extract<Card, { kind: K }>> } = { link, quote };
+/**
+ * Day 24: a thought said out loud. The card leads with its first line;
+ * the rest, and the voice it came from, are a tap away.
+ */
+function VoiceBody({ card, lit }: { card: VoiceCard; lit: Lit }) {
+  const ctx = useContext(VoiceCtx);
+  const first = firstLine(card.transcript);
+  const more = card.transcript.trim().length > first.replace(/…$/, "").length + 1;
+  return (
+    <>
+      {card.title && (
+        <p className={styles.quoteTitle}>
+          <Marked text={card.title} lit={lit} />
+        </p>
+      )}
+      <p className={vstyles.first} data-empty={!first || undefined}>
+        {first ? <Marked text={first} lit={lit} /> : "A thought, with no words written yet"}
+      </p>
+      <ClipPlayer id={card.id} levels={card.levels} duration={card.duration} audio={card.audio} />
+      {ctx && (
+        <button
+          type="button"
+          className={`${vstyles.open} bit`}
+          data-nodrag
+          // The canvas takes the pointer for panning otherwise, and the click with it.
+          onPointerDown={(e) => e.stopPropagation()}
+          onClick={() => ctx.open(card.id)}
+        >
+          {more ? "Read the rest" : first ? "Open" : "Add the words"}
+        </button>
+      )}
+    </>
+  );
+}
+
+const voice: Kind<VoiceCard> = {
+  label: "Voice",
+  text: (c) => [c.title, c.transcript].filter(Boolean).join(". "),
+  Body: VoiceBody,
+};
+
+export const KINDS: { [K in CardKind]: Kind<Extract<Card, { kind: K }>> } = { link, quote, voice };
 
 export function kindOf<C extends Card>(card: C): Kind<C> {
   return KINDS[card.kind] as unknown as Kind<C>;

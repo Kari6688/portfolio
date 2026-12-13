@@ -7,13 +7,14 @@ import {
   useMemo,
   useRef,
   useState,
+  type MutableRefObject,
   type PointerEvent as RPointerEvent,
   type ReactNode,
 } from "react";
 import BackLink from "@/components/shell/BackLink";
 import { conceptsOf, shared, type Concepts, type Shared } from "./concepts";
 import { kindOf, type Lit } from "./kinds";
-import { asUrl, freeSpot, siteOf, useMapStore } from "./store";
+import { asUrl, freeSpot, siteOf, useMapStore, type NewCard } from "./store";
 import { CARD_W, type Card, type View } from "./types";
 import styles from "./knowledge.module.css";
 
@@ -75,6 +76,21 @@ export type KnowledgeMapProps = {
   composerActions?: ReactNode;
   /** Extra children drawn inside each card (a connection dot). */
   cardExtras?: (card: Card) => ReactNode;
+  /**
+   * The board, for things outside the canvas that add to it or change
+   * it (the voice sheet on day 24). The map keeps one board; a second
+   * `useMapStore` elsewhere would be a second board that this one never
+   * hears about.
+   */
+  apiRef?: MutableRefObject<MapApi | null>;
+};
+
+export type MapApi = {
+  /** Adds a card at a free spot in the middle of what is in view, and shows it arriving. */
+  add: (card: NewCard) => Card;
+  patch: (id: string, patch: Partial<Card>) => void;
+  remove: (id: string) => void;
+  get: (id: string) => Card | undefined;
 };
 
 /** Where the line between two card centres leaves a card's edge. */
@@ -86,7 +102,13 @@ function edgePoint(cx: number, cy: number, hw: number, hh: number, tx: number, t
   return { x: cx + dx * s, y: cy + dy * s };
 }
 
-export default function KnowledgeMap({ embedded = false, still = false, composerActions, cardExtras }: KnowledgeMapProps) {
+export default function KnowledgeMap({
+  embedded = false,
+  still = false,
+  composerActions,
+  cardExtras,
+  apiRef,
+}: KnowledgeMapProps) {
   const { state, ready, addCard, patchCard, moveCard, removeCard } = useMapStore({ still });
   const { cards, connections } = state;
 
@@ -409,30 +431,54 @@ export default function KnowledgeMap({ embedded = false, still = false, composer
   const url = asUrl(text);
   const canSave = text.trim().length > 0;
 
+  /** Where a new card goes: a free spot in the middle of what is in view. */
+  const spotFor = (h: number) => {
+    const r = stageRef.current!.getBoundingClientRect();
+    const centre = toWorld(r.left + box.w / 2, r.top + (box.h - bottomRoom) / 2);
+    return freeSpot(cards, sizes, centre, h);
+  };
+
+  const arrived = (made: Card) => {
+    setFresh(made.id);
+    window.setTimeout(() => setFresh((f) => (f === made.id ? null : f)), 700);
+  };
+
   const save = () => {
     const raw = text.trim();
     if (!raw) return;
-    const r = stageRef.current!.getBoundingClientRect();
-    const centre = toWorld(r.left + box.w / 2, r.top + (box.h - bottomRoom) / 2);
     const t = title.trim() || undefined;
     let made: Card;
     if (url) {
-      made = addCard({ kind: "link", url, site: siteOf(url), title: t }, freeSpot(cards, sizes, centre, 120));
+      made = addCard({ kind: "link", url, site: siteOf(url), title: t }, spotFor(120));
       void unfurl(made.id, url);
     } else {
       // "Words. — Someone" keeps who said it apart from what they said.
       const m = raw.match(/^([\s\S]+?)\s+[—–-]{1,2}\s*([^—–\n]{2,80})$/);
       const body = (m ? m[1] : raw).replace(/^["“”']+|["“”']+$/g, "").trim();
-      made = addCard(
-        { kind: "quote", text: body, source: m ? m[2].trim() : undefined, title: t },
-        freeSpot(cards, sizes, centre, 140),
-      );
+      made = addCard({ kind: "quote", text: body, source: m ? m[2].trim() : undefined, title: t }, spotFor(140));
     }
-    setFresh(made.id);
-    window.setTimeout(() => setFresh((f) => (f === made.id ? null : f)), 700);
+    arrived(made);
     setText("");
     setTitle("");
   };
+
+  // Kept current every render, so it always places against the board as it is now.
+  useLayoutEffect(() => {
+    if (!apiRef) return;
+    apiRef.current = {
+      add: (card) => {
+        const made = addCard(card, spotFor(130));
+        arrived(made);
+        return made;
+      },
+      patch: patchCard,
+      remove: (id) => {
+        removeCard(id);
+        setSelected((s) => (s === id ? null : s));
+      },
+      get: (id) => cards.find((c) => c.id === id),
+    };
+  });
 
   const unfurl = async (id: string, href: string) => {
     try {
