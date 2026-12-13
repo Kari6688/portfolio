@@ -1,17 +1,9 @@
-import type { Element, FieldParams } from "./types";
+import { defaults } from "@/components/playground/controls/schema";
+import { controls } from "./controls";
+import type { Element, FieldParams, GlyphSet } from "./types";
 
-/** The wall's field: the playground's defaults, one element picked. */
-export const WALL_PARAMS: FieldParams = {
-  element: "dots",
-  glyphs: "classic",
-  drift: 0,
-  spacing: 24,
-  dotSize: 2,
-  amplitude: 12,
-  speed: 240,
-  wavelength: 80,
-  autoRipple: true,
-};
+/** The field as it first appears: the dials' defaults. */
+export const WALL_PARAMS: FieldParams = defaults(controls);
 
 export const ELEMENT_LABELS: Record<Element, string> = {
   dots: "Dots",
@@ -19,6 +11,13 @@ export const ELEMENT_LABELS: Record<Element, string> = {
   lines: "Lines",
   particles: "Dust",
   ascii: "ASCII",
+};
+
+export const GLYPH_LABELS: Record<GlyphSet, string> = {
+  classic: "Classic",
+  blocks: "Blocks",
+  binary: "Binary",
+  symbols: "Symbols",
 };
 
 /** On a dark ground: resting elements, and elements on a crest. */

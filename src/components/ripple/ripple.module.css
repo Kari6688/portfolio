@@ -71,24 +71,34 @@
   top: 1.25rem;
 }
 
-/* ---- bottom: what the field is made of, and the code ------------- */
+/* ---- bottom: what the field is made of, the dials, the code ----- */
 
-.bottom {
+.ui {
   position: absolute;
   left: var(--pad);
   right: var(--pad);
   bottom: var(--pad);
+  /* taps beside the controls still reach the field */
+  pointer-events: none;
+}
+
+/* On the wall the before/after pill sits along the bottom: stand above it. */
+.stage[data-embedded] .ui {
+  bottom: calc(clamp(1rem, 3vh, 2rem) + 3.25rem);
+}
+
+.ui > *,
+.dock > * {
+  pointer-events: auto;
+}
+
+.dock {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  /* taps between the controls still reach the field */
   pointer-events: none;
-}
-
-.bottom > * {
-  pointer-events: auto;
 }
 
 .seg {
@@ -107,9 +117,7 @@
   min-width: 0;
   min-height: 2.25rem;
   padding: 0 0.25rem;
-  border: 0;
   border-radius: 999px;
-  background: none;
   font-size: clamp(0.75rem, 2.9cqmin, 0.875rem);
   white-space: nowrap;
   opacity: 0.6;
@@ -125,13 +133,18 @@
   opacity: 1;
 }
 
-.codeButton {
+.buttons {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.pill {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.4rem;
   min-height: 2.25rem;
-  padding: 0 1rem;
+  padding: 0 0.95rem;
   border: 1px solid var(--line);
   border-radius: 999px;
   background: var(--chip);
@@ -142,17 +155,205 @@
   transition: background 160ms ease;
 }
 
-.codeButton span {
+.pill:hover,
+.pill[aria-expanded="true"] {
+  background: var(--chip-on);
+}
+
+.mono {
   font-family: var(--font-geist-mono), ui-monospace, monospace;
   color: var(--muted);
 }
 
-.codeButton:hover {
+.icon {
+  width: 0.95rem;
+  height: 0.95rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+/* ---- the dials ------------------------------------------------------ */
+
+/* Above the dock: across the bottom on a phone, so the field above stays
+   in sight while a thumb drags; a narrow column on the right when wide. */
+.dials {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(100% + 0.5rem);
+  display: flex;
+  flex-direction: column;
+  gap: 0.875rem;
+  max-height: 40cqh;
+  padding: 0.875rem 1rem 1rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  background: rgba(16, 16, 16, 0.82);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+@container (min-width: 760px) {
+  .dials {
+    left: auto;
+    width: 18rem;
+    max-height: calc(100cqh - 10rem);
+  }
+}
+
+.dial {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.dialHead,
+.toggleRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.dialLabel {
+  font-size: 0.8125rem;
+}
+
+.dialValue {
+  color: var(--muted);
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Native range: drags under a finger with no help. A tall hit area, a
+   thin track filled up to the thumb. */
+.range {
+  --fill: 50%;
+  width: 100%;
+  height: 1.75rem;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+  touch-action: pan-y;
+}
+
+.range::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 999px;
+  background: linear-gradient(to right, var(--ink) var(--fill), rgba(255, 255, 255, 0.16) var(--fill));
+}
+
+.range::-moz-range-track {
+  height: 4px;
+  border-radius: 999px;
+  background: linear-gradient(to right, var(--ink) var(--fill), rgba(255, 255, 255, 0.16) var(--fill));
+}
+
+.range::-webkit-slider-thumb {
+  width: 1.125rem;
+  height: 1.125rem;
+  margin-top: calc(2px - 0.5625rem);
+  border: 0;
+  border-radius: 50%;
+  background: var(--ink);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.range::-moz-range-thumb {
+  width: 1.125rem;
+  height: 1.125rem;
+  border: 0;
+  border-radius: 50%;
+  background: var(--ink);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
+}
+
+.range:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.switch {
+  position: relative;
+  width: 2.25rem;
+  height: 1.25rem;
+  margin: 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+  transition: background 160ms ease;
+}
+
+.switch::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: calc(1.25rem - 4px);
+  height: calc(1.25rem - 4px);
+  border-radius: 50%;
+  background: var(--ink);
+  transition: transform 160ms ease;
+}
+
+.switch:checked {
+  background: rgba(255, 255, 255, 0.5);
+}
+
+.switch:checked::after {
+  transform: translateX(1rem);
+}
+
+.toggleRow {
+  min-height: 2.25rem;
+  cursor: pointer;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+}
+
+.chip {
+  min-height: 2rem;
+  padding: 0 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-size: 0.75rem;
+  opacity: 0.7;
+}
+
+.chip[aria-checked="true"] {
   background: var(--chip-on);
+  opacity: 1;
+}
+
+.dialActions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.dialActions .pill {
+  flex: 1;
 }
 
 .segItem:focus-visible,
-.codeButton:focus-visible,
+.pill:focus-visible,
+.chip:focus-visible,
+.switch:focus-visible,
 .tab:focus-visible,
 .copy:focus-visible {
   outline: 2px solid var(--ink);
@@ -162,8 +363,14 @@
 /* A finger needs more than a mouse. */
 @media (pointer: coarse) {
   .segItem,
-  .codeButton {
+  .pill,
+  .chip,
+  .toggleRow {
     min-height: 2.75rem;
+  }
+
+  .range {
+    height: 2.75rem;
   }
 }
 
@@ -200,9 +407,14 @@
   gap: 0.5rem;
 }
 
-/* In the wall's panel the close button sits in the top right corner. */
+/* In the wall's panel the close button sits in the top right corner,
+   and the before/after pill along the bottom. */
 .stage[data-embedded] .codeHead {
   padding-right: 2.75rem;
+}
+
+.stage[data-embedded] .code {
+  padding-bottom: calc(clamp(1rem, 3vh, 2rem) + 3.25rem);
 }
 
 .tabs {
@@ -314,8 +526,10 @@
 
 @media (prefers-reduced-motion: reduce) {
   .segItem,
-  .codeButton,
-  .hint {
+  .pill,
+  .hint,
+  .switch,
+  .switch::after {
     transition: none;
   }
 }

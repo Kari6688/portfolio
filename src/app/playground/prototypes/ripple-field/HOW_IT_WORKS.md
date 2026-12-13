@@ -57,7 +57,7 @@ ripple-field/
 ├── page.tsx              thin route entry
 ├── metadata.json
 ├── HOW_IT_WORKS.md
-├── data.ts               control schema
+├── data.ts               re-exports the control schema
 ├── code-dialog.tsx       "Generate code" button and dialog
 ├── code-block.tsx        tabs, Copy, highlighted code
 ├── ripple-field.tsx      wires controls to the canvas
@@ -66,6 +66,7 @@ ripple-field/
 
 src/components/ripple/    shared with the wall's day 11
 ├── constants.ts          elements, glyph sets, lifetime, limits
+├── controls.ts           the dials (control schema), used by both
 ├── types.ts              Ripple, Dot, FieldParams
 ├── simulation.ts         pure grid, scatter, drift, wave and glyph maths
 ├── draw-element.ts       draws one element per type

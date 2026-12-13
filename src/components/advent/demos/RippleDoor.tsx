@@ -6,8 +6,8 @@ import styles from "../advent.module.css";
 /**
  * Day 11 — a field that ripples.
  *
- * The field live in the panel, in the tiles' 4:5 shape. /ripple has it
- * full-window.
+ * The field fills the window, dials and all, like the stamp desk. /ripple has it
+ * on its own page.
  */
 export default function RippleDoor() {
   return (

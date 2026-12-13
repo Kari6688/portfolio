@@ -79,7 +79,7 @@ export default function RippleCode({ params, onClose }: { params: FieldParams; o
       </pre>
       <div className={styles.codeFoot}>
         <p className={styles.codeNote}>{format === "HTML" ? "One file. Open it in a browser." : "One component. No dependencies."}</p>
-        <button type="button" className={styles.codeButton} onClick={onClose}>
+        <button type="button" className={styles.pill} onClick={onClose}>
           Back to the field
         </button>
       </div>
