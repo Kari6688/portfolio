@@ -68,6 +68,9 @@
   position: absolute;
   top: 0;
   left: 0;
+  /* The site's svg reset caps an svg at its parent's width, and the
+     world is 0 wide: without this nothing in here is painted. */
+  max-width: none;
   overflow: visible;
   pointer-events: none;
 }
@@ -744,4 +747,12 @@
   .photoPanel {
     animation: none;
   }
+}
+
+/* Day 25: the card a thread is over, ready to be joined. */
+.card[data-caught] {
+  box-shadow:
+    0 0 0 1.5px var(--blue, #2600ff),
+    0 0 0 6px rgba(38, 0, 255, 0.08),
+    0 6px 18px -10px rgba(17, 17, 17, 0.18);
 }

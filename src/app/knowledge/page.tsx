@@ -8,5 +8,5 @@ export const metadata: Metadata = share(
 );
 
 export default function KnowledgePage() {
-  return <VoiceMap />;
+  return <VoiceMap connect />;
 }

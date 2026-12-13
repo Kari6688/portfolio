@@ -1565,26 +1565,6 @@
   }
 }
 
-/* Day 25 in the panel: a wide board, so the cards have room to sit
-   apart and the lines between them have room to bend. On a phone it
-   takes the whole panel. */
-.lamp:has(.connectDoor) .lampBody {
-  width: min(100%, 64rem);
-  height: min(100%, 42rem);
-  background: var(--paper);
-}
-
-.connectDoor {
-  display: flex;
-  min-height: 0;
-}
-
-@media (max-width: 640px) {
-  .lamp:has(.connectDoor) .lampBody {
-    height: 100%;
-  }
-}
-
 /* Day 15 on the wall: one print on the desk. */
 .postageTile {
   position: absolute;
