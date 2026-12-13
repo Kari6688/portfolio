@@ -1,0 +1,374 @@
+/* Day 17: a square of Aida on the page, and the threads and tools
+   under it on a phone, beside it on a wide screen. */
+
+.root {
+  --ink: #23211e;
+  --dim: #77726a;
+  --chip: #f1eee6;
+  --line: rgba(35, 30, 20, 0.14);
+  position: relative;
+  container-type: inline-size;
+  min-height: 100svh;
+  height: 100svh;
+  width: 100%;
+  color: var(--ink);
+  font-family: var(--font-text);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.embedded {
+  flex: 1;
+  min-height: 0;
+  height: 100%;
+}
+
+.back {
+  position: absolute;
+  z-index: 2;
+  top: 24px;
+  left: 24px;
+}
+
+.layout {
+  height: 100%;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(0.75rem, 2.2vh, 1.25rem);
+  padding: clamp(3.5rem, 8vh, 4.5rem) 0.875rem max(1.25rem, env(safe-area-inset-bottom));
+}
+
+.embedded .layout {
+  padding: 3rem 0.75rem 1.25rem;
+}
+
+.stage {
+  min-height: 0;
+  min-width: 0;
+  display: grid;
+  place-items: center;
+}
+
+.cloth {
+  display: block;
+  border-radius: 3px;
+  touch-action: none;
+  cursor: crosshair;
+  box-shadow:
+    0 1px 1px rgba(60, 40, 15, 0.12),
+    0 12px 30px -8px rgba(60, 40, 15, 0.28);
+  outline: none;
+}
+
+.cloth:focus-visible {
+  box-shadow:
+    0 0 0 2px var(--ink),
+    0 12px 30px -8px rgba(60, 40, 15, 0.28);
+}
+
+/* ---------------------------------------------------------- controls */
+.controls {
+  display: grid;
+  justify-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.line {
+  font-size: 0.875rem;
+  color: var(--dim);
+  min-height: 1.25rem;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.line strong {
+  color: var(--ink);
+  font-family: inherit;
+  font-weight: 600;
+  letter-spacing: normal;
+}
+
+.row {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.radio {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+/* the threads: a skein each, round, in its own colour */
+.flosses {
+  display: grid;
+  grid-template-columns: repeat(11, 1.875rem);
+  justify-content: center;
+  gap: 0.4rem;
+}
+
+.flossChip {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  cursor: pointer;
+}
+
+.skein {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 1.875rem;
+  height: 1.875rem;
+  border-radius: 50%;
+  /* a twist of thread: light along its lay, darker in the gaps */
+  background:
+    repeating-linear-gradient(60deg, rgba(255, 255, 255, 0.22) 0 2px, rgba(0, 0, 0, 0.1) 2px 3.5px),
+    var(--c);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12);
+  transition: box-shadow 160ms ease, transform 120ms ease;
+}
+
+.radio:checked + .skein {
+  box-shadow:
+    inset 0 0 0 1px rgba(0, 0, 0, 0.12),
+    0 0 0 2px #fff,
+    0 0 0 3.5px var(--ink);
+}
+
+.radio:focus-visible + .skein {
+  outline: 2px solid var(--ink);
+  outline-offset: 5px;
+}
+
+.flossChip:active .skein {
+  transform: scale(0.92);
+}
+
+.sym {
+  font-size: 0.875rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.count {
+  margin-top: 0.25rem;
+  min-height: 0.875rem;
+  font-size: 0.6875rem;
+  line-height: 1;
+  color: var(--dim);
+  font-variant-numeric: tabular-nums;
+}
+
+/* mirror, view, undo, download */
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.seg {
+  display: flex;
+  margin: 0;
+  padding: 3px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--chip);
+}
+
+.segItem {
+  position: relative;
+  cursor: pointer;
+}
+
+.segBody {
+  display: grid;
+  place-items: center;
+  min-width: 2.25rem;
+  height: 2.125rem;
+  padding: 0 0.5rem;
+  border-radius: 999px;
+  color: var(--dim);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  transition: background 160ms ease, color 160ms ease, box-shadow 160ms ease;
+}
+
+.segText {
+  padding: 0 0.8rem;
+}
+
+.segItem:hover .segBody {
+  color: var(--ink);
+}
+
+.radio:checked + .segBody {
+  background: #fff;
+  color: var(--ink);
+  box-shadow: 0 1px 2px rgba(40, 30, 15, 0.16);
+}
+
+.radio:focus-visible + .segBody {
+  outline: 2px solid var(--ink);
+  outline-offset: 1px;
+}
+
+.symIcon {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+
+.btn {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--chip);
+  color: var(--ink);
+  cursor: pointer;
+  transition: transform 120ms ease, opacity 160ms ease;
+}
+
+.btn svg {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+
+.btn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.btn:not(:disabled):active {
+  transform: scale(0.93);
+}
+
+.btn:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+/* what to start from: the motifs as their own little charts */
+.motifs {
+  display: flex;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.motif {
+  display: grid;
+  justify-items: center;
+  gap: 0.25rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--dim);
+  font: inherit;
+  cursor: pointer;
+}
+
+.motifIcon {
+  box-sizing: border-box;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0.45rem;
+  border-radius: 0.5rem;
+  background: #fff;
+  box-shadow: inset 0 0 0 1px var(--line);
+  transition: transform 120ms ease, box-shadow 160ms ease;
+}
+
+.motif:hover .motifIcon {
+  box-shadow: inset 0 0 0 1px rgba(35, 30, 20, 0.35);
+}
+
+.motif:active .motifIcon {
+  transform: scale(0.94);
+}
+
+.motif:focus-visible {
+  outline: none;
+}
+
+.motif:focus-visible .motifIcon {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.motifName {
+  font-size: 0.6875rem;
+  line-height: 1;
+}
+
+/* A phone: eleven skeins in two rows rather than shrunk to fit one. */
+@container (max-width: 25rem) {
+  .flosses {
+    grid-template-columns: repeat(6, 1.875rem);
+    gap: 0.45rem 0.6rem;
+  }
+}
+
+/* Wide: the cloth on the left, the workbox to its right. */
+@container (min-width: 52rem) {
+  .layout {
+    grid-template-rows: minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) 19rem;
+    align-items: center;
+    gap: clamp(1.5rem, 4vw, 3.5rem);
+    padding: clamp(4rem, 9vh, 5rem) clamp(1.5rem, 5vw, 4rem) clamp(2rem, 6vh, 3.5rem);
+  }
+
+  .embedded .layout {
+    padding: clamp(1.5rem, 4%, 2.5rem) clamp(2.5rem, 5%, 3.5rem) clamp(1.5rem, 4%, 2.5rem) clamp(1.5rem, 4%, 2.5rem);
+  }
+
+  .stage {
+    height: 100%;
+  }
+
+  .controls {
+    justify-items: start;
+    gap: 1rem;
+  }
+
+  .line {
+    text-align: left;
+  }
+
+  .flosses {
+    grid-template-columns: repeat(6, 1.875rem);
+    justify-content: start;
+    gap: 0.5rem 0.75rem;
+  }
+
+  .tools,
+  .motifs {
+    justify-content: start;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skein,
+  .btn,
+  .motifIcon {
+    transition: none;
+  }
+}
