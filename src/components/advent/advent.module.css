@@ -1218,6 +1218,7 @@
 .lamp:has(.catDoor) .lampScroll,
 .lamp:has(.frostDoor) .lampScroll,
 .lamp:has(.koiDoor) .lampScroll,
+.lamp:has(.heroDoor) .lampScroll,
 .lamp:has(.hapticsDoor) .lampScroll,
 .lamp:has(.crackerDoor) .lampScroll,
 .lamp:has(.globeDoor) .lampScroll,
@@ -1241,6 +1242,7 @@
 .lamp:has(.catDoor) .lampArt,
 .lamp:has(.frostDoor) .lampArt,
 .lamp:has(.koiDoor) .lampArt,
+.lamp:has(.heroDoor) .lampArt,
 .lamp:has(.hapticsDoor) .lampArt,
 .lamp:has(.crackerDoor) .lampArt,
 .lamp:has(.globeDoor) .lampArt,
@@ -1264,6 +1266,7 @@
 .lamp:has(.catDoor) .lampNav,
 .lamp:has(.frostDoor) .lampNav,
 .lamp:has(.koiDoor) .lampNav,
+.lamp:has(.heroDoor) .lampNav,
 .lamp:has(.hapticsDoor) .lampNav,
 .lamp:has(.crackerDoor) .lampNav,
 .lamp:has(.globeDoor) .lampNav,
@@ -1284,6 +1287,7 @@
 .catDoor,
 .frostDoor,
 .koiDoor,
+.heroDoor,
 .hapticsDoor,
 .crackerDoor,
 .globeDoor,
@@ -1390,6 +1394,7 @@
 .lamp:has(.catDoor) .lampBody,
 .lamp:has(.frostDoor) .lampBody,
 .lamp:has(.koiDoor) .lampBody,
+.lamp:has(.heroDoor) .lampBody,
 .lamp:has(.hapticsDoor) .lampBody,
 .lamp:has(.crackerDoor) .lampBody,
 .lamp:has(.globeDoor) .lampBody,
@@ -1444,6 +1449,7 @@
 .catDoor,
 .frostDoor,
 .koiDoor,
+.heroDoor,
 .hapticsDoor,
 .crackerDoor,
 .globeDoor,
@@ -1551,4 +1557,11 @@
   flex: none;
   border-radius: 50%;
   background: #000;
+}
+
+/* Day 13 on the wall: the hero's gradient with the koi stopped. */
+.heroTile {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
 }

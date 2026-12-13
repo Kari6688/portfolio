@@ -1,9 +1,5 @@
 import type { Metadata } from "next";
-import { Spline_Sans_Mono } from "next/font/google";
 import Hero from "@/components/hero/Hero";
-
-/* The birds and the trail are set in it; scoped to this page. */
-const splineMono = Spline_Sans_Mono({ subsets: ["latin"], variable: "--font-ascii" });
 
 export const metadata: Metadata = {
   title: "Hero",
@@ -13,7 +9,7 @@ export const metadata: Metadata = {
 
 export default function HeroPage() {
   return (
-    <main className={splineMono.variable}>
+    <main>
       <Hero />
     </main>
   );

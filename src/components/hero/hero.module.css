@@ -15,6 +15,18 @@
   }
 }
 
+/* Filling its parent: a panel or a tile on the advent wall. */
+.hero.embedded {
+  height: 100%;
+  aspect-ratio: auto;
+}
+
+/* The wall's tile: a picture, not a toy. */
+.hero.still {
+  cursor: inherit;
+  pointer-events: none;
+}
+
 /* ---------- Layer 1: gradient + grain ---------- */
 
 .background {
