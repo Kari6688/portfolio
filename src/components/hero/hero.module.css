@@ -1,7 +1,7 @@
 .hero {
   position: relative;
   width: 100%;
-  height: var(--hero-h-phone, 70svh);
+  height: var(--hero-h-phone, 60svh);
   overflow: hidden;
   color: rgba(255, 255, 255, 0.75);
   cursor: url("/cursors/square.svg") 8 8, auto;
@@ -22,14 +22,14 @@
   inset: 0;
   /* Soft blobs of color layered on top of each other.
      To use a photo instead: background: url("/hero/hero.jpg") center bottom / cover; */
-  --s: var(--spread, 1);
+  --s: var(--spread, 1.03);
   background:
-    radial-gradient(calc(60% * var(--s)) calc(75% * var(--s)) at 92% 8%, var(--c-top-right, #a9c2d8) 0%, transparent 70%),
-    radial-gradient(calc(40% * var(--s)) calc(55% * var(--s)) at 98% 70%, var(--c-right, #c8c48e) 0%, transparent 70%),
-    radial-gradient(calc(50% * var(--s)) calc(65% * var(--s)) at 4% 70%, var(--c-left, #f2a46c) 0%, transparent 70%),
-    radial-gradient(calc(65% * var(--s)) calc(75% * var(--s)) at 40% 78%, var(--c-centre, #ec6a70) 0%, transparent 72%),
+    radial-gradient(calc(60% * var(--s)) calc(75% * var(--s)) at 92% 8%, var(--c-top-right, #3e7dae) 0%, transparent 70%),
+    radial-gradient(calc(40% * var(--s)) calc(55% * var(--s)) at 98% 70%, var(--c-right, #9ed0c0c4) 0%, transparent 70%),
+    radial-gradient(calc(50% * var(--s)) calc(65% * var(--s)) at 4% 70%, var(--c-left, #96f4d7) 0%, transparent 70%),
+    radial-gradient(calc(65% * var(--s)) calc(75% * var(--s)) at 40% 78%, var(--c-centre, #a6d5ef) 0%, transparent 72%),
     radial-gradient(calc(55% * var(--s)) calc(60% * var(--s)) at 22% 0%, var(--c-top-left, #f7e4d6) 0%, transparent 75%),
-    var(--c-ground, #eea08f);
+    var(--c-ground, #939de0);
 }
 
 /* film grain: an SVG noise texture blended over the gradient */
@@ -47,7 +47,7 @@
   left: 0;
   right: 0;
   bottom: 0;
-  height: var(--fade, 24%);
+  height: var(--fade, 25%);
   background: linear-gradient(to bottom, rgba(255, 255, 255, 0), var(--paper) 92%);
 }
 
@@ -63,13 +63,13 @@
 
 /* The field and the koi: 0.8s as soon as the page loads. */
 .enterImage {
-  animation: fadeUp var(--enter-dur, 0.8s) ease both;
+  animation: fadeUp var(--enter-dur, 1.25s) ease both;
 }
 
 @keyframes fadeUp {
   from {
     opacity: 0;
-    transform: translateY(var(--enter-rise, 16px));
+    transform: translateY(var(--enter-rise, 30px));
   }
   to {
     opacity: 1;
