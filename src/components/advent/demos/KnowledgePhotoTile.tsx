@@ -1,0 +1,6 @@
+import KnowledgeTile from "@/components/knowledge/KnowledgeTile";
+
+/** Day 22 on the wall: a photo beside the note-taking card it is about. */
+export default function KnowledgePhotoTile() {
+  return <KnowledgeTile kinds={["link", "quote", "photo"]} focus={["seed-zettel", "seed-photo-archive"]} />;
+}

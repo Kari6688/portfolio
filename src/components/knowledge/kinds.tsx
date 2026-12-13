@@ -1,11 +1,14 @@
 "use client";
 
-import { useContext, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { stem, themesOf, WORD } from "./concepts";
 import { slugWords } from "./store";
-import type { Card, CardKind, LinkCard, QuoteCard, VoiceCard } from "./types";
+import PhotoBody from "./photo/PhotoBody";
+import { deletePhoto } from "./photo/photoStore";
+import type { Card, CardKind, LinkCard, PhotoCard, QuoteCard, VoiceCard } from "./types";
 import ClipPlayer from "./voice/ClipPlayer";
-import { VoiceCtx, firstLine } from "./voice/context";
+import { dropClip } from "./voice/clips";
+import { firstLine } from "./voice/context";
 import styles from "./knowledge.module.css";
 import vstyles from "./voice/voice.module.css";
 
@@ -23,7 +26,10 @@ type Kind<C extends Card> = {
   label: string;
   /** Everything the concept reveal should read. */
   text: (card: C) => string;
-  Body: (props: { card: C; lit: Lit }) => ReactNode;
+  /** `open` is there when the map can show a card bigger (day 22). */
+  Body: (props: { card: C; lit: Lit; open?: () => void }) => ReactNode;
+  /** Anything kept outside the board that goes with the card. */
+  onRemove?: (card: C) => void;
 };
 
 /** Text with the words a neighbour shares marked. */
@@ -86,12 +92,33 @@ const quote: Kind<QuoteCard> = {
   ),
 };
 
+const photo: Kind<PhotoCard> = {
+  label: "Photo",
+  text: (c) => [c.title, c.caption].filter(Boolean).join(". "),
+  Body: ({ card, lit, open }) => (
+    <PhotoBody card={card} open={open}>
+      {card.title && (
+        <p className={styles.photoTitle}>
+          <Marked text={card.title} lit={lit} />
+        </p>
+      )}
+      {card.caption && (
+        <p className={styles.caption}>
+          <Marked text={card.caption} lit={lit} />
+        </p>
+      )}
+    </PhotoBody>
+  ),
+  onRemove: (c) => {
+    if (c.photoId) void deletePhoto(c.photoId).catch(() => {});
+  },
+};
+
 /**
  * Day 24: a thought said out loud. The card leads with its first line;
  * the rest, and the voice it came from, are a tap away.
  */
-function VoiceBody({ card, lit }: { card: VoiceCard; lit: Lit }) {
-  const ctx = useContext(VoiceCtx);
+function VoiceBody({ card, lit, open }: { card: VoiceCard; lit: Lit; open?: () => void }) {
   const first = firstLine(card.transcript);
   const more = card.transcript.trim().length > first.replace(/…$/, "").length + 1;
   return (
@@ -105,14 +132,13 @@ function VoiceBody({ card, lit }: { card: VoiceCard; lit: Lit }) {
         {first ? <Marked text={first} lit={lit} /> : "A thought, with no words written yet"}
       </p>
       <ClipPlayer id={card.id} levels={card.levels} duration={card.duration} audio={card.audio} />
-      {ctx && (
+      {open && (
         <button
           type="button"
           className={`${vstyles.open} bit`}
-          data-nodrag
-          // The canvas takes the pointer for panning otherwise, and the click with it.
+          // The canvas would take the pointer for a pan, and the click with it.
           onPointerDown={(e) => e.stopPropagation()}
-          onClick={() => ctx.open(card.id)}
+          onClick={open}
         >
           {more ? "Read the rest" : first ? "Open" : "Add the words"}
         </button>
@@ -125,9 +151,10 @@ const voice: Kind<VoiceCard> = {
   label: "Voice",
   text: (c) => [c.title, c.transcript].filter(Boolean).join(". "),
   Body: VoiceBody,
+  onRemove: (c) => void dropClip(c.id),
 };
 
-export const KINDS: { [K in CardKind]: Kind<Extract<Card, { kind: K }>> } = { link, quote, voice };
+export const KINDS: { [K in CardKind]: Kind<Extract<Card, { kind: K }>> } = { link, quote, photo, voice };
 
 export function kindOf<C extends Card>(card: C): Kind<C> {
   return KINDS[card.kind] as unknown as Kind<C>;

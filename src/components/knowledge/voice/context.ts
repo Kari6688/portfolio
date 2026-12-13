@@ -1,13 +1,4 @@
-"use client";
-
-import { createContext } from "react";
-
-/**
- * What a voice card on the board can ask of the page around it: to be
- * opened, to read all of it and edit it. Absent where nobody can open
- * one (the plain day 21 map), and the card then just plays.
- */
-export const VoiceCtx = createContext<{ open: (id: string) => void } | null>(null);
+/* Small helpers for voice cards: the line a card leads with, its bars and its time. */
 
 /** The words a card leads with: the first sentence, or the start of one long one. */
 export function firstLine(t: string, max = 90): string {
