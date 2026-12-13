@@ -137,6 +137,30 @@ export const SEED: Card[] = [
     y: 300,
     createdAt: t0 + 6,
   },
+  /* Day 22: two things noticed out in the world, each placed near the
+     saved idea it turned out to be about. */
+  {
+    id: "seed-photo-archive",
+    kind: "photo",
+    src: "/img/about/gallery.jpg",
+    w: 675,
+    h: 900,
+    caption: "A gallery of notes laid out on tables, an archive you can walk around.",
+    x: -190,
+    y: 400,
+    createdAt: Date.UTC(2026, 11, 22),
+  },
+  {
+    id: "seed-photo-speaker",
+    kind: "photo",
+    src: "/img/about/speaker.jpg",
+    w: 675,
+    h: 900,
+    caption: "Building a speaker by hand, with clamps and borrowed tools.",
+    x: 450,
+    y: 330,
+    createdAt: Date.UTC(2026, 11, 22) + 1,
+  },
 ];
 
 export const seedState = (): MapState => ({ version: 1, cards: SEED.map((c) => ({ ...c })), connections: [] });

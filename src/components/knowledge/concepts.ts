@@ -117,7 +117,7 @@ export function shared(a: Concepts, b: Concepts): Shared | null {
   const words: string[] = [];
   for (const s of a.words.keys()) if (b.words.has(s)) words.push(s);
   const themes: string[] = [];
-  for (const t of a.themes) if (b.themes.has(t) && !words.includes(t)) themes.push(t);
+  for (const t of a.themes) if (b.themes.has(t) && !words.includes(t) && !words.includes(stem(t))) themes.push(t);
   if (!words.length && !themes.length) return null;
   // A shared word is the stronger claim, so it goes first; the longest
   // words first among them, since "the" is gone and "imperfection"

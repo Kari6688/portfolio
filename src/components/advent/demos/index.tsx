@@ -18,6 +18,8 @@ import HeroTile from "./HeroTile";
 import LaceDoor from "./LaceDoor";
 import LaceTile from "./LaceTile";
 import KnowledgeDoor from "./KnowledgeDoor";
+import KnowledgePhotoDoor from "./KnowledgePhotoDoor";
+import KnowledgePhotoTile from "./KnowledgePhotoTile";
 import KnowledgeTile from "./KnowledgeTile";
 import LibraryShelf from "./LibraryShelf";
 import LampDoor from "./LampDoor";
@@ -119,6 +121,7 @@ export const demos: Partial<Record<number, () => ReactNode>> = {
      the same map. "A field that waits to judge", which was day 21,
      waits for a day of its own. */
   21: KnowledgeDoor,
+  22: KnowledgePhotoDoor,
 };
 
 /**
@@ -149,6 +152,7 @@ export const previews: Partial<Record<number, () => ReactNode>> = {
   17: StitchTile,
   18: LaceTile,
   21: KnowledgeTile,
+  22: KnowledgePhotoTile,
 };
 
 /**
