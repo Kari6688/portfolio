@@ -4,7 +4,7 @@
   height: 70svh;
   overflow: hidden;
   color: rgba(255, 255, 255, 0.75);
-  cursor: url("/cursors/asterisk.svg") 12 12, auto;
+  cursor: url("/cursors/square.svg") 8 8, auto;
   touch-action: manipulation;
 }
 
@@ -50,8 +50,8 @@
   background: linear-gradient(to bottom, rgba(255, 255, 255, 0), var(--paper) 92%);
 }
 
-/* holds the birds layer the full size of the hero while it fades up */
-.birds {
+/* holds the koi layer the full size of the hero while it fades up */
+.koi {
   position: absolute;
   inset: 0;
   z-index: 1;
@@ -60,7 +60,7 @@
 
 /* ---------- Entrance ---------- */
 
-/* The field and the birds: 0.8s as soon as the page loads. */
+/* The field and the koi: 0.8s as soon as the page loads. */
 .enterImage {
   animation: fadeUp 0.8s ease both;
 }
