@@ -1,68 +1,68 @@
 .hero {
-  padding: 0 clamp(20px, 5vw, 64px);
-}
-
-.imageWrap {
-  overflow: hidden;
-  border-radius: 16px;
-  background: var(--ground);
-  animation: fadeUp 0.8s ease both;
-}
-
-.image {
-  display: block;
+  position: relative;
   width: 100%;
-  height: auto;
-  object-fit: cover;
+  height: 70svh;
+  overflow: hidden;
+  color: rgba(255, 255, 255, 0.75);
+  cursor: url("/cursors/asterisk.svg") 12 12, auto;
+  touch-action: manipulation;
 }
 
-/* The template's 3024 × 1610, so the slot is the shape the image will be. */
-.placeholder {
-  aspect-ratio: 3024 / 1610;
-}
-
-/* A phone gets a taller crop, or the picture is a sliver. */
-@media (max-width: 720px) {
-  .imageWrap {
-    border-radius: 12px;
-  }
-
-  .image,
-  .placeholder {
-    aspect-ratio: 4 / 3;
-    object-fit: cover;
+@media (min-width: 640px) {
+  .hero {
+    height: auto;
+    aspect-ratio: 3024 / 1474;
   }
 }
 
-.text {
-  max-width: 720px;
-  padding: 48px 0 80px;
-  animation: fadeUp 0.8s 0.15s ease both;
+/* ---------- Layer 1: gradient + grain ---------- */
+
+.background {
+  position: absolute;
+  inset: 0;
+  /* Soft blobs of color layered on top of each other.
+     To use a photo instead: background: url("/hero/hero.jpg") center bottom / cover; */
+  background:
+    radial-gradient(60% 75% at 92% 8%, #a9c2d8 0%, rgba(169, 194, 216, 0) 70%),
+    radial-gradient(40% 55% at 98% 70%, #c8c48e 0%, rgba(200, 196, 142, 0) 70%),
+    radial-gradient(50% 65% at 4% 70%, #f2a46c 0%, rgba(242, 164, 108, 0) 70%),
+    radial-gradient(65% 75% at 40% 78%, #ec6a70 0%, rgba(236, 106, 112, 0) 72%),
+    radial-gradient(55% 60% at 22% 0%, #f7e4d6 0%, rgba(247, 228, 214, 0) 75%),
+    #eea08f;
 }
 
-.headline {
-  margin: 0 0 16px;
-  font-family: var(--font-text);
-  font-size: clamp(1.75rem, 4vw, 2.75rem);
-  font-weight: 500;
-  line-height: 1.15;
-  letter-spacing: -0.02em;
-  color: var(--ink);
-  text-wrap: balance;
+/* film grain: an SVG noise texture blended over the gradient */
+.grain {
+  position: absolute;
+  inset: 0;
+  opacity: 0.35;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
-.sub {
-  margin: 0;
-  font-size: 1.0625rem;
-  line-height: 1.5;
-  color: var(--muted-5);
-  text-wrap: pretty;
+/* soft fade into the white page at the bottom */
+.fade {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 24%;
+  background: linear-gradient(to bottom, rgba(255, 255, 255, 0), var(--paper) 92%);
 }
 
-@media (max-width: 720px) {
-  .text {
-    padding: 32px 0 56px;
-  }
+/* holds the birds layer the full size of the hero while it fades up */
+.birds {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+/* ---------- Entrance ---------- */
+
+/* The field and the birds: 0.8s as soon as the page loads. */
+.enterImage {
+  animation: fadeUp 0.8s ease both;
 }
 
 @keyframes fadeUp {
@@ -77,8 +77,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .imageWrap,
-  .text {
+  .enterImage {
     animation: none;
   }
 }

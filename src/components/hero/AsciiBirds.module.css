@@ -1,0 +1,29 @@
+.wrap {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.pre {
+  position: absolute;
+  left: 0;
+  top: 0;
+  margin: 0;
+  white-space: pre;
+  font-family: var(--font-ascii), ui-monospace, monospace;
+  color: rgba(255, 255, 255, 0.9);
+  user-select: none;
+  /* fade the birds in/out at the left and right edges */
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+}
+
+.fx {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}

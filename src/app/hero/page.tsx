@@ -1,20 +1,20 @@
 import type { Metadata } from "next";
-import HeroHeader from "@/components/hero/HeroHeader";
+import { Spline_Sans_Mono } from "next/font/google";
 import Hero from "@/components/hero/Hero";
+
+/* The birds and the trail are set in it; scoped to this page. */
+const splineMono = Spline_Sans_Mono({ subsets: ["latin"], variable: "--font-ascii" });
 
 export const metadata: Metadata = {
   title: "Hero",
-  /* A preview of a new homepage, not a page of its own yet. */
+  /* A preview, not a page of its own yet. */
   robots: { index: false },
 };
 
 export default function HeroPage() {
   return (
-    <>
-      <HeroHeader />
-      <main>
-        <Hero />
-      </main>
-    </>
+    <main className={splineMono.variable}>
+      <Hero />
+    </main>
   );
 }
