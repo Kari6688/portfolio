@@ -4,12 +4,17 @@ import { useEffect, useRef } from "react";
 import styles from "./CursorTrail.module.css";
 
 const CHARS = [":", "-", "=", "#", "+", "%", "*", "."];
-const SPACING = 18; // px the mouse must travel before dropping another character
 const MAX = 40;
 
 /** Leaves a trail of fading ASCII characters behind the mouse inside the hero. */
-export default function CursorTrail() {
+export default function CursorTrail({ spacing = 18 }: { spacing?: number }) {
   const ref = useRef<HTMLDivElement>(null);
+  /* px the mouse must travel before dropping another character; read live
+     so a dial can change it without tearing the listeners down. */
+  const spacingRef = useRef(spacing);
+  useEffect(() => {
+    spacingRef.current = spacing;
+  }, [spacing]);
 
   useEffect(() => {
     const layer = ref.current;
@@ -28,7 +33,7 @@ export default function CursorTrail() {
       const r = layer.getBoundingClientRect();
       const x = e.clientX - r.left;
       const y = e.clientY - r.top;
-      if (hasLast && Math.hypot(x - lastX, y - lastY) < SPACING) return;
+      if (hasLast && Math.hypot(x - lastX, y - lastY) < spacingRef.current) return;
       hasLast = true;
       lastX = x;
       lastY = y;
