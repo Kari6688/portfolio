@@ -140,10 +140,10 @@ export const doors: Door[] = [
   },
   {
     day: 15,
-    kind: "Controls",
-    title: "A stamp you set yourself",
+    kind: "Gesture",
+    title: "A wishlist you mark up by hand",
     premise:
-      "Three choices — a border, a picture, an ink — and a stamp that is printed rather than drawn. Changing your mind is not a swap: the sheet takes a press and the new impression lands, with its own pinholes where the paper refused the ink, its own heavier side, and a hair off square. Tap it and it prints another of the same, which comes out a little different, because that is what makes a printed thing look printed.",
+      "A pad with three sheets for 2027: things to keep, things to do, books to read. Mark it the way you would with a pen. Tap a wish and the pen goes round it, for the ones wanted most. Draw a line through one when it comes true and the pen follows your finger as far as it goes; lift off early and the line lifts with it, so crossing off is a decision rather than a slip. Write your own at the bottom of a sheet. The pad keeps it all, in this browser, for next year.",
   },
   {
     day: 16,

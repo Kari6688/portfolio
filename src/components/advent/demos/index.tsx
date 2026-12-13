@@ -23,8 +23,6 @@ import LibraryShelf from "./LibraryShelf";
 import LampDoor from "./LampDoor";
 import LampTile from "./LampTile";
 import LibraryStack from "./LibraryStack";
-import PostageDoor from "./PostageDoor";
-import PostageTile from "./PostageTile";
 import RippleDoor from "./RippleDoor";
 import RippleTile from "./RippleTile";
 import SearchDoor from "./SearchDoor";
@@ -37,6 +35,8 @@ import StitchDoor from "./StitchDoor";
 import StitchTile from "./StitchTile";
 import VoiceDoor from "./VoiceDoor";
 import VoiceTile from "./VoiceTile";
+import WishlistDoor from "./WishlistDoor";
+import WishlistTile from "./WishlistTile";
 
 /**
  * What is behind each door, by day.
@@ -99,10 +99,12 @@ export const demos: Partial<Record<number, () => ReactNode>> = {
      and at /woodcut, waits for a day of its own; so does "A slider
      with detents", which was 14 before it. */
   14: GiftDoor,
-  /* 15 is the stamp you set yourself, also at /postage with its dials.
-     "An empty state that fills itself", which was day 15, waits for a
-     day of its own. */
-  15: PostageDoor,
+  /* 15 is the wishlist for 2027 you mark up by hand, also at
+     /wishlist; its wishes are placeholders in src/data/wishlist.ts.
+     The stamp you set yourself, which was day 15, waits for a day of
+     its own at /postage, in ./PostageDoor.tsx; so does "An empty state
+     that fills itself". */
+  15: WishlistDoor,
   /* 16 is the voice note you edit like text, also at /voice. "Multi-
      select that counts", which was day 16, waits for a day of its own. */
   16: VoiceDoor,
@@ -144,7 +146,7 @@ export const previews: Partial<Record<number, () => ReactNode>> = {
   12: GlobeTile,
   13: HeroTile,
   14: GiftTile,
-  15: PostageTile,
+  15: WishlistTile,
   16: VoiceTile,
   17: StitchTile,
   18: LaceTile,
