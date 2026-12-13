@@ -2,13 +2,14 @@
 
 import { useEffect, useRef } from "react";
 import styles from "./AsciiKoi.module.css";
+import { ramp } from "./charsets";
 
 /*
  * ASCII koi
  * ---------
  * 1. Each frame, the fish are drawn as soft white shapes onto a small hidden
  *    canvas the size of the text grid (columns x rows), 2x2 samples per cell.
- * 2. Each cell's brightness is mapped to a character from RAMP and written
+ * 2. Each cell's brightness is mapped to a character from the chosen set and written
  *    into a <pre>.
  * 3. A transparent canvas on top draws the tap effects (rings + flecks).
  *
@@ -17,7 +18,6 @@ import styles from "./AsciiKoi.module.css";
  * beat runs down the spine on top of that.
  */
 
-const RAMP = " .:-=+*#%@";
 const SS = 2;
 const SEG = 14; // spine points, head to tail
 
@@ -78,6 +78,7 @@ export type KoiSettings = {
   dart: number; // how hard a touched fish bolts
   curiosity: number; // reach of a tap on the water, share of the hero
   ripple: number; // ring size multiplier
+  chars: string; // which character set, from CHARSETS
   still?: boolean; // one settled frame, no motion, no listeners
 };
 
@@ -373,6 +374,8 @@ export default function AsciiKoi(props: KoiSettings) {
 
       const data = fctx.getImageData(0, 0, field.width, field.height).data;
       const fw = field.width;
+      const set = ramp(cfgRef.current.chars);
+      const last = set.length - 1;
       const lines: string[] = new Array(rows);
       for (let r = 0; r < rows; r++) {
         let line = "";
@@ -381,7 +384,7 @@ export default function AsciiKoi(props: KoiSettings) {
           for (let sy = 0; sy < SS; sy++)
             for (let sx = 0; sx < SS; sx++) sum += data[((r * SS + sy) * fw + (c * SS + sx)) * 4 + 3];
           const v = sum / (SS * SS * 255);
-          line += v < 0.04 ? " " : RAMP[clamp(Math.floor(Math.pow(v, 1.1) * 10), 1, 9)];
+          line += v < 0.04 ? " " : set[clamp(Math.floor(Math.pow(v, 1.1) * (last + 1)), 1, last)];
         }
         lines[r] = line;
       }

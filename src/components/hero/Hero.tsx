@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useDialKit } from "dialkit";
 import HeroVisual, { HERO_DEFAULTS as D } from "./HeroVisual";
+import { CHARSET_NAMES } from "./charsets";
 
 /**
  * The hero with its dials (open the page with ?dials): the colours, the
@@ -52,6 +53,8 @@ export default function Hero({ embedded = false }: { embedded?: boolean }) {
         /* Pixels per character: lower is finer. */
         detail: [D.detail, 4, 12, 0.5],
         brightness: [D.brightness, 0.2, 1, 0.01],
+        /* The type the fish are drawn in, darkest to brightest. */
+        chars: { type: "select", options: CHARSET_NAMES, default: D.chars },
       },
       interaction: {
         /* How hard a touched fish bolts. */

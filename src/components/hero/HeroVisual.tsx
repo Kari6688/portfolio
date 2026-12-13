@@ -8,33 +8,34 @@ import styles from "./hero.module.css";
 
 /** Every value the hero is drawn from, flat. Defaults are Karima's tuned set. */
 export const HERO_DEFAULTS = {
-  topRight: "#3e7dae",
-  right: "#9ed0c0c4",
-  left: "#96f4d7",
-  centre: "#a6d5ef",
-  topLeft: "#f7e4d6",
-  ground: "#939de0",
+  topRight: "#111b23",
+  right: "#1d8870c4",
+  left: "#83dac0",
+  centre: "#7b9eb1",
+  topLeft: "#dbeae4",
+  ground: "#a9b2e5",
   fish: "#ffffff",
-  spread: 1.03,
-  grain: 0.39,
-  fade: 25,
-  height: 49,
-  phoneHeight: 60,
+  spread: 1.52,
+  grain: 0.54,
+  fade: 0,
+  height: 65,
+  phoneHeight: 56,
   fadeIn: 1.25,
   rise: 30,
-  koi: 6,
-  size: 1.6,
-  speed: 1.6,
-  tailBeat: 1.4,
+  koi: 10,
+  size: 2.2,
+  speed: 1.85,
+  tailBeat: 1.5,
   wander: 1.4,
   detail: 5.5,
-  brightness: 0.64,
-  dart: 0.9,
-  curiosity: 0.65,
-  ripple: 1.1,
+  brightness: 0.9,
+  dart: 0.95,
+  curiosity: 0.42,
+  ripple: 1.65,
+  chars: "classic" as string,
   trail: true,
-  trailSpacing: 17,
-  trailLife: 1.05,
+  trailSpacing: 22,
+  trailLife: 1.35,
 };
 
 export type HeroSettings = typeof HERO_DEFAULTS;
@@ -102,12 +103,13 @@ export default function HeroVisual({
           dart={s.dart}
           curiosity={s.curiosity}
           ripple={s.ripple}
+          chars={s.chars}
           still={still}
         />
       </div>
 
       {/* Layer 3: cursor trail */}
-      {s.trail && !still && <CursorTrail spacing={s.trailSpacing} />}
+      {s.trail && !still && <CursorTrail spacing={s.trailSpacing} chars={s.chars} />}
     </section>
   );
 }

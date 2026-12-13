@@ -2,19 +2,28 @@
 
 import { useEffect, useRef } from "react";
 import styles from "./CursorTrail.module.css";
+import { ramp } from "./charsets";
 
-const CHARS = [":", "-", "=", "#", "+", "%", "*", "."];
 const MAX = 40;
 
 /** Leaves a trail of fading ASCII characters behind the mouse inside the hero. */
-export default function CursorTrail({ spacing = 18 }: { spacing?: number }) {
+export default function CursorTrail({
+  spacing = 18,
+  chars = "classic",
+}: {
+  spacing?: number;
+  /** the koi's character set, so the trail is drawn in the same type */
+  chars?: string;
+}) {
   const ref = useRef<HTMLDivElement>(null);
   /* px the mouse must travel before dropping another character; read live
      so a dial can change it without tearing the listeners down. */
   const spacingRef = useRef(spacing);
+  const charsRef = useRef(ramp(chars).slice(1));
   useEffect(() => {
     spacingRef.current = spacing;
-  }, [spacing]);
+    charsRef.current = ramp(chars).slice(1);
+  }, [spacing, chars]);
 
   useEffect(() => {
     const layer = ref.current;
@@ -39,7 +48,8 @@ export default function CursorTrail({ spacing = 18 }: { spacing?: number }) {
       lastY = y;
 
       const span = document.createElement("span");
-      span.textContent = CHARS[Math.floor(Math.random() * CHARS.length)];
+      const set = charsRef.current;
+      span.textContent = set[Math.floor(Math.random() * set.length)];
       span.className = styles.particle;
       span.style.left = `${x}px`;
       span.style.top = `${y}px`;
