@@ -1680,7 +1680,8 @@
 }
 
 /* Day 19 on the wall: a Christmas stamp, postmarked. Its door wears
-   day 15's panel (.postageDoor), and its tile day 15's ground. */
+   the stamp maker's panel (.postageDoor), and its tile that one's
+   ground (.postageTile). */
 .xmasTileHolder {
   position: relative;
   height: 72%;
