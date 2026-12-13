@@ -17,6 +17,8 @@ import HeroDoor from "./HeroDoor";
 import HeroTile from "./HeroTile";
 import LaceDoor from "./LaceDoor";
 import LaceTile from "./LaceTile";
+import KnowledgeDoor from "./KnowledgeDoor";
+import KnowledgeTile from "./KnowledgeTile";
 import LibraryShelf from "./LibraryShelf";
 import LampDoor from "./LampDoor";
 import LampTile from "./LampTile";
@@ -113,6 +115,10 @@ export const demos: Partial<Record<number, () => ReactNode>> = {
      which was day 18, waits for a day of its own, in ./ShapeDoor.tsx
      and at /shape. */
   18: LaceDoor,
+  /* 21 is the knowledge map, also at /knowledge. Days 22 to 25 grow
+     the same map. "A field that waits to judge", which was day 21,
+     waits for a day of its own. */
+  21: KnowledgeDoor,
 };
 
 /**
@@ -142,6 +148,7 @@ export const previews: Partial<Record<number, () => ReactNode>> = {
   16: VoiceTile,
   17: StitchTile,
   18: LaceTile,
+  21: KnowledgeTile,
 };
 
 /**

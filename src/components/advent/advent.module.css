@@ -1252,7 +1252,8 @@
 .lamp:has(.woodcutDoor) .lampScroll,
 .lamp:has(.gravityDoor) .lampScroll,
 .lamp:has(.voiceDoor) .lampScroll,
-.lamp:has(.giftDoor) .lampScroll {
+.lamp:has(.giftDoor) .lampScroll,
+.lamp:has(.knowledgeDoor) .lampScroll {
   display: flex;
   flex: 1;
   min-height: 0;
@@ -1279,7 +1280,8 @@
 .lamp:has(.woodcutDoor) .lampArt,
 .lamp:has(.gravityDoor) .lampArt,
 .lamp:has(.voiceDoor) .lampArt,
-.lamp:has(.giftDoor) .lampArt {
+.lamp:has(.giftDoor) .lampArt,
+.lamp:has(.knowledgeDoor) .lampArt {
   flex: 1;
   min-height: 0;
   padding: 0;
@@ -1306,7 +1308,8 @@
 .lamp:has(.woodcutDoor) .lampNav,
 .lamp:has(.gravityDoor) .lampNav,
 .lamp:has(.voiceDoor) .lampNav,
-.lamp:has(.giftDoor) .lampNav {
+.lamp:has(.giftDoor) .lampNav,
+.lamp:has(.knowledgeDoor) .lampNav {
   z-index: 3;
 }
 
@@ -1330,7 +1333,8 @@
 .woodcutDoor,
 .gravityDoor,
 .voiceDoor,
-.giftDoor {
+.giftDoor,
+.knowledgeDoor {
   width: 100%;
   height: 100%;
 }
@@ -1494,7 +1498,8 @@
 .woodcutDoor,
 .gravityDoor,
 .voiceDoor,
-.giftDoor {
+.giftDoor,
+.knowledgeDoor {
   display: flex;
   min-height: 0;
 }
@@ -1506,6 +1511,13 @@
   width: min(100%, 62rem);
   height: min(100%, 40rem);
   background: #f1ede6;
+}
+
+/* Day 21 in the panel: a canvas wants room, so the panel is wide on a
+   desktop and as tall as it can be on a phone. */
+.lamp:has(.knowledgeDoor) .lampBody {
+  width: min(100%, 72rem);
+  height: min(100%, 46rem);
 }
 
 /* Day 15 in the panel: a wide card, the stamp on the left and the

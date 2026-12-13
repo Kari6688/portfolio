@@ -182,10 +182,10 @@ export const doors: Door[] = [
   },
   {
     day: 21,
-    kind: "Feedback",
-    title: "A field that waits to judge",
+    kind: "Layout",
+    title: "A map for what you save",
     premise:
-      "Validating as you type calls you wrong before you have finished being right. Validating on blur, and forgiving on return, is the humane order.",
+      "What if the links and quotes you save had one place to land? Paste a link or a quote, give it a title if you like, and it becomes a card on a canvas you can drag anywhere and open from. Bring two cards close and what they share surfaces between them: a thread drawn from each side, the idea they have in common written on it, and the words lit in both. Things saved months apart, about pottery and note-taking and attention, turn out to be talking about the same thing.",
   },
   {
     day: 22,
