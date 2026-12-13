@@ -3,7 +3,9 @@
 import type { ReactNode } from "react";
 import { stem, themesOf, WORD } from "./concepts";
 import { slugWords } from "./store";
-import type { Card, CardKind, LinkCard, QuoteCard } from "./types";
+import PhotoBody from "./photo/PhotoBody";
+import { deletePhoto } from "./photo/photoStore";
+import type { Card, CardKind, LinkCard, PhotoCard, QuoteCard } from "./types";
 import styles from "./knowledge.module.css";
 
 /**
@@ -20,7 +22,10 @@ type Kind<C extends Card> = {
   label: string;
   /** Everything the concept reveal should read. */
   text: (card: C) => string;
-  Body: (props: { card: C; lit: Lit }) => ReactNode;
+  /** `open` is there when the map can show a card bigger (day 22). */
+  Body: (props: { card: C; lit: Lit; open?: () => void }) => ReactNode;
+  /** Anything kept outside the board that goes with the card. */
+  onRemove?: (card: C) => void;
 };
 
 /** Text with the words a neighbour shares marked. */
@@ -83,7 +88,29 @@ const quote: Kind<QuoteCard> = {
   ),
 };
 
-export const KINDS: { [K in CardKind]: Kind<Extract<Card, { kind: K }>> } = { link, quote };
+const photo: Kind<PhotoCard> = {
+  label: "Photo",
+  text: (c) => [c.title, c.caption].filter(Boolean).join(". "),
+  Body: ({ card, lit, open }) => (
+    <PhotoBody card={card} open={open}>
+      {card.title && (
+        <p className={styles.photoTitle}>
+          <Marked text={card.title} lit={lit} />
+        </p>
+      )}
+      {card.caption && (
+        <p className={styles.caption}>
+          <Marked text={card.caption} lit={lit} />
+        </p>
+      )}
+    </PhotoBody>
+  ),
+  onRemove: (c) => {
+    if (c.photoId) void deletePhoto(c.photoId).catch(() => {});
+  },
+};
+
+export const KINDS: { [K in CardKind]: Kind<Extract<Card, { kind: K }>> } = { link, quote, photo };
 
 export function kindOf<C extends Card>(card: C): Kind<C> {
   return KINDS[card.kind] as unknown as Kind<C>;

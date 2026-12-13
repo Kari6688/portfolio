@@ -190,9 +190,9 @@ export const doors: Door[] = [
   {
     day: 22,
     kind: "Layout",
-    title: "A modal that remembers where it came from",
+    title: "A photo on the map",
     premise:
-      "It opens from the thing you clicked and goes back into it, and focus lands where it would have been if the dialog had never been there.",
+      "What if I could save something I noticed in the real world? Take a photo or pick one, give it a few words, and it lands on the same canvas as the links and quotes. A book cover can say “read this next”; a shop sign can sit beside an article about lettering. Tap the picture and it grows out of its card to full size, then goes back into it.",
   },
   {
     day: 23,

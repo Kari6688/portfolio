@@ -7,7 +7,12 @@
  *   1. add its type to the `Card` union below,
  *   2. give it an entry in `kinds.tsx` (how it draws, and the text the
  *      concept reveal reads from it),
- *   3. make it from the composer, through `addCard` in `store.ts`.
+ *   3. make it from the composer: `composerActions` can be a function,
+ *      and is handed `add`, which places a new card and lands it.
+ *
+ * Each day's page shows the map as it was that day by passing `kinds`
+ * to KnowledgeMap: day 21 draws links and quotes only, so a photo saved
+ * on day 22 is kept but not shown there.
  *
  * Everything else — dragging, panning, the reveal as cards come close,
  * keeping it in this browser — already works for any kind.
@@ -46,7 +51,23 @@ export type QuoteCard = Base & {
   source?: string;
 };
 
-export type Card = LinkCard | QuoteCard;
+/**
+ * Day 22: something noticed in the world. A photo the person took or
+ * picked is kept in IndexedDB under `photoId` (see photo/photoStore.ts);
+ * the cards the map starts with point at a file on the site with `src`.
+ * `w` and `h` are the image's own size, so the card keeps its shape
+ * before the image has loaded.
+ */
+export type PhotoCard = Base & {
+  kind: "photo";
+  photoId?: string;
+  src?: string;
+  w: number;
+  h: number;
+  caption?: string;
+};
+
+export type Card = LinkCard | QuoteCard | PhotoCard;
 export type CardKind = Card["kind"];
 
 export type Connection = {

@@ -13,8 +13,8 @@ import {
 import BackLink from "@/components/shell/BackLink";
 import { conceptsOf, shared, type Concepts, type Shared } from "./concepts";
 import { kindOf, type Lit } from "./kinds";
-import { asUrl, freeSpot, siteOf, useMapStore } from "./store";
-import { CARD_W, type Card, type View } from "./types";
+import { asUrl, freeSpot, siteOf, useMapStore, type NewCard } from "./store";
+import { CARD_W, type Card, type CardKind, type View } from "./types";
 import styles from "./knowledge.module.css";
 
 /**
@@ -32,7 +32,8 @@ import styles from "./knowledge.module.css";
  * zoom. Everything is kept in this browser.
  *
  * Days 22 to 25 build on this. Kinds of card live in kinds.tsx; the
- * composer takes extra buttons through `composerActions`; each card
+ * composer takes extra buttons through `composerActions` (a function of
+ * `ComposerApi` when the button makes a card); each card
  * takes extra children through `cardExtras`; the SVG under the cards
  * shares the canvas transform and already draws `connections`.
  */
@@ -56,6 +57,8 @@ type Drag = {
   startY: number;
   lastX: number;
   moved: boolean;
+  /** Pressed on a part of the card that opens it. */
+  opens: boolean;
 };
 
 type Pan = {
@@ -66,13 +69,31 @@ type Pan = {
   moved: boolean;
 };
 
+/** What a composer action is handed, to put a new card on the map. */
+export type ComposerApi = {
+  /** Places a card near the middle of the view, where nothing is, and lands it. */
+  add: (card: NewCard, height: number) => Card;
+};
+
 export type KnowledgeMapProps = {
   /** In the wall's panel: no back link, the panel's height. */
   embedded?: boolean;
   /** A still for the wall's tile: the starting board, nothing moves. */
   still?: boolean;
   /** Extra buttons beside Save in the composer (a photo, a recording). */
-  composerActions?: ReactNode;
+  composerActions?: ReactNode | ((api: ComposerApi) => ReactNode);
+  /**
+   * The kinds of card this day's map shows. Each day's page shows the
+   * map as it was that day; cards of a later kind are kept, not drawn.
+   * All kinds when left out.
+   */
+  kinds?: readonly CardKind[];
+  /** For a still: the cards the tile is framed on. */
+  focus?: readonly string[];
+  /** A tap on a part of a card marked `data-open` (a photo, to see it big). */
+  onOpenCard?: (card: Card) => void;
+  /** Image files pasted or dropped on the map. */
+  onFiles?: (files: File[]) => void;
   /** Extra children drawn inside each card (a connection dot). */
   cardExtras?: (card: Card) => ReactNode;
 };
@@ -86,9 +107,34 @@ function edgePoint(cx: number, cy: number, hw: number, hh: number, tx: number, t
   return { x: cx + dx * s, y: cy + dy * s };
 }
 
-export default function KnowledgeMap({ embedded = false, still = false, composerActions, cardExtras }: KnowledgeMapProps) {
-  const { state, ready, addCard, patchCard, moveCard, removeCard } = useMapStore({ still });
-  const { cards, connections } = state;
+export default function KnowledgeMap({
+  embedded = false,
+  still = false,
+  composerActions,
+  cardExtras,
+  kinds,
+  focus = STILL_FOCUS,
+  onOpenCard,
+  onFiles,
+}: KnowledgeMapProps) {
+  const { state, ready, addCard, patchCard, moveCard, removeCard: dropCard } = useMapStore({ still });
+  const kindKey = kinds?.join(",");
+  const cards = useMemo(
+    () => (kinds ? state.cards.filter((c) => kinds.includes(c.kind)) : state.cards),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [state.cards, kindKey],
+  );
+  const shownIds = useMemo(() => new Set(cards.map((c) => c.id)), [cards]);
+  const connections = state.connections.filter((k) => shownIds.has(k.from) && shownIds.has(k.to));
+  const removeCard = useCallback(
+    (id: string) => {
+      const c = state.cards.find((x) => x.id === id);
+      if (c) kindOf(c).onRemove?.(c);
+      dropCard(id);
+    },
+    [state.cards, dropCard],
+  );
+  const [dropping, setDropping] = useState(false);
 
   const stageRef = useRef<HTMLDivElement>(null);
   const [box, setBox] = useState({ w: 0, h: 0 });
@@ -172,7 +218,7 @@ export default function KnowledgeMap({ embedded = false, still = false, composer
       }
       // The tile is small, so it shows the pair that starts close and
       // one card under them, at a size where the reveal can be seen.
-      const shownCards = still ? cards.filter((c) => STILL_FOCUS.includes(c.id)) : cards;
+      const shownCards = still ? cards.filter((c) => focus.includes(c.id)) : cards;
       let x0 = Infinity,
         y0 = Infinity,
         x1 = -Infinity,
@@ -197,7 +243,7 @@ export default function KnowledgeMap({ embedded = false, still = false, composer
         y: top + pad + availH / 2 - ((y0 + y1) / 2) * scale,
       });
     },
-    [box, cards, heightOf, bottomRoom, still],
+    [box, cards, heightOf, bottomRoom, still, focus],
   );
 
   // Fit once the board and its card heights are known.
@@ -258,6 +304,7 @@ export default function KnowledgeMap({ embedded = false, still = false, composer
       startY: e.clientY,
       lastX: e.clientX,
       moved: false,
+      opens: !!onOpenCard && !!(e.target as HTMLElement).closest("[data-open]"),
     };
   };
 
@@ -281,7 +328,10 @@ export default function KnowledgeMap({ embedded = false, still = false, composer
     const d = drag.current;
     if (!d || d.pointerId !== e.pointerId) return;
     drag.current = null;
-    if (!d.moved) setSelected((s) => (s === d.id ? null : d.id));
+    if (!d.moved && d.opens && e.type === "pointerup") {
+      const card = cards.find((c) => c.id === d.id);
+      if (card) onOpenCard?.(card);
+    } else if (!d.moved) setSelected((s) => (s === d.id ? null : d.id));
     else setSelected(null);
     setDragging(null);
     setTilt(0);
@@ -409,6 +459,19 @@ export default function KnowledgeMap({ embedded = false, still = false, composer
   const url = asUrl(text);
   const canSave = text.trim().length > 0;
 
+  /** Lands a new card near the middle of what is in view. */
+  const place = useCallback(
+    (card: NewCard, h: number) => {
+      const r = stageRef.current!.getBoundingClientRect();
+      const mid = toWorld(r.left + r.width / 2, r.top + (r.height - bottomRoom) / 2);
+      const made = addCard(card, freeSpot(cards, sizes, mid, h));
+      setFresh(made.id);
+      window.setTimeout(() => setFresh((f) => (f === made.id ? null : f)), 700);
+      return made;
+    },
+    [addCard, cards, sizes, toWorld, bottomRoom],
+  );
+
   const save = () => {
     const raw = text.trim();
     if (!raw) return;
@@ -454,8 +517,15 @@ export default function KnowledgeMap({ embedded = false, still = false, composer
     const onPaste = (e: ClipboardEvent) => {
       const a = document.activeElement as HTMLElement | null;
       if (a && (a.tagName === "INPUT" || a.tagName === "TEXTAREA" || a.isContentEditable)) return;
+      if (!stageRef.current?.isConnected) return;
+      const images = [...(e.clipboardData?.files ?? [])].filter((f) => f.type.startsWith("image/"));
+      if (onFiles && images.length) {
+        e.preventDefault();
+        onFiles(images);
+        return;
+      }
       const t = e.clipboardData?.getData("text/plain");
-      if (!t || !stageRef.current?.isConnected) return;
+      if (!t) return;
       e.preventDefault();
       setText(t.trim());
       inputRef.current?.focus();
@@ -475,7 +545,7 @@ export default function KnowledgeMap({ embedded = false, still = false, composer
       document.removeEventListener("paste", onPaste);
       document.removeEventListener("keydown", onKey);
     };
-  }, [still, selected, removeCard]);
+  }, [still, selected, removeCard, onFiles]);
 
   // The box grows with what is typed, up to a few lines.
   useLayoutEffect(() => {
@@ -511,6 +581,23 @@ export default function KnowledgeMap({ embedded = false, still = false, composer
       onPointerMove={onStageMove}
       onPointerUp={onStageUp}
       onPointerCancel={onStageUp}
+      data-dropping={dropping || undefined}
+      onDragOver={(e) => {
+        if (!onFiles || still || ![...e.dataTransfer.types].includes("Files")) return;
+        e.preventDefault();
+        e.dataTransfer.dropEffect = "copy";
+        setDropping(true);
+      }}
+      onDragLeave={(e) => {
+        if (e.currentTarget === e.target) setDropping(false);
+      }}
+      onDrop={(e) => {
+        if (!onFiles || still) return;
+        e.preventDefault();
+        setDropping(false);
+        const images = [...e.dataTransfer.files].filter((f) => f.type.startsWith("image/"));
+        if (images.length) onFiles(images);
+      }}
       style={{
         backgroundSize: `${grid}px ${grid}px`,
         backgroundPosition: `${view.x}px ${view.y}px`,
@@ -614,7 +701,11 @@ export default function KnowledgeMap({ embedded = false, still = false, composer
                   )}
                 </span>
               </div>
-              <K.Body card={c} lit={lit.get(c.id) ?? null} />
+              <K.Body
+                card={c}
+                lit={lit.get(c.id) ?? null}
+                open={onOpenCard && !still ? () => onOpenCard(c) : undefined}
+              />
               {cardExtras?.(c)}
             </div>
           );
@@ -699,7 +790,7 @@ export default function KnowledgeMap({ embedded = false, still = false, composer
                   }
                 }}
               />
-              {composerActions}
+              {typeof composerActions === "function" ? composerActions({ add: place }) : composerActions}
               <button type="submit" className={styles.save} disabled={!canSave}>
                 Save
               </button>

@@ -1,14 +1,14 @@
-import KnowledgeMap from "./KnowledgeMap";
+import KnowledgeMap, { type KnowledgeMapProps } from "./KnowledgeMap";
 
 /**
- * Day 21 on the wall: the starting board, fitted to the tile, with the
- * two cards that start close already showing what they share. Laid out
- * once; nothing moves.
+ * A day of the knowledge map on the wall: the starting board, fitted to
+ * the tile on the cards that show that day best. Laid out once; nothing
+ * moves.
  */
-export default function KnowledgeTile() {
+export default function KnowledgeTile({ kinds, focus }: Pick<KnowledgeMapProps, "kinds" | "focus">) {
   return (
     <div style={{ position: "absolute", inset: 0 }}>
-      <KnowledgeMap still />
+      <KnowledgeMap still kinds={kinds} focus={focus} />
     </div>
   );
 }
