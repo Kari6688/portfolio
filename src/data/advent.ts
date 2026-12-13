@@ -211,9 +211,9 @@ export const doors: Door[] = [
   {
     day: 25,
     kind: "Feedback",
-    title: "A thank-you that takes a bow",
+    title: "Feel two ideas connect",
     premise:
-      "Christmas, and the one door on the wall that is not about a problem. Everything around it is a part of an interface; this is a small well-made moment for its own sake, which is the whole argument.",
+      "What if you could feel two ideas connect? A photo of a book, a line from it, a thought said out loud on the way home. Pull a thread from one card's dot to another and a pulse runs down the line, with a soft knock as you let go and a firm one as it lands. Tap a card and it fires down every line it has, and on from each card it reaches, fainter each ring out, like a neuron passing a signal along. Every gesture has its own buzz.",
   },
   {
     day: 26,
