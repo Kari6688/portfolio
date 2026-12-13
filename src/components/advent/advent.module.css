@@ -1247,6 +1247,7 @@
 .lamp:has(.globeDoor) .lampScroll,
 .lamp:has(.shapeDoor) .lampScroll,
 .lamp:has(.memoryDoor) .lampScroll,
+.lamp:has(.laceDoor) .lampScroll,
 .lamp:has(.woodcutDoor) .lampScroll,
 .lamp:has(.gravityDoor) .lampScroll,
 .lamp:has(.voiceDoor) .lampScroll {
@@ -1271,6 +1272,7 @@
 .lamp:has(.globeDoor) .lampArt,
 .lamp:has(.shapeDoor) .lampArt,
 .lamp:has(.memoryDoor) .lampArt,
+.lamp:has(.laceDoor) .lampArt,
 .lamp:has(.woodcutDoor) .lampArt,
 .lamp:has(.gravityDoor) .lampArt,
 .lamp:has(.voiceDoor) .lampArt {
@@ -1295,6 +1297,7 @@
 .lamp:has(.globeDoor) .lampNav,
 .lamp:has(.shapeDoor) .lampNav,
 .lamp:has(.memoryDoor) .lampNav,
+.lamp:has(.laceDoor) .lampNav,
 .lamp:has(.woodcutDoor) .lampNav,
 .lamp:has(.gravityDoor) .lampNav,
 .lamp:has(.voiceDoor) .lampNav {
@@ -1316,6 +1319,7 @@
 .globeDoor,
 .shapeDoor,
 .memoryDoor,
+.laceDoor,
 .woodcutDoor,
 .gravityDoor,
 .voiceDoor {
@@ -1421,6 +1425,7 @@
 .lamp:has(.crackerDoor) .lampBody,
 .lamp:has(.globeDoor) .lampBody,
 .lamp:has(.memoryDoor) .lampBody,
+.lamp:has(.laceDoor) .lampBody,
 .lamp:has(.woodcutDoor) .lampBody,
 .lamp:has(.gravityDoor) .lampBody,
 .lamp:has(.voiceDoor) .lampBody {
@@ -1476,6 +1481,7 @@
 .crackerDoor,
 .globeDoor,
 .memoryDoor,
+.laceDoor,
 .woodcutDoor,
 .gravityDoor,
 .voiceDoor {

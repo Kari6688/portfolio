@@ -162,9 +162,9 @@ export const doors: Door[] = [
   {
     day: 18,
     kind: "Gesture",
-    title: "A prompt you shape by hand",
+    title: "Lace you draw",
     premise:
-      "What if prompting were a gesture? One line asks for a Saturday in Montreal, and from then on the asking is done on the answer. Stretch a paragraph and it says more; squeeze it and it says less, down to a single word. Drag an idea up and the day is re-planned around it, each moved idea's first sentence rewritten for its new place. And push sideways while a paragraph is still writing, and the sentence under the cursor turns, practical one way and dreamy the other.",
+      "Lace is mostly holes, and every hole is held open by threads twisted round a pin. Here the pins are already set out, a round pricking, and your finger stands in for the bobbins. Draw across it and the ground is worked behind you, pair by pair, pin to pin, repeated round the doily as if it had been folded and cut. The line you drew becomes the gimp, the heavy cord that outlines a motif. Close a loop and it fills with cloth stitch; reach the edge and it finishes itself in scallops.",
   },
   {
     day: 19,
