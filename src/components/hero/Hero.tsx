@@ -35,7 +35,7 @@ export default function Hero() {
       gradient: {
         /* How far each blob reaches: 1 is as drawn. */
         spread: [1.03, 0.4, 2, 0.01],
-        grain: [0.35, 0, 1, 0.01],
+        grain: [0.39, 0, 1, 0.01],
         /* The fade into the page, as a share of the height. */
         fade: [25, 0, 70, 1],
         /* Height as a % of the width on desktop, and of the screen on a phone. */
@@ -50,19 +50,19 @@ export default function Hero() {
         /* Fish on desktop; a phone gets about 60% of them. */
         koi: [6, 1, 12, 1],
         size: [1.6, 0.5, 2.5, 0.05],
-        speed: [1.4, 0.2, 3, 0.05],
-        tailBeat: [1.5, 0.2, 3, 0.05],
+        speed: [1.6, 0.2, 3, 0.05],
+        tailBeat: [1.4, 0.2, 3, 0.05],
         /* How much they meander. 0 swims dead straight. */
         wander: [1.4, 0, 2, 0.05],
         /* Pixels per character: lower is finer. */
         detail: [5.5, 4, 12, 0.5],
-        brightness: [0.9, 0.2, 1, 0.01],
+        brightness: [0.64, 0.2, 1, 0.01],
       },
       interaction: {
         /* How hard a touched fish bolts. */
-        dart: [0.95, 0, 2, 0.05],
+        dart: [0.9, 0, 2, 0.05],
         /* How far away a tap on the water draws fish, as a share of the hero. */
-        curiosity: [0.64, 0, 1, 0.01],
+        curiosity: [0.65, 0, 1, 0.01],
         ripple: [1.1, 0.3, 2.5, 0.05],
         trail: true,
         /* px the mouse travels between characters */
