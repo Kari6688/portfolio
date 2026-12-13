@@ -8,7 +8,10 @@ import { PRESS, type Press } from "./defaults";
    same print every time it is drawn and a new one only when pressed. */
 const rand = (seed: number, k: number) => {
   const s = Math.sin(seed * 12.9898 + k * 78.233) * 43758.5453;
-  return s - Math.floor(s);
+  /* Rounded, because the server's sine and the browser's can part in
+     the last few digits, and a print drawn on one and hydrated on the
+     other must be the same print. */
+  return Math.round((s - Math.floor(s)) * 1e4) / 1e4;
 };
 
 /**
@@ -32,6 +35,8 @@ export default function PostageStamp({
   ink = inks[0],
   seed = 1,
   press = PRESS,
+  caption,
+  value,
   className,
   printClass,
 }: {
@@ -40,6 +45,9 @@ export default function PostageStamp({
   ink?: Ink;
   seed?: number;
   press?: Press;
+  /** Words of your own in place of the picture's caption, and a value. */
+  caption?: string;
+  value?: string;
   className?: string;
   /** On the print layer, which is new each press: for its landing. */
   printClass?: string;
@@ -58,6 +66,11 @@ export default function PostageStamp({
   const text = border.solid ? cutC : inkC;
 
   const { x, y, s } = border.art;
+  const words = caption ?? motif.caption;
+  /* Longer words set smaller, so they still sit inside the frame: the
+     lettering is spaced capitals, about 0.82em a letter. */
+  const room = border.solid ? 220 : 236;
+  const capSize = Math.min(border.caption.size, room / Math.max(1, words.length * 0.82));
   const dx = (rand(seed, 1) - 0.5) * 3.2 * press.slip;
   const dy = (rand(seed, 2) - 0.5) * 3.2 * press.slip;
   const rot = (rand(seed, 3) - 0.5) * 1.4 * press.slip;
@@ -72,7 +85,7 @@ export default function PostageStamp({
       className={className}
       viewBox={`0 0 ${W} ${H}`}
       role="img"
-      aria-label={`A ${border.name.toLowerCase()} stamp of ${motif.name.toLowerCase() === "peak" ? "a mountain" : `a ${motif.name.toLowerCase()}`}, ${ink.blind ? "pressed blind into brown card" : `printed in ${ink.name.toLowerCase()}`}`}
+      aria-label={`A ${border.name.toLowerCase()} stamp${caption ? ` that says “${caption}”,` : ""} of ${motif.name.toLowerCase() === "peak" ? "a mountain" : `a ${motif.name.toLowerCase()}`}, ${ink.blind ? "pressed blind into brown card" : `printed in ${ink.name.toLowerCase()}`}`}
     >
       <defs>
         {/* the screen: 45° rows of dots, knocked out of the plate */}
@@ -97,11 +110,11 @@ export default function PostageStamp({
             y={border.caption.y}
             textAnchor="middle"
             fill={text}
-            fontSize={border.caption.size}
+            fontSize={capSize}
             letterSpacing="0.16em"
             style={{ fontFamily: "var(--font-display)", textTransform: "uppercase" }}
           >
-            {motif.caption}
+            {words}
           </text>
           <text
             x={border.value.x}
@@ -111,7 +124,7 @@ export default function PostageStamp({
             fontSize="22"
             style={{ fontFamily: "var(--font-display)" }}
           >
-            {motif.value}
+            {value ?? motif.value}
           </text>
         </mask>
 
@@ -169,7 +182,7 @@ export default function PostageStamp({
         <rect width={W} height={H} fill={url("age")} />
         <g transform={`translate(${dx} ${dy}) rotate(${rot} ${W / 2} ${H / 2})`}>
           <g key={seed} className={printClass}>
-            <g filter={ink.blind ? url("blind") : url("ink")} style={ink.blind || ink.id === "night" ? undefined : { mixBlendMode: "multiply" }}>
+            <g filter={ink.blind ? url("blind") : url("ink")} style={ink.blind || ink.light ? undefined : { mixBlendMode: "multiply" }}>
               <rect width={W} height={H} fill={ink.blind ? "#000" : ink.ink} mask={url("plate")} />
             </g>
           </g>

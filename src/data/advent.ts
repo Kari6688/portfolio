@@ -168,10 +168,10 @@ export const doors: Door[] = [
   },
   {
     day: 19,
-    kind: "Gesture",
-    title: "A carousel you can throw",
+    kind: "Controls",
+    title: "A Christmas stamp of your own",
     premise:
-      "Momentum, a snap, and a stop that respects where you let go — the difference between a carousel and a row of arrows.",
+      "The stamp press from the fifteenth, with Christmas in the drawer: a robin on a branch, a fir with its garland, a reindeer, holly, a bauble, a gingerbread man mid-run, a snowflake and a cottage with its windows lit. Pick one, pick an ink, and type your own words along the bottom, which are set into the plate as you type and printed when you are done. Then bring the postmark down across the corner, dated today, and it looks like it has been somewhere.",
   },
   {
     day: 20,
