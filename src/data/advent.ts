@@ -134,9 +134,9 @@ export const doors: Door[] = [
   {
     day: 14,
     kind: "Gesture",
-    title: "Digital woodcut printing",
+    title: "A gift guide you unwrap",
     premise:
-      "A block of wood with a picture pencilled on it, and the four things a printmaker does to it. Carve away what should print white with a gouge, the chips curling off ahead of the blade. Roll ink over what is left with a brayer, streaky until it has been over a few times. Lay a sheet of washi on and rub the back with a baren, the picture coming through the paper where you have rubbed. Then lift a corner and peel it, and the print is on the underside, the right way round, exactly as well made as you made it.",
+      "Favourite things of 2026, worth giving, as eight parcels on a table. Each tag says who it is for before it says what it is. Pick one up and pull the loose end of the string: the bow draws tight, gives, and slides off the way you pulled, and the paper falls open corner by corner, last fold first, onto the thing and a line on why it made the list. Put it back and it stays open, there and the next time you come.",
   },
   {
     day: 15,

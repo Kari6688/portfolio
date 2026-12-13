@@ -7,6 +7,8 @@ import CoffeeMapBoard from "./CoffeeMapBoard";
 import CoffeeMapTile from "./CoffeeMapTile";
 import FrostDoor from "./FrostDoor";
 import FrostTile from "./FrostTile";
+import GiftDoor from "./GiftDoor";
+import GiftTile from "./GiftTile";
 import GlobeDoor from "./GlobeDoor";
 import GlobeTile from "./GlobeTile";
 import GravityDoor from "./GravityDoor";
@@ -33,8 +35,6 @@ import StitchDoor from "./StitchDoor";
 import StitchTile from "./StitchTile";
 import VoiceDoor from "./VoiceDoor";
 import VoiceTile from "./VoiceTile";
-import WoodcutDoor from "./WoodcutDoor";
-import WoodcutTile from "./WoodcutTile";
 
 /**
  * What is behind each door, by day.
@@ -87,14 +87,16 @@ export const demos: Partial<Record<number, () => ReactNode>> = {
      cracker you pull, in ./CrackerDoor.tsx and at /cracker, is parked
      and not on the wall. */
   12: GlobeDoor,
-  /* 14 is the woodcut bench, also at /woodcut. "A slider with
-     detents", which was day 14, waits for a day of its own. */
   /* 13 is the hero with ASCII koi, also at /hero with its dials. The
      koi pond that was day 13, in ./KoiDoor.tsx and at /koi, waits for
      a day of its own. "A tooltip that knows the edge" and "Search
      results that settle" each wait for one too. */
   13: HeroDoor,
-  14: WoodcutDoor,
+  /* 14 is the gift guide you unwrap, favourite things of 2026, also
+     at /gifts. The woodcut bench that was day 14, in ./WoodcutDoor.tsx
+     and at /woodcut, waits for a day of its own; so does "A slider
+     with detents", which was 14 before it. */
+  14: GiftDoor,
   /* 15 is the stamp you set yourself, also at /postage with its dials.
      "An empty state that fills itself", which was day 15, waits for a
      day of its own. */
@@ -135,7 +137,7 @@ export const previews: Partial<Record<number, () => ReactNode>> = {
   11: RippleTile,
   12: GlobeTile,
   13: HeroTile,
-  14: WoodcutTile,
+  14: GiftTile,
   15: PostageTile,
   16: VoiceTile,
   17: StitchTile,
