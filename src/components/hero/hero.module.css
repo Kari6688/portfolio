@@ -4,7 +4,7 @@
   height: var(--hero-h-phone, 60svh);
   overflow: hidden;
   color: rgba(255, 255, 255, 0.75);
-  cursor: url("/cursors/sparkle.svg") 12 12, auto;
+  cursor: var(--hero-cursor, auto);
   touch-action: manipulation;
 }
 

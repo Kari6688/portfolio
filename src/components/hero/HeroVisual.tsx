@@ -40,6 +40,12 @@ export const HERO_DEFAULTS = {
 
 export type HeroSettings = typeof HERO_DEFAULTS;
 
+/** A plain 10px square in the fish colour, no outline, as a cursor. */
+const squareCursor = (fill: string) =>
+  `url("data:image/svg+xml,${encodeURIComponent(
+    `<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16'><rect x='3' y='3' width='10' height='10' fill='${fill}'/></svg>`,
+  )}") 8 8, auto`;
+
 /**
  * The visual: a grainy colour field with ASCII koi swimming around it,
  * rings wherever it is tapped, and a trail behind the mouse.
@@ -65,6 +71,7 @@ export default function HeroVisual({
     "--c-top-left": s.topLeft,
     "--c-ground": s.ground,
     "--koi-ink": s.fish,
+    "--hero-cursor": squareCursor(s.fish),
     "--koi-opacity": s.brightness,
     "--spread": s.spread,
     "--grain": s.grain,
