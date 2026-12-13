@@ -148,3 +148,27 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* Syntax colours for code blocks (sugar-high reads --sh-*). */
+:root:has(.pg) {
+  --sh-keyword: oklch(0.55 0.2 15);
+  --sh-string: oklch(0.52 0.15 150);
+  --sh-class: oklch(0.5 0.17 255);
+  --sh-property: oklch(0.5 0.17 255);
+  --sh-entity: oklch(0.5 0.17 255);
+  --sh-jsxliterals: oklch(0.5 0.2 300);
+  --sh-identifier: var(--foreground);
+  --sh-sign: var(--muted-foreground);
+  --sh-comment: var(--muted-foreground);
+}
+:root[data-pg-theme="dark"]:has(.pg) {
+  --sh-keyword: oklch(0.72 0.15 15);
+  --sh-string: oklch(0.8 0.15 150);
+  --sh-class: oklch(0.75 0.13 235);
+  --sh-property: oklch(0.75 0.13 235);
+  --sh-entity: oklch(0.75 0.13 235);
+  --sh-jsxliterals: oklch(0.75 0.14 300);
+}
+.code-block .sh__token--comment {
+  font-style: italic;
+}
