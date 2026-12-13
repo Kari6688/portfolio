@@ -18,8 +18,6 @@ import HeroTile from "./HeroTile";
 import LaceDoor from "./LaceDoor";
 import LaceTile from "./LaceTile";
 import LibraryShelf from "./LibraryShelf";
-import MemoryDoor from "./MemoryDoor";
-import MemoryTile from "./MemoryTile";
 import LampDoor from "./LampDoor";
 import LampTile from "./LampTile";
 import LibraryStack from "./LibraryStack";
@@ -33,6 +31,8 @@ import ShelfDoor from "./ShelfDoor";
 import ShelfTile from "./ShelfTile";
 import StampDoor from "./StampDoor";
 import StampPrints from "./StampPrints";
+import StitchDoor from "./StitchDoor";
+import StitchTile from "./StitchTile";
 import VoiceDoor from "./VoiceDoor";
 import VoiceTile from "./VoiceTile";
 
@@ -104,9 +104,11 @@ export const demos: Partial<Record<number, () => ReactNode>> = {
   /* 16 is the voice note you edit like text, also at /voice. "Multi-
      select that counts", which was day 16, waits for a day of its own. */
   16: VoiceDoor,
-  /* 17 is the card that remembers, also at /memory. "A file drop
-     that catches", which was day 17, waits for a day of its own. */
-  17: MemoryDoor,
+  /* 17 is cross stitch patterns, also at /stitch. The card that
+     remembers, which was day 17, waits for a day of its own, in
+     ./MemoryDoor.tsx and at /memory, and so does "A file drop that
+     catches". */
+  17: StitchDoor,
   /* 18 is lace you draw, also at /lace. "A prompt you shape by hand",
      which was day 18, waits for a day of its own, in ./ShapeDoor.tsx
      and at /shape. */
@@ -138,7 +140,7 @@ export const previews: Partial<Record<number, () => ReactNode>> = {
   14: GiftTile,
   15: PostageTile,
   16: VoiceTile,
-  17: MemoryTile,
+  17: StitchTile,
   18: LaceTile,
 };
 

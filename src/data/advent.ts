@@ -154,10 +154,10 @@ export const doors: Door[] = [
   },
   {
     day: 17,
-    kind: "Feedback",
-    title: "A card that remembers",
+    kind: "Controls",
+    title: "Cross stitch patterns",
     premise:
-      "Interfaces look the same on the thousandth use as on the first, as if nothing had happened to them. This card keeps what happens to it. A press leaves a fingerprint, a rub greys it and lifts the print, a corner pulled over springs back with a crease, and every visit is stamped in its table with a pencil tally of how often it was touched. It yellows with handling and with time, so it is a little older whenever you come back. Under it is its life as a timeline: drag back and the card goes back with it, younger and cleaner, to the day it was first held.",
+      "A square of Aida and eleven skeins. Drag across the cloth and each square you pass gets a cross, made the way a hand makes one: the under leg, then the top leg over it, every top leg leaning the same way. Start a drag on a stitch of the thread you are holding and it unpicks instead, and mirror it two, four or eight ways and a snowflake makes itself. Turn it over and the same piece is a printed chart, a symbol to each colour, a heavier line every ten and arrows on the middle, with a key of how many stitches and skeins of each and how big it comes out on 14-count.",
   },
   {
     day: 18,
