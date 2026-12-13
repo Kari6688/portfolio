@@ -127,9 +127,9 @@ export const doors: Door[] = [
   {
     day: 13,
     kind: "Gesture",
-    title: "A koi pond",
+    title: "Koi in the hero",
     premise:
-      "A koi pond from above, lilies at its edges, the fish turning slowly under them. Touch the water and it rings, and everything under the rings bends. The fish answer the way fish do: poke one and it bolts, and the fright goes through the ones around it; tap the water gently somewhere else and the bold ones come up to see whether it was food, mouthing at the surface where your finger was. Keep poking and they stop coming.",
+      "What if the top of a page were a pond? A soft wash of colour with koi drawn in type swimming through it, each one a string of characters that bends along the way it has swum, tail beating. They keep out of each other's way, and if two do touch, a ring opens where they met and they part. Tap a fish and it darts off; tap the water near them and they come over to see what it was. With a mouse, a trail of characters follows the pointer.",
   },
   {
     day: 14,

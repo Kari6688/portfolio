@@ -78,6 +78,7 @@ export type KoiSettings = {
   dart: number; // how hard a touched fish bolts
   curiosity: number; // reach of a tap on the water, share of the hero
   ripple: number; // ring size multiplier
+  still?: boolean; // one settled frame, no motion, no listeners
 };
 
 export default function AsciiKoi(props: KoiSettings) {
@@ -99,7 +100,8 @@ export default function AsciiKoi(props: KoiSettings) {
     if (!wrap || !pre || !fx) return;
 
     const section = (wrap.closest("section") as HTMLElement) ?? wrap;
-    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const reduceMotion =
+      !!cfgRef.current.still || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     const field = document.createElement("canvas");
     const fctx = field.getContext("2d", { willReadFrequently: true });
