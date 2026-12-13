@@ -302,6 +302,8 @@ export type Ink = {
   paper: string;
   /** No ink at all: the plate pressed blind into a dark card. */
   blind?: boolean;
+  /** Pale ink on dark paper: laid on top rather than multiplied in. */
+  light?: boolean;
 };
 
 export const inks: Ink[] = [
@@ -309,7 +311,7 @@ export const inks: Ink[] = [
   { id: "oxblood", name: "Oxblood", ink: "#7c2a26", paper: "#efe5d3" },
   { id: "moss", name: "Moss", ink: "#36503a", paper: "#e8e2cf" },
   { id: "soot", name: "Soot", ink: "#22201d", paper: "#f3efe6" },
-  { id: "night", name: "Night", ink: "#ece2c9", paper: "#22284a" },
+  { id: "night", name: "Night", ink: "#ece2c9", paper: "#22284a", light: true },
   { id: "blind", name: "Blind", ink: "#000", paper: "#6d5a48", blind: true },
 ];
 

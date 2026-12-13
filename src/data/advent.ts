@@ -140,17 +140,17 @@ export const doors: Door[] = [
   },
   {
     day: 15,
-    kind: "Controls",
-    title: "A stamp you set yourself",
+    kind: "Gesture",
+    title: "A wishlist you mark up by hand",
     premise:
-      "Three choices — a border, a picture, an ink — and a stamp that is printed rather than drawn. Changing your mind is not a swap: the sheet takes a press and the new impression lands, with its own pinholes where the paper refused the ink, its own heavier side, and a hair off square. Tap it and it prints another of the same, which comes out a little different, because that is what makes a printed thing look printed.",
+      "A pad with three sheets for 2027: things to keep, things to do, books to read. Mark it the way you would with a pen. Tap a wish and the pen goes round it, for the ones wanted most. Draw a line through one when it comes true and the pen follows your finger as far as it goes; lift off early and the line lifts with it, so crossing off is a decision rather than a slip. Write your own at the bottom of a sheet. The pad keeps it all, in this browser, for next year.",
   },
   {
     day: 16,
-    kind: "Feedback",
-    title: "A voice note you edit like text",
+    kind: "Controls",
+    title: "Type you can sew",
     premise:
-      "What if editing speech felt as easy as editing text? Hold to talk, and your voice draws itself as it arrives: a ribbon that thickens when you are louder and lifts when you go higher, with the words surfacing above it grey and settling into ink once they are sure. Let go and it folds into a transcript where every word carries its own slice of waveform. Tap a word to hear it from there, drag along the strip to scrub, and select a few words to say them again, swap them or take them out, the way you would fix a sentence.",
+      "A pixel face and a cross-stitch alphabet are the same idea in two materials: a letter drawn in squares. Type a line and it is set in one face, seven squares tall, either lit on a screen or sewn into aida, and switching between them goes square by square in the order a hand would sew. New letters are stitched in cross by cross with the needle still in the thread. And the face is yours: tap a square of any letter to redraw it, and every other one of that letter changes with it.",
   },
   {
     day: 17,
@@ -168,10 +168,10 @@ export const doors: Door[] = [
   },
   {
     day: 19,
-    kind: "Gesture",
-    title: "A carousel you can throw",
+    kind: "Controls",
+    title: "A Christmas stamp of your own",
     premise:
-      "Momentum, a snap, and a stop that respects where you let go — the difference between a carousel and a row of arrows.",
+      "A stamp press with Christmas in the drawer: a robin on a branch, a fir with its garland, a reindeer, holly, a bauble, a gingerbread man mid-run, a snowflake and a cottage with its windows lit. Pick one, pick an ink, and type your own words along the bottom, which are set into the plate as you type and printed when you are done. Then bring the postmark down across the corner, dated today, and it looks like it has been somewhere.",
   },
   {
     day: 20,
@@ -211,9 +211,9 @@ export const doors: Door[] = [
   {
     day: 25,
     kind: "Feedback",
-    title: "A thank-you that takes a bow",
+    title: "Feel two ideas connect",
     premise:
-      "Christmas, and the one door on the wall that is not about a problem. Everything around it is a part of an interface; this is a small well-made moment for its own sake, which is the whole argument.",
+      "What if you could feel two ideas connect? A photo of a book, a line from it, a thought said out loud on the way home. Pull a thread from one card's dot to another and a pulse runs down the line, with a soft knock as you let go and a firm one as it lands. Tap a card and it fires down every line it has, and on from each card it reaches, fainter each ring out, like a neuron passing a signal along. Every gesture has its own buzz.",
   },
   {
     day: 26,
