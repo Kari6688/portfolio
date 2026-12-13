@@ -23,6 +23,8 @@ import LampTile from "./LampTile";
 import LibraryStack from "./LibraryStack";
 import PostageDoor from "./PostageDoor";
 import PostageTile from "./PostageTile";
+import RecorderDoor from "./RecorderDoor";
+import RecorderTile from "./RecorderTile";
 import RippleDoor from "./RippleDoor";
 import RippleTile from "./RippleTile";
 import SearchDoor from "./SearchDoor";
@@ -113,6 +115,11 @@ export const demos: Partial<Record<number, () => ReactNode>> = {
      which was day 18, waits for a day of its own, in ./ShapeDoor.tsx
      and at /shape. */
   18: LaceDoor,
+  /* 23 is the recorder you can see listening, also at /recorder. Days
+     21 to 25 are one knowledge map built a day at a time, and day 24
+     saves voice notes to it with this recorder. "A scrubber with a
+     preview", which was day 23, waits for a day of its own. */
+  23: RecorderDoor,
 };
 
 /**
@@ -142,6 +149,7 @@ export const previews: Partial<Record<number, () => ReactNode>> = {
   16: VoiceTile,
   17: StitchTile,
   18: LaceTile,
+  23: RecorderTile,
 };
 
 /**
