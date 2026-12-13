@@ -1,7 +1,6 @@
 "use client";
 
-import { borders, inks, motifs } from "@/components/postage/art";
-import PostageStamp from "@/components/postage/PostageStamp";
+import ChristmasStamp from "@/components/postage/ChristmasStamp";
 import { PICTURES, STAMPS } from "./kit";
 import { PictureView } from "./PostcardDesk";
 import styles from "./postcard.module.css";
@@ -18,7 +17,7 @@ export default function PostcardTile() {
       <div className={styles.tileCard}>
         <PictureView picture={PICTURES[1]} />
         <div className={styles.tileStamp}>
-          <PostageStamp border={borders[s.b]} motif={motifs[s.m]} ink={inks[s.k]} seed={s.seed} className={styles.stampArt} />
+          <ChristmasStamp stamp={s.stamp} className={styles.stampArt} />
         </div>
       </div>
       <div className={styles.tilePocket} />

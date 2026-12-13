@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { borders, inks, motifs } from "@/components/postage/art";
-import PostageStamp from "@/components/postage/PostageStamp";
+import { decodeXmas, type XmasStamp } from "@/components/postage/christmas";
+import ChristmasStamp from "@/components/postage/ChristmasStamp";
+import Postmark from "@/components/postage/Postmark";
 import CrossStitch, { type Stitches } from "./CrossStitch";
 import { CHARTS, PICTURES, STAMPS, stitchesOf, THREADS, threadIds, type Picture, type Thread } from "./kit";
 import styles from "./postcard.module.css";
@@ -20,7 +21,7 @@ const reduced = () =>
  * Day 20 — a Christmas postcard you make yourself.
  *
  * The front is a picture and a stamp: pick one of a few, or your own
- * photo, and pick a stamp from day 15's press, which lands with a
+ * photo, and pick one of day 19's Christmas stamps, which lands with a
  * press and can be dragged where you want it. Turn the card over and
  * the back is a message and a patch of aida to cross-stitch on, by
  * dragging over it or by sewing out a chart. Send it, and it goes into
@@ -34,8 +35,9 @@ export default function PostcardDesk({ embedded = false }: { embedded?: boolean 
 
   const [pic, setPic] = useState(0);
   const [own, setOwn] = useState<string | null>(null);
+  const [stamps, setStamps] = useState(STAMPS);
   const [stamp, setStamp] = useState(0);
-  const [seed, setSeed] = useState(STAMPS[0].seed);
+  const [seed, setSeed] = useState(STAMPS[0].stamp.seed);
   const [at, setAt] = useState({ x: 70, y: 4 });
 
   const [message, setMessage] = useState("");
@@ -54,6 +56,15 @@ export default function PostcardDesk({ embedded = false }: { embedded?: boolean 
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
 
+  /* A stamp made on day 19 comes along in its link, as ?s=, and is the
+     one on the card to start with. */
+  useEffect(() => {
+    const mine = decodeXmas(new URLSearchParams(window.location.search).get("s"));
+    if (!mine) return;
+    setStamps([{ name: "Yours", stamp: { ...mine, mark: false } }, ...STAMPS]);
+    setSeed(mine.seed);
+  }, []);
+
   /* The card is as big as the stage lets a 5:7 card be, with room left
      round it for the envelope to come up under it. */
   useEffect(() => {
@@ -71,7 +82,7 @@ export default function PostcardDesk({ embedded = false }: { embedded?: boolean 
   useEffect(() => () => void (own && URL.revokeObjectURL(own)), [own]);
 
   const picture: Picture = pic === -1 ? { id: "own", name: "Your photo", src: own ?? undefined, at: "50% 50%" } : PICTURES[pic];
-  const s = STAMPS[stamp];
+  const s: XmasStamp = { ...stamps[stamp].stamp, seed };
 
   const later = (ms: number, f: () => void) => timers.current.push(window.setTimeout(f, ms));
 
@@ -178,14 +189,7 @@ export default function PostcardDesk({ embedded = false }: { embedded?: boolean 
                     onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && setSeed((n) => n + 1)}
                     aria-label="The stamp. Drag to move it, tap to print another."
                   >
-                    <PostageStamp
-                      key={`${stamp}-${seed}`}
-                      border={borders[s.b]}
-                      motif={motifs[s.m]}
-                      ink={inks[s.k]}
-                      seed={seed}
-                      className={styles.stampArt}
-                    />
+                    {mounted && <ChristmasStamp key={`${stamp}-${seed}`} stamp={s} className={styles.stampArt} />}
                   </button>
                 </div>
 
@@ -235,7 +239,7 @@ export default function PostcardDesk({ embedded = false }: { embedded?: boolean 
             </div>
 
             <div className={`${styles.env} ${styles.envFront}`} aria-hidden={phase !== "sent"}>
-              <Postmark />
+              <Postmark className={styles.postmark} />
               <div className={styles.envTo}>
                 <span className={styles.envToWord}>To</span>
                 <span className={styles.envName}>{name || "someone dear"}</span>
@@ -304,7 +308,7 @@ export default function PostcardDesk({ embedded = false }: { embedded?: boolean 
                   </label>
                 </Row>
                 <Row label="Stamp">
-                  {STAMPS.map((o, i) => (
+                  {stamps.map((o, i) => (
                     <button
                       key={o.name}
                       type="button"
@@ -319,7 +323,7 @@ export default function PostcardDesk({ embedded = false }: { embedded?: boolean 
                       disabled={busy}
                     >
                       {mounted && (
-                        <PostageStamp border={borders[o.b]} motif={motifs[o.m]} ink={inks[o.k]} seed={o.seed} className={styles.stampChipArt} />
+                        <ChristmasStamp stamp={o.stamp} className={styles.stampChipArt} />
                       )}
                     </button>
                   ))}
@@ -415,26 +419,5 @@ export function PictureView({ picture, small }: { picture: Picture; small?: bool
         <img src={picture.src} alt="" className={styles.photo} style={{ objectPosition: picture.at }} draggable={false} />
       )}
     </div>
-  );
-}
-
-/** A cancellation: a ring with the day in it, and wavy lines off it. */
-function Postmark() {
-  return (
-    <svg className={styles.postmark} viewBox="0 0 120 60" aria-hidden="true">
-      <g fill="none" stroke="#2f3550" strokeOpacity=".62" strokeWidth="1.4">
-        <circle cx="30" cy="30" r="24" />
-        <circle cx="30" cy="30" r="17" strokeWidth=".8" />
-        {[18, 26, 34, 42].map((y) => (
-          <path key={y} d={`M58 ${y} q7 -5 14 0 t14 0 t14 0 t14 0`} />
-        ))}
-      </g>
-      <text x="30" y="28" textAnchor="middle" fontSize="8.5" fill="#2f3550" fillOpacity=".7" style={{ fontFamily: "var(--font-text)", letterSpacing: ".08em" }}>
-        20 DEC
-      </text>
-      <text x="30" y="38" textAnchor="middle" fontSize="6.5" fill="#2f3550" fillOpacity=".6" style={{ fontFamily: "var(--font-text)", letterSpacing: ".12em" }}>
-        2026
-      </text>
-    </svg>
   );
 }

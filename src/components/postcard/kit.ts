@@ -1,4 +1,4 @@
-import type { StampSettings } from "@/components/postage/defaults";
+import type { XmasStamp } from "@/components/postage/christmas";
 import { flosses } from "@/components/stitch/patterns";
 
 /**
@@ -25,13 +25,19 @@ export const PICTURES: Picture[] = [
   { id: "evening", name: "Evening in", src: "/lamps/room-living.webp", at: "78% 50%" },
 ];
 
-/** Stamps from day 15's press, picked for the season. */
-export const STAMPS: (StampSettings & { name: string })[] = [
-  { name: "Ornament", b: 0, m: 12, k: 1, seed: 3 },
-  { name: "Stars", b: 0, m: 11, k: 4, seed: 5 },
-  { name: "Hare", b: 1, m: 0, k: 2, seed: 2 },
-  { name: "Dove", b: 2, m: 3, k: 0, seed: 4 },
-  { name: "Rabbits", b: 3, m: 9, k: 1, seed: 6 },
+/** Day 19's Christmas stamps, a few of them ready to put on. */
+const xmas = (name: string, m: number, k: number, b: number, seed: number) => ({
+  name,
+  stamp: { m, k, b, seed, words: null, mark: false } satisfies XmasStamp,
+});
+
+export const STAMPS: { name: string; stamp: XmasStamp }[] = [
+  xmas("Robin", 0, 0, 0, 3),
+  xmas("Fir", 1, 1, 0, 5),
+  xmas("Reindeer", 2, 2, 1, 2),
+  xmas("Bauble", 4, 3, 2, 4),
+  xmas("Snowflake", 6, 4, 3, 6),
+  xmas("Cottage", 7, 0, 0, 7),
 ];
 
 /* ------------------------------------------------------------ stitch */
