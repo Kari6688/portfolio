@@ -1249,7 +1249,8 @@
 .lamp:has(.memoryDoor) .lampScroll,
 .lamp:has(.woodcutDoor) .lampScroll,
 .lamp:has(.gravityDoor) .lampScroll,
-.lamp:has(.voiceDoor) .lampScroll {
+.lamp:has(.voiceDoor) .lampScroll,
+.lamp:has(.giftDoor) .lampScroll {
   display: flex;
   flex: 1;
   min-height: 0;
@@ -1273,7 +1274,8 @@
 .lamp:has(.memoryDoor) .lampArt,
 .lamp:has(.woodcutDoor) .lampArt,
 .lamp:has(.gravityDoor) .lampArt,
-.lamp:has(.voiceDoor) .lampArt {
+.lamp:has(.voiceDoor) .lampArt,
+.lamp:has(.giftDoor) .lampArt {
   flex: 1;
   min-height: 0;
   padding: 0;
@@ -1297,7 +1299,8 @@
 .lamp:has(.memoryDoor) .lampNav,
 .lamp:has(.woodcutDoor) .lampNav,
 .lamp:has(.gravityDoor) .lampNav,
-.lamp:has(.voiceDoor) .lampNav {
+.lamp:has(.voiceDoor) .lampNav,
+.lamp:has(.giftDoor) .lampNav {
   z-index: 3;
 }
 
@@ -1318,7 +1321,8 @@
 .memoryDoor,
 .woodcutDoor,
 .gravityDoor,
-.voiceDoor {
+.voiceDoor,
+.giftDoor {
   width: 100%;
   height: 100%;
 }
@@ -1478,9 +1482,19 @@
 .memoryDoor,
 .woodcutDoor,
 .gravityDoor,
-.voiceDoor {
+.voiceDoor,
+.giftDoor {
   display: flex;
   min-height: 0;
+}
+
+/* Day 14 in the panel: a wide card, so the eight parcels sit in two
+   rows of four with room for one to be held beside its tag; on a
+   phone the card takes the window and they go two by two. */
+.lamp:has(.giftDoor) .lampBody {
+  width: min(100%, 62rem);
+  height: min(100%, 40rem);
+  background: #f1ede6;
 }
 
 /* Day 15 in the panel: a wide card, the stamp on the left and the

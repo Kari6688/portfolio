@@ -1,6 +1,6 @@
 /**
  * Karima's own woodcuts: photographs of the prints, and of the blocks
- * they came off, shown beside the bench on day 14.
+ * they came off, shown beside the woodcut bench.
  *
  * Images live in /public/woodcut. An empty list hides the button that
  * opens them, so the bench never offers a gallery with nothing in it.
