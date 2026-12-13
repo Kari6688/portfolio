@@ -19,12 +19,12 @@ import HeroDoor from "./HeroDoor";
 import HeroTile from "./HeroTile";
 import LaceDoor from "./LaceDoor";
 import LaceTile from "./LaceTile";
+import KnowledgeDoor from "./KnowledgeDoor";
+import KnowledgeTile from "./KnowledgeTile";
 import LibraryShelf from "./LibraryShelf";
 import LampDoor from "./LampDoor";
 import LampTile from "./LampTile";
 import LibraryStack from "./LibraryStack";
-import PostageDoor from "./PostageDoor";
-import PostageTile from "./PostageTile";
 import RippleDoor from "./RippleDoor";
 import RippleTile from "./RippleTile";
 import SearchDoor from "./SearchDoor";
@@ -37,6 +37,8 @@ import StitchDoor from "./StitchDoor";
 import StitchTile from "./StitchTile";
 import VoiceDoor from "./VoiceDoor";
 import VoiceTile from "./VoiceTile";
+import WishlistDoor from "./WishlistDoor";
+import WishlistTile from "./WishlistTile";
 
 /**
  * What is behind each door, by day.
@@ -99,10 +101,12 @@ export const demos: Partial<Record<number, () => ReactNode>> = {
      and at /woodcut, waits for a day of its own; so does "A slider
      with detents", which was 14 before it. */
   14: GiftDoor,
-  /* 15 is the stamp you set yourself, also at /postage with its dials.
-     "An empty state that fills itself", which was day 15, waits for a
-     day of its own. */
-  15: PostageDoor,
+  /* 15 is the wishlist for 2027 you mark up by hand, also at
+     /wishlist; its wishes are placeholders in src/data/wishlist.ts.
+     The stamp you set yourself, which was day 15, waits for a day of
+     its own at /postage, in ./PostageDoor.tsx; so does "An empty state
+     that fills itself". */
+  15: WishlistDoor,
   /* 16 is the voice note you edit like text, also at /voice. "Multi-
      select that counts", which was day 16, waits for a day of its own. */
   16: VoiceDoor,
@@ -115,6 +119,10 @@ export const demos: Partial<Record<number, () => ReactNode>> = {
      which was day 18, waits for a day of its own, in ./ShapeDoor.tsx
      and at /shape. */
   18: LaceDoor,
+  /* 21 is the knowledge map, also at /knowledge. Days 22 to 25 grow
+     the same map. "A field that waits to judge", which was day 21,
+     waits for a day of its own. */
+  21: KnowledgeDoor,
   /* 25 is the knowledge map's cards, joined by hand, also at /connect.
      "A thank-you that takes a bow", which was day 25, waits for a day
      of its own. */
@@ -144,10 +152,11 @@ export const previews: Partial<Record<number, () => ReactNode>> = {
   12: GlobeTile,
   13: HeroTile,
   14: GiftTile,
-  15: PostageTile,
+  15: WishlistTile,
   16: VoiceTile,
   17: StitchTile,
   18: LaceTile,
+  21: KnowledgeTile,
   25: ConnectTile,
 };
 

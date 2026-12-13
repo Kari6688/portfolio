@@ -140,10 +140,10 @@ export const doors: Door[] = [
   },
   {
     day: 15,
-    kind: "Controls",
-    title: "A stamp you set yourself",
+    kind: "Gesture",
+    title: "A wishlist you mark up by hand",
     premise:
-      "Three choices — a border, a picture, an ink — and a stamp that is printed rather than drawn. Changing your mind is not a swap: the sheet takes a press and the new impression lands, with its own pinholes where the paper refused the ink, its own heavier side, and a hair off square. Tap it and it prints another of the same, which comes out a little different, because that is what makes a printed thing look printed.",
+      "A pad with three sheets for 2027: things to keep, things to do, books to read. Mark it the way you would with a pen. Tap a wish and the pen goes round it, for the ones wanted most. Draw a line through one when it comes true and the pen follows your finger as far as it goes; lift off early and the line lifts with it, so crossing off is a decision rather than a slip. Write your own at the bottom of a sheet. The pad keeps it all, in this browser, for next year.",
   },
   {
     day: 16,
@@ -182,10 +182,10 @@ export const doors: Door[] = [
   },
   {
     day: 21,
-    kind: "Feedback",
-    title: "A field that waits to judge",
+    kind: "Layout",
+    title: "A map for what you save",
     premise:
-      "Validating as you type calls you wrong before you have finished being right. Validating on blur, and forgiving on return, is the humane order.",
+      "What if the links and quotes you save had one place to land? Paste a link or a quote, give it a title if you like, and it becomes a card on a canvas you can drag anywhere and open from. Bring two cards close and what they share surfaces between them: a thread drawn from each side, the idea they have in common written on it, and the words lit in both. Things saved months apart, about pottery and note-taking and attention, turn out to be talking about the same thing.",
   },
   {
     day: 22,

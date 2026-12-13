@@ -1253,6 +1253,7 @@
 .lamp:has(.gravityDoor) .lampScroll,
 .lamp:has(.voiceDoor) .lampScroll,
 .lamp:has(.giftDoor) .lampScroll,
+.lamp:has(.knowledgeDoor) .lampScroll,
 .lamp:has(.connectDoor) .lampScroll {
   display: flex;
   flex: 1;
@@ -1281,6 +1282,7 @@
 .lamp:has(.gravityDoor) .lampArt,
 .lamp:has(.voiceDoor) .lampArt,
 .lamp:has(.giftDoor) .lampArt,
+.lamp:has(.knowledgeDoor) .lampArt,
 .lamp:has(.connectDoor) .lampArt {
   flex: 1;
   min-height: 0;
@@ -1309,6 +1311,7 @@
 .lamp:has(.gravityDoor) .lampNav,
 .lamp:has(.voiceDoor) .lampNav,
 .lamp:has(.giftDoor) .lampNav,
+.lamp:has(.knowledgeDoor) .lampNav,
 .lamp:has(.connectDoor) .lampNav {
   z-index: 3;
 }
@@ -1334,6 +1337,7 @@
 .gravityDoor,
 .voiceDoor,
 .giftDoor,
+.knowledgeDoor,
 .connectDoor {
   width: 100%;
   height: 100%;
@@ -1498,7 +1502,8 @@
 .woodcutDoor,
 .gravityDoor,
 .voiceDoor,
-.giftDoor {
+.giftDoor,
+.knowledgeDoor {
   display: flex;
   min-height: 0;
 }
@@ -1510,6 +1515,13 @@
   width: min(100%, 62rem);
   height: min(100%, 40rem);
   background: #f1ede6;
+}
+
+/* Day 21 in the panel: a canvas wants room, so the panel is wide on a
+   desktop and as tall as it can be on a phone. */
+.lamp:has(.knowledgeDoor) .lampBody {
+  width: min(100%, 72rem);
+  height: min(100%, 46rem);
 }
 
 /* Day 15 in the panel: a wide card, the stamp on the left and the
@@ -1651,4 +1663,36 @@
   position: absolute;
   inset: 0;
   overflow: hidden;
+}
+
+/* Day 15 in the panel: the wishlist pad in the tiles' 4:5 card, as
+   big as the window allows. */
+.lamp:has(.wishlistDoor) .lampScroll {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.lamp:has(.wishlistDoor) .lampArt {
+  flex: 1;
+  min-height: 0;
+  padding: 0;
+  border-radius: 0;
+}
+
+.lamp:has(.wishlistDoor) .lampNav {
+  z-index: 3;
+}
+
+.lamp:has(.wishlistDoor) .lampBody {
+  width: min(100%, calc((100svh - clamp(1.25rem, 5vh, 3rem) - clamp(4rem, 10vh, 6.5rem)) * 0.8));
+  aspect-ratio: 0.8;
+}
+
+.wishlistDoor {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
 }
