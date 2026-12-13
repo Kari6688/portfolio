@@ -13,6 +13,8 @@ import GravityDoor from "./GravityDoor";
 import GravityTile from "./GravityTile";
 import HeroDoor from "./HeroDoor";
 import HeroTile from "./HeroTile";
+import LaceDoor from "./LaceDoor";
+import LaceTile from "./LaceTile";
 import LibraryShelf from "./LibraryShelf";
 import MemoryDoor from "./MemoryDoor";
 import MemoryTile from "./MemoryTile";
@@ -25,8 +27,6 @@ import RippleDoor from "./RippleDoor";
 import RippleTile from "./RippleTile";
 import SearchDoor from "./SearchDoor";
 import SearchTile from "./SearchTile";
-import ShapeDoor from "./ShapeDoor";
-import ShapeTile from "./ShapeTile";
 import ShelfDoor from "./ShelfDoor";
 import ShelfTile from "./ShelfTile";
 import StampDoor from "./StampDoor";
@@ -105,7 +105,10 @@ export const demos: Partial<Record<number, () => ReactNode>> = {
   /* 17 is the card that remembers, also at /memory. "A file drop
      that catches", which was day 17, waits for a day of its own. */
   17: MemoryDoor,
-  18: ShapeDoor,
+  /* 18 is lace you draw, also at /lace. "A prompt you shape by hand",
+     which was day 18, waits for a day of its own, in ./ShapeDoor.tsx
+     and at /shape. */
+  18: LaceDoor,
 };
 
 /**
@@ -134,7 +137,7 @@ export const previews: Partial<Record<number, () => ReactNode>> = {
   15: PostageTile,
   16: VoiceTile,
   17: MemoryTile,
-  18: ShapeTile,
+  18: LaceTile,
 };
 
 /**
