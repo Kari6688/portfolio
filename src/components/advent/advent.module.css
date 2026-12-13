@@ -1249,6 +1249,7 @@
 .lamp:has(.memoryDoor) .lampScroll,
 .lamp:has(.laceDoor) .lampScroll,
 .lamp:has(.stitchDoor) .lampScroll,
+.lamp:has(.letteringDoor) .lampScroll,
 .lamp:has(.woodcutDoor) .lampScroll,
 .lamp:has(.gravityDoor) .lampScroll,
 .lamp:has(.voiceDoor) .lampScroll,
@@ -1277,6 +1278,7 @@
 .lamp:has(.memoryDoor) .lampArt,
 .lamp:has(.laceDoor) .lampArt,
 .lamp:has(.stitchDoor) .lampArt,
+.lamp:has(.letteringDoor) .lampArt,
 .lamp:has(.woodcutDoor) .lampArt,
 .lamp:has(.gravityDoor) .lampArt,
 .lamp:has(.voiceDoor) .lampArt,
@@ -1305,6 +1307,7 @@
 .lamp:has(.memoryDoor) .lampNav,
 .lamp:has(.laceDoor) .lampNav,
 .lamp:has(.stitchDoor) .lampNav,
+.lamp:has(.letteringDoor) .lampNav,
 .lamp:has(.woodcutDoor) .lampNav,
 .lamp:has(.gravityDoor) .lampNav,
 .lamp:has(.voiceDoor) .lampNav,
@@ -1330,6 +1333,7 @@
 .memoryDoor,
 .laceDoor,
 .stitchDoor,
+.letteringDoor,
 .woodcutDoor,
 .gravityDoor,
 .voiceDoor,
@@ -1440,7 +1444,8 @@
 .lamp:has(.laceDoor) .lampBody,
 .lamp:has(.woodcutDoor) .lampBody,
 .lamp:has(.gravityDoor) .lampBody,
-.lamp:has(.voiceDoor) .lampBody {
+.lamp:has(.voiceDoor) .lampBody,
+.lamp:has(.letteringDoor) .lampBody {
   width: min(100%, calc((100svh - clamp(1.25rem, 5vh, 3rem) - clamp(4rem, 10vh, 6.5rem)) * 0.8));
   aspect-ratio: 0.8;
 }
@@ -1495,6 +1500,7 @@
 .memoryDoor,
 .laceDoor,
 .stitchDoor,
+.letteringDoor,
 .woodcutDoor,
 .gravityDoor,
 .voiceDoor,
