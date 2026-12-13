@@ -10,10 +10,11 @@
   position: absolute;
   font-family: var(--font-ascii), ui-monospace, monospace;
   font-size: 15px;
-  color: rgba(255, 255, 255, 0.85);
+  color: var(--koi-ink, #fff);
+  opacity: 0.85;
   pointer-events: none;
   translate: -50% -50%;
-  animation: trail-fade 0.8s ease-out forwards;
+  animation: trail-fade var(--trail-life, 0.8s) ease-out forwards;
 }
 
 @keyframes trail-fade {

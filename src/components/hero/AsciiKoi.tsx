@@ -66,7 +66,27 @@ const halfWidth = (t: number) => {
   return 0.11 * Math.pow(1 - (t - 0.3) / 0.7, 1.15) + 0.014;
 };
 
-export default function AsciiKoi() {
+export type KoiSettings = {
+  count: number; // fish on desktop; a phone gets ~60%
+  size: number; // multiplier
+  speed: number; // multiplier
+  tailBeat: number; // multiplier
+  wander: number; // multiplier, 0 swims straight
+  detail: number; // px per character
+  ink: string; // colour of the rings and flecks
+  dart: number; // how hard a touched fish bolts
+  curiosity: number; // reach of a tap on the water, share of the hero
+  ripple: number; // ring size multiplier
+};
+
+export default function AsciiKoi(props: KoiSettings) {
+  /* Read every frame from a ref, so a dial changes the pond in place
+     rather than restarting it. */
+  const cfgRef = useRef(props);
+  useEffect(() => {
+    cfgRef.current = props;
+  });
+
   const wrapRef = useRef<HTMLDivElement>(null);
   const preRef = useRef<HTMLPreElement>(null);
   const fxRef = useRef<HTMLCanvasElement>(null);
@@ -93,8 +113,9 @@ export default function AsciiKoi() {
     let cellH = 0;
     let top = 0;
     let fontFamily = "monospace";
+    let measuredDetail = 0;
 
-    let fish: Fish[] = [];
+    const fish: Fish[] = [];
     let ripples: Ripple[] = [];
     let motes: Mote[] = [];
     let t = 0;
@@ -136,7 +157,8 @@ export default function AsciiKoi() {
       if (!W || !H) return;
 
       fontFamily = getComputedStyle(pre).fontFamily;
-      cols = Math.round(clamp(W / 6.5, 60, 220));
+      measuredDetail = cfgRef.current.detail;
+      cols = Math.round(clamp(W / measuredDetail, 40, 320));
 
       const probe = document.createElement("canvas").getContext("2d")!;
       probe.font = `100px ${fontFamily}`;
@@ -158,25 +180,35 @@ export default function AsciiKoi() {
       fx.width = Math.round(W * dpr);
       fx.height = Math.round(H * dpr);
       fxctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
-      if (!fish.length) fish = Array.from({ length: W < 640 ? 3 : 5 }, makeFish);
     };
 
     // ---------- simulation ----------
 
+    const targetCount = () => {
+      const n = cfgRef.current.count;
+      return Math.max(1, W < 640 ? Math.round(n * 0.6) : Math.round(n));
+    };
+
     const update = (dt: number) => {
+      const cfg = cfgRef.current;
+      const want0 = targetCount();
+      while (fish.length < want0) fish.push(makeFish());
+      if (fish.length > want0) fish.length = want0;
+
       const margin = Math.min(W, H) * 0.08;
       for (const f of fish) {
+        const size = f.size * cfg.size;
+        const speed = f.speed * cfg.speed;
         // wander: a slow, smooth turn that drifts between left and right
         // capped so a turn is never tighter than about one body length,
         // or the spine curls up on itself
-        const maxTurn = (f.speed / f.size) * 1.1;
+        const maxTurn = (speed / size) * 1.1;
         f.wander += dt * 0.25;
-        let want = (Math.sin(f.wander) * 0.6 + Math.sin(f.wander * 2.3 + 1.7) * 0.3) * maxTurn;
+        let want = (Math.sin(f.wander) * 0.6 + Math.sin(f.wander * 2.3 + 1.7) * 0.3) * maxTurn * cfg.wander;
 
         // a tap on the water: swim over to it for a few seconds
         if (f.target) {
-          if (t > f.target.until || Math.hypot(f.target.x - f.x, f.target.y - f.y) < f.size * 0.25) {
+          if (t > f.target.until || Math.hypot(f.target.x - f.x, f.target.y - f.y) < size * 0.25) {
             f.target = null;
           } else {
             want = angleTo(f.heading, Math.atan2(f.target.y - f.y, f.target.x - f.x)) * maxTurn * 2;
@@ -194,15 +226,15 @@ export default function AsciiKoi() {
         f.heading += f.turn * dt * (1 + f.dart);
 
         const k = 1 + f.dart * 4 + (f.target ? 0.5 : 0);
-        f.x += Math.cos(f.heading) * f.speed * k * dt;
-        f.y += Math.sin(f.heading) * f.speed * k * dt;
+        f.x += Math.cos(f.heading) * speed * k * dt;
+        f.y += Math.sin(f.heading) * speed * k * dt;
         f.dart *= Math.exp(-dt / 0.7);
 
         // tail beat: faster when darting or turning hard
-        f.phase += dt * (2.4 + f.dart * 9 + Math.abs(f.turn) * 1.5);
+        f.phase += dt * (2.4 * cfg.tailBeat + f.dart * 9 + Math.abs(f.turn) * 1.5);
 
         // spine follows the head at fixed spacing
-        const gap = f.size / (SEG - 1);
+        const gap = size / (SEG - 1);
         f.spine[0].x = f.x;
         f.spine[0].y = f.y;
         for (let i = 1; i < SEG; i++) {
@@ -216,19 +248,19 @@ export default function AsciiKoi() {
     };
 
     /* The spine with the tail beat added: a sideways wave that grows toward the tail. */
-    const bodyPoints = (f: Fish) =>
+    const bodyPoints = (f: Fish, size: number) =>
       f.spine.map((p, i) => {
         const u = i / (SEG - 1);
         const n = f.spine[Math.min(SEG - 1, i + 1)];
         const m = f.spine[Math.max(0, i - 1)];
         const ang = Math.atan2(m.y - n.y, m.x - n.x);
-        const sway = Math.sin(f.phase - u * 4) * f.size * 0.05 * u * u * (1 + f.dart);
+        const sway = Math.sin(f.phase - u * 4) * size * 0.05 * u * u * (1 + f.dart);
         return { x: p.x - Math.sin(ang) * sway, y: p.y + Math.cos(ang) * sway, ang };
       });
 
     const drawFish = (f: Fish) => {
-      const pts = bodyPoints(f);
-      const s = f.size;
+      const s = f.size * cfgRef.current.size;
+      const pts = bodyPoints(f, s);
 
       // pectoral fins, just behind the head, flapping a little
       const fin = pts[3];
@@ -321,7 +353,7 @@ export default function AsciiKoi() {
     const renderFx = (now: number) => {
       fxctx.clearRect(0, 0, W, H);
       if (!ripples.length && !motes.length) return;
-      fxctx.fillStyle = "#fff";
+      fxctx.fillStyle = cfgRef.current.ink;
       fxctx.textAlign = "center";
       fxctx.textBaseline = "middle";
 
@@ -333,7 +365,7 @@ export default function AsciiKoi() {
           const age = now - rp.t0 - lag;
           if (age < 0 || age > 1.2) continue;
           const a = age / 1.2;
-          const radius = (rp.big ? 80 : 60) * (1 - Math.pow(1 - a, 2.2)) + 4;
+          const radius = (rp.big ? 80 : 60) * cfgRef.current.ripple * (1 - Math.pow(1 - a, 2.2)) + 4;
           const op = (rp.big ? 0.8 : 0.6) * Math.min(1, age / 0.08) * Math.pow(1 - a, 1.4) * (lag ? 0.6 : 1);
           const steps = Math.max(8, Math.floor((Math.PI * 2 * radius) / (cellW * 1.4)));
           const seen = new Set<string>();
@@ -383,7 +415,7 @@ export default function AsciiKoi() {
       for (const f of fish) {
         for (let i = 0; i < SEG; i += 2) {
           const d = Math.hypot(x - f.spine[i].x, y - f.spine[i].y);
-          if (d < f.size * 0.22 && d < bestD) {
+          if (d < f.size * cfgRef.current.size * 0.22 && d < bestD) {
             best = f;
             bestD = d;
           }
@@ -401,15 +433,16 @@ export default function AsciiKoi() {
       if (!p) return;
       const now = performance.now() / 1000;
       const hit = hitFish(p.x, p.y);
+      const cfg = cfgRef.current;
 
       for (const f of fish) {
         const d = Math.hypot(f.x - p.x, f.y - p.y);
-        if (f === hit || d < f.size * 0.6) {
+        if (f === hit || d < f.size * cfg.size * 0.6) {
           // touched, or nearly: bolt away from the finger
-          f.dart = 1;
+          f.dart = cfg.dart;
           f.target = null;
           f.heading += angleTo(f.heading, Math.atan2(f.y - p.y, f.x - p.x)) * 0.8;
-        } else if (!hit && d < Math.max(W, H) * 0.45 && f.dart < 0.2) {
+        } else if (!hit && d < Math.max(W, H) * cfg.curiosity && f.dart < 0.2) {
           // a tap on the water nearby sounds like food: come and look
           f.target = { x: p.x, y: p.y, until: t + rand(3, 5) };
         }
@@ -441,6 +474,7 @@ export default function AsciiKoi() {
       const dt = Math.min(0.05, (nowMs - last) / 1000);
       last = nowMs;
       t += dt;
+      if (cfgRef.current.detail !== measuredDetail) measure();
       update(dt);
       if ((frame++ & 1) === 0) renderAscii();
       renderFx(nowMs / 1000);
