@@ -1,0 +1,420 @@
+/* The recorder (day 23), and the study of its four faces. Sized off the
+   stage it is in, so it works full-window, in the 4:5 panel on the
+   wall and as the still on a tile. */
+
+.study {
+  --ink: #111111;
+  --paper: #f2f1ee;
+  --card: #ffffff;
+  --red: #f0381f;
+  --blue: #2600ff;
+  --line: rgba(17, 17, 17, 0.1);
+  --mute: #8b8681;
+
+  position: relative;
+  display: flex;
+  width: 100%;
+  height: 100svh;
+  overflow: hidden;
+  container-type: size;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-text);
+  text-align: left;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.study[data-embedded],
+.study[data-still] {
+  height: 100%;
+}
+
+.back {
+  position: absolute;
+  top: 1.25rem;
+  left: 1.25rem;
+  z-index: 2;
+}
+
+.column {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: clamp(0.75rem, 3cqmin, 1.25rem);
+  width: 100%;
+  max-width: 40rem;
+  min-height: 0;
+  margin: 0 auto;
+  padding: clamp(1rem, 5cqmin, 3rem);
+}
+
+.study:not([data-embedded]):not([data-still]) .column {
+  padding-top: clamp(3.5rem, 9cqmin, 5rem);
+}
+
+/* ---- the recorder -------------------------------------------------- */
+
+.recorder {
+  --red: #f0381f;
+  --blue: #2600ff;
+  --mute: #8b8681;
+
+  display: flex;
+  flex-direction: column;
+  gap: clamp(0.5rem, 2cqmin, 0.9rem);
+  min-height: 0;
+  padding: clamp(0.9rem, 3.5cqmin, 1.4rem);
+  border-radius: 1.25rem;
+  background: var(--card, #fff);
+  box-shadow:
+    0 1px 0 var(--line, rgba(17, 17, 17, 0.1)),
+    0 12px 32px -20px rgba(17, 17, 17, 0.25);
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+  font-size: 0.9rem;
+  color: var(--mute);
+  transition: color 200ms ease;
+}
+
+.status > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The light: the smallest version of the whole question. Solid red while
+   it hears you, a red ring while it listens to a quiet room, grey and
+   still when paused, blue for review. */
+.light {
+  flex: none;
+  width: 0.6rem;
+  height: 0.6rem;
+  border-radius: 50%;
+  background: rgba(17, 17, 17, 0.18);
+  transition:
+    background-color 150ms ease,
+    box-shadow 150ms ease,
+    transform 150ms ease;
+}
+
+.recorder[data-mood="hearing"] .status {
+  color: var(--ink, #111);
+}
+.recorder[data-mood="hearing"] .light {
+  background: var(--red);
+  box-shadow: 0 0 0 4px rgba(240, 56, 31, 0.18);
+}
+.recorder[data-mood="listening"] .light {
+  background: transparent;
+  box-shadow: inset 0 0 0 2px var(--red);
+}
+.recorder[data-mood="quiet"] .status {
+  color: #b2381f;
+}
+.recorder[data-mood="quiet"] .light {
+  background: transparent;
+  box-shadow: inset 0 0 0 2px #b2381f;
+  animation: blink 1.2s steps(2, jump-none) infinite;
+}
+.recorder[data-mood="review"] .light {
+  background: var(--blue);
+}
+
+.time {
+  font-size: clamp(1.25rem, 5cqmin, 1.75rem);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+
+/* Paused, the time blinks, the way a paused clock on an oven does: it
+   is the one thing that says "I am holding this, not finished". */
+.recorder[data-phase="paused"] .time {
+  color: var(--mute);
+  animation: blink 1.2s steps(2, jump-none) infinite;
+}
+
+.recorder[data-phase="review"] .time {
+  color: var(--blue);
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0.25;
+  }
+}
+
+.stage {
+  position: relative;
+  height: clamp(7.5rem, 38cqh, 17rem);
+  border-radius: 0.9rem;
+  background: #faf9f7;
+  overflow: hidden;
+  touch-action: none;
+}
+
+.stage[data-scrub] {
+  cursor: ew-resize;
+}
+.recorder[data-face="ring"] .stage[data-scrub] {
+  cursor: grab;
+}
+.recorder[data-face="ring"] .stage[role="button"] {
+  cursor: pointer;
+}
+.stage:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+
+.canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+}
+
+.side {
+  display: flex;
+  flex: 1;
+  justify-content: flex-start;
+}
+.side:last-child {
+  justify-content: flex-end;
+}
+
+.controls button {
+  font: inherit;
+  color: inherit;
+  border: 0;
+  cursor: pointer;
+}
+
+.controls button:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 3px;
+}
+
+.main {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: 50%;
+  background: transparent;
+  box-shadow: inset 0 0 0 2px rgba(17, 17, 17, 0.14);
+  transition: transform 120ms ease;
+}
+.main[hidden] {
+  display: none;
+}
+.main:active {
+  transform: scale(0.94);
+}
+.main:disabled {
+  opacity: 0.5;
+  cursor: progress;
+}
+.main i {
+  display: block;
+  transition:
+    border-radius 180ms ease,
+    width 180ms ease,
+    height 180ms ease;
+}
+
+.rec i {
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  background: var(--red);
+}
+
+.stop i {
+  width: 1.25rem;
+  height: 1.25rem;
+  border-radius: 0.25rem;
+  background: var(--red);
+}
+
+.play {
+  background: var(--blue);
+  box-shadow: none;
+}
+.play i {
+  width: 0;
+  height: 0;
+  margin-left: 0.25rem;
+  border-style: solid;
+  border-width: 0.6rem 0 0.6rem 1rem;
+  border-color: transparent transparent transparent #fff;
+}
+.play[data-playing] i {
+  width: 0.9rem;
+  height: 1.1rem;
+  margin-left: 0;
+  border-width: 0 0.3rem;
+  border-color: #fff;
+  background: transparent;
+}
+
+.small {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+  background: rgba(17, 17, 17, 0.06);
+}
+.small svg {
+  width: 1.1rem;
+  height: 1.1rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.resume i {
+  display: block;
+  width: 0.9rem;
+  height: 0.9rem;
+  border-radius: 50%;
+  background: var(--red);
+}
+
+.text {
+  min-height: 2.75rem;
+  padding: 0 0.25rem;
+  background: none;
+  font-size: 0.875rem;
+  color: var(--mute) !important;
+  text-decoration: underline;
+  text-decoration-color: rgba(17, 17, 17, 0.2);
+  text-underline-offset: 0.2em;
+  white-space: nowrap;
+}
+.text:hover {
+  color: var(--ink, #111) !important;
+}
+.keep {
+  padding: 0 1rem;
+  border-radius: 999px;
+  background: var(--ink, #111) !important;
+  color: #fff !important;
+  text-decoration: none;
+}
+
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---- the study: the four faces, all live --------------------------- */
+
+.picker {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(0.4rem, 1.6cqmin, 0.75rem);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.pick {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 0.4rem 0.4rem 0.5rem;
+  border: 0;
+  border-radius: 0.8rem;
+  background: rgba(255, 255, 255, 0.55);
+  box-shadow: inset 0 0 0 1px var(--line);
+  font: inherit;
+  color: var(--mute);
+  text-align: center;
+  cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    box-shadow 150ms ease,
+    color 150ms ease;
+}
+.pick:hover {
+  background: #fff;
+}
+.pick[aria-pressed="true"] {
+  background: #fff;
+  box-shadow: inset 0 0 0 2px var(--ink);
+  color: var(--ink);
+}
+.pick:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+
+.thumb {
+  display: block;
+  width: 100%;
+  height: clamp(2.5rem, 10cqh, 4.25rem);
+  border-radius: 0.5rem;
+  background: #faf9f7;
+}
+
+.pickName {
+  font-size: 0.8rem;
+}
+
+.note {
+  margin: 0;
+  min-height: 2.6em;
+  font-size: 0.875rem;
+  line-height: 1.3;
+  color: var(--mute);
+  text-align: center;
+  text-wrap: balance;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .recorder[data-phase="paused"] .time,
+  .recorder[data-mood="quiet"] .light {
+    animation: none;
+  }
+}
+
+/* The still on a tile is the recorder alone, mid-take: the faces under
+   it would be too small to read at that size. */
+.study[data-still] .column {
+  justify-content: center;
+  padding: 0.9rem;
+}
+.study[data-still] .picker,
+.study[data-still] .note {
+  display: none;
+}
+.study[data-still] .stage {
+  height: clamp(5rem, 42cqh, 12rem);
+}

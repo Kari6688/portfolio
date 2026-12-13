@@ -196,10 +196,10 @@ export const doors: Door[] = [
   },
   {
     day: 23,
-    kind: "Gesture",
-    title: "A scrubber with a preview",
+    kind: "Feedback",
+    title: "A recorder you can see listening",
     premise:
-      "Dragging a playhead blind is a lottery. A frame under the finger turns scrubbing into reading.",
+      "What if I could tell at a glance that the app was picking up my voice? One recorder with four faces, all live at once: tape, the wave itself, a ring round the button, and a single dot for a corner of a toolbar. Each keeps silence flat and grey, so the moment your voice comes through it turns red, and says so in words beside the clock. Pause and everything goes still and the time blinks; stop and the take turns blue, ready to play back and scrub through.",
   },
   {
     day: 24,
