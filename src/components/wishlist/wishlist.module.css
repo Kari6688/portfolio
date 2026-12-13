@@ -1,0 +1,502 @@
+/* A pad of paper on the desk: the whole window at /wishlist, the whole
+   card in the wall's panel, the whole tile on the wall. Everything is
+   sized from the pad's own width, so it reads the same at every size. */
+
+.stage {
+  --paper: #fffdf8;
+  --paper-2: #f6f2e8;
+  --rule-ink: #d9e3ee;
+  --margin-ink: #efc4bd;
+  --pen: #2600ff;
+  --text: #1b1b1b;
+  --dim: #9a948c;
+
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100svh;
+  overflow: hidden;
+  color: var(--text);
+  background: radial-gradient(120% 90% at 50% 35%, #efede8 0%, #e6e3dc 60%, #dcd8cf 100%);
+  font-family: var(--font-text);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.stage[data-embedded],
+.stage[data-still] {
+  height: 100%;
+}
+
+.stage[data-still] {
+  pointer-events: none;
+}
+
+.frame {
+  container-type: size;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: min(92vw, calc(88svh * 0.8), 40rem);
+  aspect-ratio: 0.8;
+  padding: 5cqw 7cqw 7cqw;
+}
+
+/* On a phone the pad can have the whole screen under the back link:
+   the same width of line, just more of them. */
+@media (max-width: 640px) {
+  .frame {
+    width: 100%;
+    height: calc(100svh - 3.5rem);
+    margin-top: 3.5rem;
+    aspect-ratio: auto;
+    padding: 3cqw 4cqw 5cqw;
+  }
+}
+
+.stage[data-embedded] .frame,
+.stage[data-still] .frame {
+  width: 100%;
+  height: 100%;
+  margin-top: 0;
+  aspect-ratio: auto;
+}
+
+/* ---------------------------------------------------------- tabs */
+
+.tabs {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  /* on the left, clear of the panel's close button */
+  justify-content: flex-start;
+  gap: 1.2cqw;
+  padding-left: 4cqw;
+  margin-bottom: -1px;
+}
+
+.tab {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 1.2cqw;
+  padding: 1.6cqw 3cqw 1.4cqw;
+  border: 0;
+  border-radius: 1.6cqw 1.6cqw 0 0;
+  font: inherit;
+  font-size: max(11px, 3.1cqw);
+  line-height: 1.1;
+  color: var(--dim);
+  background: var(--paper-2);
+  box-shadow: 0 -1px 0 rgba(0, 0, 0, 0.04) inset;
+  cursor: pointer;
+  transition:
+    color 160ms ease,
+    background-color 160ms ease,
+    transform 200ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  transform: translateY(0.8cqw);
+}
+
+.tab[aria-selected="true"] {
+  color: var(--text);
+  background: var(--paper);
+  transform: none;
+}
+
+@media (hover: hover) {
+  .tab:not([aria-selected="true"]):hover {
+    color: var(--text);
+    transform: translateY(0.3cqw);
+  }
+}
+
+.tab:focus-visible,
+.wish:focus-visible,
+.reset:focus-visible,
+.remove:focus-visible {
+  outline: 2px solid var(--pen);
+  outline-offset: 2px;
+}
+
+.tabCount {
+  font-family: var(--font-bit);
+  font-size: 1.1em;
+  color: var(--pen);
+}
+
+/* ----------------------------------------------------------- pad */
+
+.pad {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+
+/* the two sheets under this one, a little out of true */
+.pad::before,
+.pad::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 1.4cqw;
+  background: var(--paper-2);
+  box-shadow: 0 1px 2px rgba(60, 50, 30, 0.08);
+}
+
+.pad::before {
+  transform: translate(0.9cqw, 1.1cqw) rotate(0.8deg);
+}
+
+.pad::after {
+  transform: translate(-0.5cqw, 0.6cqw) rotate(-0.5deg);
+  background: #faf7ef;
+}
+
+.sheet {
+  --rule: 9.6cqw;
+  --margin: 13cqw;
+
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  border-radius: 1.4cqw;
+  background: var(--paper);
+  box-shadow:
+    0 1px 1px rgba(60, 50, 30, 0.06),
+    0 8px 24px -8px rgba(60, 50, 30, 0.22);
+  animation: sheetIn 340ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  transform-origin: 50% 0;
+}
+
+.stage[data-still] .sheet {
+  animation: none;
+}
+
+@keyframes sheetIn {
+  from {
+    transform: translateY(2.4cqw) rotate(-0.6deg);
+    box-shadow:
+      0 1px 1px rgba(60, 50, 30, 0.04),
+      0 2px 6px -4px rgba(60, 50, 30, 0.2);
+  }
+}
+
+/* the margin */
+.sheet::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--margin);
+  width: 1px;
+  background: var(--margin-ink);
+  pointer-events: none;
+}
+
+.head {
+  position: relative;
+  padding: 6cqw 6cqw 0 calc(var(--margin) + 3.4cqw);
+}
+
+.eyebrow {
+  font-family: var(--font-bit);
+  font-size: max(12px, 3.6cqw);
+  line-height: 1;
+  color: var(--dim);
+}
+
+.title {
+  margin-top: 1.4cqw;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 7.4cqw;
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+}
+
+/* ---------------------------------------------------------- lines */
+
+.list {
+  flex: 1;
+  min-height: 0;
+  margin: 3cqw 0 0;
+  padding: 0 5cqw 0 calc(var(--margin) + 3.4cqw);
+  list-style: none;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  background-image: linear-gradient(to bottom, transparent calc(var(--rule) - 1px), var(--rule-ink) calc(var(--rule) - 1px));
+  background-size: 100% var(--rule);
+  background-attachment: local;
+}
+
+.list::-webkit-scrollbar {
+  display: none;
+}
+
+/* the words sit on the rule, the way they would be written */
+.row {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  gap: 2cqw;
+  height: var(--rule);
+  padding-bottom: calc(var(--rule) * 0.17);
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: pointer;
+}
+
+.row[data-drag] {
+  cursor: grabbing;
+}
+
+.date {
+  position: absolute;
+  right: calc(100% + 4.6cqw);
+  bottom: calc(var(--rule) * 0.24);
+  transform: rotate(-4deg);
+  font-family: var(--font-bit);
+  font-size: max(10px, 2.9cqw);
+  line-height: 1;
+  white-space: nowrap;
+  color: var(--pen);
+  opacity: 0;
+  transition: opacity 200ms ease 160ms;
+  pointer-events: none;
+}
+
+.row[data-struck] .date {
+  opacity: 0.8;
+}
+
+.wish {
+  display: flex;
+  align-items: baseline;
+  gap: 2cqw;
+  min-width: 0;
+  max-width: 100%;
+  padding: 0;
+  border: 0;
+  font: inherit;
+  font-size: max(13px, 4.1cqw);
+  line-height: 1.2;
+  text-align: left;
+  color: inherit;
+  background: none;
+  cursor: inherit;
+}
+
+.wordsWrap {
+  position: relative;
+  flex: 0 1 auto;
+  min-width: 0;
+  display: block;
+}
+
+.words {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  transition: color 240ms ease;
+}
+
+.note {
+  flex: 0 1000 auto;
+  margin-left: 0;
+  transition: margin-left 300ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 0.78em;
+  color: var(--dim);
+}
+
+/* room for the loop to go round */
+.row[data-circled] .note {
+  margin-left: 1.6cqw;
+}
+
+.row[data-struck] .words {
+  color: #8a857e;
+}
+
+.row[data-struck] .note {
+  color: #bdb7ae;
+}
+
+/* ------------------------------------------------------------ ink */
+
+.ink {
+  position: absolute;
+  left: 0;
+  top: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.ink path {
+  fill: none;
+  stroke: var(--pen);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1 1;
+}
+
+.line {
+  stroke-width: max(1.6px, 0.5cqw);
+  opacity: 0.88;
+  transition: stroke-dashoffset 260ms cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+
+.row[data-drag] .line {
+  transition: none;
+}
+
+.loop {
+  stroke-width: max(1.3px, 0.4cqw);
+  opacity: 0.8;
+  stroke-dashoffset: 1;
+  /* a circle rubbed out goes quicker than one drawn */
+  transition: stroke-dashoffset 180ms ease-in;
+}
+
+.row[data-circled] .loop {
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 420ms cubic-bezier(0.45, 0.05, 0.3, 1);
+}
+
+.stage[data-still] .ink path {
+  transition: none;
+}
+
+.remove {
+  flex: none;
+  margin-left: auto;
+  padding: 0 1cqw;
+  border: 0;
+  font: inherit;
+  font-size: max(14px, 4.4cqw);
+  line-height: 1;
+  color: #c3bdb3;
+  background: none;
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .remove {
+    opacity: 0;
+    transition: opacity 120ms ease;
+  }
+
+  .row:hover .remove,
+  .remove:focus-visible {
+    opacity: 1;
+  }
+
+  .remove:hover {
+    color: var(--text);
+  }
+}
+
+/* -------------------------------------------------------- add one */
+
+.addRow {
+  display: flex;
+  align-items: flex-end;
+  height: var(--rule);
+  padding-bottom: calc(var(--rule) * 0.12);
+}
+
+.addForm {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+
+.plus {
+  position: absolute;
+  right: calc(100% + 1.6cqw);
+  font-size: max(13px, 4.1cqw);
+  color: var(--dim);
+}
+
+.add {
+  width: 100%;
+  padding: 0;
+  border: 0;
+  outline: none;
+  font: inherit;
+  /* 16px at the least: a phone zooms the page into anything smaller */
+  font-size: max(16px, 4.1cqw);
+  color: var(--text);
+  background: none;
+  caret-color: var(--pen);
+}
+
+.add::placeholder {
+  color: #c3bdb3;
+}
+
+/* ----------------------------------------------------------- foot */
+
+.foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 3cqw;
+  min-height: 9cqw;
+  padding: 0 5cqw 1cqw calc(var(--margin) + 3.4cqw);
+  font-size: max(11px, 3cqw);
+  color: var(--dim);
+}
+
+.foot > span {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.reset {
+  flex: none;
+  padding: 0;
+  border: 0;
+  font: inherit;
+  color: var(--dim);
+  background: none;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .reset:hover {
+    color: var(--text);
+  }
+}
+
+.back {
+  position: absolute;
+  top: 1.25rem;
+  left: 1.25rem;
+  z-index: 3;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sheet {
+    animation: none;
+  }
+
+  .loop,
+  .row[data-circled] .loop {
+    transition-duration: 1ms;
+  }
+}

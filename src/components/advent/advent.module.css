@@ -1607,3 +1607,35 @@
   inset: 0;
   overflow: hidden;
 }
+
+/* Day 15 in the panel: the wishlist pad in the tiles' 4:5 card, as
+   big as the window allows. */
+.lamp:has(.wishlistDoor) .lampScroll {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.lamp:has(.wishlistDoor) .lampArt {
+  flex: 1;
+  min-height: 0;
+  padding: 0;
+  border-radius: 0;
+}
+
+.lamp:has(.wishlistDoor) .lampNav {
+  z-index: 3;
+}
+
+.lamp:has(.wishlistDoor) .lampBody {
+  width: min(100%, calc((100svh - clamp(1.25rem, 5vh, 3rem) - clamp(4rem, 10vh, 6.5rem)) * 0.8));
+  aspect-ratio: 0.8;
+}
+
+.wishlistDoor {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+}
