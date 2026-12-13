@@ -96,6 +96,7 @@ Every prototype has `HOW_IT_WORKS.md`, updated in the same commit as every chang
 
 ### Self-contained and decomposed
 - A prototype lives entirely in its own folder and never imports from another prototype. Shared code belongs in `src/components/playground/` or `src/lib/playground/`, and only when two prototypes genuinely need it.
+- Exception: a prototype that graduates to the advent wall moves its engine (maths, drawing, loop) to `src/components/<name>/`, with no Tailwind or playground imports, and both import it from there. Ripple Field did this for day 11 (`src/components/ripple/`).
 - Never write one giant file. Keep `page.tsx` thin (about 60 lines at most) and split out:
   - `types.ts`: shared types
   - `data.ts`: mock data, constants, config, the control schema
@@ -152,7 +153,7 @@ Every prototype has `HOW_IT_WORKS.md`, updated in the same commit as every chang
 ### Motion
 - Rows or sections the user adds or removes animate their height open and closed (e.g. `grid-rows-[0fr]` → `grid-rows-[1fr]` with `transition-[grid-template-rows]`, or the `Collapsible`/`Accordion` components). Nothing pops in and makes the page jump.
 - Smooth deceleration curves only: `ease-out` or `ease-out-quart` (defined in `playground.css`). No bouncy overshoot, no spring with overshoot.
-- Respect `prefers-reduced-motion`. `playground.css` already shortens CSS transitions; JS and canvas animation must check it themselves (see `ripple-field/use-reduced-motion.ts`).
+- Respect `prefers-reduced-motion`. `playground.css` already shortens CSS transitions; JS and canvas animation must check it themselves (see `src/components/ripple/use-reduced-motion.ts`).
 - Verify animations actually run: check the computed style (`getComputedStyle(el).animationName` / `transitionDuration`) in the browser. Utility classes like `animate-in` silently do nothing if their CSS is not imported (`tw-animate-css` is imported in `playground.css`; keep it).
 
 ### AI-backed prototypes

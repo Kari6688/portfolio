@@ -12,8 +12,8 @@ import {
   DialogTrigger,
 } from "@/components/playground/ui/dialog";
 import { CodeBlock } from "./code-block";
-import { SNIPPET_FORMATS, generateSnippet, type SnippetFormat } from "./snippet";
-import type { FieldParams } from "./types";
+import { SNIPPET_FORMATS, generateSnippet, type SnippetFormat } from "@/components/ripple/snippet";
+import type { FieldParams } from "@/components/ripple/types";
 
 /** "Generate code": the current settings as copy-paste HTML or a React component. */
 export function CodeDialog({ params }: { params: FieldParams }) {

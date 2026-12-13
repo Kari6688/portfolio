@@ -2,9 +2,9 @@
 // settings, as plain HTML or as a React component. No dependencies. Pure
 // string work.
 //
-// The maths here mirrors simulation.ts and draw-element.ts. When either
+// The maths here mirrors simulation.ts and draw-element.ts (and field.ts). When either
 // changes, change this too, and check the output still runs.
-import { AUTO_INTERVAL, GLYPHS, MAX_RIPPLES, RIPPLE_LIFETIME } from "./data";
+import { AUTO_INTERVAL, GLYPHS, MAX_RIPPLES, RIPPLE_LIFETIME } from "./constants";
 import type { FieldParams } from "./types";
 
 export const SNIPPET_FORMATS = ["HTML", "React"] as const;

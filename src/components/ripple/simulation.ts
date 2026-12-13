@@ -1,5 +1,5 @@
 // Pure maths for the field. No React, no DOM: testable on its own.
-import { RIPPLE_LIFETIME } from "./data";
+import { RIPPLE_LIFETIME } from "./constants";
 import type { Dot, FieldParams, Ripple } from "./types";
 
 /** Deterministic hash of two ints to [0, 1), so seeds survive resizes. */

@@ -17,7 +17,8 @@ controls (useControls) ──► params ──► requestAnimationFrame loop
 
 ## Frontend
 - **State**: control values live in `useControls` (persisted to `localStorage` under `playground:ripple-field:controls`). Ripples live in a ref, not React state, so the animation never re-renders React.
-- **Drawing**: one `requestAnimationFrame` loop. Each frame rebuilds the grid for the current size and offsets every element by the sum of all live ripples (`simulation.ts`), then `draw-element.ts` draws it.
+- **Shared engine**: the maths, drawing, loop and snippet live in `src/components/ripple/`, because the advent wall's day 11 runs the same field. This folder keeps only the playground UI. A change to the engine shows on both: check `/31` (day 11) and `/ripple` too.
+- **Drawing**: one `requestAnimationFrame` loop (`components/ripple/field.ts`). Each frame rebuilds the grid for the current size and offsets every element by the sum of all live ripples (`simulation.ts`), then `draw-element.ts` draws it.
 - **Elements**: `dots` and `squares` grow with the wave; `lines` are dashes pointing the way the wave pushes; `particles` scatter one point inside each cell with mixed sizes; `ascii` picks a heavier glyph where the wave is stronger, from the chosen set (classic, blocks, binary, symbols) in Geist Mono.
 - **Drift**: every element wanders slowly around its rest position, from still (0) to about half a cell (1). Seeds come from a hash of the grid cell, so they stay put across resizes.
 - **Colours**: dots use `--muted-foreground` and `--foreground`, resolved to rgb by `useTokenColor` and re-read when `resolvedTheme` changes.
@@ -56,15 +57,19 @@ ripple-field/
 ├── page.tsx              thin route entry
 ├── metadata.json
 ├── HOW_IT_WORKS.md
-├── types.ts              Ripple, Dot, FieldParams
-├── data.ts               control schema and constants
-├── simulation.ts         pure grid, scatter, drift, wave and glyph maths
-├── draw-element.ts       draws one element per type
-├── snippet.ts            builds the copy-paste code (pure string)
+├── data.ts               control schema
 ├── code-dialog.tsx       "Generate code" button and dialog
 ├── code-block.tsx        tabs, Copy, highlighted code
 ├── ripple-field.tsx      wires controls to the canvas
-├── ripple-canvas.tsx     animation loop and input
-├── use-token-color.ts    design token → canvas colour
+├── ripple-canvas.tsx     mounts the shared loop with token colours
+└── use-token-color.ts    design token → canvas colour
+
+src/components/ripple/    shared with the wall's day 11
+├── constants.ts          elements, glyph sets, lifetime, limits
+├── types.ts              Ripple, Dot, FieldParams
+├── simulation.ts         pure grid, scatter, drift, wave and glyph maths
+├── draw-element.ts       draws one element per type
+├── field.ts              animation loop and input, no React
+├── snippet.ts            builds the copy-paste code (pure string)
 └── use-reduced-motion.ts
 ```

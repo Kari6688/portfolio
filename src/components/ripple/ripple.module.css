@@ -1,0 +1,321 @@
+/* Day 11: a field that ripples. A dark room, the field filling it, what
+   it is made of along the bottom and the code behind a button. Sized off
+   the stage so it works in the 4:5 card on the wall and in a whole
+   window. The look is the playground's dark theme. */
+
+.stage {
+  --ground: #0a0a0a;
+  --ink: #fafafa;
+  --muted: #a1a1a1;
+  --chip: rgba(255, 255, 255, 0.08);
+  --chip-on: rgba(255, 255, 255, 0.18);
+  --line: rgba(255, 255, 255, 0.12);
+  --pad: clamp(0.75rem, 3.5cqmin, 1.5rem);
+
+  position: relative;
+  width: 100%;
+  height: 100svh;
+  overflow: hidden;
+  container-type: size;
+  background: var(--ground);
+  color: var(--ink);
+  font-family: var(--font-text);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.stage[data-embedded] {
+  height: 100%;
+}
+
+.canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: manipulation;
+  /* the ASCII glyphs read the canvas's own font */
+  font-family: var(--font-geist-mono), ui-monospace, Menlo, Consolas, monospace;
+}
+
+.back {
+  position: absolute;
+  top: 1.25rem;
+  left: 1.25rem;
+  z-index: 1;
+  color: var(--ink);
+}
+
+.hint {
+  position: absolute;
+  top: var(--pad);
+  left: var(--pad);
+  margin: 0;
+  padding: 0.4rem 0;
+  color: var(--muted);
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: clamp(0.6875rem, 2.6cqmin, 0.8125rem);
+  letter-spacing: 0.02em;
+  pointer-events: none;
+  transition: opacity 400ms ease;
+}
+
+/* Said once: gone after the first tap. */
+.hint[data-done] {
+  opacity: 0;
+}
+
+.stage:not([data-embedded]) .hint {
+  left: auto;
+  right: var(--pad);
+  top: 1.25rem;
+}
+
+/* ---- bottom: what the field is made of, and the code ------------- */
+
+.bottom {
+  position: absolute;
+  left: var(--pad);
+  right: var(--pad);
+  bottom: var(--pad);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  /* taps between the controls still reach the field */
+  pointer-events: none;
+}
+
+.bottom > * {
+  pointer-events: auto;
+}
+
+.seg {
+  display: flex;
+  flex: 1 1 20rem;
+  max-width: 30rem;
+  padding: 3px;
+  border-radius: 999px;
+  background: var(--chip);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.segItem {
+  flex: 1;
+  min-width: 0;
+  min-height: 2.25rem;
+  padding: 0 0.25rem;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  font-size: clamp(0.75rem, 2.9cqmin, 0.875rem);
+  white-space: nowrap;
+  opacity: 0.6;
+  transition: background 160ms ease, opacity 160ms ease;
+}
+
+.segItem:hover {
+  opacity: 0.85;
+}
+
+.segItem[aria-checked="true"] {
+  background: var(--chip-on);
+  opacity: 1;
+}
+
+.codeButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: 2.25rem;
+  padding: 0 1rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--chip);
+  font-size: clamp(0.75rem, 2.9cqmin, 0.875rem);
+  white-space: nowrap;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  transition: background 160ms ease;
+}
+
+.codeButton span {
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  color: var(--muted);
+}
+
+.codeButton:hover {
+  background: var(--chip-on);
+}
+
+.segItem:focus-visible,
+.codeButton:focus-visible,
+.tab:focus-visible,
+.copy:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+/* A finger needs more than a mouse. */
+@media (pointer: coarse) {
+  .segItem,
+  .codeButton {
+    min-height: 2.75rem;
+  }
+}
+
+/* ---- the code, over the field ------------------------------------ */
+
+.code {
+  /* Syntax colours, read by sugar-high. */
+  --sh-keyword: oklch(0.72 0.15 15);
+  --sh-string: oklch(0.8 0.15 150);
+  --sh-class: oklch(0.75 0.13 235);
+  --sh-property: oklch(0.75 0.13 235);
+  --sh-entity: oklch(0.75 0.13 235);
+  --sh-jsxliterals: oklch(0.75 0.14 300);
+  --sh-identifier: var(--ink);
+  --sh-sign: var(--muted);
+  --sh-comment: var(--muted);
+
+  /* Above the field, under the panel's close button (z-index 2). */
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+  padding: var(--pad);
+  background: rgba(10, 10, 10, 0.94);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+.codeHead {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* In the wall's panel the close button sits in the top right corner. */
+.stage[data-embedded] .codeHead {
+  padding-right: 2.75rem;
+}
+
+.tabs {
+  display: flex;
+  gap: 0.25rem;
+}
+
+.tab {
+  min-height: 2.25rem;
+  padding: 0 0.75rem;
+  border: 1px solid transparent;
+  border-radius: 0.5rem;
+  background: none;
+  color: var(--muted);
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 0.8125rem;
+}
+
+.tab[aria-selected="true"] {
+  border-color: var(--line);
+  background: var(--chip);
+  color: var(--ink);
+}
+
+.copy {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  margin-left: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 0.5rem;
+  background: none;
+  color: var(--muted);
+}
+
+.copy:hover {
+  background: var(--chip);
+  color: var(--ink);
+}
+
+.copy svg {
+  width: 1rem;
+  height: 1rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+@media (pointer: coarse) {
+  .tab,
+  .copy {
+    min-height: 2.75rem;
+  }
+
+  .copy {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+}
+
+.pre {
+  flex: 1;
+  min-height: 0;
+  margin: 0;
+  padding: 0.875rem 1rem;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--ink);
+  font-family: var(--font-geist-mono), ui-monospace, Menlo, Consolas, monospace;
+  font-size: 12px;
+  line-height: 1.7;
+  tab-size: 2;
+  user-select: text;
+  -webkit-user-select: text;
+  overscroll-behavior: contain;
+}
+
+.pre :global(.sh__token--comment) {
+  font-style: italic;
+}
+
+.codeFoot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.codeNote {
+  margin: 0;
+  color: var(--muted);
+  font-size: clamp(0.6875rem, 2.6cqmin, 0.8125rem);
+}
+
+/* ---- the tile ------------------------------------------------------ */
+
+.tile {
+  position: absolute;
+  inset: 0;
+  background: #0a0a0a;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .segItem,
+  .codeButton,
+  .hint {
+    transition: none;
+  }
+}

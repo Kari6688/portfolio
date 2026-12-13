@@ -1,5 +1,5 @@
 // Draws one element of the field. Pure canvas calls; no React.
-import { GLYPHS } from "./data";
+import { GLYPHS } from "./constants";
 import { glyphFor } from "./simulation";
 import type { FieldParams } from "./types";
 

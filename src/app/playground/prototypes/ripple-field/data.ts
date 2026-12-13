@@ -1,17 +1,7 @@
 import { defineControls } from "@/components/playground/controls";
+import { ELEMENTS, GLYPH_SETS } from "@/components/ripple/constants";
 
 export const SLUG = "ripple-field";
-
-export const ELEMENTS = ["dots", "squares", "lines", "particles", "ascii"] as const;
-export const GLYPH_SETS = ["classic", "blocks", "binary", "symbols"] as const;
-
-/** Lightest to heaviest: a glyph further along means a stronger wave. */
-export const GLYPHS: Record<(typeof GLYPH_SETS)[number], string[]> = {
-  classic: [".", ":", "-", "=", "+", "*", "#", "%", "@"],
-  blocks: ["·", "░", "▒", "▓", "█"],
-  binary: ["0", "1"],
-  symbols: ["·", "+", "×", "*", "✳", "◆"],
-};
 
 export const controls = defineControls({
   element: { type: "select", label: "Element", options: ELEMENTS, default: "dots" },
@@ -24,10 +14,3 @@ export const controls = defineControls({
   wavelength: { type: "slider", label: "Wavelength", min: 20, max: 200, step: 5, default: 80, unit: "px" },
   autoRipple: { type: "toggle", label: "Auto ripple", default: true },
 });
-
-/** A ripple fades out over this many seconds. */
-export const RIPPLE_LIFETIME = 4;
-/** Seconds between automatic ripples. */
-export const AUTO_INTERVAL = 1.6;
-/** Most ripples alive at once, to keep the frame cheap. */
-export const MAX_RIPPLES = 12;

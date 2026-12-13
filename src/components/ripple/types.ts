@@ -1,6 +1,6 @@
 export type Ripple = { x: number; y: number; born: number };
 
-import type { ELEMENTS, GLYPH_SETS } from "./data";
+import type { ELEMENTS, GLYPH_SETS } from "./constants";
 
 export type Element = (typeof ELEMENTS)[number];
 export type GlyphSet = (typeof GLYPH_SETS)[number];

@@ -11,8 +11,6 @@ import GlobeDoor from "./GlobeDoor";
 import GlobeTile from "./GlobeTile";
 import GravityDoor from "./GravityDoor";
 import GravityTile from "./GravityTile";
-import HapticsDoor from "./HapticsDoor";
-import HapticsTile from "./HapticsTile";
 import KoiDoor from "./KoiDoor";
 import KoiTile from "./KoiTile";
 import LibraryShelf from "./LibraryShelf";
@@ -23,6 +21,8 @@ import LampTile from "./LampTile";
 import LibraryStack from "./LibraryStack";
 import PostageDoor from "./PostageDoor";
 import PostageTile from "./PostageTile";
+import RippleDoor from "./RippleDoor";
+import RippleTile from "./RippleTile";
 import SearchDoor from "./SearchDoor";
 import SearchTile from "./SearchTile";
 import ShapeDoor from "./ShapeDoor";
@@ -76,10 +76,10 @@ export const demos: Partial<Record<number, () => ReactNode>> = {
   /* 10 is text with its own pull, also at /gravity. It swapped with
      the koi pond, which was day 10, so it could open on the 10th. */
   10: GravityDoor,
-  /* 11 is the pad you read by touch, also at /haptics. "An accordion
-     that keeps its place", which was day 11, waits for a day of its
-     own. */
-  11: HapticsDoor,
+  /* 11 is the field that ripples, also at /ripple. The pad you read
+     by touch, which was day 11, came off the wall; it is still at
+     /haptics. */
+  11: RippleDoor,
   /* 12 is the snow globe you shake, also at /globe. The prompt you
      shape by hand, which was day 12, moved to 18; "Progress that
      admits it is stuck", which was day 18, waits for a day of its
@@ -126,7 +126,7 @@ export const previews: Partial<Record<number, () => ReactNode>> = {
   8: ShelfTile,
   9: FrostTile,
   10: GravityTile,
-  11: HapticsTile,
+  11: RippleTile,
   12: GlobeTile,
   13: KoiTile,
   14: WoodcutTile,
