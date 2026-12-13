@@ -14,7 +14,7 @@
   white-space: pre;
   font-family: var(--font-ascii), ui-monospace, monospace;
   color: var(--koi-ink, #fff);
-  opacity: var(--koi-opacity, 0.9);
+  opacity: var(--koi-opacity, 0.64);
   user-select: none;
   /* fade the koi in/out at the left and right edges */
   -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
