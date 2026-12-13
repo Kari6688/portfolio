@@ -1,0 +1,68 @@
+/**
+ * The knowledge map: what a card is, and what the map keeps.
+ *
+ * Day 21 is the foundation; days 22 to 25 build on it. To add a kind of
+ * card (a photo on 22, a voice note on 24):
+ *
+ *   1. add its type to the `Card` union below,
+ *   2. give it an entry in `kinds.tsx` (how it draws, and the text the
+ *      concept reveal reads from it),
+ *   3. make it from the composer, through `addCard` in `store.ts`.
+ *
+ * Everything else — dragging, panning, the reveal as cards come close,
+ * keeping it in this browser — already works for any kind.
+ *
+ * `connections` is for day 25 (drawing a thread from one card to
+ * another). The map already keeps and draws them; nothing makes them yet.
+ */
+
+/** World coordinates: a card's top-left corner, in canvas pixels at scale 1. */
+export type Point = { x: number; y: number };
+
+type Base = {
+  id: string;
+  x: number;
+  y: number;
+  createdAt: number;
+  /** Optional, the person's own name for it. */
+  title?: string;
+};
+
+export type LinkCard = Base & {
+  kind: "link";
+  url: string;
+  /** The host without www, which is what the card says it is from. */
+  site: string;
+  /** From the page itself when it could be read, otherwise absent. */
+  description?: string;
+  /** The page's own title, read after saving; `title` wins over it. */
+  pageTitle?: string;
+};
+
+export type QuoteCard = Base & {
+  kind: "quote";
+  text: string;
+  /** Who said it, or where it is from. */
+  source?: string;
+};
+
+export type Card = LinkCard | QuoteCard;
+export type CardKind = Card["kind"];
+
+export type Connection = {
+  id: string;
+  from: string;
+  to: string;
+  createdAt: number;
+};
+
+export type View = { x: number; y: number; scale: number };
+
+export type MapState = {
+  version: 1;
+  cards: Card[];
+  connections: Connection[];
+};
+
+/** Every card is this wide in the world; only its height follows its words. */
+export const CARD_W = 248;
