@@ -23,7 +23,6 @@ import {
   type Pt,
 } from "./geometry";
 import { createCurl, supportsCurl, type CurlRenderer } from "./curl";
-import Ribbon from "./Ribbon";
 import styles from "./peel.module.css";
 
 type Props = {
@@ -37,8 +36,6 @@ type Props = {
   pillLabel: string;
   /** Screen-reader label for the drag handle. */
   handleLabel: string;
-  /** Screen-reader label for the bookmark ribbon. */
-  ribbonLabel?: string;
 };
 
 /*
@@ -89,10 +86,6 @@ const UNDER_BLUR_MAX = 9;
 const FOCUS_START = 0.08;
 const FOCUS_SPAN = 0.55;
 
-/* How close the fold may come to the ribbon, along the top edge, before it
-   goes. Wide enough for a roll, which stands a little inside its crease. */
-const RIBBON_CLEAR = 36;
-
 const focusT = (progress: number, start: number, span: number) =>
   Math.max(0, Math.min(1, (progress - start) / span));
 
@@ -132,7 +125,6 @@ export default function PeelStage({
   href,
   pillLabel,
   handleLabel,
-  ribbonLabel = pillLabel,
 }: Props) {
   const router = useRouter();
 
@@ -149,9 +141,6 @@ export default function PeelStage({
   const sheenRef = useRef<HTMLDivElement>(null);
   /* The page itself, and the canvas it moves into where it can be curled. */
   const pageRef = useRef<HTMLDivElement>(null);
-  /* The ribbon is sewn to the page, so it goes once the fold reaches it. */
-  const ribbonRef = useRef<HTMLDivElement>(null);
-  const ribbonXRef = useRef(Infinity);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const curlRef = useRef<CurlRenderer | null>(null);
   const [curl, setCurl] = useState(false);
@@ -413,16 +402,6 @@ export default function PeelStage({
       Snapped to a fiftieth: every write is a style recalculation, and
       nothing reading this can show a finer step than that.
     */
-    if (ribbonRef.current) {
-      /* Where the crease meets the top edge; the ribbon hangs there. */
-      const d = { x: Math.cos(f.normalAngle), y: Math.sin(f.normalAngle) };
-      const top = f.lifted && Math.abs(d.x) > 1e-3
-        ? f.creaseMid.x + (f.creaseMid.y * d.y) / d.x
-        : Infinity;
-      const gap = top - ribbonXRef.current - RIBBON_CLEAR;
-      ribbonRef.current.style.opacity = String(Math.max(0, Math.min(1, gap / 20 + 1)));
-    }
-
     if (stageRef.current) {
       const step = Math.round(f.progress * 50) / 50;
       if (step !== lastFoldRef.current) {
@@ -580,11 +559,6 @@ export default function PeelStage({
     const measure = () => {
       const prev = sizeRef.current.w;
       sizeRef.current = { w: el.clientWidth, h: el.clientHeight };
-      const ribbon = ribbonRef.current?.firstElementChild;
-      if (ribbon) {
-        ribbonXRef.current =
-          ribbon.getBoundingClientRect().right - el.getBoundingClientRect().left;
-      }
       /*
         The corner is a point in page coordinates, so a resize moves it:
         at rest it hangs off the right edge, and that edge has just moved.
@@ -929,20 +903,6 @@ export default function PeelStage({
     scaleTo(1);
   };
 
-  /* Pulling the ribbon lifts the corner with it, down the same diagonal
-     the hover uses, so the ribbon reads as attached to the page — but
-     never so far that the fold reaches the ribbon itself. */
-  const onRibbonPull = (px: number) => {
-    if (draggingRef.current || committedRef.current || reduced) return;
-    stop();
-    const { w } = sizeRef.current;
-    const rest = tuning.current.corner.resting;
-    const most = Math.max(rest, w - ribbonXRef.current - RIBBON_CLEAR);
-    const p = cornerAt(w, Math.min(most, rest + px * 1.2));
-    foldX.set(p.x);
-    foldY.set(p.y);
-  };
-
   return (
     <div className={styles.stage} ref={stageRef} data-curl={curl && curlReady ? "" : undefined}>
       {/*
@@ -1036,16 +996,6 @@ export default function PeelStage({
         </span>
       </div>
 
-      {!reduced ? (
-        <div className={styles.ribbonHost} ref={ribbonRef}>
-          <Ribbon
-            label={ribbonLabel}
-            onPull={onRibbonPull}
-            onTurn={commit}
-            disabled={committing}
-          />
-        </div>
-      ) : null}
     </div>
   );
 }
