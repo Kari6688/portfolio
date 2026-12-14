@@ -13,6 +13,10 @@
     take the page's own vertical scrolling with it.
   */
   overflow-x: clip;
+  /* So the resting fold below can be written against the stage's width
+     before any script has measured it. */
+  container-type: inline-size;
+  --rest: 92px;
 }
 
 /* ---------------------------------------------- the page being revealed */
@@ -185,6 +189,52 @@
   z-index: 2;
   min-height: 100svh;
   background: var(--paper);
+  /*
+    The resting dog-ear, in the server's HTML. The script overwrites this
+    with the same geometry on its first frame; until then the page already
+    arrives with its corner turned rather than flat.
+  */
+  clip-path: polygon(
+    0 0,
+    calc(100% - var(--rest)) 0,
+    100% var(--rest),
+    100% 100%,
+    0 100%
+  );
+}
+
+.page {
+  width: 100%;
+  min-height: 100svh;
+  background: var(--paper);
+}
+
+/*
+  The curl. Where HTML-in-Canvas exists the page moves in here and is drawn
+  rolled; the flat-fold layers stand down. Its height is set from the page
+  it holds.
+*/
+.curl {
+  position: relative;
+  z-index: 2;
+  display: block;
+  width: 100%;
+  min-height: 100svh;
+  transform-origin: 0 0;
+}
+
+/* Drawing its first frame, behind the flat sheet that is still up. */
+.stage:not([data-curl]) .curl {
+  position: absolute;
+  inset: 0 0 auto;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.stage[data-curl] .sheet,
+.stage[data-curl] .flapWrap,
+.stage[data-curl] .castShadow {
+  display: none;
 }
 
 /* ------------------------------------------------------------- the flap */
@@ -194,6 +244,10 @@
   z-index: 3;
   transform-origin: 0 0;
   pointer-events: none;
+  /* Reflection across the resting crease, x − y = width − rest. Replaced
+     from script once the stage is measured. */
+  transform: translate(calc(100cqw - var(--rest)), calc(var(--rest) - 100cqw))
+    matrix(0, 1, 1, 0, 0, 0);
   filter: drop-shadow(-10px 10px 18px rgba(30, 28, 38, 0.18))
     drop-shadow(-2px 2px 3px rgba(30, 28, 38, 0.12));
 }
@@ -207,7 +261,11 @@
 .flap {
   position: absolute;
   inset: 0;
-  clip-path: polygon(0 0, 0 0, 0 0);
+  clip-path: polygon(
+    calc(100% - var(--rest)) 0,
+    100% 0,
+    100% var(--rest)
+  );
   /*
     The lighting strips inside are long boxes laid across the crease —
     3400px of them, hung off negative offsets so they span the fold at
@@ -326,8 +384,41 @@
   cursor: grabbing;
 }
 
+/*
+  Focus is stitched, like the ribbon's: a dashed line inset round the
+  corner, with a label pinned where the pointer's pill would be. The
+  corner also lifts, from the same handler the hover uses.
+*/
 .grab:focus-visible {
-  outline-offset: -6px;
+  outline: 1.5px dashed var(--blue);
+  outline-offset: -10px;
+  border-radius: 0 0 0 28px;
+}
+
+/* Holds the ribbon so the fold can fade it without touching its own state. */
+.ribbonHost {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 6;
+  height: 0;
+}
+
+.focusPill {
+  position: absolute;
+  top: 22px;
+  right: 28px;
+  z-index: 6;
+  opacity: 0;
+  translate: 0 -4px;
+  transition:
+    opacity 140ms linear,
+    translate 220ms var(--ease-paper);
+  pointer-events: none;
+}
+
+.corner:has(.grab:focus-visible) .focusPill {
+  opacity: 1;
+  translate: 0 0;
 }
 
 /* The pill rides the pointer inside the corner zone. */

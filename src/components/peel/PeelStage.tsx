@@ -22,6 +22,8 @@ import {
   RESTING_FOLD,
   type Pt,
 } from "./geometry";
+import { createCurl, supportsCurl, type CurlRenderer } from "./curl";
+import Ribbon from "./Ribbon";
 import styles from "./peel.module.css";
 
 type Props = {
@@ -35,6 +37,8 @@ type Props = {
   pillLabel: string;
   /** Screen-reader label for the drag handle. */
   handleLabel: string;
+  /** Screen-reader label for the bookmark ribbon. */
+  ribbonLabel?: string;
 };
 
 /*
@@ -85,6 +89,10 @@ const UNDER_BLUR_MAX = 9;
 const FOCUS_START = 0.08;
 const FOCUS_SPAN = 0.55;
 
+/* How close the fold may come to the ribbon, along the top edge, before it
+   goes. Wide enough for a roll, which stands a little inside its crease. */
+const RIBBON_CLEAR = 36;
+
 const focusT = (progress: number, start: number, span: number) =>
   Math.max(0, Math.min(1, (progress - start) / span));
 
@@ -124,6 +132,7 @@ export default function PeelStage({
   href,
   pillLabel,
   handleLabel,
+  ribbonLabel = pillLabel,
 }: Props) {
   const router = useRouter();
 
@@ -138,6 +147,18 @@ export default function PeelStage({
   const shadowStripRef = useRef<HTMLDivElement>(null);
   const shadeRef = useRef<HTMLDivElement>(null);
   const sheenRef = useRef<HTMLDivElement>(null);
+  /* The page itself, and the canvas it moves into where it can be curled. */
+  const pageRef = useRef<HTMLDivElement>(null);
+  /* The ribbon is sewn to the page, so it goes once the fold reaches it. */
+  const ribbonRef = useRef<HTMLDivElement>(null);
+  const ribbonXRef = useRef(Infinity);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const curlRef = useRef<CurlRenderer | null>(null);
+  const [curl, setCurl] = useState(false);
+  /* True once the canvas has drawn its first frame. Until then the flat
+     sheet stays up, so the switch never shows an empty page. */
+  const [curlReady, setCurlReady] = useState(false);
+  const curlReadyRef = useRef(false);
 
   /*
     The lifted corner, as a point.
@@ -300,76 +321,86 @@ export default function PeelStage({
     lastPaintedRef.current = { x: p.x, y: p.y };
 
     const f = peelFrame(w, h, p);
+    const curled = curlReadyRef.current ? curlRef.current : null;
 
-    if (sheetRef.current) sheetRef.current.style.clipPath = f.staticClip;
-    if (flapRef.current) flapRef.current.style.clipPath = f.flapClip;
-    /*
-      The scale has to be applied BEFORE the reflection, and about the same
-      origin as the sheet's. Scaling about a point commutes with reflecting
-      in a line — S(R(p)) is the reflection of the scaled sheet in the
-      scaled crease — so composing it this way keeps the flap welded to the
-      crease. Applying it after the reflection would shear the fold open.
-    */
-    const scale = scaleMV.get();
-    if (sheetRef.current) {
-      sheetRef.current.style.transform = scale === 1 ? "" : `scale(${scale})`;
-    }
-    if (flapWrapRef.current) {
-      flapWrapRef.current.style.visibility = f.lifted ? "" : "hidden";
-      flapWrapRef.current.style.transform =
-        scale === 1 ? f.flapTransform : `scale(${scale}) ${f.flapTransform}`;
-      /*
-        The lifted sheet throws a longer, darker shadow the further it goes
-        — through offset and alpha only. The blur radius is deliberately
-        constant: Chromium caches a filter's blurred output and throws that
-        cache away whenever the radius changes, so a radius that moved every
-        frame meant re-blurring a full-viewport layer every frame. Measured
-        over five turns each, holding it still took the median frame from
-        83ms to 50ms. Rounding the radius instead of pinning it does not
-        work — any change is a full invalidation, so fewer changes is not
-        fewer misses (q8 and q12 both came back at the baseline 83ms).
-      */
-      const lift = Math.min(1, f.progress * 3);
-      flapWrapRef.current.style.filter =
-        `drop-shadow(${-10 - lift * 26}px ${10 + lift * 20}px ${tuning.current.shadowBlur}px rgba(30,28,38,${0.16 + lift * 0.12}))` +
-        ` drop-shadow(-2px 2px 3px rgba(30,28,38,0.12))`;
-    }
+    curlRef.current?.draw(f.lifted ? p : null);
 
-    /* Long enough to overrun the crease at any angle the sheet allows. */
-    const stripLen = (w + h) * 2;
-
-    if (shadowRef.current) {
-      shadowRef.current.style.clipPath = f.flapClip;
-      shadowRef.current.style.visibility = f.lifted ? "" : "hidden";
-      /* Saturates a fifth of the way in and then never changes again. */
-      const shadowOpacity = Math.min(1, f.progress * 5);
-      if (shadowOpacity !== lastShadowOpacityRef.current) {
-        lastShadowOpacityRef.current = shadowOpacity;
-        shadowRef.current.style.opacity = String(shadowOpacity);
+    if (curled) {
+      const scale = scaleMV.get();
+      if (canvasRef.current) {
+        canvasRef.current.style.transform = scale === 1 ? "" : `scale(${scale})`;
       }
-      /* Falls away from the crease over a fixed distance, as before: this
-         is a contact shadow, so it does not grow with the flap. */
-      placeStrip(shadowStripRef.current, f.creaseMid, f.normalAngle, 64, stripLen);
+    } else {
+      if (sheetRef.current) sheetRef.current.style.clipPath = f.staticClip;
+      if (flapRef.current) flapRef.current.style.clipPath = f.flapClip;
+      /*
+        The scale has to be applied BEFORE the reflection, and about the same
+        origin as the sheet's. Scaling about a point commutes with reflecting
+        in a line — S(R(p)) is the reflection of the scaled sheet in the
+        scaled crease — so composing it this way keeps the flap welded to the
+        crease. Applying it after the reflection would shear the fold open.
+      */
+      const scale = scaleMV.get();
+      if (sheetRef.current) {
+        sheetRef.current.style.transform = scale === 1 ? "" : `scale(${scale})`;
+      }
+      if (flapWrapRef.current) {
+        flapWrapRef.current.style.visibility = f.lifted ? "" : "hidden";
+        flapWrapRef.current.style.transform =
+          scale === 1 ? f.flapTransform : `scale(${scale}) ${f.flapTransform}`;
+        /*
+          The lifted sheet throws a longer, darker shadow the further it goes
+          — through offset and alpha only. The blur radius is deliberately
+          constant: Chromium caches a filter's blurred output and throws that
+          cache away whenever the radius changes, so a radius that moved every
+          frame meant re-blurring a full-viewport layer every frame. Measured
+          over five turns each, holding it still took the median frame from
+          83ms to 50ms. Rounding the radius instead of pinning it does not
+          work — any change is a full invalidation, so fewer changes is not
+          fewer misses (q8 and q12 both came back at the baseline 83ms).
+        */
+        const lift = Math.min(1, f.progress * 3);
+        flapWrapRef.current.style.filter =
+          `drop-shadow(${-10 - lift * 26}px ${10 + lift * 20}px ${tuning.current.shadowBlur}px rgba(30,28,38,${0.16 + lift * 0.12}))` +
+          ` drop-shadow(-2px 2px 3px rgba(30,28,38,0.12))`;
+      }
+
+      /* Long enough to overrun the crease at any angle the sheet allows. */
+      const stripLen = (w + h) * 2;
+
+      if (shadowRef.current) {
+        shadowRef.current.style.clipPath = f.flapClip;
+        shadowRef.current.style.visibility = f.lifted ? "" : "hidden";
+        /* Saturates a fifth of the way in and then never changes again. */
+        const shadowOpacity = Math.min(1, f.progress * 5);
+        if (shadowOpacity !== lastShadowOpacityRef.current) {
+          lastShadowOpacityRef.current = shadowOpacity;
+          shadowRef.current.style.opacity = String(shadowOpacity);
+        }
+        /* Falls away from the crease over a fixed distance, as before: this
+           is a contact shadow, so it does not grow with the flap. */
+        placeStrip(shadowStripRef.current, f.creaseMid, f.normalAngle, 64, stripLen);
+      }
+
+      /*
+        Light rakes off the crease and falls away towards the free tip, so
+        the shade spans exactly as far as the paper does. Inside the flap,
+        which is mirrored by its parent — the crease is the mirror line, so
+        a strip pinned to it lands on the crease either way, and the width
+        runs out across the paper.
+      */
+      placeStrip(shadeRef.current, f.creaseMid, f.normalAngle, f.flapSpan, stripLen);
+
+      /* The specular band sits on the crease itself and is capped, so it
+         stays a band rather than widening into the shade behind it. */
+      placeStrip(
+        sheenRef.current,
+        f.creaseMid,
+        f.normalAngle,
+        Math.min(64, f.flapSpan * 0.38),
+        stripLen,
+      );
     }
-
-    /*
-      Light rakes off the crease and falls away towards the free tip, so
-      the shade spans exactly as far as the paper does. Inside the flap,
-      which is mirrored by its parent — the crease is the mirror line, so
-      a strip pinned to it lands on the crease either way, and the width
-      runs out across the paper.
-    */
-    placeStrip(shadeRef.current, f.creaseMid, f.normalAngle, f.flapSpan, stripLen);
-
-    /* The specular band sits on the crease itself and is capped, so it
-       stays a band rather than widening into the shade behind it. */
-    placeStrip(
-      sheenRef.current,
-      f.creaseMid,
-      f.normalAngle,
-      Math.min(64, f.flapSpan * 0.38),
-      stripLen,
-    );
 
     /*
       Depth of field, tied to the same progress as the geometry: the sheet
@@ -382,6 +413,16 @@ export default function PeelStage({
       Snapped to a fiftieth: every write is a style recalculation, and
       nothing reading this can show a finer step than that.
     */
+    if (ribbonRef.current) {
+      /* Where the crease meets the top edge; the ribbon hangs there. */
+      const d = { x: Math.cos(f.normalAngle), y: Math.sin(f.normalAngle) };
+      const top = f.lifted && Math.abs(d.x) > 1e-3
+        ? f.creaseMid.x + (f.creaseMid.y * d.y) / d.x
+        : Infinity;
+      const gap = top - ribbonXRef.current - RIBBON_CLEAR;
+      ribbonRef.current.style.opacity = String(Math.max(0, Math.min(1, gap / 20 + 1)));
+    }
+
     if (stageRef.current) {
       const step = Math.round(f.progress * 50) / 50;
       if (step !== lastFoldRef.current) {
@@ -404,9 +445,10 @@ export default function PeelStage({
       */
       const sheetBlur = Math.round(focus * fx.sheetBlur * 3) / 3;
       const underBlur = Math.round((1 - focus) * fx.underBlur * 3) / 3;
-      if (sheetRef.current && sheetBlur !== lastSheetBlurRef.current) {
+      const sheetEl = curled ? canvasRef.current : sheetRef.current;
+      if (sheetEl && sheetBlur !== lastSheetBlurRef.current) {
         lastSheetBlurRef.current = sheetBlur;
-        sheetRef.current.style.filter =
+        sheetEl.style.filter =
           sheetBlur > 0 ? `blur(${sheetBlur.toFixed(2)}px)` : "";
       }
       if (underRef.current && underBlur !== lastUnderBlurRef.current) {
@@ -424,6 +466,109 @@ export default function PeelStage({
     ).matches;
   }, []);
 
+  /*
+    Curl where the browser can draw the page's own HTML into a canvas.
+    Decided after hydration, so the server and WebKit both get the flat
+    fold. The switch waits for the images already on the page to decode:
+    the canvas snapshots the page as it is, and an image still decoding
+    would show as a gap for a few frames — most visibly on arrival from a
+    turn, where the same images were on screen a moment ago.
+  */
+  useEffect(() => {
+    if (!supportsCurl()) return;
+    let live = true;
+    const loaded = [...(pageRef.current?.querySelectorAll("img") ?? [])].filter(
+      (img) => img.complete && img.naturalWidth > 0,
+    );
+    void Promise.race([
+      Promise.all(loaded.map((img) => img.decode().catch(() => {}))),
+      new Promise((r) => setTimeout(r, 1000)),
+    ]).then(() => {
+      if (live) setCurl(true);
+    });
+    return () => {
+      live = false;
+    };
+  }, []);
+
+  useIsoLayoutEffect(() => {
+    const canvas = canvasRef.current;
+    const page = pageRef.current;
+    const sheet = sheetRef.current;
+    if (!curl || !canvas || !page || !sheet) return;
+
+    /*
+      The page node moves rather than re-rendering inside the canvas, so
+      nothing on it remounts. moveBefore keeps its running animations and
+      videos going through the move. React still owns it from the sheet;
+      it never removes this node on its own, only the whole stage.
+    */
+    type Movable = { moveBefore(n: Node, ref: Node | null): void };
+    const move = (into: Element) => (into as unknown as Movable).moveBefore(page, null);
+
+    /*
+      A canvas can only draw an element once that element has painted, so
+      the first frame after the move would be empty. A static copy holds
+      the sheet for that frame and goes as soon as the canvas has drawn.
+    */
+    const standIn = page.cloneNode(true) as HTMLElement;
+    standIn.inert = true;
+    standIn.setAttribute("aria-hidden", "true");
+    standIn.querySelectorAll("video").forEach((v) => {
+      v.autoplay = false;
+      v.preload = "none";
+    });
+    standIn.querySelectorAll("[id]").forEach((el) => el.removeAttribute("id"));
+
+    page.setAttribute("drawable", "");
+    move(canvas);
+    sheet.appendChild(standIn);
+
+    const ready = () => {
+      standIn.remove();
+      curlReadyRef.current = true;
+      setCurlReady(true);
+      lastSheetBlurRef.current = -1;
+      lastPaintedRef.current = { x: NaN, y: NaN };
+      paint({ x: foldX.get(), y: foldY.get() });
+    };
+
+    let renderer: CurlRenderer;
+    try {
+      renderer = createCurl(canvas, page, () => setCurl(false), ready);
+    } catch {
+      standIn.remove();
+      move(sheet);
+      page.removeAttribute("drawable");
+      setCurl(false);
+      return;
+    }
+    curlRef.current = renderer;
+
+    const fit = () => {
+      const h = page.offsetHeight;
+      canvas.style.height = `${h}px`;
+      renderer.resize(canvas.clientWidth, h);
+      lastPaintedRef.current = { x: NaN, y: NaN };
+      paint({ x: foldX.get(), y: foldY.get() });
+    };
+    fit();
+    const ro = new ResizeObserver(fit);
+    ro.observe(page);
+    ro.observe(canvas);
+
+    return () => {
+      ro.disconnect();
+      renderer.destroy();
+      standIn.remove();
+      curlRef.current = null;
+      curlReadyRef.current = false;
+      setCurlReady(false);
+      if (page.parentNode === canvas) move(sheet);
+      page.removeAttribute("drawable");
+    };
+  }, [curl, foldX, foldY, paint]);
+
   /* --------------------------------------------------- size + listeners */
   /* Layout effect, not effect: the first paint has to already carry the
      real fold geometry, or the frame renders whatever the CSS defaults
@@ -435,6 +580,11 @@ export default function PeelStage({
     const measure = () => {
       const prev = sizeRef.current.w;
       sizeRef.current = { w: el.clientWidth, h: el.clientHeight };
+      const ribbon = ribbonRef.current?.firstElementChild;
+      if (ribbon) {
+        ribbonXRef.current =
+          ribbon.getBoundingClientRect().right - el.getBoundingClientRect().left;
+      }
       /*
         The corner is a point in page coordinates, so a resize moves it:
         at rest it hangs off the right edge, and that edge has just moved.
@@ -628,7 +778,9 @@ export default function PeelStage({
       is the page leaving, and by the time it would strain the crease has
       already left the sheet.
     */
-    const target = cornerAt(w, w + h);
+    /* A roll stands proud of its axis, so it has further to go before the
+       last of it is off the page. */
+    const target = cornerAt(w, w + h + (curlRef.current ? 240 : 0));
     const t = toTransition(tuning.current.turn);
     const run = animate(foldX, target.x, t);
     runRef.current = run;
@@ -777,8 +929,22 @@ export default function PeelStage({
     scaleTo(1);
   };
 
+  /* Pulling the ribbon lifts the corner with it, down the same diagonal
+     the hover uses, so the ribbon reads as attached to the page — but
+     never so far that the fold reaches the ribbon itself. */
+  const onRibbonPull = (px: number) => {
+    if (draggingRef.current || committedRef.current || reduced) return;
+    stop();
+    const { w } = sizeRef.current;
+    const rest = tuning.current.corner.resting;
+    const most = Math.max(rest, w - ribbonXRef.current - RIBBON_CLEAR);
+    const p = cornerAt(w, Math.min(most, rest + px * 1.2));
+    foldX.set(p.x);
+    foldY.set(p.y);
+  };
+
   return (
-    <div className={styles.stage} ref={stageRef}>
+    <div className={styles.stage} ref={stageRef} data-curl={curl && curlReady ? "" : undefined}>
       {/*
         The page underneath is painted so the fold reveals something real,
         but it must not exist for a keyboard or a screen reader until it is
@@ -804,8 +970,18 @@ export default function PeelStage({
       </div>
 
       <div className={styles.sheet} ref={sheetRef}>
-        {children}
+        <div className={styles.page} ref={pageRef}>
+          {children}
+        </div>
       </div>
+
+      {curl ? (
+        <canvas
+          className={styles.curl}
+          ref={canvasRef}
+          content="drawable"
+        />
+      ) : null}
 
       <div className={styles.flapWrap} ref={flapWrapRef} aria-hidden="true">
         <div className={styles.flap} ref={flapRef}>
@@ -852,7 +1028,24 @@ export default function PeelStage({
             <Pill>{pillLabel}</Pill>
           </CursorFollow>
         ) : null}
+
+        {/* Shown with the keyboard only, where there is no pointer for
+            the pill to ride. */}
+        <span className={styles.focusPill} aria-hidden="true">
+          <Pill>Enter to turn</Pill>
+        </span>
       </div>
+
+      {!reduced ? (
+        <div className={styles.ribbonHost} ref={ribbonRef}>
+          <Ribbon
+            label={ribbonLabel}
+            onPull={onRibbonPull}
+            onTurn={commit}
+            disabled={committing}
+          />
+        </div>
+      ) : null}
     </div>
   );
 }
