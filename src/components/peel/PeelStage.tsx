@@ -22,7 +22,13 @@ import {
   RESTING_FOLD,
   type Pt,
 } from "./geometry";
-import { createCurl, supportsCurl, type CurlRenderer } from "./curl";
+import {
+  createCurl,
+  supportsCurl,
+  DEFAULT_LOOK,
+  type CurlLook,
+  type CurlRenderer,
+} from "./curl";
 import styles from "./peel.module.css";
 
 type Props = {
@@ -85,6 +91,12 @@ const UNDER_BLUR_MAX = 9;
    business going soft for that. */
 const FOCUS_START = 0.08;
 const FOCUS_SPAN = 0.55;
+
+/* "#16141e" → "22,20,30", for an rgba() in a CSS filter. */
+const rgbOf = (hex: string) => {
+  const n = parseInt(hex.replace("#", "").slice(0, 6), 16) || 0;
+  return `${(n >> 16) & 255},${(n >> 8) & 255},${n & 255}`;
+};
 
 const focusT = (progress: number, start: number, span: number) =>
   Math.max(0, Math.min(1, (progress - start) / span));
@@ -259,6 +271,24 @@ export default function PeelStage({
       start: [FOCUS_START, 0, 0.4],
       span: [FOCUS_SPAN, 0.1, 1],
     },
+    /*
+      The paper. The curl draws with all of these; the flat fold (Safari,
+      Firefox) uses the back colour and the shadow colour and strength.
+    */
+    colours: {
+      back: { type: "color", default: DEFAULT_LOOK.back },
+      backShade: [DEFAULT_LOOK.backShade, 0, 0.5, 0.01],
+      backFade: [DEFAULT_LOOK.backFade, 0, 0.4, 0.01],
+      frontShade: [DEFAULT_LOOK.frontShade, 0, 0.6, 0.01],
+      sheen: [DEFAULT_LOOK.sheen, 0, 0.5, 0.01],
+      pageDarken: [DEFAULT_LOOK.pageDarken, 0, 0.15, 0.005],
+    },
+    shadows: {
+      colour: { type: "color", default: DEFAULT_LOOK.shadowColour },
+      strength: [DEFAULT_LOOK.shadowStrength, 0, 2.5, 0.01],
+      reach: [DEFAULT_LOOK.shadowReach, 4, 120, 1],
+      tail: [DEFAULT_LOOK.shadowFar, 20, 400, 1],
+    },
   }, {
     /*
       Both routes mount a PeelStage and a committed turn unmounts the one
@@ -278,6 +308,19 @@ export default function PeelStage({
      they can read without being rebuilt on every dial change. */
   const tuning = useRef(dials);
   tuning.current = dials;
+
+  const lookFrom = (d: typeof dials): CurlLook => ({
+    back: d.colours.back,
+    backShade: d.colours.backShade,
+    backFade: d.colours.backFade,
+    frontShade: d.colours.frontShade,
+    sheen: d.colours.sheen,
+    pageDarken: d.colours.pageDarken,
+    shadowColour: d.shadows.colour,
+    shadowStrength: d.shadows.strength,
+    shadowReach: d.shadows.reach,
+    shadowFar: d.shadows.tail,
+  });
 
   /* ------------------------------------------------------------- paint */
   /*
@@ -349,9 +392,12 @@ export default function PeelStage({
           fewer misses (q8 and q12 both came back at the baseline 83ms).
         */
         const lift = Math.min(1, f.progress * 3);
+        const { colour, strength } = tuning.current.shadows;
+        const ink = rgbOf(colour);
+        const alpha = (a: number) => Math.min(1, a * strength).toFixed(3);
         flapWrapRef.current.style.filter =
-          `drop-shadow(${-10 - lift * 26}px ${10 + lift * 20}px ${tuning.current.shadowBlur}px rgba(30,28,38,${0.16 + lift * 0.12}))` +
-          ` drop-shadow(-2px 2px 3px rgba(30,28,38,0.12))`;
+          `drop-shadow(${-10 - lift * 26}px ${10 + lift * 20}px ${tuning.current.shadowBlur}px rgba(${ink},${alpha(0.16 + lift * 0.12)}))` +
+          ` drop-shadow(-2px 2px 3px rgba(${ink},${alpha(0.12)}))`;
       }
 
       /* Long enough to overrun the crease at any angle the sheet allows. */
@@ -523,6 +569,7 @@ export default function PeelStage({
       return;
     }
     curlRef.current = renderer;
+    renderer.setLook(lookFrom(tuning.current));
 
     const fit = () => {
       const h = page.offsetHeight;
@@ -665,6 +712,17 @@ export default function PeelStage({
     end of the turn, with the sheet already off-screen — the point at which
     a page turn most obviously reads as having snagged.
   */
+  /* A dial moved: hand the curl its new look and repaint either path. */
+  const lookKey = JSON.stringify([dials.colours, dials.shadows]);
+  useEffect(() => {
+    stageRef.current?.style.setProperty("--paper-back", tuning.current.colours.back);
+    curlRef.current?.setLook(lookFrom(tuning.current));
+    lastPaintedRef.current = { x: NaN, y: NaN };
+    paint({ x: foldX.get(), y: foldY.get() });
+    // lookKey stands for the two dial folders; lookFrom reads them off the ref.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [lookKey, paint, foldX, foldY]);
+
   useEffect(() => {
     router.prefetch(href);
   }, [router, href]);
