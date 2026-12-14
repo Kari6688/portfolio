@@ -106,7 +106,7 @@ export default function GiftGuide({
   };
 
   const search = (cls: string) => (
-    <label className={`relative ${cls}`}>
+    <label className={cls}>
       <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
       <Input
         value={query}
@@ -126,15 +126,17 @@ export default function GiftGuide({
       >
         {/* top bar */}
         <nav
-          className={`flex items-center gap-4 py-4 pr-5 @3xl:pr-8 ${embedded ? "pl-5 @3xl:pl-8" : "pl-24 @3xl:pl-28"}`}
+          className={`relative flex items-center gap-4 py-4 pr-5 @3xl:pr-8 ${embedded ? "pl-5 @3xl:pl-8" : "pl-24 @3xl:pl-28"}`}
         >
           <span className="shrink-0 text-sm font-medium tracking-tight">
             Kari&rsquo;s Selection
           </span>
-          {search("mx-auto hidden w-full max-w-sm @2xl:block")}
+          {search(
+            "absolute top-1/2 left-1/2 hidden w-[min(24rem,40%)] -translate-x-1/2 -translate-y-1/2 @2xl:block",
+          )}
           <a
             href="/wishlist"
-            className={`ml-auto shrink-0 text-[13px] text-muted-foreground transition-colors hover:text-foreground @2xl:ml-0 ${embedded ? "mr-10" : ""}`}
+            className={`ml-auto shrink-0 text-[13px] text-muted-foreground transition-colors hover:text-foreground ${embedded ? "mr-10" : ""}`}
           >
             Wishlist 2027 →
           </a>
@@ -149,7 +151,7 @@ export default function GiftGuide({
             Favourite objects and places of 2026. The ones I&rsquo;d give, or
             give again.
           </p>
-          {search("mx-auto mt-6 block max-w-xs @2xl:hidden")}
+          {search("relative mx-auto mt-6 block max-w-xs @2xl:hidden")}
         </header>
 
         {/* filters */}
