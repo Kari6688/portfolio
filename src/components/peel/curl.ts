@@ -144,8 +144,13 @@ uniform float uReach;
 uniform float uFar;
 out vec4 outColor;
 void main() {
-  float s = dot(vPx - uAxis, uNormal) - uRadius;
-  if (s < 0.0) discard;
+  // From the axis, not from the roll's outer edge: near the page's edges
+  // the roll does not cover the whole band in between, and the ground
+  // showed through it unshaded, as a pale fringe. The page is drawn over
+  // the rest of the band.
+  float along = dot(vPx - uAxis, uNormal);
+  if (along < 0.0) discard;
+  float s = max(0.0, along - uRadius);
   float a = uStrength * (0.30 * exp(-s / uReach) + 0.10 * exp(-s / uFar));
   outColor = vec4(uShadow * a, a);
 }`;

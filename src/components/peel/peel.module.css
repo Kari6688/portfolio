@@ -49,8 +49,11 @@
 */
 .foldGround {
   position: absolute;
-  inset: 0;
+  /* Overruns the top and right so its own blur never reaches an edge;
+     the stage clips the right, and above the page there is nothing. */
+  inset: -32px -32px 0 0;
   z-index: 1;
+  filter: blur(9px);
   background:
     image-set(url("/img/peel/fold-ground.webp") type("image/webp")) center / cover
       no-repeat,
