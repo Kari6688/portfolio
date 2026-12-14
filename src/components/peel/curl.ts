@@ -93,15 +93,20 @@ in float vCurl;
 in float vFlat;
 uniform sampler2D uTex;
 uniform vec3 uBack;
+uniform float uPageDarken;
+uniform float uFrontShade;
+uniform float uSheen;
+uniform float uBackShade;
+uniform float uBackFade;
 out vec4 outColor;
 void main() {
   vec4 front = texture(uTex, vUv);
   if (vFacing >= 0.0) {
     // Light rakes across the roll: brighter as the paper turns towards it,
     // shading off as it turns away.
-    float shade = mix(1.0, 0.78, pow(1.0 - vFacing, 1.6) * step(0.001, vCurl));
-    float sheen = smoothstep(0.30, 0.0, abs(vFacing - 0.55)) * 0.10 * step(0.001, vCurl);
-    outColor = vec4(front.rgb * shade + sheen, 1.0);
+    float shade = mix(1.0, 1.0 - uFrontShade, pow(1.0 - vFacing, 1.6) * step(0.001, vCurl));
+    float sheen = smoothstep(0.30, 0.0, abs(vFacing - 0.55)) * uSheen * step(0.001, vCurl);
+    outColor = vec4(front.rgb * (1.0 - uPageDarken) * shade + sheen, 1.0);
   } else {
     // The reverse of the sheet, with the print showing faintly through.
     float ink = dot(front.rgb, vec3(0.299, 0.587, 0.114));
@@ -110,8 +115,8 @@ void main() {
     // the page, then falling off towards the free edge.
     // Kept lighter than the printed side, so the turned corner reads as
     // the bright back of the sheet against the page.
-    float roll = mix(0.90, 1.0, smoothstep(0.0, 1.0, clamp(-vFacing, 0.0, 1.0)));
-    float away = 1.0 - 0.04 * smoothstep(0.0, 700.0, vFlat);
+    float roll = mix(1.0 - uBackShade, 1.0, smoothstep(0.0, 1.0, clamp(-vFacing, 0.0, 1.0)));
+    float away = 1.0 - uBackFade * smoothstep(0.0, 700.0, vFlat);
     outColor = vec4(back * roll * away, 1.0);
   }
 }`;
@@ -134,12 +139,15 @@ uniform vec2 uAxis;
 uniform vec2 uNormal;
 uniform float uRadius;
 uniform float uStrength;
+uniform vec3 uShadow;
+uniform float uReach;
+uniform float uFar;
 out vec4 outColor;
 void main() {
   float s = dot(vPx - uAxis, uNormal) - uRadius;
   if (s < 0.0) discard;
-  float a = uStrength * (0.30 * exp(-s / 26.0) + 0.10 * exp(-s / 140.0));
-  outColor = vec4(vec3(0.086, 0.078, 0.118) * a, a);
+  float a = uStrength * (0.30 * exp(-s / uReach) + 0.10 * exp(-s / uFar));
+  outColor = vec4(uShadow * a, a);
 }`;
 
 function compile(gl: WebGL2RenderingContext, type: number, src: string) {
@@ -163,9 +171,53 @@ function program(gl: WebGL2RenderingContext, vs: string, fs: string) {
   return p;
 }
 
+export type CurlLook = {
+  /** The reverse of the sheet. */
+  back: string;
+  /** How much darker the back gets where it rolls under, 0–1. */
+  backShade: number;
+  /** How much the back darkens towards its free edge, 0–1. */
+  backFade: number;
+  /** How much the printed side darkens as it turns away, 0–1. */
+  frontShade: number;
+  /** The bright band on the roll, 0–1. */
+  sheen: number;
+  /** Darkens the whole printed page, so the back reads lighter, 0–1. */
+  pageDarken: number;
+  /** The shadow the roll throws onto the uncovered page. */
+  shadowColour: string;
+  shadowStrength: number;
+  /** How far the dark part of that shadow reaches, px. */
+  shadowReach: number;
+  /** How far its faint tail reaches, px. */
+  shadowFar: number;
+};
+
+export const DEFAULT_LOOK: CurlLook = {
+  back: "#ffffff",
+  backShade: 0.1,
+  backFade: 0.04,
+  frontShade: 0.22,
+  sheen: 0.1,
+  pageDarken: 0,
+  shadowColour: "#16141e",
+  shadowStrength: 1,
+  shadowReach: 26,
+  shadowFar: 140,
+};
+
+const hexToRgb = (hex: string): [number, number, number] => {
+  const m = hex.trim().replace("#", "");
+  const n = parseInt(m.length === 3 ? m.replace(/./g, "$&$&") : m.slice(0, 6), 16);
+  if (Number.isNaN(n)) return [0, 0, 0];
+  return [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255];
+};
+
 export type CurlRenderer = {
   /** Lay the mesh over a page of this many CSS pixels. */
   resize(w: number, h: number): void;
+  /** Colours and shading, from the Page turn dials. */
+  setLook(look: CurlLook): void;
   /** Draw the page with its top-right corner lifted to `p`. */
   draw(p: Pt | null): void;
   destroy(): void;
@@ -195,6 +247,11 @@ export function createCurl(
     radius: u(prog, "uRadius"),
     tex: u(prog, "uTex"),
     back: u(prog, "uBack"),
+    pageDarken: u(prog, "uPageDarken"),
+    frontShade: u(prog, "uFrontShade"),
+    sheen: u(prog, "uSheen"),
+    backShade: u(prog, "uBackShade"),
+    backFade: u(prog, "uBackFade"),
   };
   const S = {
     size: u(shadowProg, "uSize"),
@@ -202,6 +259,9 @@ export function createCurl(
     normal: u(shadowProg, "uNormal"),
     radius: u(shadowProg, "uRadius"),
     strength: u(shadowProg, "uStrength"),
+    shadow: u(shadowProg, "uShadow"),
+    reach: u(shadowProg, "uReach"),
+    far: u(shadowProg, "uFar"),
   };
 
   const meshVao = gl.createVertexArray()!;
@@ -221,7 +281,7 @@ export function createCurl(
   let texH = 0;
   let hasImage = false;
 
-  const back: [number, number, number] = [1, 1, 1];
+  let look: CurlLook = DEFAULT_LOOK;
 
   let w = 0;
   let h = 0;
@@ -330,7 +390,10 @@ export function createCurl(
       gl.uniform2f(S.axis, axis.x, axis.y);
       gl.uniform2f(S.normal, n.x, n.y);
       gl.uniform1f(S.radius, r);
-      gl.uniform1f(S.strength, Math.min(1, r / 40));
+      gl.uniform1f(S.strength, Math.min(1, r / 40) * look.shadowStrength);
+      gl.uniform3fv(S.shadow, hexToRgb(look.shadowColour));
+      gl.uniform1f(S.reach, Math.max(1, look.shadowReach));
+      gl.uniform1f(S.far, Math.max(1, look.shadowFar));
       gl.bindVertexArray(quadVao);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     }
@@ -342,7 +405,12 @@ export function createCurl(
     gl.uniform2f(U.axis, axis.x, axis.y);
     gl.uniform2f(U.normal, n.x, n.y);
     gl.uniform1f(U.radius, r);
-    gl.uniform3f(U.back, back[0], back[1], back[2]);
+    gl.uniform3fv(U.back, hexToRgb(look.back));
+    gl.uniform1f(U.pageDarken, look.pageDarken);
+    gl.uniform1f(U.frontShade, look.frontShade);
+    gl.uniform1f(U.sheen, look.sheen);
+    gl.uniform1f(U.backShade, look.backShade);
+    gl.uniform1f(U.backFade, look.backFade);
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, tex);
     gl.uniform1i(U.tex, 0);
@@ -377,6 +445,10 @@ export function createCurl(
       canvas.height = Math.max(1, Math.round(h * dpr));
       buildMesh();
       cv.requestPaint();
+    },
+    setLook(next) {
+      look = next;
+      render();
     },
     draw(p) {
       corner = p;
