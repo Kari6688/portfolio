@@ -8,8 +8,8 @@ import styles from "./hero.module.css";
 
 /** Every value the hero is drawn from, flat. Defaults are Karima's tuned set. */
 export const HERO_DEFAULTS = {
-  glow: "#83dac0",
-  ground: "#a9b2e5",
+  glow: "#006b68",
+  ground: "#130f4d",
   fish: "#ffffff",
   spread: 1.52,
   grain: 0.54,
@@ -21,12 +21,12 @@ export const HERO_DEFAULTS = {
   koi: 10,
   size: 2.2,
   speed: 1.85,
-  tailBeat: 1.5,
+  tailBeat: 1.65,
   wander: 1.4,
   detail: 5.5,
   brightness: 0.9,
   dart: 0.95,
-  curiosity: 0.42,
+  curiosity: 0.25,
   ripple: 1.65,
   chars: "classic" as string,
   trail: true,
@@ -36,11 +36,11 @@ export const HERO_DEFAULTS = {
 
 export type HeroSettings = typeof HERO_DEFAULTS;
 
-/** A plain 10px square in the fish colour, no outline, as a cursor. */
+/** A small square with rounded corners in the fish colour, no outline, as a cursor. */
 const squareCursor = (fill: string) =>
   `url("data:image/svg+xml,${encodeURIComponent(
-    `<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16'><rect x='3' y='3' width='10' height='10' fill='${fill}'/></svg>`,
-  )}") 8 8, auto`;
+    `<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12'><rect x='2.5' y='2.5' width='7' height='7' rx='1.75' fill='${fill}'/></svg>`,
+  )}") 6 6, auto`;
 
 /**
  * The visual: a grainy colour field with ASCII koi swimming around it,
