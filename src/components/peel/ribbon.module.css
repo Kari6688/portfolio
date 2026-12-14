@@ -1,0 +1,147 @@
+/*
+  The bookmark. Hangs from the top edge of the sheet, just left of the
+  corner, and stretches by --pull while it is held.
+*/
+.wrap {
+  --pull: 0px;
+  --len: 68px;
+  position: absolute;
+  top: 0;
+  right: calc(min(320px, 42vw) + 22px);
+  z-index: 6;
+  width: 22px;
+  /* The shadow has to sit outside the clip-path that cuts the tail. */
+  filter: drop-shadow(0 1px 0.5px rgba(16, 10, 70, 0.25))
+    drop-shadow(0 6px 8px rgba(16, 10, 70, 0.16));
+  transition: opacity 160ms linear;
+}
+
+.wrap[data-disabled] {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.ribbon {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: calc(var(--len) + max(var(--pull), -24px));
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  cursor: grab;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+  /* Swallowtail. */
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 9px), 0 100%);
+  background:
+    linear-gradient(
+      90deg,
+      rgba(0, 0, 0, 0.18) 0%,
+      rgba(255, 255, 255, 0.1) 22%,
+      rgba(255, 255, 255, 0) 48%,
+      rgba(0, 0, 0, 0.14) 100%
+    ),
+    var(--blue);
+  transition: height 0ms;
+}
+
+.wrap[data-held] .ribbon {
+  cursor: grabbing;
+}
+
+/* Grosgrain: fine ribs across the width. */
+.weave {
+  position: absolute;
+  inset: 0;
+  opacity: 0.32;
+  background: repeating-linear-gradient(
+    0deg,
+    rgba(255, 255, 255, 0.22) 0 1px,
+    rgba(0, 0, 0, 0.1) 1px 2px,
+    transparent 2px 3px
+  );
+  pointer-events: none;
+}
+
+/* Where it tucks under the top edge of the page. */
+.ribbon::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 6px;
+  background: linear-gradient(rgba(0, 0, 0, 0.28), transparent);
+}
+
+/*
+  Focus. The site's ring is a solid outline, which a clipped ribbon would
+  cut in half. This is stitched instead: a dashed line round the ribbon,
+  open at the top where it runs under the page, and the ribbon drops a
+  little, as if someone had just touched it.
+*/
+.ribbon:focus-visible {
+  outline: none;
+}
+
+.wrap::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -6px;
+  right: -6px;
+  height: calc(var(--len) + 14px + max(var(--pull), -24px));
+  border: 1.5px dashed var(--blue);
+  border-top: 0;
+  border-radius: 0 0 8px 8px;
+  opacity: 0;
+  transform: translateY(-4px);
+  transition:
+    opacity 140ms linear,
+    transform 220ms var(--ease-paper);
+  pointer-events: none;
+}
+
+.wrap:has(.ribbon:focus-visible) {
+  --len: 80px;
+}
+
+.wrap:has(.ribbon:focus-visible)::after {
+  opacity: 1;
+  transform: none;
+}
+
+.hint {
+  position: absolute;
+  top: calc(var(--len) + 22px + max(var(--pull), 0px));
+  left: 50%;
+  translate: -50% 0;
+  white-space: nowrap;
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: var(--blue);
+  color: #fff;
+  font-size: 11px;
+  line-height: 1;
+  letter-spacing: 0.01em;
+  opacity: 0;
+  transition: opacity 140ms linear;
+  pointer-events: none;
+}
+
+.wrap:has(.ribbon:focus-visible) .hint {
+  opacity: 1;
+}
+
+@media (max-width: 860px) {
+  /* Left of the dog-ear and clear of the name in the margin. */
+  .wrap {
+    right: 156px;
+    --len: 52px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wrap::after {
+    transition: opacity 140ms linear;
+  }
+}
