@@ -970,18 +970,21 @@ export default function PeelStage({
         accessibility tree, which `aria-hidden` alone does not do.
       */}
       <div className={`${styles.under} ${styles.underInert}`} ref={underRef} inert>
-        {/*
-          What the corner is lifted off.
-
-          The fold used to uncover the next page's own white, which at
-          rest is a white triangle on a white sheet — the one thing a
-          corner you are meant to want to pull should not be. The ground
-          is over the preview and fades off as the fold opens, so the
-          turn still ends on the page it is taking you to.
-        */}
-        <div className={styles.foldGround} />
         <div className={styles.underPage}>{under}</div>
       </div>
+
+      {/*
+        What the corner is lifted off. The fold used to uncover the next
+        page's own white, a white triangle on a white sheet. The ground is
+        over the preview and fades off as the fold opens, so the turn still
+        ends on the page it is taking you to.
+
+        Outside the preview, not inside it: the preview is blurred and
+        clipped to the page, and a blur inside a clip fades to nothing at
+        the clip's edge, which left a pale fringe of the ground along the
+        top and right of the corner.
+      */}
+      <div className={styles.foldGround} aria-hidden="true" />
 
       <div className={styles.castShadow} ref={shadowRef}>
         <div className={styles.strip} ref={shadowStripRef} />
