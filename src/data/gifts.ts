@@ -1,151 +1,139 @@
 /**
  * Day 14: favourite things of 2026, worth giving.
  *
- * A gathering, not a shop: objects, a few places, things to wear and to
- * read, each with a line on why it is here. `placeholder: true` marks
- * the ones still waiting for Karima's real list; the day stays shut on
- * the wall until they are swapped.
+ * A gathering, not a shop: each thing is a cut-out photo in
+ * /public/gifts with its name and price under it, and a line on why it
+ * is here when it is opened. `placeholder: true` marks the ones whose
+ * name, maker, note or price are still to come from Karima; the day
+ * stays shut on the wall until they are in.
  *
- * `image` is a photo in /public/gifts (a cut-out on white or a
- * full-bleed shot, see `fit`). Without one the card shows a plain
- * placeholder.
+ * `categories` is the order of the tabs; a kind with nothing in it does
+ * not get one.
  */
-export const categories = ["Objects", "Spaces", "Wardrobe", "Books"] as const;
+export const categories = ["Home", "Wardrobe", "Everyday", "Spaces", "Books"] as const;
 export type Category = (typeof categories)[number];
 
 export type Gift = {
   id: string;
   name: string;
   /** Who made it, or where it is. */
-  maker: string;
+  maker?: string;
   category: Category;
   /** Why it is here, in a sentence or two. */
-  note: string;
-  /** In dollars; null for a place, or anything without a price. */
+  note?: string;
+  /** In dollars; null for a place, or until the price is in. */
   price: number | null;
   href?: string;
+  /** A photo in /public/gifts. Cut-outs on transparent are the default. */
   image?: string;
-  /** "contain" for a cut-out on white, "cover" for a photo that fills the frame. */
+  /** "contain" (default) for a cut-out, "cover" for a photo that fills the frame. */
   fit?: "contain" | "cover";
   placeholder?: boolean;
 };
 
 export const gifts: Gift[] = [
   {
-    id: "mug",
-    name: "Stoneware mug",
-    maker: "A small ceramics studio",
-    category: "Objects",
-    note: "Heavy enough to warm your hands, glazed darker inside than out, so the coffee always looks good in it.",
-    price: 38,
-    placeholder: true,
-  },
-  {
-    id: "cafe",
-    name: "A café with a window seat",
-    maker: "Mile End, Montreal",
-    category: "Spaces",
-    note: "The seat by the window in the morning, before it fills up. The best place I found this year to start something.",
+    id: "globe-lamp",
+    name: "Globe lamp",
+    category: "Home",
     price: null,
+    image: "/gifts/globe-lamp.webp",
     placeholder: true,
   },
   {
-    id: "notebook",
-    name: "Lay-flat notebook",
-    maker: "A Japanese stationer",
-    category: "Objects",
-    note: "The spine opens all the way, so the left page is as usable as the right, and a fountain pen doesn't show through.",
-    price: 24,
-    placeholder: true,
-  },
-  {
-    id: "scarf",
-    name: "Lambswool scarf",
-    maker: "A Scottish mill",
+    id: "black-ankle-boot",
+    name: "Black ankle boot",
     category: "Wardrobe",
-    note: "Long enough to wrap twice and soft enough to wear against your neck all winter.",
-    price: 95,
-    placeholder: true,
-  },
-  {
-    id: "headphones",
-    name: "Over-ear headphones",
-    maker: "An audio company",
-    category: "Objects",
-    note: "Noise cancelling good enough to hear yourself think on a train, and they fold small.",
-    price: 249,
-    placeholder: true,
-  },
-  {
-    id: "books",
-    name: "Two books I gave away twice",
-    maker: "A favourite bookshop",
-    category: "Books",
-    note: "One about making things and one about paying attention. I lent both out and bought them again.",
-    price: 45,
-    placeholder: true,
-  },
-  {
-    id: "sauna",
-    name: "A sauna by a lake",
-    maker: "The Eastern Townships",
-    category: "Spaces",
-    note: "Hot, then the cold water, then sitting in the snow. A day there is the gift.",
     price: null,
+    image: "/gifts/black-ankle-boot.webp",
     placeholder: true,
   },
   {
-    id: "candle",
-    name: "Candle in a tin",
-    maker: "A Montreal chandler",
-    category: "Objects",
-    note: "Smells like a cold walk and a wood stove. The tin travels and the lid puts it out without smoke.",
-    price: 32,
+    id: "aesop-hwyl",
+    name: "Aesop Hwyl",
+    category: "Everyday",
+    price: null,
+    image: "/gifts/aesop-hwyl.webp",
     placeholder: true,
   },
   {
-    id: "pen",
-    name: "Refillable pen",
-    maker: "A German pen maker",
-    category: "Objects",
-    note: "Light, and it writes the first time every time. The only pen I didn't lose this year.",
-    price: 29,
+    id: "white-kettle",
+    name: "White kettle",
+    category: "Home",
+    price: null,
+    image: "/gifts/white-kettle.webp",
     placeholder: true,
   },
   {
-    id: "gloves",
-    name: "Leather gloves",
-    maker: "A glove maker",
+    id: "charcoal-top",
+    name: "Charcoal top",
     category: "Wardrobe",
-    note: "Unlined, so they soften to your hands and you can still use your phone in them.",
-    price: 120,
-    placeholder: true,
-  },
-  {
-    id: "plant",
-    name: "A forgiving plant",
-    maker: "The corner florist",
-    category: "Objects",
-    note: "Grows towards whatever window it has and comes back from a missed week of water as if nothing happened.",
-    price: 22,
-    placeholder: true,
-  },
-  {
-    id: "bookshop",
-    name: "The bookshop on the corner",
-    maker: "Plateau, Montreal",
-    category: "Spaces",
-    note: "Small enough to see every shelf in an hour, and the staff picks are always right.",
     price: null,
+    image: "/gifts/charcoal-top.webp",
     placeholder: true,
   },
   {
-    id: "camera",
-    name: "Film camera",
-    maker: "Second-hand, from a market",
-    category: "Objects",
-    note: "Thirty-six pictures and no screen, so you take the ones that matter and wait a week to see them.",
-    price: 120,
+    id: "black-notebook",
+    name: "Black notebook",
+    category: "Everyday",
+    price: null,
+    image: "/gifts/black-notebook.webp",
+    placeholder: true,
+  },
+  {
+    id: "mushroom-lamp",
+    name: "Mushroom lamp",
+    category: "Home",
+    price: null,
+    image: "/gifts/mushroom-lamp.webp",
+    placeholder: true,
+  },
+  {
+    id: "navy-sneaker",
+    name: "Navy sneaker",
+    category: "Wardrobe",
+    price: null,
+    image: "/gifts/navy-sneaker.webp",
+    placeholder: true,
+  },
+  {
+    id: "blue-travel-mug",
+    name: "Blue travel mug",
+    category: "Everyday",
+    price: null,
+    image: "/gifts/blue-travel-mug.webp",
+    placeholder: true,
+  },
+  {
+    id: "jasmine-candle",
+    name: "Jasmine candle",
+    category: "Home",
+    price: null,
+    image: "/gifts/jasmine-candle.webp",
+    placeholder: true,
+  },
+  {
+    id: "gray-hooded-jacket",
+    name: "Grey hooded jacket",
+    category: "Wardrobe",
+    price: null,
+    image: "/gifts/gray-hooded-jacket.webp",
+    placeholder: true,
+  },
+  {
+    id: "gel-pen",
+    name: "Gel pen",
+    category: "Everyday",
+    price: null,
+    image: "/gifts/gel-pen.webp",
+    placeholder: true,
+  },
+  {
+    id: "woven-coaster",
+    name: "Woven coaster",
+    category: "Home",
+    price: null,
+    image: "/gifts/woven-coaster.webp",
     placeholder: true,
   },
 ];

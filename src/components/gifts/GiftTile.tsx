@@ -1,7 +1,7 @@
 import { gifts } from "@/data/gifts";
 import { Picture } from "./GiftGuide";
 
-const PICKED = ["mug", "cafe", "notebook", "camera"];
+const PICKED = ["globe-lamp", "black-ankle-boot", "aesop-hwyl", "white-kettle"];
 
 /**
  * Day 14 on the wall: four of the things, two by two, the way the page
