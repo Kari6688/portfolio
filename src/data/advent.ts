@@ -133,10 +133,10 @@ export const doors: Door[] = [
   },
   {
     day: 14,
-    kind: "Gesture",
-    title: "A gift guide you unwrap",
+    kind: "Layout",
+    title: "Favourite things of 2026",
     premise:
-      "Favourite things of 2026, worth giving, as eight parcels on a table. Each tag says who it is for before it says what it is. Pick one up and pull the loose end of the string: the bow draws tight, gives, and slides off the way you pulled, and the paper falls open corner by corner, last fold first, onto the thing and a line on why it made the list. Put it back and it stays open, there and the next time you come.",
+      "A gift guide that is mostly pictures: objects, a few places, things to wear and read, each on a soft square with its name and price under it. One row of filters is the only furniture. Open one and it comes forward with a line on why it made the list, and the arrow keys walk you through the rest.",
   },
   {
     day: 15,
