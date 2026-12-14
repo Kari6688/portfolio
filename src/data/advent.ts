@@ -136,7 +136,7 @@ export const doors: Door[] = [
     kind: "Layout",
     title: "Favourite things of 2026",
     premise:
-      "A gift guide that is mostly pictures: objects, a few places, things to wear and read, each on a soft square with its name and price under it. One row of filters is the only furniture. Open one and it comes forward with a line on why it made the list, and the arrow keys walk you through the rest.",
+      "A gift guide set like a curated shop: objects, a few places, things to wear and read, each a picture with its name and price under it. A search, category tabs, a sort and a price range are the only furniture. Open one and it comes forward with a line on why it made the list, and the arrow keys walk you through the rest.",
   },
   {
     day: 15,
