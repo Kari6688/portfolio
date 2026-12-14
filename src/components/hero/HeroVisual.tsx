@@ -8,11 +8,7 @@ import styles from "./hero.module.css";
 
 /** Every value the hero is drawn from, flat. Defaults are Karima's tuned set. */
 export const HERO_DEFAULTS = {
-  topRight: "#111b23",
-  right: "#1d8870c4",
-  left: "#83dac0",
-  centre: "#7b9eb1",
-  topLeft: "#dbeae4",
+  glow: "#83dac0",
   ground: "#a9b2e5",
   fish: "#ffffff",
   spread: 1.52,
@@ -64,11 +60,7 @@ export default function HeroVisual({
   still?: boolean;
 }) {
   const vars = {
-    "--c-top-right": s.topRight,
-    "--c-right": s.right,
-    "--c-left": s.left,
-    "--c-centre": s.centre,
-    "--c-top-left": s.topLeft,
+    "--c-glow": s.glow,
     "--c-ground": s.ground,
     "--koi-ink": s.fish,
     "--hero-cursor": squareCursor(s.fish),
