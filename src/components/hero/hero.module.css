@@ -32,16 +32,13 @@
 .background {
   position: absolute;
   inset: 0;
-  /* Soft blobs of color layered on top of each other.
+  /* Two colours: one soft glow washing in from the lower left over the
+     ground colour. Spread sets how far the glow reaches.
      To use a photo instead: background: url("/hero/hero.jpg") center bottom / cover; */
-  --s: var(--spread, 1.03);
+  --s: var(--spread, 1.52);
   background:
-    radial-gradient(calc(60% * var(--s)) calc(75% * var(--s)) at 92% 8%, var(--c-top-right, #3e7dae) 0%, transparent 70%),
-    radial-gradient(calc(40% * var(--s)) calc(55% * var(--s)) at 98% 70%, var(--c-right, #9ed0c0c4) 0%, transparent 70%),
-    radial-gradient(calc(50% * var(--s)) calc(65% * var(--s)) at 4% 70%, var(--c-left, #96f4d7) 0%, transparent 70%),
-    radial-gradient(calc(65% * var(--s)) calc(75% * var(--s)) at 40% 78%, var(--c-centre, #a6d5ef) 0%, transparent 72%),
-    radial-gradient(calc(55% * var(--s)) calc(60% * var(--s)) at 22% 0%, var(--c-top-left, #f7e4d6) 0%, transparent 75%),
-    var(--c-ground, #939de0);
+    radial-gradient(calc(85% * var(--s)) calc(110% * var(--s)) at 10% 90%, var(--c-glow, #83dac0) 0%, transparent 70%),
+    var(--c-ground, #a9b2e5);
 }
 
 /* film grain: an SVG noise texture blended over the gradient */

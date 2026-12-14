@@ -18,12 +18,8 @@ export default function Hero({ embedded = false }: { embedded?: boolean }) {
     "Hero",
     {
       colours: {
-        /* The five blobs, by where they sit, and the ground under them. */
-        topRight: { type: "color", default: D.topRight },
-        right: { type: "color", default: D.right },
-        left: { type: "color", default: D.left },
-        centre: { type: "color", default: D.centre },
-        topLeft: { type: "color", default: D.topLeft },
+        /* The two background colours: a glow over the ground. */
+        glow: { type: "color", default: D.glow },
         ground: { type: "color", default: D.ground },
         /* The koi, the rings and the trail. */
         fish: { type: "color", default: D.fish },
