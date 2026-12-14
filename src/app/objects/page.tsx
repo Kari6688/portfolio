@@ -7,6 +7,6 @@ export const metadata: Metadata = share(
   "A gift guide you unwrap: eight parcels, each tagged with who it is for. Pull the string to see what is inside.",
 );
 
-export default function GiftsPage() {
+export default function ObjectsPage() {
   return <GiftGuide />;
 }

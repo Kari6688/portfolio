@@ -8,6 +8,8 @@ const nextConfig: NextConfig = {
     return [
       { source: "/25", destination: "/31", permanent: true },
       { source: "/25/:day", destination: "/31/:day", permanent: true },
+      /* day 14 moved from /gifts; the images stay under /gifts/ */
+      { source: "/gifts", destination: "/objects", permanent: false },
     ];
   },
 };

@@ -107,7 +107,7 @@ export const demos: Partial<Record<number, () => ReactNode>> = {
      results that settle" each wait for one too. */
   13: HeroDoor,
   /* 14 is the gift guide, favourite things of 2026, also
-     at /gifts. The woodcut bench that was day 14, in ./WoodcutDoor.tsx
+     at /objects. The woodcut bench that was day 14, in ./WoodcutDoor.tsx
      and at /woodcut, waits for a day of its own; so does "A slider
      with detents", which was 14 before it. */
   14: GiftDoor,
