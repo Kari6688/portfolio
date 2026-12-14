@@ -1,30 +1,19 @@
 import { gifts } from "@/data/gifts";
-import Parcel from "./Parcel";
-import s from "./gifts.module.css";
+import { Picture } from "./GiftGuide";
 
-/* three parcels set down on the table, the middle one opened */
-const PLACED = [
-  { i: 1, x: 6, y: 14, r: -6 },
-  { i: 6, x: 54, y: 8, r: 5 },
-  { i: 0, x: 30, y: 50, r: -2, open: true },
-];
+const PICKED = ["mug", "cafe", "notebook", "camera"];
 
 /**
- * Day 14 on the wall: a few parcels on the table, one of them open.
- * Nothing moves.
+ * Day 14 on the wall: four of the things, two by two, the way the page
+ * sets them. Nothing moves.
  */
 export default function GiftTile() {
   return (
-    <div className={s.tile} role="img" aria-label="Wrapped presents on a table, tied with string, one of them unwrapped">
-      {PLACED.map((p) => (
-        <Parcel
-          key={p.i}
-          gift={gifts[p.i]}
-          phase={p.open ? "open" : "wrapped"}
-          flat={p.open}
-          style={{ left: `${p.x}cqw`, top: `${p.y}cqh`, transform: `rotate(${p.r}deg)` }}
-        />
-      ))}
+    <div className="gx absolute inset-0 grid grid-cols-2 content-center gap-2 p-4" role="img" aria-label="A grid of favourite objects and places">
+      {PICKED.map((id) => {
+        const g = gifts.find((x) => x.id === id);
+        return g ? <Picture key={id} gift={g} /> : null;
+      })}
     </div>
   );
 }

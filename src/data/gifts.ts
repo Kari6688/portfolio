@@ -1,83 +1,89 @@
 /**
- * Day 14: favourite objects of 2026, worth giving.
+ * Day 14: favourite things of 2026, worth giving.
  *
- * Each one is a parcel on the table: wrapped in its own paper, tied with
- * its own string, and the tag inside says what it is and why. Placeholders
- * for now — `placeholder: true` marks the ones still waiting for Karima's
- * real list, and the day stays shut on the wall until they are swapped.
+ * A gathering, not a shop: objects, a few places, things to wear and to
+ * read, each with a line on why it is here. `placeholder: true` marks
+ * the ones still waiting for Karima's real list; the day stays shut on
+ * the wall until they are swapped.
  *
- * `art` names a drawing in components/gifts/GiftArt.tsx; `image`, when
- * there is one, is a cut-out photo in /public/gifts and wins over it.
+ * `image` is a photo in /public/gifts (a cut-out on white or a
+ * full-bleed shot, see `fit`). Without one, `art` names a stand-in
+ * drawing in components/gifts/GiftArt.tsx, and a place with neither
+ * shows a soft tone and its name.
  */
-export type Wrap = "kraft" | "blue" | "dots" | "stripes" | "gingham" | "news" | "plaid" | "checks";
+import type { Art } from "@/components/gifts/GiftArt";
 
-export type Art = "mug" | "notebook" | "candle" | "headphones" | "books" | "pen" | "plant" | "camera";
+export const categories = ["Objects", "Spaces", "Wardrobe", "Books"] as const;
+export type Category = (typeof categories)[number];
 
 export type Gift = {
   id: string;
   name: string;
-  /** Who made it, or where it is from. */
+  /** Who made it, or where it is. */
   maker: string;
-  /** Why it is on the list, in a sentence. */
-  why: string;
-  /** Who it is a good present for. */
-  forWhom: string;
-  price: string;
+  category: Category;
+  /** Why it is here, in a sentence or two. */
+  note: string;
+  /** In dollars; null for a place, or anything without a price. */
+  price: number | null;
   href?: string;
-  wrap: Wrap;
-  /** The string's colour. */
-  ribbon: string;
-  art: Art;
   image?: string;
+  /** "contain" for a cut-out on white, "cover" for a photo that fills the frame. */
+  fit?: "contain" | "cover";
+  art?: Art;
+  /** A colour for a place with no photo yet. */
+  tone?: string;
   placeholder?: boolean;
 };
 
 export const gifts: Gift[] = [
   {
     id: "mug",
-    name: "The mug I reach for first",
+    name: "Stoneware mug",
     maker: "A small ceramics studio",
-    why: "Heavy enough to warm your hands, glazed so the inside is darker than the outside and the coffee always looks good in it.",
-    forWhom: "Someone who makes their coffee slowly",
-    price: "$38",
-    wrap: "kraft",
-    ribbon: "#f4f1ea",
+    category: "Objects",
+    note: "Heavy enough to warm your hands, glazed darker inside than out, so the coffee always looks good in it.",
+    price: 38,
     art: "mug",
     placeholder: true,
   },
   {
+    id: "cafe",
+    name: "A café with a window seat",
+    maker: "Mile End, Montreal",
+    category: "Spaces",
+    note: "The seat by the window in the morning, before it fills up. The best place I found this year to start something.",
+    price: null,
+    tone: "#e9e1d4",
+    placeholder: true,
+  },
+  {
     id: "notebook",
-    name: "A notebook that lies flat",
+    name: "Lay-flat notebook",
     maker: "A Japanese stationer",
-    why: "The spine opens all the way, so the left page is as usable as the right, and the paper takes a fountain pen without showing through.",
-    forWhom: "Someone who draws in meetings",
-    price: "$24",
-    wrap: "blue",
-    ribbon: "#ffffff",
+    category: "Objects",
+    note: "The spine opens all the way, so the left page is as usable as the right, and a fountain pen doesn't show through.",
+    price: 24,
     art: "notebook",
     placeholder: true,
   },
   {
-    id: "candle",
-    name: "A candle in a tin",
-    maker: "A Montreal chandler",
-    why: "Smells like a cold walk and a wood stove. The tin travels, and the lid puts it out without smoke.",
-    forWhom: "Someone who just moved",
-    price: "$32",
-    wrap: "dots",
-    ribbon: "#c43b2f",
-    art: "candle",
+    id: "scarf",
+    name: "Lambswool scarf",
+    maker: "A Scottish mill",
+    category: "Wardrobe",
+    note: "Long enough to wrap twice and soft enough to wear against your neck all winter.",
+    price: 95,
+    tone: "#d8d2c8",
     placeholder: true,
   },
   {
     id: "headphones",
-    name: "Headphones for focus",
+    name: "Over-ear headphones",
     maker: "An audio company",
-    why: "The noise cancelling is good enough to hear your own thinking on a train, and they fold small.",
-    forWhom: "Someone who works in cafés",
-    price: "$249",
-    wrap: "stripes",
-    ribbon: "#f2d27a",
+    category: "Objects",
+    note: "Noise cancelling good enough to hear yourself think on a train, and they fold small.",
+    price: 249,
     art: "headphones",
     placeholder: true,
   },
@@ -85,47 +91,79 @@ export const gifts: Gift[] = [
     id: "books",
     name: "Two books I gave away twice",
     maker: "A favourite bookshop",
-    why: "One about making things and one about paying attention. I lent both out and bought them again.",
-    forWhom: "Someone between projects",
-    price: "$45",
-    wrap: "gingham",
-    ribbon: "#b4302a",
+    category: "Books",
+    note: "One about making things and one about paying attention. I lent both out and bought them again.",
+    price: 45,
     art: "books",
     placeholder: true,
   },
   {
+    id: "sauna",
+    name: "A sauna by a lake",
+    maker: "The Eastern Townships",
+    category: "Spaces",
+    note: "Hot, then the cold water, then sitting in the snow. A day there is the gift.",
+    price: null,
+    tone: "#dfe4e3",
+    placeholder: true,
+  },
+  {
+    id: "candle",
+    name: "Candle in a tin",
+    maker: "A Montreal chandler",
+    category: "Objects",
+    note: "Smells like a cold walk and a wood stove. The tin travels and the lid puts it out without smoke.",
+    price: 32,
+    art: "candle",
+    placeholder: true,
+  },
+  {
     id: "pen",
-    name: "A pen worth keeping",
+    name: "Refillable pen",
     maker: "A German pen maker",
-    why: "Refillable, light, and it writes the first time every time. It is the only pen I have not lost this year.",
-    forWhom: "Someone who still writes letters",
-    price: "$29",
-    wrap: "news",
-    ribbon: "#1c1a17",
+    category: "Objects",
+    note: "Light, and it writes the first time every time. The only pen I didn't lose this year.",
+    price: 29,
     art: "pen",
     placeholder: true,
   },
   {
+    id: "gloves",
+    name: "Leather gloves",
+    maker: "A glove maker",
+    category: "Wardrobe",
+    note: "Unlined, so they soften to your hands and you can still use your phone in them.",
+    price: 120,
+    tone: "#e4d8cb",
+    placeholder: true,
+  },
+  {
     id: "plant",
-    name: "A plant that forgives you",
+    name: "A forgiving plant",
     maker: "The corner florist",
-    why: "Grows towards whatever window it has and comes back from a missed week of water as if nothing happened.",
-    forWhom: "Someone who thinks they kill plants",
-    price: "$22",
-    wrap: "plaid",
-    ribbon: "#ffffff",
+    category: "Objects",
+    note: "Grows towards whatever window it has and comes back from a missed week of water as if nothing happened.",
+    price: 22,
     art: "plant",
     placeholder: true,
   },
   {
+    id: "bookshop",
+    name: "The bookshop on the corner",
+    maker: "Plateau, Montreal",
+    category: "Spaces",
+    note: "Small enough to see every shelf in an hour, and the staff picks are always right.",
+    price: null,
+    tone: "#e6e0e8",
+    placeholder: true,
+  },
+  {
     id: "camera",
-    name: "A camera that only takes film",
+    name: "Film camera",
     maker: "Second-hand, from a market",
-    why: "Thirty-six pictures and no screen, so you take the ones that matter and wait a week to see them.",
-    forWhom: "Someone who takes too many photos",
-    price: "$120",
-    wrap: "checks",
-    ribbon: "#2600ff",
+    category: "Objects",
+    note: "Thirty-six pictures and no screen, so you take the ones that matter and wait a week to see them.",
+    price: 120,
     art: "camera",
     placeholder: true,
   },

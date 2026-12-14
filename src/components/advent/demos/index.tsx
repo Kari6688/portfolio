@@ -106,7 +106,7 @@ export const demos: Partial<Record<number, () => ReactNode>> = {
      a day of its own. "A tooltip that knows the edge" and "Search
      results that settle" each wait for one too. */
   13: HeroDoor,
-  /* 14 is the gift guide you unwrap, favourite things of 2026, also
+  /* 14 is the gift guide, favourite things of 2026, also
      at /gifts. The woodcut bench that was day 14, in ./WoodcutDoor.tsx
      and at /woodcut, waits for a day of its own; so does "A slider
      with detents", which was 14 before it. */

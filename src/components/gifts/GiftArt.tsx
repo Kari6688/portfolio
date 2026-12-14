@@ -1,4 +1,4 @@
-import type { Art } from "@/data/gifts";
+export type Art = "mug" | "notebook" | "candle" | "headphones" | "books" | "pen" | "plant" | "camera";
 
 /**
  * Stand-in drawings for the objects, flat and a little soft, until the

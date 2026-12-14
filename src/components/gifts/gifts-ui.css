@@ -1,0 +1,118 @@
+/*
+  Day 14 is set in the playground's kit: shadcn/ui on Tailwind v4, Geist,
+  the neutral tokens. But it lives on the advent wall, not in the
+  playground, so none of it may leak onto the rest of the site:
+
+  - The theme is `inline reference`: utilities get raw values and no
+    Tailwind variable is written to :root, where it would shadow the
+    site's own (--ease-out, --font-sans).
+  - Utilities are generated only for the files named below, not the repo.
+  - The shadcn tokens and the little preflight shadcn needs live on `.gx`,
+    the gift guide's own wrapper, and nowhere else. Nothing here renders
+    into a portal, so nothing needs them outside it.
+  - `dark:` is pinned to a class nobody sets: this page is light only.
+*/
+@import "tailwindcss/theme.css" theme(inline reference);
+@import "tailwindcss/utilities.css" source(none);
+@import "tw-animate-css";
+
+@source "./";
+@source "../playground/ui/badge.tsx";
+@source "../playground/ui/button.tsx";
+@source "../playground/ui/native-select.tsx";
+@source "../playground/ui/separator.tsx";
+@source "../playground/ui/toggle.tsx";
+@source "../playground/ui/toggle-group.tsx";
+
+@custom-variant dark (&:where(.gx-dark, .gx-dark *));
+
+@theme inline reference {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+
+.gx {
+  --radius: 0.625rem;
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.145 0 0);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.145 0 0);
+  --primary: oklch(0.205 0 0);
+  --primary-foreground: oklch(0.985 0 0);
+  --secondary: oklch(0.97 0 0);
+  --secondary-foreground: oklch(0.205 0 0);
+  --muted: oklch(0.965 0.002 80);
+  --muted-foreground: oklch(0.556 0 0);
+  --accent: oklch(0.97 0 0);
+  --accent-foreground: oklch(0.205 0 0);
+  --destructive: oklch(0.577 0.245 27.325);
+  --border: oklch(0.922 0 0);
+  --input: oklch(0.922 0 0);
+  --ring: oklch(0.708 0 0);
+
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-geist-sans), system-ui, sans-serif;
+  line-height: 1.5;
+  text-align: left;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+
+:where(.gx) *,
+:where(.gx) ::before,
+:where(.gx) ::after {
+  box-sizing: border-box;
+  border: 0 solid var(--border);
+}
+
+:where(.gx) :where(button, select) {
+  font: inherit;
+  color: inherit;
+  background: none;
+  margin: 0;
+}
+
+:where(.gx) :where(h1, h2, h3, p, ul, figure) {
+  margin: 0;
+  padding: 0;
+  font-weight: inherit;
+  font-size: inherit;
+}
+
+:where(.gx) ul {
+  list-style: none;
+}
+
+:where(.gx) :focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :where(.gx) *,
+  :where(.gx) *::before,
+  :where(.gx) *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
