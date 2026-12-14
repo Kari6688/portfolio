@@ -385,7 +385,7 @@
 }
 
 /*
-  Focus is stitched, like the ribbon's: a dashed line inset round the
+  Focus is stitched: a dashed line inset round the
   corner, with a label pinned where the pointer's pill would be. The
   corner also lifts, from the same handler the hover uses.
 */
@@ -393,14 +393,6 @@
   outline: 1.5px dashed var(--blue);
   outline-offset: -10px;
   border-radius: 0 0 0 28px;
-}
-
-/* Holds the ribbon so the fold can fade it without touching its own state. */
-.ribbonHost {
-  position: absolute;
-  inset: 0 0 auto;
-  z-index: 6;
-  height: 0;
 }
 
 .focusPill {

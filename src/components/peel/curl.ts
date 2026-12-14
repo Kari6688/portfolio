@@ -114,15 +114,23 @@ void main() {
   }
 }`;
 
-/* The shadow the roll throws onto the page it has uncovered. A full-canvas
-   quad, transparent everywhere but just past the roll. */
+/*
+  Shadows, as one full-canvas quad drawn after the page and depth-tested
+  against it, so it lands on the flat sheet and the uncovered ground but
+  never on the curled paper above them:
+  - past the roll, onto the page it has uncovered;
+  - round the folded-over flap, onto the sheet it lies on. A point on the
+    sheet is under the flap when its pre-image (the point of the page that
+    folds onto it) is on the page; its distance outside the page is how
+    far it is from the flap's edge.
+*/
 const SHADOW_VERT = `#version 300 es
 in vec2 aPos;
 uniform vec2 uSize;
 out vec2 vPx;
 void main() {
   vPx = aPos;
-  gl_Position = vec4(aPos.x / uSize.x * 2.0 - 1.0, 1.0 - aPos.y / uSize.y * 2.0, 0.999, 1.0);
+  gl_Position = vec4(aPos.x / uSize.x * 2.0 - 1.0, 1.0 - aPos.y / uSize.y * 2.0, -0.00002, 1.0);
 }`;
 
 const SHADOW_FRAG = `#version 300 es
@@ -132,11 +140,33 @@ uniform vec2 uAxis;
 uniform vec2 uNormal;
 uniform float uRadius;
 uniform float uStrength;
+uniform vec2 uSize;
 out vec4 outColor;
+float outside(vec2 p) {
+  vec2 d = max(-p, p - uSize);
+  return length(max(d, 0.0));
+}
 void main() {
-  float s = dot(vPx - uAxis, uNormal) - uRadius;
-  if (s < 0.0) discard;
-  float a = uStrength * (0.30 * exp(-s / 26.0) + 0.10 * exp(-s / 140.0));
+  float r = uRadius;
+  float s = dot(vPx - uAxis, uNormal);
+  float a = 0.0;
+  if (s > r) {
+    float u = s - r;
+    a = 0.34 * exp(-u / 26.0) + 0.12 * exp(-u / 140.0);
+  } else if (s <= 0.0) {
+    // Lit from the upper left, so the flap's shadow falls down and right
+    // of it, and spreads as the flap stands higher off the page.
+    vec2 q = vPx - vec2(2.0, 3.0) * (0.4 + r / 40.0);
+    float sq = dot(q - uAxis, uNormal);
+    vec2 pre = q + uNormal * (3.14159265 * r - 2.0 * sq);
+    float d = sq <= 0.0 ? outside(pre) : 0.0;
+    float soft = 3.0 + min(r, 40.0) * 0.35;
+    a = 0.30 * exp(-d / soft) + 0.06 * exp(-d / (soft * 2.5));
+    // Contact shade where the roll meets the sheet.
+    a = max(a, 0.22 * exp(s / (r * 0.5)));
+  }
+  a *= uStrength;
+  if (a < 0.002) discard;
   outColor = vec4(vec3(0.086, 0.078, 0.118) * a, a);
 }`;
 
@@ -329,18 +359,6 @@ export function createCurl(
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
 
-    if (roll) {
-      gl.disable(gl.DEPTH_TEST);
-      gl.useProgram(shadowProg);
-      gl.uniform2f(S.size, w, h);
-      gl.uniform2f(S.axis, axis.x, axis.y);
-      gl.uniform2f(S.normal, n.x, n.y);
-      gl.uniform1f(S.radius, r);
-      gl.uniform1f(S.strength, Math.min(1, r / 40));
-      gl.bindVertexArray(quadVao);
-      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-    }
-
     gl.enable(gl.DEPTH_TEST);
     gl.depthFunc(gl.LEQUAL);
     gl.useProgram(prog);
@@ -354,6 +372,20 @@ export function createCurl(
     gl.uniform1i(U.tex, 0);
     gl.bindVertexArray(meshVao);
     gl.drawElements(gl.TRIANGLES, indexCount, gl.UNSIGNED_INT, 0);
+
+    if (roll) {
+      gl.depthMask(false);
+      gl.useProgram(shadowProg);
+      gl.uniform2f(S.size, w, h);
+      gl.uniform2f(S.axis, axis.x, axis.y);
+      gl.uniform2f(S.normal, n.x, n.y);
+      gl.uniform1f(S.radius, r);
+      gl.uniform1f(S.strength, Math.min(1, 0.45 + r / 40));
+      gl.bindVertexArray(quadVao);
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      gl.depthMask(true);
+    }
+
     gl.bindVertexArray(null);
   };
 
