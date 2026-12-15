@@ -78,48 +78,122 @@ export function paintCloth(ctx: CanvasRenderingContext2D, w: number, h: number, 
 
 /* ----------------------------------------------------------- stitch */
 
+/**
+ * One strand of stranded cotton, from (0, 0) along x for `len`, `sw`
+ * across: round in section, so dark at both edges and lit along the
+ * top; its plies twisting round it as diagonal bands; and pinched at
+ * each end where it goes down into a hole.
+ */
+function strand(ctx: CanvasRenderingContext2D, len: number, sw: number, hex: string, phase: number, light: number) {
+  const h = sw / 2;
+  const p = Math.min(sw * 0.9, len / 2);
+  ctx.beginPath();
+  ctx.moveTo(0, -h * 0.45);
+  ctx.quadraticCurveTo(p * 0.35, -h, p, -h);
+  ctx.lineTo(len - p, -h);
+  ctx.quadraticCurveTo(len - p * 0.35, -h, len, -h * 0.45);
+  ctx.lineTo(len, h * 0.45);
+  ctx.quadraticCurveTo(len - p * 0.35, h, len - p, h);
+  ctx.lineTo(p, h);
+  ctx.quadraticCurveTo(p * 0.35, h, 0, h * 0.45);
+  ctx.closePath();
+  const pale = luma(hex) > 0.85;
+  const g = ctx.createLinearGradient(0, -h, 0, h);
+  g.addColorStop(0, shade(hex, pale ? -0.22 : -0.38));
+  g.addColorStop(0.3 - light * 0.08, shade(hex, pale ? 0.5 : 0.28 + light * 0.1));
+  g.addColorStop(0.55, hex);
+  g.addColorStop(1, shade(hex, pale ? -0.3 : -0.5));
+  ctx.fillStyle = g;
+  ctx.fill();
+
+  ctx.save();
+  ctx.clip();
+  /* the twist: plies wound round the strand, as bands at a slant */
+  const step = sw * 0.62;
+  ctx.lineCap = "butt";
+  for (let x = -sw * 1.5 + ((phase * step) % step); x < len + sw; x += step) {
+    ctx.strokeStyle = shade(hex, pale ? -0.28 : -0.45);
+    ctx.lineWidth = sw * 0.16;
+    ctx.beginPath();
+    ctx.moveTo(x, h);
+    ctx.lineTo(x + sw * 0.75, -h);
+    ctx.stroke();
+    ctx.strokeStyle = "rgba(255,255,255,0.32)";
+    ctx.lineWidth = sw * 0.1;
+    ctx.beginPath();
+    ctx.moveTo(x + sw * 0.2, h * 0.2);
+    ctx.lineTo(x + sw * 0.45, -h * 0.75);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
 function leg(
   ctx: CanvasRenderingContext2D,
   ax: number, ay: number, bx: number, by: number,
-  t: number, hex: string, w: number, alpha: number,
+  t: number, hex: string, w: number, alpha: number, seed: number,
 ) {
   if (t <= 0) return;
-  const ex = ax + (bx - ax) * t;
-  const ey = ay + (by - ay) * t;
-  const len = Math.hypot(bx - ax, by - ay) || 1;
-  /* the side of the thread facing the light, top left */
-  const nx = -(by - ay) / len;
-  const ny = (bx - ax) / len;
-  const up = nx + ny < 0 ? 1 : -1;
-  const line = (dx: number, dy: number) => {
-    ctx.beginPath();
-    ctx.moveTo(ax + dx, ay + dy);
-    ctx.lineTo(ex + dx, ey + dy);
-    ctx.stroke();
-  };
+  const full = Math.hypot(bx - ax, by - ay) || 1;
+  const len = full * t;
+  ctx.save();
+  ctx.translate(ax, ay);
+  ctx.rotate(Math.atan2(by - ay, bx - ax));
   ctx.globalAlpha = alpha;
+  /* its shadow on the cloth, soft and down to the right */
+  ctx.save();
+  ctx.translate(w * 0.08, w * 0.16);
+  ctx.strokeStyle = "rgba(70,48,20,0.22)";
   ctx.lineCap = "round";
-  /* its shadow on the cloth */
-  ctx.strokeStyle = "rgba(70,48,20,0.32)";
-  ctx.lineWidth = w * 1.08;
-  line(w * 0.06, w * 0.16);
-  /* the thread */
-  ctx.strokeStyle = hex;
-  ctx.lineWidth = w;
-  line(0, 0);
-  /* two strands laid side by side, the seam between them a shade down */
-  ctx.strokeStyle = shade(hex, luma(hex) > 0.85 ? -0.16 : -0.3);
-  ctx.lineWidth = w * 0.11;
-  ctx.globalAlpha = alpha * 0.55;
-  line(0, 0);
-  /* and each catching the light along its top */
-  ctx.strokeStyle = shade(hex, 0.45);
-  ctx.lineWidth = w * 0.16;
-  ctx.globalAlpha = alpha * 0.5;
-  line(nx * w * 0.24 * up, ny * w * 0.24 * up);
-  ctx.globalAlpha = alpha * 0.22;
-  line(-nx * w * 0.2 * up, -ny * w * 0.2 * up);
-  ctx.globalAlpha = 1;
+  ctx.lineWidth = w * 1.15;
+  ctx.beginPath();
+  ctx.moveTo(w * 0.2, 0);
+  ctx.lineTo(Math.max(w * 0.2, len - w * 0.2), 0);
+  ctx.stroke();
+  ctx.restore();
+  /* two strands side by side, as floss is stitched, each with its own
+     twist, lying a little unevenly */
+  const sw = w * 0.56;
+  for (const k of [-1, 1]) {
+    ctx.save();
+    ctx.translate(0, k * sw * 0.44 + (rnd(seed, k + 3) - 0.5) * w * 0.06);
+    strand(ctx, len, sw, hex, rnd(seed, k + 7), k < 0 ? 1 : 0);
+    ctx.restore();
+  }
+  ctx.restore();
+}
+
+/* A finished stitch is the same every time it is drawn, so it is drawn
+   once, per thread, size and a few hand-made variations, and stamped. */
+const sprites = new Map<string, HTMLCanvasElement>();
+const VARIANTS = 6;
+
+function geometry(c: number, seed: number) {
+  const j = (k: number) => (rnd(seed, k) - 0.5) * c * 0.06;
+  const inset = c * 0.06;
+  return {
+    w: c * 0.34,
+    under: [inset + j(1), c - inset + j(2), c - inset + j(3), inset + j(4)],
+    over: [inset + j(5), inset + j(6), c - inset + j(7), c - inset + j(8)],
+  };
+}
+
+function sprite(floss: number, c: number, v: number) {
+  const key = `${floss}|${c.toFixed(2)}|${v}`;
+  let s = sprites.get(key);
+  if (s) return s;
+  const pad = Math.ceil(c * 0.3);
+  s = document.createElement("canvas");
+  s.width = s.height = Math.ceil(c) + pad * 2;
+  const ctx = s.getContext("2d")!;
+  ctx.translate(pad, pad);
+  const gm = geometry(c, v + 1);
+  const hex = flosses[floss].hex;
+  leg(ctx, gm.under[0], gm.under[1], gm.under[2], gm.under[3], 1, hex, gm.w, 1, v * 2 + 1);
+  leg(ctx, gm.over[0], gm.over[1], gm.over[2], gm.over[3], 1, hex, gm.w, 1, v * 2 + 2);
+  if (sprites.size > 400) sprites.clear();
+  sprites.set(key, s);
+  return s;
 }
 
 /**
@@ -133,15 +207,23 @@ export function paintStitch(
   floss: number, t = 1, alpha = 1,
 ) {
   const { cell: c, ox, oy } = f;
-  const i = y * N + x;
-  const j = (k: number) => (rnd(i, k) - 0.5) * c * 0.07;
+  const v = Math.floor(rnd(y * N + x, 11) * VARIANTS);
   const px = ox + x * c;
   const py = oy + y * c;
-  const inset = c * 0.08;
-  const w = c * 0.3;
+  if (t >= 1) {
+    const s = sprite(floss, c, v);
+    const pad = (s.width - Math.ceil(c)) / 2;
+    ctx.globalAlpha = alpha;
+    ctx.drawImage(s, px - pad, py - pad);
+    ctx.globalAlpha = 1;
+    return;
+  }
+  const gm = geometry(c, v + 1);
   const hex = flosses[floss].hex;
-  leg(ctx, px + inset + j(1), py + c - inset + j(2), px + c - inset + j(3), py + inset + j(4), Math.min(1, t * 2), hex, w, alpha);
-  leg(ctx, px + inset + j(5), py + inset + j(6), px + c - inset + j(7), py + c - inset + j(8), Math.max(0, t * 2 - 1), hex, w, alpha);
+  const u = gm.under;
+  const o = gm.over;
+  leg(ctx, px + u[0], py + u[1], px + u[2], py + u[3], Math.min(1, t * 2), hex, gm.w, alpha, v * 2 + 1);
+  leg(ctx, px + o[0], py + o[1], px + o[2], py + o[3], Math.max(0, t * 2 - 1), hex, gm.w, alpha, v * 2 + 2);
 }
 
 export function paintStitches(ctx: CanvasRenderingContext2D, f: Frame, g: Grid, skip?: Set<number>) {
