@@ -12,13 +12,11 @@ import styles from "./postcard.module.css";
  * The dots are loose. They fall into place when the picture appears,
  * move out of the way of a finger or the pointer, and settle back on
  * springs when it leaves. A tap sends a ring out through them.
- *
- * With no photo it draws a Christmas tree of its own.
  */
 
 type Props = {
-  /** A photo to dither; without one, the tree. */
-  src?: string;
+  /** The photo to dither. */
+  src: string;
   /** Where the photo is cut, as object-position, "x% y%". */
   at?: string;
   /** Cells across the card. */
@@ -29,81 +27,6 @@ type Props = {
 
 const reduced = () =>
   typeof matchMedia !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-/* The tree, drawn in a box of w × h: three tiers, a trunk, a star and
-   some baubles, on black. */
-function drawTree(g: CanvasRenderingContext2D, w: number, h: number) {
-  g.fillStyle = "#000";
-  g.fillRect(0, 0, w, h);
-  const cx = w / 2;
-  const top = h * 0.16;
-  const base = h * 0.8;
-  const tiers = [
-    [top, h * 0.4, w * 0.2],
-    [h * 0.3, h * 0.6, w * 0.3],
-    [h * 0.46, base, w * 0.4],
-  ];
-  /* a gradient down each tier, so the dither shades it */
-  tiers.forEach(([y0, y1, half]) => {
-    const grad = g.createLinearGradient(cx - half, y0, cx + half, y1);
-    grad.addColorStop(0, "#f2f2f2");
-    grad.addColorStop(0.55, "#9a9a9a");
-    grad.addColorStop(1, "#3c3c3c");
-    g.fillStyle = grad;
-    g.beginPath();
-    g.moveTo(cx, y0);
-    g.lineTo(cx + half, y1);
-    g.lineTo(cx - half, y1);
-    g.closePath();
-    g.fill();
-  });
-  g.fillStyle = "#6a6a6a";
-  g.fillRect(cx - w * 0.05, base, w * 0.1, h * 0.07);
-  /* the snow it stands on */
-  const snow = g.createLinearGradient(0, h * 0.86, 0, h);
-  snow.addColorStop(0, "#5a5a5a");
-  snow.addColorStop(1, "#262626");
-  g.fillStyle = snow;
-  g.fillRect(0, h * 0.87, w, h * 0.13);
-  /* a star, gold */
-  g.fillStyle = "#ffd25a";
-  g.beginPath();
-  const sr = w * 0.07;
-  for (let i = 0; i < 10; i++) {
-    const r = i % 2 ? sr * 0.45 : sr;
-    const a = -Math.PI / 2 + (i * Math.PI) / 5;
-    g.lineTo(cx + Math.cos(a) * r, top - sr * 0.15 + Math.sin(a) * r);
-  }
-  g.closePath();
-  g.fill();
-  /* baubles, red and gold */
-  const baubles: [number, number, string][] = [
-    [-0.08, 0.33, "#ff4a4a"],
-    [0.1, 0.38, "#ffd25a"],
-    [-0.15, 0.52, "#ffd25a"],
-    [0.05, 0.5, "#ff4a4a"],
-    [0.2, 0.57, "#ff4a4a"],
-    [-0.25, 0.73, "#ff4a4a"],
-    [-0.05, 0.68, "#ffd25a"],
-    [0.14, 0.74, "#ffd25a"],
-    [0.3, 0.77, "#ff4a4a"],
-  ];
-  baubles.forEach(([x, y, c]) => {
-    g.fillStyle = c;
-    g.beginPath();
-    g.arc(cx + x * w, y * h, w * 0.035, 0, Math.PI * 2);
-    g.fill();
-  });
-  /* a little falling snow */
-  g.fillStyle = "#bdbdbd";
-  for (let i = 0; i < 26; i++) {
-    const x = ((i * 0.6180339) % 1) * w;
-    const y = ((i * 0.3819661 + 0.07) % 0.8) * h;
-    g.beginPath();
-    g.arc(x, y, w * 0.012, 0, Math.PI * 2);
-    g.fill();
-  }
-}
 
 export default function Dither({ src, at = "50% 50%", cols = 56, live = true }: Props) {
   const ref = useRef<HTMLCanvasElement>(null);
@@ -144,7 +67,7 @@ export default function Dither({ src, at = "50% 50%", cols = 56, live = true }: 
       off.height = rows * ss;
       const g = off.getContext("2d", { willReadFrequently: true });
       if (!g) return;
-      if (src) {
+      {
         if (!img || !img.complete || !img.naturalWidth) return;
         /* object-fit: cover, cut at `at` */
         const [px, py] = at.split(" ").map((v) => parseFloat(v) / 100);
@@ -152,8 +75,6 @@ export default function Dither({ src, at = "50% 50%", cols = 56, live = true }: 
         const dw = img.naturalWidth * s;
         const dh = img.naturalHeight * s;
         g.drawImage(img, (off.width - dw) * (Number.isFinite(px) ? px : 0.5), (off.height - dh) * (Number.isFinite(py) ? py : 0.5), dw, dh);
-      } else {
-        drawTree(g, off.width, off.height);
       }
       /* average each cell */
       const data = g.getImageData(0, 0, off.width, off.height).data;
@@ -228,7 +149,7 @@ export default function Dither({ src, at = "50% 50%", cols = 56, live = true }: 
         const B = rgb[k * 3 + 2];
         const mx = Math.max(R, G, B);
         const sat = mx ? (mx - Math.min(R, G, B)) / mx : 0;
-        const t = Math.min(1, sat * (src ? 0.75 : 1.1));
+        const t = Math.min(1, sat * 0.75);
         const mix = (v: number) => Math.round(255 * (1 - t) * 0.96 + (255 * t * v) / Math.max(0.001, mx));
         col[i] = `rgb(${mix(R)},${mix(G)},${mix(B)})`;
         if (!still) {

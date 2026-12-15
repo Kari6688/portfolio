@@ -21,6 +21,7 @@
 
 import { decodeXmas, encodeXmas, type XmasStamp } from "@/components/postage/christmas";
 import type { Stitches } from "./CrossStitch";
+import { GREET_AT } from "./Greeting";
 import { cleanDeco, type Deco, packDeco } from "./envelope";
 import { CLOTH, PICTURES, threadIds, type StitchMode, type Thread } from "./kit";
 
@@ -35,6 +36,8 @@ export type Postcard = {
   /** Stitched across the front, in day 16's letters; may be empty. */
   greeting: string;
   greetThread: Thread;
+  /** Where the greeting sits, in percent of the card; moved by hand. */
+  greetAt: { x: number; y: number };
   stitches: Stitches;
   stitchMode: StitchMode;
   borderThread: Thread;
@@ -77,6 +80,7 @@ export async function encode(p: Postcard): Promise<string> {
     t: p.to.slice(0, LIMITS.to),
     g: p.greeting.slice(0, LIMITS.greeting),
     h: CODE[p.greetThread],
+    q: [Math.round(p.greetAt.x * 10) / 10, Math.round(p.greetAt.y * 10) / 10],
     c: p.stitchMode === "border" ? "" : cloth.replace(/\.+$/, ""),
     x: MODE_CODE[p.stitchMode],
     d: p.dither ? 1 : undefined,
@@ -121,9 +125,13 @@ export async function decode(code: string): Promise<Postcard | null> {
       to: clip(o.t, LIMITS.to),
       greeting: clip(o.g, LIMITS.greeting),
       greetThread: (typeof o.h === "string" && THREAD[o.h]) || "red",
+      greetAt: {
+        x: num(Array.isArray(o.q) ? o.q[0] : undefined, 0, 100, GREET_AT.x),
+        y: num(Array.isArray(o.q) ? o.q[1] : undefined, 0, 100, GREET_AT.y),
+      },
       stitches,
       stitchMode: (typeof o.x === "string" && MODE[o.x]) || "patch",
-      dither: o.d === 1 || PICTURES[pic]?.printed === "dots",
+      dither: o.d === 1,
       borderThread: (typeof o.k === "string" && THREAD[o.k]) || "green",
       deco: Array.isArray(o.e) ? cleanDeco(o.e) : null,
     };

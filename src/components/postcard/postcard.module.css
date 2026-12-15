@@ -132,11 +132,28 @@
 .greeting {
   position: absolute;
   z-index: 1;
-  left: 50%;
-  bottom: 5.5%;
-  transform: translateX(-50%) rotate(-1.2deg);
+  transform: translate(-50%, -50%) rotate(-1.2deg);
   pointer-events: none;
   line-height: 0;
+}
+
+/* on the desk it can be picked up and moved, like the stamp */
+.greetingMove {
+  pointer-events: auto;
+  cursor: grab;
+  touch-action: none;
+  outline: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.greetingMove:active {
+  cursor: grabbing;
+}
+
+.greetingMove:focus-visible {
+  outline: 1.5px dashed rgba(255, 255, 255, 0.85);
+  outline-offset: 4px;
 }
 
 .greeting[hidden] {

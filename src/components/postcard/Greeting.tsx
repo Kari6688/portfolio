@@ -43,11 +43,20 @@ function fit(text: string, w: number, maxH: number): { cell: number; laid: Laid 
   return { cell, laid: lay(text, base, Math.floor(w / cell) - PAD * 2, 2) };
 }
 
+/** Where a greeting sits when no one has moved it: its middle, in percent of the card. */
+export const GREET_AT = { x: 50, y: 86 };
+
 export default function Greeting({
   text,
   color,
   delay = 0,
+  at = GREET_AT,
+  move,
 }: {
+  /** Where its middle sits, in percent of the card. */
+  at?: { x: number; y: number };
+  /** Given, the greeting can be picked up and moved: these go on it. */
+  move?: React.HTMLAttributes<HTMLDivElement>;
   text: string;
   /** The thread, as a hex colour. */
   color: string;
@@ -141,7 +150,16 @@ export default function Greeting({
   }, [words, color, fitted?.cell, stripW]);
 
   return (
-    <div ref={wrapRef} className={styles.greeting} hidden={!words} aria-label={words ? text.trim() : undefined} role={words ? "img" : undefined}>
+    <div
+      ref={wrapRef}
+      className={`${styles.greeting} ${move ? styles.greetingMove : ""}`}
+      hidden={!words}
+      style={{ left: `${at.x}%`, top: `${at.y}%` }}
+      aria-label={words ? (move ? `${text.trim()}. Drag to move it, or use the arrow keys.` : text.trim()) : undefined}
+      role={words ? (move ? "button" : "img") : undefined}
+      tabIndex={move && words ? 0 : undefined}
+      {...move}
+    >
       <canvas ref={canvasRef} className={styles.greetingCloth} />
     </div>
   );
