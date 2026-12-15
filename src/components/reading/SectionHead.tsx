@@ -1,0 +1,48 @@
+import Link from "next/link";
+import BackLink from "@/components/shell/BackLink";
+
+export type SectionId = "notes" | "writing" | "kept";
+
+const TABS: { id: SectionId; label: string; href: string }[] = [
+  { id: "notes", label: "Notes", href: "/notes" },
+  { id: "writing", label: "Writing", href: "/writing" },
+  { id: "kept", label: "Kept", href: "/knowledge" },
+];
+
+/**
+ * The top of the sidebar on Notes, Writing and Kept: the way back, the
+ * switch between the three, and the section's own title. One component,
+ * so the three pages line up exactly. Renders inside a `.kx` wrapper.
+ */
+export default function SectionHead({
+  current,
+  title,
+  blurb,
+  heading: H = "h1",
+}: {
+  current: SectionId;
+  title: string;
+  blurb: string;
+  /** h2 where the page's own h1 is the piece being read. */
+  heading?: "h1" | "h2";
+}) {
+  return (
+    <>
+      <BackLink className="leading-none text-foreground!" />
+      <nav aria-label="Sections" className="mt-8 flex w-full items-center rounded-full bg-muted p-0.5 text-[13px]">
+        {TABS.map((t) => (
+          <Link
+            key={t.id}
+            href={t.href}
+            aria-current={t.id === current ? "page" : undefined}
+            className={`flex-1 rounded-full px-3.5 py-1.5 text-center leading-none transition-colors ${t.id === current ? "bg-background text-foreground shadow-xs" : "text-muted-foreground hover:text-foreground"}`}
+          >
+            {t.label}
+          </Link>
+        ))}
+      </nav>
+      <H className="mt-8 text-2xl leading-tight font-medium tracking-tight">{title}</H>
+      <p className="mt-1.5 text-sm text-muted-foreground">{blurb}</p>
+    </>
+  );
+}

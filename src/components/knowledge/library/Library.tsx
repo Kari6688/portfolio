@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { GeistSans } from "geist/font/sans";
 import { ArrowUpRight, Map as MapIcon, Plus, Search, Share, Trash2, X } from "lucide-react";
-import BackLink from "@/components/shell/BackLink";
+import SectionHead from "@/components/reading/SectionHead";
 import { Sheet } from "@/components/gifts/GiftGuide";
 import { Badge } from "@/components/playground/ui/badge";
 import { Button } from "@/components/playground/ui/button";
@@ -201,67 +201,63 @@ function Shelf({ go }: { go: (v: View) => void }) {
         placeholder="Search what you saved"
         aria-label="Search"
         type="search"
-        className="h-9 rounded-full border-transparent bg-muted pl-9 text-base shadow-none focus-visible:border-transparent focus-visible:ring-0 @2xl:text-[13px]"
+        className="h-9 rounded-full border-transparent bg-muted pl-9 text-base shadow-none focus-visible:border-transparent focus-visible:ring-0 lg:text-[13px]"
       />
     </label>
   );
 
   const layer = !!current || !!draft || help;
 
+  const count = (k: Filter) => (k === "All" ? cards.length : cards.filter((c) => c.kind === k).length);
+
   return (
-    <main className={`kx ${GeistSans.variable} @container relative h-svh w-full overflow-hidden`}>
-      <div className="h-full overflow-y-auto overscroll-contain" inert={layer || undefined}>
-        {/* top bar */}
-        <nav className="relative flex h-16 items-center gap-6 px-5 pt-[env(safe-area-inset-top)] @3xl:px-8">
-          <BackLink className="shrink-0 leading-none text-foreground!" />
-          {search("absolute top-1/2 left-1/2 hidden w-[min(24rem,40%)] -translate-x-1/2 -translate-y-1/2 @2xl:block")}
-          <div className="ml-auto hidden items-center gap-2 @2xl:flex">
-            <Button variant="ghost" size="sm" className="cursor-pointer rounded-full text-muted-foreground" onClick={() => setHelp(true)}>
-              <Share /> From your iPhone
-            </Button>
-            <Button size="sm" className="cursor-pointer rounded-full" onClick={() => setDraft(EMPTY)}>
+    <main className={`kx ${GeistSans.variable} relative h-svh w-full overflow-hidden`}>
+      <div
+        className="h-full overflow-y-auto overscroll-contain lg:grid lg:grid-cols-[minmax(300px,380px)_1fr] lg:overflow-hidden"
+        inert={layer || undefined}
+      >
+        {/* the sidebar, the same as on Notes and Writing */}
+        <aside className="px-5 pt-[calc(env(safe-area-inset-top)+1.25rem)] pb-4 lg:h-svh lg:overflow-y-auto lg:border-r lg:border-border lg:px-8 lg:pb-12">
+          <SectionHead current="kept" title="kept" blurb="quotes, links, photos and thoughts, in one place" />
+          {search("relative mt-6 block")}
+          <ViewSwitch view="library" go={go} className="mt-3 w-full [&>button]:text-center" />
+
+          <div
+            role="tablist"
+            aria-label="Kind"
+            className="-mx-5 mt-4 flex gap-5 overflow-x-auto px-5 [scrollbar-width:none] lg:mx-0 lg:mt-6 lg:flex-col lg:gap-1 lg:overflow-visible lg:px-0"
+          >
+            {TABS.filter((t) => t.id === "All" || present.has(t.id as CardKind)).map((t) => (
+              <button
+                key={t.id}
+                type="button"
+                role="tab"
+                aria-selected={filter === t.id}
+                onClick={() => setFilter(t.id)}
+                className={`shrink-0 cursor-pointer py-1 text-sm transition-colors lg:-mx-3 lg:flex lg:items-baseline lg:justify-between lg:rounded-lg lg:px-3 lg:py-2.5 lg:text-[15px] lg:hover:bg-muted ${filter === t.id ? "text-foreground lg:bg-muted" : "text-muted-foreground hover:text-foreground"}`}
+              >
+                {t.label}
+                <span className="hidden text-[13px] text-muted-foreground tabular-nums lg:inline">{count(t.id)}</span>
+              </button>
+            ))}
+          </div>
+
+          <div className="mt-6 hidden flex-col gap-2 lg:flex">
+            <Button className="cursor-pointer rounded-full" onClick={() => setDraft(EMPTY)}>
               <Plus /> Save
             </Button>
+            <Button variant="ghost" className="cursor-pointer rounded-full text-muted-foreground" onClick={() => setHelp(true)}>
+              <Share /> Save from your iPhone
+            </Button>
           </div>
-        </nav>
+        </aside>
 
-        {/* hero */}
-        <header className="px-5 pt-8 pb-8 text-center @3xl:pt-14 @3xl:pb-12">
-          <h1 className="text-2xl leading-tight font-medium tracking-tight @3xl:text-3xl">the kept things</h1>
-          <p className="mx-auto mt-2 max-w-sm text-sm text-muted-foreground">quotes, links, photos and thoughts, in one place</p>
-          {search("relative mx-auto mt-6 block max-w-xs @2xl:hidden")}
-        </header>
-
-        {/* filters */}
-        <div className="sticky top-0 z-10 bg-background/90 backdrop-blur">
-          <div className="flex flex-col gap-3 px-5 py-3 @3xl:flex-row @3xl:items-center @3xl:gap-6 @3xl:px-8">
-            <ViewSwitch
-              view="library"
-              go={go}
-              className="w-full @3xl:order-last @3xl:ml-auto @3xl:w-auto [&>button]:text-center @3xl:[&>button]:flex-none"
-            />
-            <div role="tablist" aria-label="Kind" className="-mx-5 flex gap-5 overflow-x-auto px-5 [scrollbar-width:none] @3xl:mx-0 @3xl:px-0">
-              {TABS.filter((t) => t.id === "All" || present.has(t.id as CardKind)).map((t) => (
-                <button
-                  key={t.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={filter === t.id}
-                  onClick={() => setFilter(t.id)}
-                  className={`shrink-0 cursor-pointer py-1 text-sm transition-colors ${filter === t.id ? "text-foreground" : "text-muted-foreground hover:text-foreground"}`}
-                >
-                  {t.label}
-                </button>
-              ))}
-            </div>
-          </div>
-        </div>
-
+        <section className="@container lg:h-svh lg:overflow-y-auto lg:overscroll-contain">
         {/* the things */}
         {!ready ? null : shown.length ? (
           <ul
             key={filter}
-            className="animate-in columns-1 gap-3 px-5 pt-3 pb-32 duration-300 fade-in @md:columns-2 @3xl:gap-4 @3xl:px-8 @3xl:pb-16 @4xl:columns-3 @6xl:columns-4"
+            className="animate-in columns-1 gap-3 px-5 pt-3 pb-32 duration-300 fade-in @md:columns-2 lg:px-8 lg:pt-8 lg:pb-16 @3xl:columns-3 @3xl:gap-4 @6xl:columns-4"
           >
             {shown.map((c) => (
               <li key={c.id} className="mb-3 break-inside-avoid @3xl:mb-4">
@@ -294,10 +290,11 @@ function Shelf({ go }: { go: (v: View) => void }) {
             )}
           </div>
         )}
+        </section>
       </div>
 
       {/* on a phone the save button stays under the thumb */}
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 flex justify-center gap-2 pb-[max(env(safe-area-inset-bottom),1.25rem)] @2xl:hidden" inert={layer || undefined}>
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 flex justify-center gap-2 pb-[max(env(safe-area-inset-bottom),1.25rem)] lg:hidden" inert={layer || undefined}>
         <Button
           variant="secondary"
           className="pointer-events-auto size-11 cursor-pointer rounded-full border border-border shadow-lg"
@@ -312,7 +309,7 @@ function Shelf({ go }: { go: (v: View) => void }) {
       </div>
 
       {saved && (
-        <div role="status" className="pointer-events-none absolute inset-x-0 bottom-[calc(max(env(safe-area-inset-bottom),1.25rem)+4rem)] z-40 flex animate-in justify-center duration-300 fade-in slide-in-from-bottom-2 @2xl:bottom-8">
+        <div role="status" className="pointer-events-none absolute inset-x-0 bottom-[calc(max(env(safe-area-inset-bottom),1.25rem)+4rem)] z-40 flex animate-in justify-center duration-300 fade-in slide-in-from-bottom-2 lg:bottom-8">
           <span className="rounded-full bg-foreground px-4 py-2 text-[13px] text-background shadow-lg">Saved to your library and the map</span>
         </div>
       )}
