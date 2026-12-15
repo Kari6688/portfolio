@@ -1,14 +1,14 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { cloth, cross } from "@/components/lettering/draw";
+import { cross } from "@/components/lettering/draw";
 import { base, lay, normalise, type Laid } from "@/components/lettering/font";
 import styles from "./postcard.module.css";
 
 /**
- * The greeting on the front: a strip of aida across the bottom of the
- * picture with a few words cross-stitched on it, in day 16's sampler
- * letters and its twisted thread.
+ * The greeting on the front: a few words cross-stitched straight onto
+ * the bottom of the picture, in day 16's sampler letters and its
+ * twisted thread, with no cloth behind them.
  *
  * Letters that are new since the last frame sew themselves in, square
  * by square, left to right; letters already there stay sewn. So typing
@@ -120,7 +120,8 @@ export default function Greeting({
     const draw = () => {
       const t = performance.now();
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      cloth(ctx, w, h, cell, 0, 0);
+      /* no cloth behind it: the thread sits straight on the picture */
+      ctx.clearRect(0, 0, w, h);
       let busy = false;
       cells.forEach((cl) => {
         const at = started.current.get(cl.key) ?? 0;

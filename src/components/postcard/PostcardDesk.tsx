@@ -7,7 +7,7 @@ import ChristmasStamp from "@/components/postage/ChristmasStamp";
 import { LIMITS, linkFor } from "./code";
 import CrossStitch, { type Stitches } from "./CrossStitch";
 import { Doodle, EnvelopeFront, EnvelopePreview, envVars, isAirmail, StitchBorder, WaxSeal } from "./EnvelopeArt";
-import { backDoodle, type Deco, DECO_DEFAULT, DOODLES, EH, EW, PAPERS, PENS, SEAL_MOTIFS, SEALS, strokesSvg, TIP } from "./envelope";
+import { backDoodle, type Deco, DECO_DEFAULT, type Look, LOOK_DEFAULT, DOODLES, EH, EW, PAPERS, PENS, SEAL_MOTIFS, SEALS, strokesSvg, TIP } from "./envelope";
 import Dither from "./Dither";
 import Greeting from "./Greeting";
 import { canDither, CHARTS, PICTURES, STAMPS, stitchesOf, THREADS, threadIds, type Picture, type StitchMode, type Thread } from "./kit";
@@ -173,10 +173,68 @@ export default function PostcardDesk({ embedded = false }: { embedded?: boolean 
     hold: d.seal.hold * sp,
     turn: d.seal.turn * sp,
   };
+  /* However the dials are set, the card goes all the way in: on its
+     side it is no taller than the envelope, less a margin, and comes to
+     rest with its edge above the envelope's bottom. */
+  const fit = (() => {
+    const { width: ew, height: eh, below: ey } = d.envelope;
+    const k = Math.min(d.card.scale, eh - 0.12, (ew - 0.1) / 1.4);
+    const inside = Math.min(d.card.inside, ey + eh / 2 - k / 2 - 0.05);
+    return { k, inside };
+  })();
+
+  /* The envelope's drawing, on dials of its own: the pen, the size of
+     each pattern, and the colours of the papers and pens. */
+  const e = useDialKit(
+    "Envelope drawing",
+    {
+      pen: {
+        width: [LOOK_DEFAULT.width, 0.5, 3.5, 0.05],
+        ink: [LOOK_DEFAULT.ink, 0.3, 1, 0.01],
+        /* how far the hand wanders off the line */
+        wobble: [LOOK_DEFAULT.wobble, 0, 3, 0.05],
+        /* how far a straight line runs on past its corner */
+        overshoot: [LOOK_DEFAULT.overshoot, 0, 8, 0.1],
+        /* a second, fainter pass over each line */
+        retrace: [LOOK_DEFAULT.retrace, 0, 1, 0.05],
+        /* how ragged the ink's edge is */
+        grain: [LOOK_DEFAULT.grain, 0, 3, 0.05],
+      },
+      patterns: {
+        inset: [LOOK_DEFAULT.inset, 3, 18, 0.5],
+        waveHeight: [LOOK_DEFAULT.waveHeight, 0.5, 6, 0.1],
+        waveLength: [LOOK_DEFAULT.waveLength, 3, 18, 0.5],
+        loopSize: [LOOK_DEFAULT.loopSize, 1, 6, 0.1],
+        holly: [LOOK_DEFAULT.holly, 0.8, 3.5, 0.05],
+        vine: [LOOK_DEFAULT.vine, 0.5, 2, 0.05],
+        bow: [LOOK_DEFAULT.bow, 0.5, 2.5, 0.05],
+      },
+      papers: Object.fromEntries(PAPERS.map((p, i) => [p.id, { type: "color" as const, default: LOOK_DEFAULT.papers[i] }])),
+      pens: {
+        white: { type: "color", default: LOOK_DEFAULT.pens[0][0] },
+        gold: { type: "color", default: LOOK_DEFAULT.pens[1][0] },
+        red: { type: "color", default: LOOK_DEFAULT.pens[2][0] },
+        many1: { type: "color", default: LOOK_DEFAULT.pens[3][0] },
+        many2: { type: "color", default: LOOK_DEFAULT.pens[3][1] },
+        many3: { type: "color", default: LOOK_DEFAULT.pens[3][2] },
+        many4: { type: "color", default: LOOK_DEFAULT.pens[3][3] },
+      },
+    },
+    { id: "postcard-envelope", persist: true },
+  );
+  const look: Look = {
+    ...e.pen,
+    ...e.patterns,
+    papers: PAPERS.map((p) => String((e.papers as Record<string, unknown>)[p.id] ?? p.paper)),
+    pens: [[e.pens.white], [e.pens.gold], [e.pens.red], [e.pens.many1, e.pens.many2, e.pens.many3, e.pens.many4]].map((l) =>
+      l.map(String),
+    ),
+  };
+
   const vars = {
-    "--k": d.card.scale,
+    "--k": fit.k,
     "--lift": d.card.above,
-    "--drop": d.card.inside,
+    "--drop": fit.inside,
     "--ew": d.envelope.width,
     "--eh": d.envelope.height,
     "--ey": d.envelope.below,
@@ -318,7 +376,7 @@ export default function PostcardDesk({ embedded = false }: { embedded?: boolean 
   const busy = phase !== "edit";
   const patch = stitchMode !== "border";
   const border = stitchMode !== "patch";
-  const back = backDoodle(deco);
+  const back = backDoodle(deco, look);
   const setD = (k: keyof Deco, v: number) => setDeco((o) => ({ ...o, [k]: v }));
 
   return (
@@ -329,7 +387,7 @@ export default function PostcardDesk({ embedded = false }: { embedded?: boolean 
         className={styles.stage}
         data-phase={phase}
         data-tab={tab}
-        style={{ ...vars, ...envVars(deco), ["--cw" as string]: `${size.cw}px`, ["--sh" as string]: `${size.sh}px` }}
+        style={{ ...vars, ...envVars(deco, look), ["--cw" as string]: `${size.cw}px`, ["--sh" as string]: `${size.sh}px` }}
       >
         {size.cw > 0 && (
           <>
@@ -398,12 +456,12 @@ export default function PostcardDesk({ embedded = false }: { embedded?: boolean 
                 <path d={`M0 0 L${EW / 2} ${EH / 2} L${EW} 0 V${EH} H0 Z`} fill="var(--envShade)" />
                 <path d={`M0 ${EH} L92 82 M${EW} ${EH} L124 82`} stroke="rgba(40,25,10,.16)" strokeWidth=".8" fill="none" />
                 <path d={`M0 0 L${EW / 2} ${EH / 2} L${EW} 0`} stroke="rgba(40,25,10,.18)" strokeWidth=".8" fill="none" />
-                <g dangerouslySetInnerHTML={{ __html: strokesSvg(back.body) }} />
+                <g dangerouslySetInnerHTML={{ __html: strokesSvg(back.body, look) }} />
               </svg>
             </div>
             <div className={`${styles.env} ${styles.flap}`} aria-hidden="true">
               <span className={styles.flapOut}>
-                <Doodle svg={strokesSvg(back.flap)} h={TIP} />
+                <Doodle svg={strokesSvg(back.flap, look)} h={TIP} />
               </span>
               <span className={styles.flapIn} />
             </div>
@@ -416,7 +474,7 @@ export default function PostcardDesk({ embedded = false }: { embedded?: boolean 
               className={`${styles.env} ${styles.envFront} ${isAirmail(deco) ? styles.airmail : ""}`}
               aria-hidden={phase !== "sent"}
             >
-              <EnvelopeFront deco={deco} name={name} />
+              <EnvelopeFront deco={deco} name={name} look={look} />
             </div>
 
             <button
@@ -426,7 +484,7 @@ export default function PostcardDesk({ embedded = false }: { embedded?: boolean 
               inert={tab !== "envelope" || busy}
               aria-label={envTurned ? "The front of the envelope. Tap to turn it over." : "The back of the envelope. Tap to turn it over."}
             >
-              <EnvelopePreview deco={deco} name={name} front={envTurned} />
+              <EnvelopePreview deco={deco} name={name} front={envTurned} look={look} />
             </button>
           </>
         )}
@@ -486,7 +544,7 @@ export default function PostcardDesk({ embedded = false }: { embedded?: boolean 
                       aria-pressed={deco.paper === i}
                       aria-label={`${p.name} paper`}
                       title={p.name}
-                      style={{ ["--thread" as string]: p.paper }}
+                      style={{ ["--thread" as string]: look.papers[i] }}
                       onClick={() => setD("paper", i)}
                     />
                   ))}
@@ -515,7 +573,9 @@ export default function PostcardDesk({ embedded = false }: { embedded?: boolean 
                       title={o.name}
                       style={{
                         ["--thread" as string]:
-                          o.colors.length > 1 ? `conic-gradient(${o.colors.join(", ")}, ${o.colors[0]})` : o.colors[0],
+                          look.pens[i].length > 1
+                            ? `conic-gradient(${look.pens[i].join(", ")}, ${look.pens[i][0]})`
+                            : look.pens[i][0],
                       }}
                       onClick={() => setD("pen", i)}
                       disabled={DOODLES[deco.doodle].id === "airmail" || DOODLES[deco.doodle].id === "none"}
