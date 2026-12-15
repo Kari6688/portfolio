@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState, type PointerEvent as RPointerEvent } from "react";
 import BackLink from "@/components/shell/BackLink";
 import { base, lay, normalise, ROWS, type Font, type Laid } from "./font";
-import { cloth, cross, needle, pixel, screen, threads, tip, type ThreadId } from "./draw";
+import { cloth, cross, needle, pixel, screen, threads, tip, type Stitch, type ThreadId } from "./draw";
 import styles from "./lettering.module.css";
 
 /**
@@ -18,17 +18,24 @@ import styles from "./lettering.module.css";
  *
  * And the letters are yours. Tap a square of one and you redraw it, and
  * every other one of that letter on the cloth changes with it, because
- * what you are editing is the face, not the text. It keeps what you
- * drew for next time.
+ * what you are editing is the face, not the text. Tap the same square
+ * again and it becomes a half stitch, one leg only, which is how a
+ * sampler softens a diagonal; again, the other way; again, gone. It
+ * keeps what you drew for next time.
  */
 
 type Mode = "pixel" | "stitch";
+
+/* What a tap on a square makes it next: a cross, a half stitch one way,
+   the other way, then cloth again. */
+const NEXT: Record<string, string> = { ".": "#", "#": "/", "/": "\\", "\\": "." };
 
 type Cell = {
   gi: number; // which character of the text
   gx: number;
   gy: number;
-  s: number; // 0..2, how much of the cross is sewn
+  kind: Stitch;
+  s: number; // 0..2, how much of the cross is sewn (0..1 for a half)
   p: number; // 0..1, how far on the pixel is
   wait: number; // not before this time
   alive: boolean;
@@ -161,7 +168,7 @@ export default function Lettering({ embedded = false }: { embedded?: boolean }) 
         if (q.s === 0 && q.p === 0) r.cells.delete(key);
       } else if (mode === "stitch") {
         if (q.p > 0) q.p = Math.max(0, q.p - dt * DIM * fast);
-        else q.s = Math.min(2, q.s + dt * SEW * fast);
+        else q.s = Math.min(q.kind === "#" ? 2 : 1, q.s + dt * SEW * fast);
       } else {
         if (q.s > 0) q.s = Math.max(0, q.s - dt * UNPICK * fast);
         else q.p = Math.min(1, q.p + dt * LIGHT * fast);
@@ -212,11 +219,12 @@ export default function Lettering({ embedded = false }: { embedded?: boolean }) 
       if (!p) continue;
       const x = ox + (p.x + q.gx) * cell;
       const y = oy + (p.y + q.gy) * cell;
-      if (q.p > 0) pixel(ctx, x, y, cell, q.p, hex);
+      if (q.p > 0) pixel(ctx, x, y, cell, q.p, hex, q.kind);
       if (q.s > 0) {
-        cross(ctx, x, y, cell, q.s, hex, key);
-        if (q.alive && q.s < 2 && mode === "stitch" && now >= q.wait && (!sewing || q.wait >= sewing.wait)) {
-          const t = tip(x, y, cell, q.s, key);
+        cross(ctx, x, y, cell, q.s, hex, key, q.kind);
+        const full = q.kind === "#" ? 2 : 1;
+        if (q.alive && q.s < full && mode === "stitch" && now >= q.wait && (!sewing || q.wait >= sewing.wait)) {
+          const t = tip(x, y, cell, q.s, key, q.kind);
           sewing = { ...t, wait: q.wait };
         }
       }
@@ -313,13 +321,14 @@ export default function Lettering({ embedded = false }: { embedded?: boolean }) 
       /* Which squares should be filled, in the order they would be sewn:
          letter by letter, each row of a letter left to right. */
       const now = performance.now();
-      const want = new Map<string, { gi: number; gx: number; gy: number; n: number; ch: string }>();
+      const want = new Map<string, { gi: number; gx: number; gy: number; n: number; ch: string; kind: Stitch }>();
       let n = 0;
       for (const g of laid.glyphs) {
         const rows = font[g.ch];
         rows.forEach((row, gy) =>
           [...row].forEach((v, gx) => {
-            if (v === "#") want.set(`${g.index}:${g.ch}:${gx}:${gy}`, { gi: g.index, gx, gy, n: n++, ch: g.ch });
+            if (v === "#" || v === "/" || v === "\\")
+              want.set(`${g.index}:${g.ch}:${gx}:${gy}:${v}`, { gi: g.index, gx, gy, n: n++, ch: g.ch, kind: v });
           }),
         );
       }
@@ -335,6 +344,7 @@ export default function Lettering({ embedded = false }: { embedded?: boolean }) 
             gi: v.gi,
             gx: v.gx,
             gy: v.gy,
+            kind: v.kind,
             s: 0,
             p: 0,
             wait: now + (how === "edit" ? 0 : how === "all" ? v.n * step : fresh++ * 9),
@@ -414,14 +424,14 @@ export default function Lettering({ embedded = false }: { embedded?: boolean }) 
     return null;
   };
 
-  const paint = useRef<{ value: boolean; last: string } | null>(null);
+  const paint = useRef<{ value: string; last: string } | null>(null);
 
-  const setSquare = (ch: string, gx: number, gy: number, value: boolean) => {
+  const setSquare = (ch: string, gx: number, gy: number, value: string) => {
     const f = live.current.font;
     const rows = f[ch];
-    if ((rows[gy][gx] === "#") === value) return;
+    if (rows[gy][gx] === value) return;
     const next = rows.map((row, y) =>
-      y === gy ? row.slice(0, gx) + (value ? "#" : ".") + row.slice(gx + 1) : row,
+      y === gy ? row.slice(0, gx) + value + row.slice(gx + 1) : row,
     );
     live.current.font = { ...f, [ch]: next };
     setEdits((e) => {
@@ -441,7 +451,7 @@ export default function Lettering({ embedded = false }: { embedded?: boolean }) 
     kick();
     if (!hit.inside) return;
     e.currentTarget.setPointerCapture(e.pointerId);
-    const value = live.current.font[hit.ch][hit.gy][hit.gx] !== "#";
+    const value = NEXT[live.current.font[hit.ch][hit.gy][hit.gx]] ?? "#";
     paint.current = { value, last: `${hit.ch}${hit.gx},${hit.gy}` };
     setSquare(hit.ch, hit.gx, hit.gy, value);
   };
@@ -488,7 +498,7 @@ export default function Lettering({ embedded = false }: { embedded?: boolean }) 
       <p ref={hintRef} className={styles.hint} aria-live="polite">
         {focus ? (
           <>
-            Tap a square to redraw it. Every <b>{focus === " " ? "space" : focus}</b> changes with it.
+            Tap a square to redraw it, again for a half stitch. Every <b>{focus === " " ? "space" : focus}</b> changes with it.
           </>
         ) : (
           <>Tap a square of any letter to redraw it.</>

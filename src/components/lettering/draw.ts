@@ -13,6 +13,9 @@ export const threads = [
 
 export type ThreadId = (typeof threads)[number]["id"];
 
+/** A whole cross, or a half stitch: one leg, either way. */
+export type Stitch = "#" | "/" | "\\";
+
 export const CLOTH = "#efe8d9";
 export const SCREEN = "#f4f3f0";
 
@@ -85,7 +88,11 @@ export function screen(
 
 const ease = (t: number) => 1 - (1 - t) * (1 - t);
 
-/** One lit square, `p` of the way on. */
+/**
+ * One lit square, `p` of the way on. A half stitch on a screen is the
+ * pixel-art answer to the same problem: the square cut on its diagonal,
+ * the half that lies along the stroke.
+ */
 export function pixel(
   ctx: CanvasRenderingContext2D,
   x: number,
@@ -93,14 +100,39 @@ export function pixel(
   cell: number,
   p: number,
   hex: string,
+  kind: Stitch = "#",
 ) {
   if (p <= 0) return;
   const k = ease(Math.min(1, p));
   const gap = cell >= 8 ? Math.max(1, cell * 0.06) : 0;
   const s = (cell - gap) * (0.55 + 0.45 * k);
+  const l = x + (cell - s) / 2;
+  const t = y + (cell - s) / 2;
   ctx.globalAlpha = Math.min(1, p * 1.6);
   ctx.fillStyle = hex;
-  ctx.fillRect(x + (cell - s) / 2, y + (cell - s) / 2, s, s);
+  if (kind === "#") ctx.fillRect(l, t, s, s);
+  else {
+    /* A band along the diagonal the leg would take, wide as half a square. */
+    const b = s * 0.5;
+    ctx.beginPath();
+    if (kind === "/") {
+      ctx.moveTo(l, t + s);
+      ctx.lineTo(l, t + s - b);
+      ctx.lineTo(l + s - b, t);
+      ctx.lineTo(l + s, t);
+      ctx.lineTo(l + s, t + b);
+      ctx.lineTo(l + b, t + s);
+    } else {
+      ctx.moveTo(l, t);
+      ctx.lineTo(l + b, t);
+      ctx.lineTo(l + s, t + s - b);
+      ctx.lineTo(l + s, t + s);
+      ctx.lineTo(l + s - b, t + s);
+      ctx.lineTo(l, t + b);
+    }
+    ctx.closePath();
+    ctx.fill();
+  }
   ctx.globalAlpha = 1;
 }
 
@@ -176,7 +208,7 @@ function strand(
 
 /**
  * One cross, `s` of the way sewn: 0 to 1 is the under leg going in,
- * 1 to 2 the one over it.
+ * 1 to 2 the one over it. A half stitch is one leg, 0 to 1.
  */
 export function cross(
   ctx: CanvasRenderingContext2D,
@@ -186,17 +218,28 @@ export function cross(
   s: number,
   hex: string,
   key: string,
+  kind: Stitch = "#",
 ) {
   if (s <= 0) return;
   ctx.lineCap = "round";
   const [under, over] = legs(x, y, cell, key);
+  if (kind === "\\") return strand(ctx, over, s, cell, hex, key + "o");
   strand(ctx, under, s, cell, hex, key + "u");
-  strand(ctx, over, s - 1, cell, hex, key + "o");
+  if (kind === "#") strand(ctx, over, s - 1, cell, hex, key + "o");
 }
 
 /** Where the needle is: at the end of the leg that is going in. */
-export function tip(x: number, y: number, cell: number, s: number, key: string) {
+export function tip(x: number, y: number, cell: number, s: number, key: string, kind: Stitch = "#") {
   const [under, over] = legs(x, y, cell, key);
+  if (kind !== "#") {
+    const leg = kind === "/" ? under : over;
+    return {
+      x: leg.ax + (leg.bx - leg.ax) * s,
+      y: leg.ay + (leg.by - leg.ay) * s,
+      dx: leg.bx - leg.ax,
+      dy: leg.by - leg.ay,
+    };
+  }
   const leg = s <= 1 ? under : over;
   const k = s <= 1 ? s : s - 1;
   return {
