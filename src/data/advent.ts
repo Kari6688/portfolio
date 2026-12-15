@@ -134,9 +134,9 @@ export const doors: Door[] = [
   {
     day: 14,
     kind: "Layout",
-    title: "Favourite things of 2026",
+    title: "The small things",
     premise:
-      "A gift guide set like a curated shop: objects, a few places, things to wear and read, each a picture with its name and price under it. A search, category tabs, a sort and a price range are the only furniture. Open one and it comes forward with a line on why it made the list, and the arrow keys walk you through the rest.",
+      "Favorite objects from 2026, set like a curated shop: each a picture with its name under it. A search, category tabs and a sort are the only furniture. Open one and it comes forward with its brand, its name and where to get it.",
   },
   {
     day: 15,
