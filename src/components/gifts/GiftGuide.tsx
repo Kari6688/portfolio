@@ -1,6 +1,13 @@
 "use client";
 
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type PointerEvent as ReactPointerEvent,
+  type ReactNode,
+} from "react";
 import { GeistSans } from "geist/font/sans";
 import { ArrowUpRight, ImageIcon, Search, X } from "lucide-react";
 import BackLink from "@/components/shell/BackLink";
@@ -270,16 +277,27 @@ export default function GiftGuide({
             className="absolute inset-0 cursor-default bg-background/70 backdrop-blur-sm"
             onClick={() => setOpen(null)}
           />
-          <article
+          <Sheet
             key={current.id}
+            onClose={() => setOpen(null)}
             className="relative grid max-h-[92%] w-full max-w-3xl animate-in overflow-y-auto rounded-t-2xl border bg-card shadow-xl duration-500 ease-out fade-in zoom-in-95 slide-in-from-bottom-6 @2xl:mx-6 @2xl:mt-auto @2xl:mb-auto @2xl:grid-cols-[1.1fr_1fr] @2xl:rounded-2xl"
           >
-            <div className="p-3">
-              <Picture
-                gift={current}
-                large
-                className="animate-in duration-700 ease-out fade-in zoom-in-90"
-              />
+            {/* the grip and the photo are what a thumb pulls down on a
+                phone; the text below them still scrolls */}
+            <div data-grip className="touch-none @2xl:touch-auto">
+              <div
+                className="flex justify-center pt-2.5 @2xl:hidden"
+                aria-hidden="true"
+              >
+                <span className="h-1 w-10 rounded-full bg-foreground/15" />
+              </div>
+              <div className="p-3 pt-2 @2xl:pt-3">
+                <Picture
+                  gift={current}
+                  large
+                  className="animate-in duration-700 ease-out fade-in zoom-in-90"
+                />
+              </div>
             </div>
             {/* on the advent wall the before/after pill sits over the bottom
                 of the window, so the sheet leaves it room on a phone */}
@@ -293,7 +311,7 @@ export default function GiftGuide({
                 <Button
                   variant="ghost"
                   size="icon"
-                  className="-mr-2 ml-auto size-8 cursor-pointer rounded-full"
+                  className="-mr-2 ml-auto hidden size-8 cursor-pointer rounded-full @2xl:inline-flex"
                   onClick={() => setOpen(null)}
                   aria-label="Close"
                   autoFocus
@@ -329,10 +347,94 @@ export default function GiftGuide({
                 </div>
               )}
             </div>
-          </article>
+          </Sheet>
         </div>
       )}
     </Shell>
+  );
+}
+
+/**
+ * The opened thing. On a phone it is a sheet from the bottom with a grip
+ * at the top: pull it down from the grip or the photo and it follows the
+ * finger; let go past a third of its height, or with a flick, and it
+ * slides away and closes; short of that it settles back. Wider, it is a
+ * centred card and does not drag.
+ */
+function Sheet({
+  onClose,
+  className,
+  children,
+}: {
+  onClose: () => void;
+  className: string;
+  children: ReactNode;
+}) {
+  const ref = useRef<HTMLElement>(null);
+  const drag = useRef<{
+    id: number;
+    y: number;
+    t: number;
+    dy: number;
+    v: number;
+  } | null>(null);
+
+  const set = (dy: number, ease: string | null) => {
+    const el = ref.current;
+    if (!el) return;
+    el.style.transition = ease ? `transform ${ease}` : "none";
+    el.style.transform = dy ? `translateY(${dy}px)` : "";
+  };
+
+  const down = (e: ReactPointerEvent<HTMLElement>) => {
+    const el = ref.current;
+    if (!el || el.clientWidth >= 672) return; /* @2xl: a card, not a sheet */
+    if (!(e.target as HTMLElement).closest("[data-grip]")) return;
+    drag.current = {
+      id: e.pointerId,
+      y: e.clientY,
+      t: e.timeStamp,
+      dy: 0,
+      v: 0,
+    };
+    el.setPointerCapture(e.pointerId);
+  };
+  const move = (e: ReactPointerEvent<HTMLElement>) => {
+    const d = drag.current;
+    if (!d || d.id !== e.pointerId) return;
+    const raw = e.clientY - d.y;
+    /* down follows the finger; up gives a little and stops */
+    const dy = raw > 0 ? raw : raw / 6;
+    const dt = Math.max(1, e.timeStamp - d.t);
+    d.v = (dy - d.dy) / dt;
+    d.dy = dy;
+    d.t = e.timeStamp;
+    set(dy, null);
+  };
+  const up = (e: ReactPointerEvent<HTMLElement>) => {
+    const d = drag.current;
+    const el = ref.current;
+    if (!d || d.id !== e.pointerId || !el) return;
+    drag.current = null;
+    if (d.dy > el.offsetHeight / 3 || (d.dy > 24 && d.v > 0.5)) {
+      set(el.offsetHeight + 24, "220ms cubic-bezier(0.32, 0.72, 0, 1)");
+      window.setTimeout(onClose, 200);
+    } else {
+      set(0, "320ms cubic-bezier(0.32, 0.72, 0, 1)");
+    }
+  };
+
+  return (
+    <article
+      ref={ref}
+      className={className}
+      onPointerDown={down}
+      onPointerMove={move}
+      onPointerUp={up}
+      onPointerCancel={up}
+    >
+      {children}
+    </article>
   );
 }
 
