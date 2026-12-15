@@ -125,10 +125,9 @@ export default function GiftGuide({
         inert={!!current || undefined}
       >
         {/* top bar */}
-        <nav
-          className={`relative flex items-center gap-4 py-4 pr-5 @3xl:pr-8 ${embedded ? "pl-5 @3xl:pl-8" : "pl-24 @3xl:pl-28"}`}
-        >
-          <span className="shrink-0 text-sm font-medium tracking-tight">
+        <nav className="relative flex h-16 items-center gap-6 px-5 @3xl:px-8">
+          {!embedded && <BackLink className="shrink-0 leading-none" />}
+          <span className="shrink-0 text-sm leading-none font-medium tracking-tight">
             Kari&rsquo;s Selection
           </span>
           {search(
@@ -136,7 +135,7 @@ export default function GiftGuide({
           )}
           <a
             href="/wishlist"
-            className={`ml-auto shrink-0 text-[13px] text-muted-foreground transition-colors hover:text-foreground ${embedded ? "mr-10" : ""}`}
+            className={`ml-auto shrink-0 text-[13px] leading-none text-muted-foreground transition-colors hover:text-foreground ${embedded ? "mr-10" : ""}`}
           >
             Wishlist 2027 →
           </a>
@@ -226,7 +225,7 @@ export default function GiftGuide({
         {shown.length ? (
           <ul
             key={`${filter}-${sort}`}
-            className="grid animate-in grid-cols-2 gap-x-2 gap-y-6 px-2 pt-3 pb-16 duration-300 fade-in @2xl:grid-cols-3 @3xl:gap-x-3 @3xl:gap-y-10 @3xl:px-3 @5xl:grid-cols-4"
+            className="grid animate-in grid-cols-2 gap-x-3 gap-y-6 px-5 pt-3 pb-16 duration-300 fade-in @2xl:grid-cols-3 @3xl:gap-x-4 @3xl:gap-y-10 @3xl:px-8 @5xl:grid-cols-4"
           >
             {shown.map((g) => (
               <li key={g.id}>
@@ -239,7 +238,7 @@ export default function GiftGuide({
                     gift={g}
                     className="transition-transform duration-700 ease-out group-hover:scale-[1.03]"
                   />
-                  <div className="mt-2 flex items-baseline justify-between gap-3 px-1 text-[13px]">
+                  <div className="mt-2 flex items-baseline justify-between gap-3 text-[13px]">
                     <span className="truncate">{g.name}</span>
                     <span className="shrink-0 text-muted-foreground tabular-nums">
                       {price(g)}
@@ -417,11 +416,6 @@ function Shell({
   return embedded ? (
     <div className={cls}>{children}</div>
   ) : (
-    <main className={cls}>
-      <div className="absolute top-[1.15rem] left-5 z-10">
-        <BackLink />
-      </div>
-      {children}
-    </main>
+    <main className={cls}>{children}</main>
   );
 }
