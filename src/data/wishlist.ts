@@ -10,8 +10,7 @@ import type { Gift } from "./gifts";
  *
  * Prices are list prices in USD from each shop's US page, checked
  * 15 Dec 2026 (the keyboard is the base switch option). The scarf is
- * sold out online with no price showing, so it stays null and the
- * total says one price is still to come.
+ * $78 CAD, converted at about 0.72.
  */
 export const wishes: Gift[] = [
   {
@@ -19,7 +18,7 @@ export const wishes: Gift[] = [
     name: "Small cashmere triangle scarf",
     maker: "Aritzia",
     category: "Wardrobe",
-    price: null,
+    price: 56 /* $78 CAD on aritzia.com */,
     href: "https://www.aritzia.com/us/en/product/essential-cashmere-key-small-triangle-scarf/129313.html?color=4425",
     image: "/gifts/triangle-scarf.webp",
   },
