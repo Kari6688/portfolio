@@ -36,12 +36,14 @@ const money = (n: number) =>
 const price = (g: Gift) => (g.price === null ? "" : money(g.price));
 
 /*
- * What the wishlist's total could be instead. Rough on purpose: a book
- * at about $20, an online design course at about $200, and the money
- * left in an index fund for ten years at about 7% a year.
+ * What the wishlist's total could be instead, in Canadian dollars like
+ * its prices. Rough on purpose: a book at about $25, an online design
+ * course at about $250, and the money left in an index fund for ten
+ * years at about 7% a year.
  */
-const BOOK = 20;
-const COURSE = 200;
+const CURRENCY = "CAD";
+const BOOK = 25;
+const COURSE = 250;
 const RATE = 0.07;
 const YEARS = 10;
 
@@ -261,6 +263,7 @@ export default function GiftGuide({
             key={filter}
             className={`animate-in px-5 pt-1 duration-300 fade-in @3xl:px-8 ${embedded ? "pb-24" : "pb-16"}`}
           >
+            <Total items={shown} />
             <ul className="border-t">
               {shown.map((g) => (
                 <li key={g.id} className="border-b">
@@ -291,7 +294,6 @@ export default function GiftGuide({
                 </li>
               ))}
             </ul>
-            <Total items={shown} />
           </div>
         ) : shown.length ? (
           <ul
@@ -611,11 +613,11 @@ function Total({ items }: { items: Gift[] }) {
     {
       n: money(Math.round(grown)),
       what: `in ${YEARS} years`,
-      at: `invested at ~${Math.round(RATE * 100)}% a year`,
+      at: `invested at ~${Math.round(RATE * 100)}%`,
     },
   ];
   return (
-    <section aria-label="Total" className="pt-6">
+    <section aria-label="Total" className="pt-2 pb-6">
       <div className="flex items-baseline justify-between gap-4">
         <div>
           <p className="text-sm">Total</p>
@@ -627,24 +629,22 @@ function Total({ items }: { items: Gift[] }) {
         </div>
         <p className="text-2xl font-medium tracking-tight tabular-nums">
           {money(total)}
+          <span className="ml-1.5 text-xs font-normal tracking-normal text-muted-foreground">
+            {CURRENCY}
+          </span>
         </p>
       </div>
       {total > 0 && (
-        <div className="mt-6 rounded-xl bg-muted/60 p-4 @3xl:p-5">
+        <div className="mt-4 rounded-xl bg-muted/60 p-4 @3xl:p-5">
           <p className="text-xs text-muted-foreground">Or the same money as</p>
-          <ul className="mt-3 grid gap-3 @xl:grid-cols-3 @xl:gap-4">
+          <ul className="mt-3 grid grid-cols-3 gap-3 @xl:gap-4">
             {instead.map((x) => (
-              <li
-                key={x.what}
-                className="flex flex-wrap items-baseline gap-x-2 @xl:flex-col @xl:gap-0.5"
-              >
+              <li key={x.what} className="flex flex-col gap-0.5">
                 <span className="text-lg font-medium tracking-tight tabular-nums">
                   {x.n}
                 </span>
                 <span className="text-sm">{x.what}</span>
-                <span className="basis-full text-xs text-muted-foreground @xl:basis-auto">
-                  {x.at}
-                </span>
+                <span className="text-xs text-muted-foreground">{x.at}</span>
               </li>
             ))}
           </ul>

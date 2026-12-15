@@ -8,9 +8,9 @@ import type { Gift } from "./gifts";
  * Notion list (tracking parameters stripped). Photos are cut-outs in
  * /public/gifts; one without `image` shows a plain placeholder.
  *
- * Prices are list prices in USD from each shop's US page, checked
- * 15 Dec 2026 (the keyboard is the base switch option). The scarf is
- * $78 CAD, converted at about 0.72.
+ * Prices are in CAD. The scarf is Aritzia's Canadian price; the rest are
+ * each shop's US list price, checked 15 Dec 2026, converted at about
+ * 1.38 and rounded (the keyboard is the base switch option).
  */
 export const wishes: Gift[] = [
   {
@@ -18,7 +18,7 @@ export const wishes: Gift[] = [
     name: "Small cashmere triangle scarf",
     maker: "Aritzia",
     category: "Wardrobe",
-    price: 56 /* $78 CAD on aritzia.com */,
+    price: 78,
     href: "https://www.aritzia.com/us/en/product/essential-cashmere-key-small-triangle-scarf/129313.html?color=4425",
     image: "/gifts/triangle-scarf.webp",
   },
@@ -27,7 +27,7 @@ export const wishes: Gift[] = [
     name: "Honeysuckle candle",
     maker: "Loewe",
     category: "Home",
-    price: 160,
+    price: 221 /* $160 USD */,
     href: "https://www.perfumesloewe.com/int/en_US/home-scents/honeysuckle/honeysuckle-candle-LWCandleHoneysuckle.html",
     image: "/gifts/honeysuckle-candle-sm.webp",
   },
@@ -36,7 +36,7 @@ export const wishes: Gift[] = [
     name: "Arthur apron loafers",
     maker: "Aeyde",
     category: "Wardrobe",
-    price: 575,
+    price: 794 /* $575 USD */,
     href: "https://www.ssense.com/en-us/women/product/aeyde/brown-arthur-apron-loafers/19505521",
     image: "/gifts/loafers.webp",
   },
@@ -45,7 +45,7 @@ export const wishes: Gift[] = [
     name: "Node75 low-profile keyboard",
     maker: "NuPhy",
     category: "Everyday",
-    price: 99.95,
+    price: 138 /* $99.95 USD */,
     href: "https://nuphy.com/products/nuphy-node-series-low-profile?variant=68441411321965",
     image: "/gifts/node75-keyboard.webp",
   },
@@ -54,7 +54,7 @@ export const wishes: Gift[] = [
     name: "Heirloom tomato candle",
     maker: "Flamingo Estate",
     category: "Home",
-    price: 68,
+    price: 94 /* $68 USD */,
     href: "https://flamingoestate.com/products/roma-heirloom-tomato-soy-wax-candle",
     image: "/gifts/tomato-candle-sm.webp",
   },
@@ -63,7 +63,7 @@ export const wishes: Gift[] = [
     name: "Leather funnel-neck jacket",
     maker: "COS",
     category: "Wardrobe",
-    price: 799,
+    price: 1103 /* $799 USD */,
     href: "https://www.cos.com/en-ca/women/womenswear/coatsjackets/jackets/funnelneck/product/leather-funnel-neck-jacket-black-1350838001",
     image: "/gifts/black-leather-jacket.webp",
   },
