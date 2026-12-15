@@ -7,6 +7,11 @@ import type { Gift } from "./gifts";
  * same page. Names, brands and links come from the Wishlist tab of her
  * Notion list (tracking parameters stripped). Photos are cut-outs in
  * /public/gifts; one without `image` shows a plain placeholder.
+ *
+ * Prices are list prices in USD from each shop's US page, checked
+ * 15 Dec 2026 (the keyboard is the base switch option). The scarf is
+ * sold out online with no price showing, so it stays null and the
+ * total says one price is still to come.
  */
 export const wishes: Gift[] = [
   {
@@ -23,7 +28,7 @@ export const wishes: Gift[] = [
     name: "Honeysuckle candle",
     maker: "Loewe",
     category: "Home",
-    price: null,
+    price: 160,
     href: "https://www.perfumesloewe.com/int/en_US/home-scents/honeysuckle/honeysuckle-candle-LWCandleHoneysuckle.html",
     image: "/gifts/honeysuckle-candle-sm.webp",
   },
@@ -32,7 +37,7 @@ export const wishes: Gift[] = [
     name: "Arthur apron loafers",
     maker: "Aeyde",
     category: "Wardrobe",
-    price: null,
+    price: 575,
     href: "https://www.ssense.com/en-us/women/product/aeyde/brown-arthur-apron-loafers/19505521",
     image: "/gifts/loafers.webp",
   },
@@ -41,7 +46,7 @@ export const wishes: Gift[] = [
     name: "Node75 low-profile keyboard",
     maker: "NuPhy",
     category: "Everyday",
-    price: null,
+    price: 99.95,
     href: "https://nuphy.com/products/nuphy-node-series-low-profile?variant=68441411321965",
     image: "/gifts/node75-keyboard.webp",
   },
@@ -50,7 +55,7 @@ export const wishes: Gift[] = [
     name: "Heirloom tomato candle",
     maker: "Flamingo Estate",
     category: "Home",
-    price: null,
+    price: 68,
     href: "https://flamingoestate.com/products/roma-heirloom-tomato-soy-wax-candle",
     image: "/gifts/tomato-candle-sm.webp",
   },
@@ -59,7 +64,7 @@ export const wishes: Gift[] = [
     name: "Leather funnel-neck jacket",
     maker: "COS",
     category: "Wardrobe",
-    price: null,
+    price: 799,
     href: "https://www.cos.com/en-ca/women/womenswear/coatsjackets/jackets/funnelneck/product/leather-funnel-neck-jacket-black-1350838001",
     image: "/gifts/black-leather-jacket.webp",
   },

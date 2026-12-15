@@ -9,4 +9,6 @@ export const wishlist: Collection = {
   subtitle: "wishlist for 2027",
   example: "candle",
   link: { href: "/objects", label: "Favorites 2026 →" },
+  /* opens as a list with a running total; the grid is a tap away */
+  view: "list",
 };
