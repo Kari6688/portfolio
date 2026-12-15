@@ -2,8 +2,9 @@
 
 import { useCallback, useEffect, useRef, useState, type PointerEvent as RPointerEvent } from "react";
 import BackLink from "@/components/shell/BackLink";
-import { base, lay, normalise, ROWS, type Font, type Laid } from "./font";
-import { cloth, cross, needle, pixel, screen, threads, tip, type Stitch, type ThreadId } from "./draw";
+import { base, height, lay, normalise, styled, unstyle, type Font, type Laid, type Style } from "./font";
+import { serif } from "./serif";
+import { cloth, cross, needle, pixel, screen, threads, tip, type Shape, type Stitch, type ThreadId } from "./draw";
 import styles from "./lettering.module.css";
 
 /**
@@ -22,9 +23,19 @@ import styles from "./lettering.module.css";
  * again and it becomes a half stitch, one leg only, which is how a
  * sampler softens a diagonal; again, the other way; again, gone. It
  * keeps what you drew for next time.
+ *
+ * Then the things a type designer would ask for. A second face, a serif
+ * cut into squares from the device's own, with a lower case. Italic and
+ * bold, done the bitmap way, by sliding rows and doubling squares. And
+ * weight, which on a screen is how much of its square each pixel takes
+ * (a speck, a square, a soft blob that runs into the next) and in cloth
+ * is how many strands are in the needle.
  */
 
 type Mode = "pixel" | "stitch";
+type Face = "sampler" | "serif";
+
+const LEADS: Record<Face, number> = { sampler: 3, serif: 1 };
 
 /* What a tap on a square makes it next: a cross, a half stitch one way,
    the other way, then cloth again. */
@@ -53,7 +64,28 @@ const UNPICK = 1 / 0.05;
 const LIGHT = 1 / 0.11;
 const DIM = 1 / 0.07;
 
-type Saved = { text?: string; mode?: Mode; thread?: ThreadId; font?: Font };
+type Saved = {
+  text?: string;
+  mode?: Mode;
+  thread?: ThreadId;
+  font?: Font;
+  face?: Face;
+  style?: Style;
+  shape?: Shape;
+  weight?: number;
+};
+
+/* Edits are kept per face: "sampler:A", "serif:g". Ones saved before
+   there was a second face have no prefix and are the sampler's. */
+const faceOf = (key: string) => (key.includes(":") && key.length > 1 ? key.slice(0, key.indexOf(":")) : "sampler");
+const charOf = (key: string) => (key.includes(":") && key.length > 1 ? key.slice(key.indexOf(":") + 1) : key);
+
+function compose(face: Face, edits: Font) {
+  const from = face === "serif" ? serif(base["♥"]) : base;
+  const raw: Font = { ...from };
+  for (const [k, g] of Object.entries(edits)) if (faceOf(k) === face && raw[charOf(k)]) raw[charOf(k)] = g;
+  return { raw, from };
+}
 
 function load(): Saved {
   try {
@@ -68,6 +100,10 @@ export default function Lettering({ embedded = false }: { embedded?: boolean }) 
   const [mode, setMode] = useState<Mode>("stitch");
   const [thread, setThread] = useState<ThreadId>("red");
   const [edits, setEdits] = useState<Font>({});
+  const [face, setFace] = useState<Face>("sampler");
+  const [style, setStyle] = useState<Style>({ italic: false, bold: false });
+  const [shape, setShape] = useState<Shape>("square");
+  const [weight, setWeight] = useState(0.6);
   const [focus, setFocus] = useState<string | null>(null);
   const [ready, setReady] = useState(false);
 
@@ -79,6 +115,7 @@ export default function Lettering({ embedded = false }: { embedded?: boolean }) 
     cells: new Map<string, Cell>(),
     pos: new Map<number, Pos>(),
     laid: { glyphs: [], cols: 0, rows: 0, broke: false } as Laid,
+    tall: 7,
     cell: 12,
     ox: 0,
     oy: 0,
@@ -93,10 +130,12 @@ export default function Lettering({ embedded = false }: { embedded?: boolean }) 
     bg: null as HTMLCanvasElement | null,
     bgFor: "",
   });
-  const live = useRef({ text, mode, thread, font: base as Font });
-
-  const font: Font = { ...base, ...edits };
-  live.current = { text, mode, thread, font };
+  /* The face as drawn, before a style is applied, and after. Only made
+     once the page is on the client: the serif is cut on a canvas. */
+  const raw = ready ? compose(face, edits).raw : base;
+  const font = styled(raw, style);
+  const live = useRef({ text, mode, thread, font, raw, face, style, shape, weight });
+  live.current = { text, mode, thread, font, raw, face, style, shape, weight };
 
   /* What was left last time. */
   useEffect(() => {
@@ -105,6 +144,10 @@ export default function Lettering({ embedded = false }: { embedded?: boolean }) 
     if (s.mode === "pixel" || s.mode === "stitch") setMode(s.mode);
     if (s.thread && threads.some((t) => t.id === s.thread)) setThread(s.thread);
     if (s.font && typeof s.font === "object") setEdits(s.font);
+    if (s.face === "sampler" || s.face === "serif") setFace(s.face);
+    if (s.style && typeof s.style === "object") setStyle({ italic: !!s.style.italic, bold: !!s.style.bold });
+    if (s.shape === "square" || s.shape === "dot" || s.shape === "blob") setShape(s.shape);
+    if (typeof s.weight === "number" && s.weight >= 0 && s.weight <= 1) setWeight(s.weight);
     run.current.still = matchMedia("(prefers-reduced-motion: reduce)").matches;
     setReady(true);
   }, []);
@@ -112,9 +155,9 @@ export default function Lettering({ embedded = false }: { embedded?: boolean }) 
   useEffect(() => {
     if (!ready) return;
     try {
-      localStorage.setItem(STORE, JSON.stringify({ text, mode, thread, font: edits }));
+      localStorage.setItem(STORE, JSON.stringify({ text, mode, thread, font: edits, face, style, shape, weight }));
     } catch {}
-  }, [ready, text, mode, thread, edits]);
+  }, [ready, text, mode, thread, edits, face, style, shape, weight]);
 
   /* ---- the loop ------------------------------------------------------ */
 
@@ -127,7 +170,7 @@ export default function Lettering({ embedded = false }: { embedded?: boolean }) 
     if (!ctx) return;
     const dt = Math.min(0.05, r.last ? (now - r.last) / 1000 : 0.016);
     r.last = now;
-    const { mode, thread: tid } = live.current;
+    const { mode, thread: tid, shape, weight } = live.current;
     const hex = threads.find((t) => t.id === tid)!.hex;
     const fast = r.still ? 1e6 : 1;
     let moving = false;
@@ -208,7 +251,7 @@ export default function Lettering({ embedded = false }: { embedded?: boolean }) 
         ctx.strokeStyle = r.blend > 0.5 ? "rgba(112,92,60,0.45)" : "rgba(20,18,26,0.28)";
         ctx.lineWidth = 1;
         ctx.setLineDash([3, 3]);
-        ctx.strokeRect(x - cell * 0.5 + 0.5, y - cell * 0.5 + 0.5, (g.w + 1) * cell, (ROWS + 1) * cell);
+        ctx.strokeRect(x - cell * 0.5 + 0.5, y - cell * 0.5 + 0.5, (g.w + 1) * cell, (r.tall + 1) * cell);
         ctx.setLineDash([]);
       }
     }
@@ -219,9 +262,9 @@ export default function Lettering({ embedded = false }: { embedded?: boolean }) 
       if (!p) continue;
       const x = ox + (p.x + q.gx) * cell;
       const y = oy + (p.y + q.gy) * cell;
-      if (q.p > 0) pixel(ctx, x, y, cell, q.p, hex, q.kind);
+      if (q.p > 0) pixel(ctx, x, y, cell, q.p, hex, q.kind, shape, weight);
       if (q.s > 0) {
-        cross(ctx, x, y, cell, q.s, hex, key, q.kind);
+        cross(ctx, x, y, cell, q.s, hex, key, q.kind, weight);
         const full = q.kind === "#" ? 2 : 1;
         if (q.alive && q.s < full && mode === "stitch" && now >= q.wait && (!sewing || q.wait >= sewing.wait)) {
           const t = tip(x, y, cell, q.s, key, q.kind);
@@ -253,7 +296,9 @@ export default function Lettering({ embedded = false }: { embedded?: boolean }) 
       const el = wrap.current;
       const c = canvas.current;
       if (!el || !c) return;
-      const { text, font } = live.current;
+      const { text, font, face } = live.current;
+      const lead = LEADS[face];
+      r.tall = height(font);
       const w = el.clientWidth;
       const h = el.clientHeight;
       if (!w || !h) return;
@@ -278,12 +323,12 @@ export default function Lettering({ embedded = false }: { embedded?: boolean }) 
       /* Biggest first, and a word is only broken across lines when it
          would not fit whole at any size. */
       let cell = 4;
-      let laid: Laid = lay(t, font, Math.floor(w / 4) - 4);
+      let laid: Laid = lay(t, font, Math.floor(w / 4) - 4, lead);
       search: for (const whole of [true, false])
         for (let s = most; s >= 4; s--) {
           const cols = Math.floor(w / s) - 4;
           const rows = Math.floor(room / s) - 3;
-          const l = lay(t, font, cols);
+          const l = lay(t, font, cols, lead);
           if (l.rows <= rows && l.cols <= cols && (!whole || !l.broke)) {
             cell = s;
             laid = l;
@@ -414,10 +459,10 @@ export default function Lettering({ embedded = false }: { embedded?: boolean }) 
     const sx = (e.clientX - rect.left - r.ox) / r.cell;
     const sy = (e.clientY - rect.top - r.oy) / r.cell;
     for (const g of r.laid.glyphs) {
-      if (sx >= g.x - 0.5 && sx < g.x + g.w + 0.5 && sy >= g.y - 0.5 && sy < g.y + ROWS + 0.5) {
+      if (sx >= g.x - 0.5 && sx < g.x + g.w + 0.5 && sy >= g.y - 0.5 && sy < g.y + r.tall + 0.5) {
         const gx = Math.floor(sx - g.x);
         const gy = Math.floor(sy - g.y);
-        const inside = gx >= 0 && gx < g.w && gy >= 0 && gy < ROWS;
+        const inside = gx >= 0 && gx < g.w && gy >= 0 && gy < r.tall;
         return { ch: g.ch, gx, gy, inside };
       }
     }
@@ -426,17 +471,22 @@ export default function Lettering({ embedded = false }: { embedded?: boolean }) 
 
   const paint = useRef<{ value: string; last: string } | null>(null);
 
+  /* A square of the letter as it is shown, written back into the face
+     underneath it, so it holds through a change of style. */
   const setSquare = (ch: string, gx: number, gy: number, value: string) => {
-    const f = live.current.font;
-    const rows = f[ch];
-    if (rows[gy][gx] === value) return;
-    const next = rows.map((row, y) =>
-      y === gy ? row.slice(0, gx) + value + row.slice(gx + 1) : row,
-    );
-    live.current.font = { ...f, [ch]: next };
+    const L = live.current;
+    if (L.font[ch][gy][gx] === value) return;
+    const next = unstyle(L.raw[ch], L.style, gx, gy, value);
+    if (next.join() === L.raw[ch].join()) return;
+    const key = `${L.face}:${ch}`;
+    const fresh: Font = { ...edits, [key]: next };
+    const made = compose(L.face, fresh);
+    L.raw = made.raw;
+    L.font = styled(made.raw, L.style);
+    const same = next.join() === made.from[ch].join();
     setEdits((e) => {
-      const out = { ...e, [ch]: next };
-      if (next.join() === base[ch].join()) delete out[ch];
+      const out = { ...e, [key]: next };
+      if (same) delete out[key];
       return out;
     });
     sync("edit");
@@ -484,12 +534,31 @@ export default function Lettering({ embedded = false }: { embedded?: boolean }) 
   };
 
   const reset = () => {
-    live.current.font = base;
-    setEdits({});
+    const L = live.current;
+    const fresh = Object.fromEntries(Object.entries(edits).filter(([k]) => faceOf(k) !== L.face));
+    const made = compose(L.face, fresh);
+    L.raw = made.raw;
+    L.font = styled(made.raw, L.style);
+    setEdits(fresh);
     sync("edit");
   };
 
-  const edited = Object.keys(edits).length > 0;
+  /* A new face or style is a new set of squares: sew it all again. */
+  const firstType = useRef(true);
+  useEffect(() => {
+    if (!ready) return;
+    if (firstType.current) {
+      firstType.current = false;
+      return;
+    }
+    sync("all");
+  }, [face, style, ready, sync]);
+
+  useEffect(() => {
+    kick();
+  }, [shape, weight, kick]);
+
+  const edited = Object.keys(edits).some((k) => faceOf(k) === face);
   const shown = normalise(text);
 
   return (
@@ -569,6 +638,72 @@ export default function Lettering({ embedded = false }: { embedded?: boolean }) 
               Reset letters
             </button>
           )}
+        </div>
+        <div className={styles.row}>
+          <div className={styles.seg} role="radiogroup" aria-label="Face" data-on={face === "serif" ? "stitch" : "pixel"}>
+            <span className={styles.thumb} aria-hidden="true" />
+            {(["sampler", "serif"] as const).map((f) => (
+              <button
+                key={f}
+                type="button"
+                role="radio"
+                aria-checked={face === f}
+                className={styles.segItem}
+                data-face={f}
+                onClick={() => setFace(f)}
+              >
+                {f === "sampler" ? "Sampler" : "Serif"}
+              </button>
+            ))}
+          </div>
+          <div className={styles.toggles}>
+            <button
+              type="button"
+              aria-pressed={style.italic}
+              aria-label="Italic"
+              className={styles.toggle}
+              onClick={() => setStyle((st) => ({ ...st, italic: !st.italic }))}
+            >
+              <i>I</i>
+            </button>
+            <button
+              type="button"
+              aria-pressed={style.bold}
+              aria-label="Bold"
+              className={styles.toggle}
+              onClick={() => setStyle((st) => ({ ...st, bold: !st.bold }))}
+            >
+              <b>B</b>
+            </button>
+          </div>
+          {mode === "pixel" && (
+            <div className={styles.toggles} role="radiogroup" aria-label="Pixel shape">
+              {(["square", "dot", "blob"] as const).map((sh) => (
+                <button
+                  key={sh}
+                  type="button"
+                  role="radio"
+                  aria-checked={shape === sh}
+                  aria-label={sh === "square" ? "Squares" : sh === "dot" ? "Dots" : "Blobs"}
+                  className={styles.toggle}
+                  onClick={() => setShape(sh)}
+                >
+                  <span className={styles.shape} data-shape={sh} aria-hidden="true" />
+                </button>
+              ))}
+            </div>
+          )}
+          <label className={styles.weight}>
+            <span>{mode === "stitch" ? "Strands" : "Weight"}</span>
+            <input
+              type="range"
+              min={0}
+              max={1}
+              step={0.01}
+              value={weight}
+              onChange={(e) => setWeight(Number(e.target.value))}
+            />
+          </label>
         </div>
       </div>
     </div>
