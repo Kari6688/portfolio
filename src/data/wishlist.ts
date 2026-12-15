@@ -34,6 +34,7 @@ export const wishes: Gift[] = [
     category: "Wardrobe",
     price: null,
     href: "https://www.ssense.com/en-us/women/product/aeyde/brown-arthur-apron-loafers/19505521",
+    image: "/gifts/loafers.webp",
   },
   {
     id: "node75-keyboard",
