@@ -105,7 +105,7 @@
   list-style: none;
 }
 
-:where(.gx) :focus-visible {
+:where(.gx) :focus-visible:not(input) {
   outline: 2px solid var(--ring);
   outline-offset: 2px;
 }
