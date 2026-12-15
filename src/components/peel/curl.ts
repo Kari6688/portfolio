@@ -52,6 +52,7 @@ uniform vec2 uAxis;
 uniform vec2 uNormal;
 uniform float uRadius;
 out vec2 vUv;
+out vec2 vPage;
 out float vFacing;
 out float vCurl;
 out float vFlat;
@@ -59,6 +60,7 @@ void main() {
   vec2 p = aPos;
   vFlat = 0.0;
   vUv = p / uSize;
+  vPage = p;
   float s = dot(p - uAxis, uNormal);
   float z = 0.0;
   vFacing = 1.0;
@@ -88,6 +90,9 @@ void main() {
 const FRAG = `#version 300 es
 precision highp float;
 in vec2 vUv;
+in vec2 vPage;
+uniform vec2 uPageSize;
+uniform float uCorner;
 in float vFacing;
 in float vCurl;
 in float vFlat;
@@ -100,6 +105,15 @@ uniform float uBackShade;
 uniform float uBackFade;
 out vec4 outColor;
 void main() {
+  // The sheet's top-right corner, the one that turns, is rounded.
+  if (uCorner > 0.0) {
+    vec2 c = vec2(uPageSize.x - uCorner, uCorner);
+    if (vPage.x > c.x && vPage.y < c.y) {
+      // A hard edge: a half-covered fragment would still write depth and
+      // hide the sheet behind it, letting the ground show as a fringe.
+      if (distance(vPage, c) > uCorner) discard;
+    }
+  }
   vec4 front = texture(uTex, vUv);
   if (vFacing >= 0.0) {
     // Light rakes across the roll: brighter as the paper turns towards it,
@@ -189,6 +203,8 @@ export type CurlLook = {
   sheen: number;
   /** Darkens the whole printed page, so the back reads lighter, 0–1. */
   pageDarken: number;
+  /** Radius of the turning corner, px. */
+  corner: number;
   /** The shadow the roll throws onto the uncovered page. */
   shadowColour: string;
   shadowStrength: number;
@@ -205,6 +221,7 @@ export const DEFAULT_LOOK: CurlLook = {
   frontShade: 0.22,
   sheen: 0.1,
   pageDarken: 0,
+  corner: 8,
   shadowColour: "#16141e",
   shadowStrength: 1,
   shadowReach: 26,
@@ -257,6 +274,8 @@ export function createCurl(
     sheen: u(prog, "uSheen"),
     backShade: u(prog, "uBackShade"),
     backFade: u(prog, "uBackFade"),
+    pageSize: u(prog, "uPageSize"),
+    corner: u(prog, "uCorner"),
   };
   const S = {
     size: u(shadowProg, "uSize"),
@@ -416,6 +435,8 @@ export function createCurl(
     gl.uniform1f(U.sheen, look.sheen);
     gl.uniform1f(U.backShade, look.backShade);
     gl.uniform1f(U.backFade, look.backFade);
+    gl.uniform2f(U.pageSize, w, h);
+    gl.uniform1f(U.corner, Math.max(0, look.corner));
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, tex);
     gl.uniform1i(U.tex, 0);

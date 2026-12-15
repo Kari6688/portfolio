@@ -282,6 +282,7 @@ export default function PeelStage({
       frontShade: [DEFAULT_LOOK.frontShade, 0, 0.6, 0.01],
       sheen: [DEFAULT_LOOK.sheen, 0, 0.5, 0.01],
       pageDarken: [DEFAULT_LOOK.pageDarken, 0, 0.15, 0.005],
+      corner: [DEFAULT_LOOK.corner, 0, 40, 1],
     },
     shadows: {
       colour: { type: "color", default: DEFAULT_LOOK.shadowColour },
@@ -316,6 +317,7 @@ export default function PeelStage({
     frontShade: d.colours.frontShade,
     sheen: d.colours.sheen,
     pageDarken: d.colours.pageDarken,
+    corner: d.colours.corner,
     shadowColour: d.shadows.colour,
     shadowStrength: d.shadows.strength,
     shadowReach: d.shadows.reach,
@@ -716,6 +718,7 @@ export default function PeelStage({
   const lookKey = JSON.stringify([dials.colours, dials.shadows]);
   useEffect(() => {
     stageRef.current?.style.setProperty("--paper-back", tuning.current.colours.back);
+    stageRef.current?.style.setProperty("--corner-round", `${tuning.current.colours.corner}px`);
     curlRef.current?.setLook(lookFrom(tuning.current));
     lastPaintedRef.current = { x: NaN, y: NaN };
     paint({ x: foldX.get(), y: foldY.get() });

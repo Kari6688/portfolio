@@ -17,6 +17,7 @@
      before any script has measured it. */
   container-type: inline-size;
   --rest: 92px;
+  --corner-round: 8px;
 }
 
 /* ---------------------------------------------- the page being revealed */
@@ -264,6 +265,8 @@
 .flap {
   position: absolute;
   inset: 0;
+  /* The corner that turns, rounded; overflow: clip below follows it. */
+  border-top-right-radius: var(--corner-round);
   clip-path: polygon(
     calc(100% - var(--rest)) 0,
     100% 0,
