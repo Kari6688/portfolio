@@ -2,26 +2,16 @@
 
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { GeistSans } from "geist/font/sans";
-import {
-  ArrowUpRight,
-  ImageIcon,
-  Search,
-  X,
-} from "lucide-react";
+import { ArrowUpRight, ImageIcon, Search, X } from "lucide-react";
 import BackLink from "@/components/shell/BackLink";
 import { Badge } from "@/components/playground/ui/badge";
 import { Button } from "@/components/playground/ui/button";
 import { Input } from "@/components/playground/ui/input";
-import {
-  NativeSelect,
-  NativeSelectOption,
-} from "@/components/playground/ui/native-select";
 import { Slider } from "@/components/playground/ui/slider";
 import { categories, gifts, type Category, type Gift } from "@/data/gifts";
 import "./gifts-ui.css";
 
 type Filter = "All" | Category;
-type Sort = "default" | "latest" | "low" | "high";
 
 /* the top of the price filter; past it is "and up" */
 const CAP = 300;
@@ -35,7 +25,7 @@ const priced = gifts.some((g) => g.price !== null);
  * Favourite things of 2026: things I appreciated this year, worth giving.
  *
  * Set the way a good curated shop is: a quiet top bar with a search, one
- * line of hero, category tabs with sort and a price range beside them,
+ * line of hero, category tabs with a price range beside them,
  * and then nothing but pictures, each with a name and a price under it.
  * Open one and it comes forward with the line on why it is here. In the
  * playground's kit (shadcn/ui and Geist), scoped to this page; see
@@ -47,7 +37,6 @@ export default function GiftGuide({
   embedded?: boolean;
 }) {
   const [filter, setFilter] = useState<Filter>("All");
-  const [sort, setSort] = useState<Sort>("default");
   const [range, setRange] = useState<[number, number]>([0, CAP]);
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState<string | null>(null);
@@ -69,15 +58,8 @@ export default function GiftGuide({
         return false;
       return true;
     });
-    if (sort === "default") return list;
-    if (sort === "latest") return [...list].reverse();
-    const dir = sort === "low" ? 1 : -1;
-    return [...list].sort((a, b) => {
-      if (a.price === null || b.price === null)
-        return (a.price === null ? 1 : 0) - (b.price === null ? 1 : 0);
-      return (a.price - b.price) * dir;
-    });
-  }, [filter, sort, range, query]);
+    return list;
+  }, [filter, range, query]);
 
   const at = open ? shown.findIndex((g) => g.id === open) : -1;
   const current = at >= 0 ? shown[at] : null;
@@ -176,8 +158,8 @@ export default function GiftGuide({
                 </button>
               ))}
             </div>
-            <div className="flex items-center gap-4 @3xl:ml-auto">
-              {priced && (
+            {priced && (
+              <div className="flex items-center gap-4 @3xl:ml-auto">
                 <div className="flex min-w-0 flex-1 items-center gap-3 @3xl:w-64 @3xl:flex-none">
                   <span className="shrink-0 text-xs text-muted-foreground tabular-nums">
                     ${range[0]}
@@ -197,29 +179,15 @@ export default function GiftGuide({
                     {range[1] >= CAP ? "+" : ""}
                   </span>
                 </div>
-              )}
-              <NativeSelect
-                size="sm"
-                value={sort}
-                onChange={(e) => setSort(e.target.value as Sort)}
-                aria-label="Sort"
-                className="cursor-pointer rounded-full border-transparent bg-muted text-[13px] shadow-none"
-              >
-                <NativeSelectOption value="default">Default</NativeSelectOption>
-                <NativeSelectOption value="latest">
-                  Latest added
-                </NativeSelectOption>
-                <NativeSelectOption value="low">Price ↑</NativeSelectOption>
-                <NativeSelectOption value="high">Price ↓</NativeSelectOption>
-              </NativeSelect>
-            </div>
+              </div>
+            )}
           </div>
         </div>
 
         {/* the things */}
         {shown.length ? (
           <ul
-            key={`${filter}-${sort}`}
+            key={filter}
             className="grid animate-in grid-cols-2 gap-x-3 gap-y-6 px-5 pt-3 pb-16 duration-300 fade-in @2xl:grid-cols-3 @3xl:gap-x-4 @3xl:gap-y-10 @3xl:px-8 @5xl:grid-cols-4"
           >
             {shown.map((g) => (
