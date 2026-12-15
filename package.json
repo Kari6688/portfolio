@@ -16,7 +16,11 @@
   "dependencies": {
     "@base-ui/react": "^1.9.0",
     "@hookform/resolvers": "^7.0.15",
+    "@mdx-js/loader": "^3.1.1",
+    "@mdx-js/react": "^3.1.1",
+    "@next/mdx": "^15.5.29",
     "@shadcn/react": "^0.3.1",
+    "@types/mdx": "^2.0.14",
     "@types/three": "^0.170.0",
     "class-variance-authority": "^0.7.1",
     "cmdk": "^1.1.1",
