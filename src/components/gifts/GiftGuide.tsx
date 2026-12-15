@@ -8,6 +8,7 @@ import { Badge } from "@/components/playground/ui/badge";
 import { Button } from "@/components/playground/ui/button";
 import { Input } from "@/components/playground/ui/input";
 import { Slider } from "@/components/playground/ui/slider";
+import ListSwitch from "./ListSwitch";
 import { categories, gifts, type Category, type Gift } from "@/data/gifts";
 import "./gifts-ui.css";
 
@@ -158,8 +159,8 @@ export default function GiftGuide({
                 </button>
               ))}
             </div>
-            {priced && (
-              <div className="flex items-center gap-4 @3xl:ml-auto">
+            <div className="flex items-center gap-4 @3xl:ml-auto">
+              {priced && (
                 <div className="flex min-w-0 flex-1 items-center gap-3 @3xl:w-64 @3xl:flex-none">
                   <span className="shrink-0 text-xs text-muted-foreground tabular-nums">
                     ${range[0]}
@@ -179,8 +180,9 @@ export default function GiftGuide({
                     {range[1] >= CAP ? "+" : ""}
                   </span>
                 </div>
-              </div>
-            )}
+              )}
+              <ListSwitch current="objects" />
+            </div>
           </div>
         </div>
 
@@ -277,16 +279,23 @@ export default function GiftGuide({
                   {current.name}
                 </h2>
               </div>
-              <div className="mt-auto flex min-h-9 animate-in items-center justify-between gap-3 border-t pt-4 fill-mode-both delay-300 duration-500 ease-out fade-in slide-in-from-bottom-2">
-                <span className="text-sm tabular-nums">{price(current)}</span>
-                {current.href && (
-                  <Button asChild size="sm" className="rounded-full">
-                    <a href={current.href} target="_blank" rel="noreferrer">
-                      Get it <ArrowUpRight />
-                    </a>
-                  </Button>
-                )}
-              </div>
+              {current.href && (
+                <div className="flex animate-in items-center gap-3 fill-mode-both delay-300 duration-500 ease-out fade-in slide-in-from-bottom-2">
+                  <a
+                    href={current.href}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1 text-sm font-medium underline-offset-4 hover:underline"
+                  >
+                    View <ArrowUpRight className="size-4" />
+                  </a>
+                  {current.price !== null && (
+                    <span className="text-sm text-muted-foreground tabular-nums">
+                      {price(current)}
+                    </span>
+                  )}
+                </div>
+              )}
             </div>
           </article>
         </div>
