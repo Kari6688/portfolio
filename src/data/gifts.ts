@@ -1,16 +1,21 @@
 /**
- * Day 14: favourite things of 2026, worth giving.
+ * Day 14: the small things, favourite objects from 2026.
  *
  * A gathering, not a shop: each thing is a cut-out photo in
- * /public/gifts with its name and price under it, and a line on why it
- * is here when it is opened. `placeholder: true` marks the ones whose
- * name, maker, note or price are still to come from Karima; the day
- * stays shut on the wall until they are in.
+ * /public/gifts with its name under it. Opened, it shows the brand, the
+ * name and a link to get it. Brands and links come from Karima's Notion
+ * list (tracking parameters stripped).
  *
  * `categories` is the order of the tabs; a kind with nothing in it does
  * not get one.
  */
-export const categories = ["Home", "Wardrobe", "Everyday", "Spaces", "Books"] as const;
+export const categories = [
+  "Home",
+  "Wardrobe",
+  "Everyday",
+  "Spaces",
+  "Books",
+] as const;
 export type Category = (typeof categories)[number];
 
 export type Gift = {
@@ -28,112 +33,124 @@ export type Gift = {
   image?: string;
   /** "contain" (default) for a cut-out, "cover" for a photo that fills the frame. */
   fit?: "contain" | "cover";
-  placeholder?: boolean;
 };
 
 export const gifts: Gift[] = [
   {
     id: "globe-lamp",
-    name: "Globe lamp",
+    name: "Fado lamp",
+    maker: "IKEA",
     category: "Home",
     price: null,
+    href: "https://www.ikea.com/us/en/p/fado-table-lamp-white-70096377/",
     image: "/gifts/globe-lamp.webp",
-    placeholder: true,
   },
   {
     id: "black-ankle-boot",
-    name: "Black ankle boot",
+    name: "Wally ankle boot",
+    maker: "Staud",
     category: "Wardrobe",
     price: null,
+    href: "https://staud.clothing/products/wally-ankle-boot-black?variant=40419006939309",
     image: "/gifts/black-ankle-boot.webp",
-    placeholder: true,
   },
   {
     id: "aesop-hwyl",
-    name: "Aesop Hwyl",
+    name: "Hwyl eau de parfum",
+    maker: "Aesop",
     category: "Everyday",
     price: null,
+    href: "https://www.aesop.com/fragrance/silently--hwyl-eau-de-parfum/FR43.html",
     image: "/gifts/aesop-hwyl.webp",
-    placeholder: true,
   },
   {
     id: "white-kettle",
-    name: "White kettle",
+    name: "Stagg EKG electric kettle",
+    maker: "Fellow",
     category: "Home",
     price: null,
+    href: "https://fellowproducts.com/collections/kettles/products/stagg-ekg-electric-pour-over-kettle?variant=29453806469235",
     image: "/gifts/white-kettle.webp",
-    placeholder: true,
   },
   {
     id: "charcoal-top",
-    name: "Charcoal top",
+    name: "Seamless top",
+    maker: "Bandit",
     category: "Wardrobe",
     price: null,
+    href: "https://banditrunning.com/products/womens-seamless-top-charcoal-heather-grey-black?variant=67631798747286",
     image: "/gifts/charcoal-top.webp",
-    placeholder: true,
   },
   {
     id: "black-notebook",
-    name: "Black notebook",
+    name: "A5 open-flat notebook",
+    maker: "Muji",
     category: "Everyday",
     price: null,
+    href: "https://www.muji.us/products/high-quality-paper-open-flat-lined-notebook?variant=42550491873470",
     image: "/gifts/black-notebook.webp",
-    placeholder: true,
   },
   {
     id: "mushroom-lamp",
-    name: "Mushroom lamp",
+    name: "Dejsa lamp",
+    maker: "IKEA",
     category: "Home",
     price: null,
+    href: "https://www.ikea.com/us/en/p/dejsa-table-lamp-beige-opal-glass-00404987/",
     image: "/gifts/mushroom-lamp.webp",
-    placeholder: true,
   },
   {
     id: "navy-sneaker",
-    name: "Navy sneaker",
+    name: "Riviera sneaker",
+    maker: "APL",
     category: "Wardrobe",
     price: null,
+    href: "https://www.athleticpropulsionlabs.com/collections/womens-riviera/products/womens-apl-riviera-navy-ivory-gum",
     image: "/gifts/navy-sneaker.webp",
-    placeholder: true,
   },
   {
     id: "blue-travel-mug",
-    name: "Blue travel mug",
+    name: "Carter Move mug",
+    maker: "Fellow",
     category: "Everyday",
     price: null,
+    href: "https://fellowproducts.com/collections/travel-mugs/products/carter-move-mug?variant=46261278769252",
     image: "/gifts/blue-travel-mug.webp",
-    placeholder: true,
   },
   {
     id: "jasmine-candle",
     name: "Jasmine candle",
+    maker: "Muji",
     category: "Home",
     price: null,
+    href: "https://www.muji.us/products/fragrance-candle-jasmine-ocz9cc4a",
     image: "/gifts/jasmine-candle.webp",
-    placeholder: true,
   },
   {
     id: "gray-hooded-jacket",
-    name: "Grey hooded jacket",
+    name: "Running windbreaker",
+    maker: "Uniqlo",
     category: "Wardrobe",
     price: null,
+    href: "https://www.uniqlo.com/us/en/products/E485671-000/00?colorDisplayCode=03",
     image: "/gifts/gray-hooded-jacket.webp",
-    placeholder: true,
   },
   {
     id: "gel-pen",
-    name: "Gel pen",
+    name: "0.38 gel pen",
+    maker: "Muji",
     category: "Everyday",
     price: null,
+    href: "https://www.muji.us/products/gel-ink-cap-type-pen-0-38mm?variant=45544414249150",
     image: "/gifts/gel-pen.webp",
-    placeholder: true,
   },
   {
     id: "woven-coaster",
-    name: "Woven coaster",
+    name: "Rattan coaster",
+    maker: "Muji",
     category: "Home",
     price: null,
+    href: "https://www.muji.us/products/rattan-coaster-mday0s",
     image: "/gifts/woven-coaster.webp",
-    placeholder: true,
   },
 ];

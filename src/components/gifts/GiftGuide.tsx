@@ -4,8 +4,6 @@ import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { GeistSans } from "geist/font/sans";
 import {
   ArrowUpRight,
-  ChevronLeft,
-  ChevronRight,
   ImageIcon,
   Search,
   X,
@@ -97,8 +95,6 @@ export default function GiftGuide({
     return () => window.removeEventListener("keydown", onKey);
   }, [at, shown]);
 
-  const step = (by: number) =>
-    setOpen(shown[(at + by + shown.length) % shown.length].id);
   const reset = () => {
     setFilter("All");
     setRange([0, CAP]);
@@ -143,12 +139,11 @@ export default function GiftGuide({
 
         {/* hero */}
         <header className="px-5 pt-10 pb-10 text-center @3xl:pt-16 @3xl:pb-14">
-          <h1 className="text-[2rem] leading-[1.05] font-medium tracking-tight @3xl:text-5xl">
-            Things I appreciated
+          <h1 className="text-2xl leading-tight font-medium tracking-tight @3xl:text-3xl">
+            the small things
           </h1>
-          <p className="mx-auto mt-3 max-w-sm text-sm text-muted-foreground">
-            Favourite objects and places of 2026. The ones I&rsquo;d give, or
-            give again.
+          <p className="mx-auto mt-2 max-w-sm text-sm text-muted-foreground">
+            favorite objects from 2026
           </p>
           {search("relative mx-auto mt-6 block max-w-xs @2xl:hidden")}
         </header>
@@ -279,24 +274,20 @@ export default function GiftGuide({
           />
           <article
             key={current.id}
-            className="relative grid max-h-[92%] w-full max-w-3xl animate-in overflow-y-auto rounded-t-2xl border bg-card shadow-xl duration-300 fade-in slide-in-from-bottom-3 @2xl:mx-6 @2xl:mt-auto @2xl:mb-auto @2xl:grid-cols-[1.1fr_1fr] @2xl:rounded-2xl"
+            className="relative grid max-h-[92%] w-full max-w-3xl animate-in overflow-y-auto rounded-t-2xl border bg-card shadow-xl duration-500 ease-out fade-in zoom-in-95 slide-in-from-bottom-6 @2xl:mx-6 @2xl:mt-auto @2xl:mb-auto @2xl:grid-cols-[1.1fr_1fr] @2xl:rounded-2xl"
           >
             <div className="p-3">
-              <Picture gift={current} large />
+              <Picture
+                gift={current}
+                large
+                className="animate-in duration-700 ease-out fade-in zoom-in-90"
+              />
             </div>
             <div className="flex flex-col gap-4 px-5 pt-1 pb-4 @2xl:py-6 @2xl:pr-6 @2xl:pl-3">
               <div className="flex items-center gap-2">
                 <Badge variant="secondary" className="font-normal">
                   {current.category}
                 </Badge>
-                {current.placeholder && (
-                  <Badge
-                    variant="outline"
-                    className="font-normal text-muted-foreground"
-                  >
-                    Placeholder
-                  </Badge>
-                )}
                 <Button
                   variant="ghost"
                   size="icon"
@@ -308,53 +299,25 @@ export default function GiftGuide({
                   <X />
                 </Button>
               </div>
-              <div>
-                <h2 className="text-xl leading-snug font-medium tracking-tight">
-                  {current.name}
-                </h2>
+              <div className="animate-in fill-mode-both delay-150 duration-500 ease-out fade-in slide-in-from-bottom-2">
                 {current.maker && (
-                  <p className="mt-1 text-sm text-muted-foreground">
+                  <p className="text-sm text-muted-foreground">
                     {current.maker}
                   </p>
                 )}
+                <h2 className="mt-0.5 text-xl leading-snug font-medium tracking-tight">
+                  {current.name}
+                </h2>
               </div>
-              {current.note ? (
-                <p className="text-[15px] leading-relaxed">{current.note}</p>
-              ) : (
-                <p className="text-[15px] leading-relaxed text-muted-foreground">
-                  A line on why it made the list, to come.
-                </p>
-              )}
-              <div className="mt-auto flex min-h-9 items-center justify-between gap-3 border-t pt-4">
+              <div className="mt-auto flex min-h-9 animate-in items-center justify-between gap-3 border-t pt-4 fill-mode-both delay-300 duration-500 ease-out fade-in slide-in-from-bottom-2">
                 <span className="text-sm tabular-nums">{price(current)}</span>
                 {current.href && (
                   <Button asChild size="sm" className="rounded-full">
                     <a href={current.href} target="_blank" rel="noreferrer">
-                      Where to find it <ArrowUpRight />
+                      Get it <ArrowUpRight />
                     </a>
                   </Button>
                 )}
-              </div>
-              <div className="-mt-1 flex items-center justify-between text-xs text-muted-foreground">
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  className="-ml-2 cursor-pointer rounded-full font-normal"
-                  onClick={() => step(-1)}
-                >
-                  <ChevronLeft /> Previous
-                </Button>
-                <span className="tabular-nums">
-                  {at + 1} / {shown.length}
-                </span>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  className="-mr-2 cursor-pointer rounded-full font-normal"
-                  onClick={() => step(1)}
-                >
-                  Next <ChevronRight />
-                </Button>
               </div>
             </div>
           </article>
