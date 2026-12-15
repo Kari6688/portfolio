@@ -21,7 +21,6 @@ export type Stitch = "#" | "/" | "\\";
 export type Shape = "square" | "dot" | "blob";
 
 export const CLOTH = "#efe8d9";
-export const SCREEN = "#f4f3f0";
 
 /** Mix a hex colour toward white (t > 0) or black (t < 0). */
 export function tint(hex: string, t: number) {
@@ -80,10 +79,12 @@ export function screen(
   ox: number,
   oy: number,
 ) {
-  ctx.fillStyle = SCREEN;
+  /* The same off-white as the cloth, so switching material changes the
+     letters and not the page they are on. */
+  ctx.fillStyle = CLOTH;
   ctx.fillRect(0, 0, w, h);
   if (cell < 5) return;
-  ctx.fillStyle = "rgba(20,18,26,0.045)";
+  ctx.fillStyle = "rgba(112,92,60,0.08)";
   const x0 = (ox % cell) - cell;
   const y0 = (oy % cell) - cell;
   for (let x = x0; x < w + cell; x += cell) ctx.fillRect(Math.round(x), 0, 1, h);
@@ -183,49 +184,93 @@ function strand(
 ) {
   if (t <= 0) return;
   const k = Math.min(1, t);
-  const ex = leg.ax + (leg.bx - leg.ax) * k;
-  const ey = leg.ay + (leg.by - leg.ay) * k;
+  const dx = leg.bx - leg.ax;
+  const dy = leg.by - leg.ay;
+  const len = Math.hypot(dx, dy) || 1;
+  const ux = dx / len;
+  const uy = dy / len;
+  const nx = -uy;
+  const ny = ux;
+  const ex = leg.ax + dx * k;
+  const ey = leg.ay + dy * k;
   const w = Math.max(1.2, cell * (0.14 + 0.27 * weight));
-  /* The shadow it casts on the cloth. */
-  ctx.strokeStyle = "rgba(70,50,20,0.2)";
-  ctx.lineWidth = w;
+  const shade = (hash(key) - 0.5) * 0.1;
+
+  /* The shadow it casts on the cloth, soft and a little down. */
+  ctx.strokeStyle = "rgba(70,48,20,0.16)";
+  ctx.lineWidth = w * 1.15;
   ctx.beginPath();
-  ctx.moveTo(leg.ax + cell * 0.04, leg.ay + cell * 0.06);
-  ctx.lineTo(ex + cell * 0.04, ey + cell * 0.06);
+  ctx.moveTo(leg.ax + cell * 0.04, leg.ay + cell * 0.07);
+  ctx.lineTo(ex + cell * 0.04, ey + cell * 0.07);
   ctx.stroke();
-  /* The thread. */
-  ctx.strokeStyle = tint(hex, (hash(key) - 0.5) * 0.12);
+
+  /* The thread is round, so it is darker at its edges than along its
+     middle: the whole width in the shadow colour, a narrower band of
+     its own colour on top. */
+  ctx.strokeStyle = tint(hex, -0.32 + shade);
+  ctx.lineWidth = w;
   ctx.beginPath();
   ctx.moveTo(leg.ax, leg.ay);
   ctx.lineTo(ex, ey);
   ctx.stroke();
   if (cell < 7) return;
-  /* The sheen along its top, and the twist of the strands across it. */
-  const dx = leg.bx - leg.ax;
-  const dy = leg.by - leg.ay;
-  const len = Math.hypot(dx, dy);
-  const nx = -dy / len;
-  const ny = dx / len;
-  const up = ny > 0 ? -1 : 1;
-  ctx.strokeStyle = tint(hex, 0.38);
-  ctx.globalAlpha = 0.7;
-  ctx.lineWidth = w * 0.26;
+  ctx.strokeStyle = tint(hex, shade);
+  ctx.lineWidth = w * 0.7;
   ctx.beginPath();
-  ctx.moveTo(leg.ax + nx * up * w * 0.2, leg.ay + ny * up * w * 0.2);
-  ctx.lineTo(ex + nx * up * w * 0.2, ey + ny * up * w * 0.2);
+  ctx.moveTo(leg.ax, leg.ay);
+  ctx.lineTo(ex, ey);
   ctx.stroke();
-  ctx.globalAlpha = 1;
-  ctx.strokeStyle = tint(hex, -0.35);
-  ctx.lineWidth = Math.max(0.6, w * 0.12);
-  ctx.beginPath();
-  for (const f of [0.3, 0.5, 0.7]) {
-    if (f > k) break;
-    const cx = leg.ax + dx * f;
-    const cy = leg.ay + dy * f;
-    ctx.moveTo(cx - (dx / len) * w * 0.25 + nx * w * 0.38, cy - (dy / len) * w * 0.25 + ny * w * 0.38);
-    ctx.lineTo(cx + (dx / len) * w * 0.25 - nx * w * 0.38, cy + (dy / len) * w * 0.25 - ny * w * 0.38);
+
+  /* Stranded cotton is six fine strands twisted together, and the twist
+     is what makes it read as thread: a run of slanted plies along it,
+     each catching the light on its crown with a dark groove after it.
+     They all lean the same way, as a real twist does. */
+  const step = Math.max(2.2, w * 0.6);
+  const lean = w * 0.32;
+  const half = w * 0.4;
+  const start = step * (0.3 + hash(key + "p") * 0.7);
+  const end = len * k - w * 0.15;
+  ctx.lineCap = "round";
+  for (let d = start; d < end; d += step) {
+    const cx = leg.ax + ux * d;
+    const cy = leg.ay + uy * d;
+    const x1 = cx - ux * lean + nx * half;
+    const y1 = cy - uy * lean + ny * half;
+    const x2 = cx + ux * lean - nx * half;
+    const y2 = cy + uy * lean - ny * half;
+    /* The groove. */
+    ctx.strokeStyle = tint(hex, -0.45 + shade);
+    ctx.globalAlpha = 0.55;
+    ctx.lineWidth = Math.max(0.5, w * 0.1);
+    ctx.beginPath();
+    ctx.moveTo(x1 + ux * step * 0.42, y1 + uy * step * 0.42);
+    ctx.lineTo(x2 + ux * step * 0.42, y2 + uy * step * 0.42);
+    ctx.stroke();
+    /* The ply, lit along its crown, brightest toward the light. */
+    ctx.strokeStyle = tint(hex, 0.34 + shade);
+    ctx.globalAlpha = 0.85;
+    ctx.lineWidth = Math.max(0.7, w * 0.2);
+    ctx.beginPath();
+    ctx.moveTo(x1 + nx * -w * 0.06, y1 + ny * -w * 0.06);
+    ctx.lineTo(cx, cy);
+    ctx.stroke();
+    ctx.globalAlpha = 0.45;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.lineTo(x2, y2);
+    ctx.stroke();
   }
-  ctx.stroke();
+  ctx.globalAlpha = 1;
+
+  /* Where it goes down through the cloth, it pinches into the hole. */
+  ctx.fillStyle = "rgba(50,30,16,0.28)";
+  ctx.beginPath();
+  ctx.arc(leg.ax, leg.ay, w * 0.24, 0, Math.PI * 2);
+  if (k >= 1) {
+    ctx.moveTo(leg.bx + w * 0.24, leg.by);
+    ctx.arc(leg.bx, leg.by, w * 0.24, 0, Math.PI * 2);
+  }
+  ctx.fill();
 }
 
 /**

@@ -15,7 +15,7 @@
   height: 100svh;
   overflow: hidden;
   container-type: size;
-  --ground: #f4f3f0;
+  --ground: #efe8d9;
   background: var(--ground);
   color: var(--ink);
   font-family: var(--font-text);
@@ -46,7 +46,7 @@
   font-size: clamp(0.75rem, 2.6cqmin, 0.875rem);
   line-height: 1.35;
   color: var(--mute);
-  text-shadow: 0 0 6px var(--ground, #f4f3f0), 0 0 2px var(--ground, #f4f3f0);
+  text-shadow: 0 0 6px var(--ground, #efe8d9), 0 0 2px var(--ground, #efe8d9);
   text-align: center;
   pointer-events: none;
 }
