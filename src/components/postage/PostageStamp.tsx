@@ -121,7 +121,7 @@ export default function PostageStamp({
             y={border.value.y}
             textAnchor={border.value.anchor}
             fill={text}
-            fontSize="22"
+            fontSize={border.value.size ?? 22}
             style={{ fontFamily: "var(--font-display)" }}
           >
             {value ?? motif.value}

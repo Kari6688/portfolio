@@ -2,7 +2,8 @@
 
 import { borders } from "./art";
 import { christmasInks, christmasMotifs, wordsFor, type XmasStamp } from "./christmas";
-import { PRESS, type Press } from "./defaults";
+import { type Press } from "./defaults";
+import { tunedBorder, tunedInk, tunedMotif, XMAS_TUNE, type XmasTune } from "./christmasTune";
 import PostageStamp from "./PostageStamp";
 
 /**
@@ -16,20 +17,26 @@ import PostageStamp from "./PostageStamp";
  */
 export default function ChristmasStamp({
   stamp,
-  press = PRESS,
+  tune = XMAS_TUNE,
+  press = tune.press,
   className,
   printClass,
 }: {
   stamp: XmasStamp;
+  /** The presets' numbers; Karima's settings unless the dials say otherwise. */
+  tune?: XmasTune;
   press?: Press;
   className?: string;
   printClass?: string;
 }) {
+  const border = borders[stamp.b] ?? borders[0];
+  const motif = christmasMotifs[stamp.m] ?? christmasMotifs[0];
+  const ink = christmasInks[stamp.k] ?? christmasInks[0];
   return (
     <PostageStamp
-      border={borders[stamp.b] ?? borders[0]}
-      motif={christmasMotifs[stamp.m] ?? christmasMotifs[0]}
-      ink={christmasInks[stamp.k] ?? christmasInks[0]}
+      border={tunedBorder(border, tune.borders[border.id])}
+      motif={tunedMotif(motif, tune.motifs[motif.id])}
+      ink={tunedInk(ink, tune.inks[ink.id])}
       seed={stamp.seed}
       press={press}
       caption={wordsFor(stamp)}
