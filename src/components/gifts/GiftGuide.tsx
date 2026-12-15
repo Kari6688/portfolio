@@ -159,7 +159,7 @@ export default function GiftGuide({
                 tabs; from @3xl it moves to the right end of the row */}
             <ListSwitch
               current={collection.id}
-              className="w-full [&>a]:flex-1 [&>a]:text-center @3xl:order-last @3xl:ml-auto @3xl:w-auto @3xl:[&>a]:flex-none"
+              className="w-full [&>*]:flex-1 [&>*]:text-center @3xl:order-last @3xl:ml-auto @3xl:w-auto @3xl:[&>*]:flex-none"
             />
             <div
               role="tablist"
