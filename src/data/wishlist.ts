@@ -25,7 +25,7 @@ export const wishes: Gift[] = [
     category: "Home",
     price: null,
     href: "https://www.perfumesloewe.com/int/en_US/home-scents/honeysuckle/honeysuckle-candle-LWCandleHoneysuckle.html",
-    image: "/gifts/honeysuckle-candle.webp",
+    image: "/gifts/honeysuckle-candle-sm.webp",
   },
   {
     id: "apron-loafers",
@@ -52,7 +52,7 @@ export const wishes: Gift[] = [
     category: "Home",
     price: null,
     href: "https://flamingoestate.com/products/roma-heirloom-tomato-soy-wax-candle",
-    image: "/gifts/tomato-candle.webp",
+    image: "/gifts/tomato-candle-sm.webp",
   },
   {
     id: "funnel-neck-jacket",
@@ -61,6 +61,6 @@ export const wishes: Gift[] = [
     category: "Wardrobe",
     price: null,
     href: "https://www.cos.com/en-ca/women/womenswear/coatsjackets/jackets/funnelneck/product/leather-funnel-neck-jacket-black-1350838001",
-    image: "/gifts/leather-jacket.webp",
+    image: "/gifts/black-leather-jacket.webp",
   },
 ];
