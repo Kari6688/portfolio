@@ -411,50 +411,39 @@
   different distance at every width; a share of the width means the
   same thing on every screen.
 */
-.cell {
-  translate: calc(var(--dx, 0) * 1cqw) calc(var(--dy, 0) * 1cqw);
-  transition: translate 420ms var(--ease-out);
-}
-
+/*
+  The wall is set the way day 14's gift guide is: a grid of plain
+  4:5 pictures on the kit's muted ground, rounded-md, no shadow, with
+  the name and the date under each. Pointing at one leans into it a
+  little, the way a photo does there; nothing lifts off the page.
+*/
 .tile {
-  display: block;
-  width: 100%;
   padding: 0;
   border: 0;
   background: none;
-  text-align: center;
-  cursor: pointer;
+  outline: none;
 }
 
 .tileArt {
   position: relative;
   display: block;
   /* Each demo is sized against the box it stands in rather than against
-     the window: the same one has to work on a 100px tile and on a 32rem
+     the window: the same one has to work on a small tile and on a 32rem
      panel, and a vw term knows nothing about either. */
   container-type: inline-size;
-  aspect-ratio: var(--r);
+  aspect-ratio: 4 / 5;
   overflow: hidden;
-  border-radius: var(--corner);
-  background: var(--paper);
-  /* Set from the wall's dials; see depth() in AdventSurface. */
-  box-shadow: var(--tile-shadow, 0 0 0 1px var(--chip-line));
-  transition:
-    transform 420ms var(--ease-out),
-    box-shadow 420ms var(--ease-out),
-    opacity 200ms var(--ease-out);
+  border-radius: 8px;
+  background: var(--muted);
+  transition: opacity 200ms var(--ease-out);
 }
 
-.tile:hover .tileArt {
-  transform: translateY(var(--tile-lift, -0.1875rem));
-  box-shadow: var(--tile-shadow-hover);
+.tileArt > * {
+  transition: transform 700ms var(--ease-out);
 }
 
-/* Pressed: it gives a little before it comes up. */
-.tile:active .tileArt {
-  transform: translateY(0) scale(0.98);
-  box-shadow: var(--tile-shadow);
-  transition-duration: 120ms;
+.tile:hover .tileArt > * {
+  transform: scale(1.03);
 }
 
 /* Up in the panel, so not on the wall as well. */
@@ -463,12 +452,9 @@
   transition-duration: 0ms;
 }
 
-.tile:focus-visible {
-  outline: none;
-}
-
 .tile:focus-visible .tileArt {
-  box-shadow: var(--tile-focus);
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
 }
 
 /*
@@ -482,6 +468,14 @@
   display: grid;
   place-items: center;
   overflow: hidden;
+  /* The wall is inside the gift guide's kit (`.gx`), which names its
+     ground --muted; the site names a caption grey that. A demo in a tile
+     is the site's, so it gets the site's back, and its type with it. */
+  --muted: #938d8d;
+  color: var(--ink);
+  font-family: var(--font-text);
+  line-height: 1.45;
+  text-align: center;
 }
 
 /*
@@ -513,10 +507,9 @@
 }
 
 /*
-  A shut door. Frosted rather than blank: there is something behind it,
-  it is just not today. The blur is on a layer of its own so the number
-  on top of it stays sharp — blur the whole box and the number goes soft
-  with the gradient, which reads as a rendering fault rather than glass.
+  A shut door: the gift guide's empty picture, the plain muted ground
+  with its number faint on it, where a photo still to come has its
+  icon. Nothing behind it to make out until the day.
 */
 .frost {
   position: absolute;
@@ -524,51 +517,16 @@
   display: grid;
   place-items: center;
   overflow: hidden;
-  background: linear-gradient(168deg, #f4f6fd, #faf8f6 58%, #f6f1f1);
-}
-
-.frost::before {
-  content: "";
-  position: absolute;
-  inset: -25%;
-  background:
-    radial-gradient(42% 38% at 22% 18%, rgba(104, 118, 255, 0.3), transparent 70%),
-    radial-gradient(46% 40% at 82% 84%, rgba(255, 143, 166, 0.28), transparent 72%),
-    radial-gradient(38% 34% at 72% 14%, rgba(255, 209, 128, 0.24), transparent 70%);
-  filter: blur(28px);
+  background: var(--muted);
 }
 
 .frostNum {
   position: relative;
-  font-family: var(--font-text);
-  font-size: clamp(0.75rem, var(--num-size), 2.75rem);
+  font-size: clamp(0.75rem, 15cqw, 2.75rem);
   font-weight: 500;
   letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
-  color: color-mix(in srgb, var(--ink) 24%, transparent);
-}
-
-.tileFoot {
-  display: block;
-  margin-top: var(--capgap);
-  /* Never wider than the thing it is a caption for. */
-  max-width: 100%;
-}
-
-.tileSay {
-  display: block;
-  font-size: var(--say-size);
-  line-height: 1.25;
-  color: var(--muted-2);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-/* Inside the last day: a clock, and a clock is read, not glanced at. */
-.tileSay[data-tick] {
-  color: var(--ink);
-  font-variant-numeric: tabular-nums;
+  color: color-mix(in srgb, var(--foreground) 15%, transparent);
 }
 
 /* ----------------------------------------------------------- the panel */

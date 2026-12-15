@@ -9,23 +9,33 @@ import {
   useRef,
   useState,
 } from "react";
-import NavBar from "@/components/shell/NavBar";
-import RailNav from "@/components/shell/RailNav";
+import { GeistSans } from "geist/font/sans";
+import { Search } from "lucide-react";
+import BackLink from "@/components/shell/BackLink";
+import { Button } from "@/components/playground/ui/button";
+import { Input } from "@/components/playground/ui/input";
 import {
   ADVENT_MONTH,
   ADVENT_YEAR,
   dayCount,
   doors,
   doorFor,
+  kinds,
   lastDay,
   openDate,
   opensAt,
+  type Kind,
 } from "@/data/advent";
 import { demoFor, previewFor } from "./demos";
 import { over, timing, type Match, type Transition } from "./cardMotion";
 import styles from "./advent.module.css";
+import "@/components/gifts/gifts-ui.css";
 
 const DAY = 86_400_000;
+
+/* The tiles' corner, rounded-md in the gift guide's kit, which the card
+   keeps on its way out of a tile and back into it. */
+const CORNER = 8;
 
 /*
   "Dec 18" — what fits under a tile this size.
@@ -111,77 +121,17 @@ export default function AdventSurface({ open: from }: { open?: number }) {
   const ticking = now !== null;
 
   /*
-    The wall's own numbers, live.
-
-    Everything the layout turns on is here rather than hard-set in the
-    stylesheet, because these are the numbers worth turning: how the
-    cells are cut, how much of its cell a tile takes, how big the type
-    under it is. The defaults are the design — the panel only shows in
-    development or behind ?dials, and with it shut the page renders
-    exactly as it would without any of this.
+    The panel's own numbers, live. The wall itself is set the way day
+    14's gift guide is and has no dials of its own any more; these are
+    the shadow under the panel a day opens in. The defaults are the
+    design: the panel only shows in development or behind ?dials.
   */
   const dials = useDialKit(
     "Playground wall",
     {
-      /* Tuned on the wall and read back off the panel. */
-      grid: {
-        columns: [4, 2, 8, 1],
-      },
-      /* The sentence over the wall and the follow line under it. */
-      title: {
-        /* Largest it gets, in rem, and how fast it gets there, in vw.
-           A phone floors at 2rem whatever these say. */
-        size: [3.5, 1.5, 6, 0.0625],
-        scale: [3.6, 1, 8, 0.1],
-        leading: [0.98, 0.8, 1.4, 0.01],
-        /* Letter spacing, in em. */
-        tracking: [-0.015, -0.08, 0.05, 0.001],
-        /* Line length, in characters. */
-        measure: [20, 10, 40, 0.5],
-        /* Air above the title, between it and the follow line, and
-           between the follow line and the row over the wall, in rem. */
-        above: [2.25, 0, 6, 0.125],
-        gap: [1.25, 0, 4, 0.0625],
-        below: [2.25, 0, 6, 0.125],
-        /* The follow line's size, in rem. */
-        follow: [1.0625, 0.75, 1.75, 0.0625],
-      },
-      size: {
-        /* Width over height. Portrait below 1, landscape above. */
-        shape: [0.9, 0.5, 1.6, 0.02],
-        corner: [5, 0, 24, 1],
-      },
-      spacing: {
-        /* Between tiles, across and down, in rem. */
-        across: [1.75, 0, 6, 0.125],
-        down: [2.625, 0, 8, 0.125],
-        /* Between a tile and its caption, in rem. */
-        caption: [0.5, 0, 2, 0.0625],
-        /* The air between the control row and the wall, in rem. */
-        top: [3.125, 0, 5, 0.125],
-      },
-      type: {
-        caption: [0.875, 0.5, 1.5, 0.0625],
-        /* The big number on a shut tile, as a share of the tile. */
-        number: [15, 8, 60, 1],
-      },
       shadow: {
-        /* How far off the wall a tile stands at rest and under the
-           pointer, in px, and how dark its shadow is. */
-        rest: [6, 0, 32, 0.5],
-        hover: [14, 0, 64, 1],
-        lift: [3.5, 0, 12, 0.5],
-        tile: [0.13, 0, 0.6, 0.01],
-        /* The panel over the blurred page. */
         panel: [34, 0, 120, 1],
         panelDark: [0.45, 0, 0.8, 0.01],
-      },
-      arrange: {
-        _collapsed: true,
-        /* Pick a tile up and put it where you want it. */
-        move: true,
-        reset: { type: "action" },
-        copy: { type: "action" },
       },
     },
     {
@@ -190,13 +140,8 @@ export default function AdventSurface({ open: from }: { open?: number }) {
       /* Opened straight onto a day, the wall's dials fold away so the
          day's own (the lamps' lighting, say) are the ones in reach. */
       defaultCollapsed: from !== undefined,
-      onAction: (path: string) => {
-        if (path.endsWith("reset")) setPlaced({});
-        if (path.endsWith("copy")) copyPlaced();
-      },
     },
   );
-
 
   /*
     The card's way in and out, on a panel of its own.
@@ -288,81 +233,10 @@ export default function AdventSurface({ open: from }: { open?: number }) {
     },
   );
 
-  /* Where a tile has been dragged to, as a percentage of the canvas.
-     An offset rather than a position, so a hand-placed tile still moves
-     with the grid when the grid is retuned. */
-  const [placed, setPlaced] = useState<Record<number, [number, number]>>({});
-  const wallRef = useRef<HTMLDivElement>(null);
-  const dragRef = useRef<{
-    id: number;
-    day: number;
-    x: number;
-    y: number;
-    from: [number, number];
-    moved: boolean;
-  } | null>(null);
-  const swallowRef = useRef(false);
-
-  /* The panel can set values but it cannot carry a record out, so the
-     one way to keep an arrangement is to take the numbers away with
-     you. They go on the clipboard in the shape scatter.ts wants. */
-  /*
-    Picking a tile up. Only when the panel asks for it — the wall's job
-    is to be looked at, and a tile that slid under the pointer every
-    time it was pressed would be a wall you could not open anything on.
-    The offset is in percentages of the canvas rather than pixels, so an
-    arrangement survives the window being resized and means the same
-    thing on another screen.
-  */
-  const onTileDown =
-    (day: number) => (e: React.PointerEvent<HTMLDivElement>) => {
-      if (!dials.arrange.move || e.button !== 0) return;
-      e.preventDefault();
-      e.currentTarget.setPointerCapture(e.pointerId);
-      dragRef.current = {
-        id: e.pointerId,
-        day,
-        x: e.clientX,
-        y: e.clientY,
-        from: placed[day] ?? [0, 0],
-        moved: false,
-      };
-    };
-
-  const onTileMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    const d = dragRef.current;
-    const box = wallRef.current?.getBoundingClientRect();
-    if (!d || d.id !== e.pointerId || !box) return;
-    const dx = ((e.clientX - d.x) / box.width) * 100;
-    const dy = ((e.clientY - d.y) / box.width) * 100;
-    if (Math.abs(e.clientX - d.x) > 3 || Math.abs(e.clientY - d.y) > 3) {
-      d.moved = true;
-    }
-    setPlaced((was) => ({
-      ...was,
-      [d.day]: [d.from[0] + dx, d.from[1] + dy],
-    }));
-  };
-
-  const onTileUp = (e: React.PointerEvent<HTMLDivElement>) => {
-    const d = dragRef.current;
-    if (!d || d.id !== e.pointerId) return;
-    dragRef.current = null;
-    /* A pointer that moved is a gesture, and the click the browser is
-       about to synthesise from it is not a second decision. */
-    if (d.moved) swallowRef.current = true;
-  };
-
-  const copyPlaced = useCallback(() => {
-    const rows = Object.entries(placed)
-      .sort(([a], [b]) => Number(a) - Number(b))
-      .map(([d, [x, y]]) => `  ${d}: [${x.toFixed(2)}, ${y.toFixed(2)}],`)
-      .join("\n");
-    void navigator.clipboard?.writeText(
-      `/* Hand-placed on the wall, as percentages of the canvas. */\n` +
-        `export const PLACED: Record<number, [number, number]> = {\n${rows}\n};\n`,
-    );
-  }, [placed]);
+  /* The search and the kind tabs over the wall, as on day 14. */
+  const [kind, setKind] = useState<"All" | Kind>("All");
+  const [query, setQuery] = useState("");
+  const wallRef = useRef<HTMLUListElement>(null);
 
   const openCount = useMemo(
     /* Open means there is something to see: a day that has come with
@@ -484,7 +358,7 @@ export default function AdventSurface({ open: from }: { open?: number }) {
     const at = body.getBoundingClientRect();
     const fit =
       origin && o.fromTile
-        ? over(origin, at, o.match as Match, o.corner ? dials.size.corner : null)
+        ? over(origin, at, o.match as Match, o.corner ? CORNER : null)
         : null;
     const start = fit
       ? fit.transform
@@ -571,7 +445,7 @@ export default function AdventSurface({ open: from }: { open?: number }) {
       const to = cl.toTile ? tileBox(open) : null;
       const at = body.getBoundingClientRect();
       const fit = to
-        ? over(to, at, cl.match as Match, cl.corner ? dials.size.corner : null)
+        ? over(to, at, cl.match as Match, cl.corner ? CORNER : null)
         : null;
       const end = fit
         ? fit.transform
@@ -625,7 +499,7 @@ export default function AdventSurface({ open: from }: { open?: number }) {
       }
       void Promise.all(runs.map((r) => r.finished)).then(done, done);
     },
-    [open, show, card, dials.size.corner],
+    [open, show, card],
   );
 
   /* Replay: shut whatever is up, then open the last tile again out of
@@ -702,125 +576,130 @@ export default function AdventSurface({ open: from }: { open?: number }) {
     return { open: false, label: date };
   };
 
+  /* What the search and the tabs leave on the wall. Only open days are
+     searched or sorted: a shut tile does not say what it is, so neither
+     a word nor a kind can find it. "All" keeps the whole month. */
+  const q = query.trim().toLowerCase();
+  const filtering = q !== "" || kind !== "All";
+  const shown = doors.filter((d) => {
+    if (!filtering) return true;
+    if (!standing(d.day).open) return false;
+    if (kind !== "All" && d.kind !== kind) return false;
+    if (q && !`${d.title} ${d.kind} ${d.premise}`.toLowerCase().includes(q))
+      return false;
+    return true;
+  });
+
+  const search = (cls: string) => (
+    <label className={cls}>
+      <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
+      <Input
+        value={query}
+        onChange={(e) => setQuery(e.target.value)}
+        placeholder="Search, e.g. stamp"
+        aria-label="Search"
+        className="h-9 rounded-full border-transparent bg-muted pl-9 text-[13px] shadow-none focus-visible:border-transparent focus-visible:ring-0"
+      />
+    </label>
+  );
+
   return (
     <div className={styles.page} data-lit={open !== null ? "" : undefined}>
       {/*
-        The menu, but not the identity above it. Every other page on this
-        site starts where the identity ends, and this one does not: it is
-        twenty-five things to look at rather than something to read, and
-        a name, a title and a paragraph were a screen of type standing
-        between a visitor and the only thing on the page. The one line
-        left over the wall says what is open and what to show, which is a
-        caption on it rather than a header over it.
-
-        The menu stays, because taking the heading off a page is not the
-        same as taking the way out of it. It costs nothing below 1081px —
-        the rail is not drawn there at all and the column goes with it —
-        so the wall still has the whole page on a laptop and a phone, and
-        gives up the margin only where there is margin to give.
+        Set the way day 14's gift guide is, in the same kit (shadcn/ui on
+        Geist, scoped to `.gx`; see gifts-ui.css): a quiet top bar with
+        a search, one line of hero, category tabs, and then nothing but
+        tiles, each with its name and its date under it. Opening one
+        still puts the day up in the panel below, outside `.gx`, so the
+        demos at full size are untouched by the kit.
       */}
-      <div className={styles.body}>
-        <div className={styles.bodyLeft}>
-          <RailNav />
-        </div>
+      <main className={`gx ${GeistSans.variable} @container min-h-svh w-full`}>
+        {/* top bar */}
+        <nav className="relative flex h-16 items-center gap-6 px-5 @3xl:px-8">
+          <BackLink className="shrink-0 leading-none" />
+          {search(
+            "absolute top-1/2 left-1/2 hidden w-[min(24rem,40%)] -translate-x-1/2 -translate-y-1/2 @2xl:block",
+          )}
+        </nav>
 
-        <div
-          className={styles.bodyMain}
-          /* On the column, not the header: the row under it reads one. */
-          style={{
-            ["--title-size" as string]: `${dials.title.size}rem`,
-            ["--title-scale" as string]: `${dials.title.scale}vw`,
-            ["--title-leading" as string]: String(dials.title.leading),
-            ["--title-tracking" as string]: `${dials.title.tracking}em`,
-            ["--title-measure" as string]: `${dials.title.measure}ch`,
-            ["--title-above" as string]: `${dials.title.above}rem`,
-            ["--title-gap" as string]: `${dials.title.gap}rem`,
-            ["--title-below" as string]: `${dials.title.below}rem`,
-            ["--follow-size" as string]: `${dials.title.follow}rem`,
-          }}
-        >
-          {/* What the month is for, and where it is posted day by day. */}
-          <header className={styles.head}>
-            <h1 className={`${styles.title} display`}>
-              Exploring interactions and bringing tactile elements to the web
-              {/* The full stop is the way into the prototype playground:
-                  a real link, but nothing on the page says so. */}
-              <a href="/playground" className={styles.secret} aria-label="Playground">
-                .
-              </a>
-            </h1>
-            <p className={styles.blurb}>
-              Follow me on{" "}
-              <a
-                className={styles.follow}
-                href="https://x.com/karima_svg"
-                target="_blank"
-                rel="noreferrer"
-              >
-                X <span aria-hidden="true">↗</span>
-                <span className="visually-hidden"> (opens in a new tab)</span>
-              </a>{" "}
-              for daily updates
-            </p>
-          </header>
+        {/* hero: what the month is for, and where it is posted */}
+        <header className="px-5 pt-10 pb-10 text-center @3xl:pt-16 @3xl:pb-14">
+          <h1 className="mx-auto max-w-xl text-2xl leading-tight font-medium tracking-tight @3xl:text-3xl">
+            Exploring interactions and bringing tactile elements to the web
+            {/* The full stop is the way into the prototype playground:
+                a real link, but nothing on the page says so. */}
+            <a href="/playground" className={styles.secret} aria-label="Playground">
+              .
+            </a>
+          </h1>
+          <p className="mx-auto mt-2 max-w-sm text-sm text-muted-foreground">
+            Follow me on{" "}
+            <a
+              className="text-foreground underline-offset-4 hover:underline"
+              href="https://x.com/karima_svg"
+              target="_blank"
+              rel="noreferrer"
+            >
+              X <span aria-hidden="true">↗</span>
+              <span className="visually-hidden"> (opens in a new tab)</span>
+            </a>{" "}
+            for daily updates
+          </p>
+          {search("relative mx-auto mt-6 block max-w-xs @2xl:hidden")}
+        </header>
 
-          <div className={styles.controls}>
-            <p className={`${styles.state} bit`} aria-live="polite">
-              <span className={styles.stateOn}>{openCount} open</span>
+        {/* filters */}
+        <div className="sticky top-0 z-10 bg-background/90 backdrop-blur">
+          <div className="flex flex-col gap-3 px-5 py-3 @3xl:flex-row @3xl:items-center @3xl:gap-6 @3xl:px-8">
+            <div
+              role="tablist"
+              aria-label="Kind"
+              className="-mx-5 flex min-w-0 gap-5 overflow-x-auto px-5 [scrollbar-width:none] @3xl:mx-0 @3xl:flex-1 @3xl:px-0"
+            >
+              {(["All", ...kinds] as const).map((k) => (
+                <button
+                  key={k}
+                  type="button"
+                  role="tab"
+                  aria-selected={kind === k}
+                  onClick={() => setKind(k)}
+                  className={`shrink-0 cursor-pointer py-1 text-sm transition-colors ${kind === k ? "text-foreground" : "text-muted-foreground hover:text-foreground"}`}
+                >
+                  {k}
+                </button>
+              ))}
+            </div>
+            {/* where the gift guide has its list switch: on a phone a
+                full-width pill over the tabs, wider at the row's end */}
+            <p
+              className="shrink-0 rounded-full bg-muted px-3.5 py-1.5 text-center text-[13px] leading-none text-muted-foreground tabular-nums @3xl:order-last"
+              aria-live="polite"
+            >
+              <span className="text-foreground">{openCount} open</span>
               <span aria-hidden="true"> · </span>
               {dayCount - openCount} to come
             </p>
-
           </div>
+        </div>
 
-          {/*
-            A canvas, not a flow. The wall is one screen and nothing
-            scrolls, so every tile has a real place on a box of a known
-            size — its own cell, nudged off centre and sized a little
-            differently from its neighbours. A tile never leaves its
-            cell, so no two can collide however the window is resized.
-          */}
-          <div
+        {/* the days */}
+        {shown.length ? (
+          <ul
+            key={`${kind}`}
             ref={wallRef}
-            className={styles.wall}
-            data-move={dials.arrange.move ? "" : undefined}
-            style={{
-              ["--wall-cols" as string]: String(Math.round(dials.grid.columns)),
-              ["--r" as string]: String(dials.size.shape),
-              ["--wall-across" as string]: `${dials.spacing.across}rem`,
-              ["--wall-down" as string]: `${dials.spacing.down}rem`,
-              ["--capgap" as string]: `${dials.spacing.caption}rem`,
-              ["--top" as string]: `${dials.spacing.top}rem`,
-              ["--corner" as string]: `${dials.size.corner}px`,
-              ["--say-size" as string]: `${dials.type.caption}rem`,
-              ["--num-size" as string]: `${dials.type.number}cqw`,
-              ["--tile-shadow" as string]: depth(
-                dials.shadow.rest,
-                dials.shadow.tile,
-              ),
-              ["--tile-shadow-hover" as string]: depth(
-                dials.shadow.hover,
-                dials.shadow.tile * 1.4,
-              ),
-              ["--tile-focus" as string]: depth(
-                dials.shadow.hover,
-                dials.shadow.tile * 1.4,
-                "0 0 0 2px var(--blue)",
-              ),
-              ["--tile-lift" as string]: `${-dials.shadow.lift}px`,
-            }}
+            className="grid animate-in grid-cols-2 gap-x-3 gap-y-6 px-5 pt-3 pb-16 duration-300 fade-in @2xl:grid-cols-3 @3xl:gap-x-4 @3xl:gap-y-10 @3xl:px-8 @5xl:grid-cols-4"
           >
-            {doors.map((door) => {
-              /* Where a tile has been dragged to, if anywhere. The grid
-                 puts it in its column; this is how far off that it was
-                 carried, as a share of the wall's width. */
-              const put = placed[door.day];
+            {shown.map((door) => {
               const st = standing(door.day);
               const Demo = previewFor(door.day);
+              const pick = () => {
+                originRef.current = tileBox(door.day);
+                show(door.day);
+              };
               return (
-                <div
-                  className={styles.cell}
+                <li
                   key={door.day}
+                  className={styles.cell}
                   data-day={door.day}
                   /* The tile that is up in the panel is not also on
                      the wall: it has been picked up. */
@@ -829,26 +708,12 @@ export default function AdventSurface({ open: from }: { open?: number }) {
                       ? ""
                       : undefined
                   }
-                  data-held={
-                    dragRef.current?.day === door.day ? "" : undefined
-                  }
-                  style={
-                    put
-                      ? ({
-                          ["--dx" as string]: put[0].toFixed(3),
-                          ["--dy" as string]: put[1].toFixed(3),
-                        } as object)
-                      : undefined
-                  }
                 >
                   {/*
                     A div and not a button, because an open tile has a
                     working demo in it and a button inside a button is
-                    not HTML. `inert` is what keeps that honest: the
-                    demo renders and moves, and nothing in it can be
-                    clicked or tabbed to, so the tile is the only thing
-                    anyone can press and pressing it opens the panel
-                    where the demo is usable at full size.
+                    not HTML. `inert` keeps the demo from taking a click
+                    or a tab, so the tile is the one thing to press.
                   */}
                   <div
                     role="button"
@@ -858,33 +723,19 @@ export default function AdventSurface({ open: from }: { open?: number }) {
                         ? `${door.day} of ${dayCount} — ${door.title}`
                         : `${door.day} of ${dayCount} — ${st.label}`
                     }
-                    className={styles.tile}
+                    className={`${styles.tile} group block w-full cursor-pointer text-left`}
                     data-shut={st.open ? undefined : ""}
-                    onPointerDown={onTileDown(door.day)}
-                    onPointerMove={onTileMove}
-                    onPointerUp={onTileUp}
-                    onPointerCancel={onTileUp}
-                    onClick={() => {
-                      if (swallowRef.current) {
-                        swallowRef.current = false;
-                        return;
-                      }
-                      originRef.current = tileBox(door.day);
-                      show(door.day);
-                    }}
+                    onClick={pick}
                     onKeyDown={(e) => {
                       if (e.key === "Enter" || e.key === " ") {
                         e.preventDefault();
-                        originRef.current = tileBox(door.day);
-                        show(door.day);
+                        pick();
                       }
                     }}
                   >
                     <span className={styles.tileArt} data-art>
-                      {/* Shut: frosted, with nothing behind it to make
-                          out. Open and built: the thing itself, small.
-                          Open and not built: the same frost, which is
-                          the truth rather than an apology. */}
+                      {/* Shut: frosted, with only its number on it.
+                          Open: the thing itself, small. */}
                       {st.open && Demo ? (
                         <span className={styles.tilePeek} inert>
                           <Demo />
@@ -898,44 +749,42 @@ export default function AdventSurface({ open: from }: { open?: number }) {
                       )}
                     </span>
 
-                    {/* The date, and nothing else. The number was a
-                        line of its own under every tile and the same
-                        number again in the tile above it — two places
-                        for one fact, on a caption that is only ever as
-                        wide as a hundred-pixel tile. */}
-                    <span className={styles.tileFoot}>
+                    {/* Name and date, the way a gift has name and price.
+                        A shut day has no name to give yet. */}
+                    <span className="mt-2 flex items-baseline justify-between gap-3 text-[13px]">
                       <span
-                        className={styles.tileSay}
-                        data-tick={st.ticking ? "" : undefined}
+                        className={`truncate ${st.open ? "" : "text-muted-foreground"}`}
+                      >
+                        {st.open ? door.title : `Day ${door.day}`}
+                      </span>
+                      <span
+                        className={`shrink-0 tabular-nums ${st.ticking ? "text-foreground" : "text-muted-foreground"}`}
                       >
                         {st.label}
                       </span>
                     </span>
                   </div>
-                </div>
+                </li>
               );
             })}
+          </ul>
+        ) : (
+          <div className="flex flex-col items-center gap-3 px-5 py-24 text-center text-sm text-muted-foreground">
+            Nothing open here with those filters.
+            <Button
+              variant="outline"
+              size="sm"
+              className="cursor-pointer rounded-full"
+              onClick={() => {
+                setKind("All");
+                setQuery("");
+              }}
+            >
+              Clear filters
+            </Button>
           </div>
-        </div>
-      </div>
-
-      {/*
-        No sign-off under the wall. Every other page ends on one because
-        every other page is read to the end and then wants somewhere to
-        go next; this one is a single screen that never scrolls, so the
-        line was not an ending — it was a strip of the canvas spent on
-        links that are already in the margin.
-
-        The bar stays. It is not drawn above 1081px, where the menu in
-        the margin is the nav; below it, it is the only way off the page.
-      */}
-      <div className={styles.footer}>
-        <span />
-        <div className={styles.footerMid}>
-          <NavBar active="advent" />
-        </div>
-      </div>
-
+        )}
+      </main>
       {/*
         Over the page, not instead of it. The wall stays where it was and
         is blurred behind the panel rather than replaced, so closing puts
