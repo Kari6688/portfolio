@@ -132,11 +132,10 @@ export default function GiftGuide({
         inert={!!current || undefined}
       >
         {/* top bar */}
-        <nav className="relative flex h-16 items-center gap-6 px-5 @3xl:px-8">
+        <nav
+          className={`relative h-16 items-center gap-6 px-5 @3xl:px-8 ${embedded ? "hidden @2xl:flex" : "flex"}`}
+        >
           {!embedded && <BackLink className="shrink-0 leading-none" />}
-          <span className="shrink-0 text-sm leading-none font-medium tracking-tight">
-            Kari&rsquo;s Selection
-          </span>
           {search(
             "absolute top-1/2 left-1/2 hidden w-[min(24rem,40%)] -translate-x-1/2 -translate-y-1/2 @2xl:block",
           )}
