@@ -2,7 +2,21 @@
 
 import Seal from "@/components/letter/Seal";
 import Postmark from "@/components/postage/Postmark";
-import { backDoodle, type Deco, DOODLES, EH, EW, frontDoodle, PAPERS, SEAL_MOTIFS, SEALS, strokesSvg, TIP } from "./envelope";
+import {
+  backDoodle,
+  type Deco,
+  DOODLES,
+  EH,
+  EW,
+  frontDoodle,
+  type Look,
+  LOOK_DEFAULT,
+  PAPERS,
+  SEAL_MOTIFS,
+  SEALS,
+  strokesSvg,
+  TIP,
+} from "./envelope";
 import { THREADS, type Thread } from "./kit";
 import styles from "./postcard.module.css";
 
@@ -22,11 +36,13 @@ export function Doodle({ svg, h = EH, className }: { svg: string; h?: number; cl
 
 export const paperOf = (d: Deco) => PAPERS[d.paper] ?? PAPERS[0];
 /** The envelope's paper and ink, for its CSS to draw with. */
-export const envVars = (d: Deco) => {
+export const envVars = (d: Deco, L: Look = LOOK_DEFAULT) => {
   const p = paperOf(d);
+  const paper = L.papers[d.paper] ?? p.paper;
   return {
-    ["--envPaper" as string]: p.paper,
-    ["--envShade" as string]: p.shade,
+    ["--envPaper" as string]: paper,
+    /* the body, a shade under the flap */
+    ["--envShade" as string]: `color-mix(in srgb, ${paper} 93%, #000)`,
     ["--envText" as string]: p.text,
   } as React.CSSProperties;
 };
@@ -49,10 +65,10 @@ export function WaxSeal({ deco, broken, className }: { deco: Deco; broken?: bool
 }
 
 /** The address side: the doodle round it, a postmark, and the name. */
-export function EnvelopeFront({ deco, name }: { deco: Deco; name: string }) {
+export function EnvelopeFront({ deco, name, look = LOOK_DEFAULT }: { deco: Deco; name: string; look?: Look }) {
   return (
     <>
-      <Doodle svg={strokesSvg(frontDoodle(deco))} />
+      <Doodle svg={strokesSvg(frontDoodle(deco, look), look)} />
       <Postmark className={styles.postmark} ink={paperOf(deco).dark ? "#f4ecdc" : "#2a2522"} />
       <div className={styles.envTo}>
         <span className={styles.envToWord}>To</span>
@@ -73,32 +89,33 @@ export function EnvelopePreview({
   name,
   front,
   broken,
+  look = LOOK_DEFAULT,
 }: {
   deco: Deco;
   name: string;
   front: boolean;
   broken?: boolean;
+  look?: Look;
 }) {
-  const p = paperOf(deco);
-  const back = backDoodle(deco);
+  const back = backDoodle(deco, look);
   return (
-    <div className={styles.previewTurn} data-front={front ? "" : undefined} style={envVars(deco)}>
+    <div className={styles.previewTurn} data-front={front ? "" : undefined} style={envVars(deco, look)}>
       <div className={`${styles.previewFace} ${styles.previewBack}`}>
         <svg className={styles.previewPaper} viewBox={`0 0 ${EW} ${EH}`} preserveAspectRatio="none" aria-hidden="true">
-          <rect width={EW} height={EH} fill={p.shade} />
+          <rect width={EW} height={EH} fill="var(--envShade)" />
           <path d={`M0 ${EH} L92 82 M${EW} ${EH} L124 82`} stroke="rgba(40,25,10,.16)" strokeWidth=".8" fill="none" />
-          <g dangerouslySetInnerHTML={{ __html: strokesSvg(back.body) }} />
+          <g dangerouslySetInnerHTML={{ __html: strokesSvg(back.body, look) }} />
           <path
             d={`M0 0 H${EW} L${EW / 2 + 7} ${TIP - 2} Q${EW / 2} ${TIP + 3} ${EW / 2 - 7} ${TIP - 2} Z`}
-            fill={p.paper}
+            fill="var(--envPaper)"
             style={{ filter: "drop-shadow(0 1.5px 1.2px rgba(40,25,10,.22))" }}
           />
-          <g dangerouslySetInnerHTML={{ __html: strokesSvg(back.flap) }} />
+          <g dangerouslySetInnerHTML={{ __html: strokesSvg(back.flap, look) }} />
         </svg>
         <WaxSeal deco={deco} broken={broken} className={styles.previewSeal} />
       </div>
       <div className={`${styles.previewFace} ${styles.previewFront} ${isAirmail(deco) ? styles.airmail : ""}`}>
-        <EnvelopeFront deco={deco} name={name} />
+        <EnvelopeFront deco={deco} name={name} look={look} />
       </div>
     </div>
   );

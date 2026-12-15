@@ -70,35 +70,95 @@ export const packDeco = (d: Deco) => [d.paper, d.doodle, d.pen, d.seal, d.motif]
 
 /* ----------------------------------------------------------- strokes */
 
+/**
+ * How the doodles are drawn, on dials: the pen's weight and how steady
+ * the hand is, the size of each pattern, and the colours of the papers
+ * and the pens.
+ */
+export type Look = {
+  /** Stroke weight, against the envelope's 216 across. */
+  width: number;
+  /** How far the hand wanders off the line. */
+  wobble: number;
+  /** How far a line runs on past its corner. */
+  overshoot: number;
+  /** A second, fainter pass over each line, as a pen goes back over it. */
+  retrace: number;
+  /** How ragged the ink's edge is. */
+  grain: number;
+  /** How much the ink covers. */
+  ink: number;
+  inset: number;
+  waveHeight: number;
+  waveLength: number;
+  loopSize: number;
+  holly: number;
+  vine: number;
+  bow: number;
+  papers: string[];
+  pens: string[][];
+};
+
+export const LOOK_DEFAULT: Look = {
+  width: 1.5,
+  wobble: 0.7,
+  overshoot: 2.2,
+  retrace: 0.35,
+  grain: 0.9,
+  ink: 0.92,
+  inset: 7,
+  waveHeight: 2.2,
+  waveLength: 8,
+  loopSize: 2.6,
+  holly: 1.9,
+  vine: 1,
+  bow: 1,
+  papers: PAPERS.map((p) => p.paper),
+  pens: PENS.map((p) => [...p.colors]),
+};
+
 type Pt = [number, number];
 const f = (n: number) => n.toFixed(1);
 
-/** A pen line along a polyline: straight, wavy, or in little loops. */
-function along(points: Pt[], kind: "line" | "wavy" | "loops"): string {
-  if (kind === "line") return "M" + points.map((p) => `${f(p[0])} ${f(p[1])}`).join("L");
+/* A slow, uneven wander, the same every time for the same line. */
+const wander = (s: number, seed: number) =>
+  0.6 * Math.sin(s / 13 + seed) + 0.3 * Math.sin(s / 5.3 + seed * 2.7) + 0.1 * Math.sin(s / 2.1 + seed * 5.1);
+const seedOf = (x: number, y: number, k = 0) => ((x * 12.9898 + y * 78.233 + k * 37.719) % 6.283) + 1;
+
+/** A pen line along a polyline: straight, wavy, or in little loops, as a hand draws it. */
+function along(points: Pt[], kind: "line" | "wavy" | "loops", L: Look, pass = 0): string {
   let d = "";
   let carry = 0;
   for (let j = 0; j < points.length - 1; j++) {
-    const [ax, ay] = points[j];
-    const [bx, by] = points[j + 1];
+    let [ax, ay] = points[j];
+    let [bx, by] = points[j + 1];
+    const len0 = Math.hypot(bx - ax, by - ay);
+    const tx = (bx - ax) / len0;
+    const ty = (by - ay) / len0;
+    /* a quick straight line runs on past where it meant to stop */
+    if (kind === "line") {
+      ax -= tx * L.overshoot * 0.6;
+      ay -= ty * L.overshoot * 0.6;
+      bx += tx * L.overshoot;
+      by += ty * L.overshoot;
+    }
     const len = Math.hypot(bx - ax, by - ay);
-    const tx = (bx - ax) / len;
-    const ty = (by - ay) / len;
     const nx = -ty;
     const ny = tx;
-    const step = 0.6;
-    for (let s = 0; s <= len; s += step) {
-      let a: number;
-      let o: number;
+    const seed = seedOf(ax, ay, pass);
+    const step = kind === "line" ? 1.5 : 0.6;
+    for (let s = 0; s <= len + 0.01; s += step) {
+      let a = s;
+      let o = 0;
       if (kind === "wavy") {
-        a = s;
-        o = 2.2 * Math.sin(((s + carry) / 8) * Math.PI * 2);
-      } else {
+        o = L.waveHeight * Math.sin(((s + carry) / L.waveLength) * Math.PI * 2);
+      } else if (kind === "loops") {
         /* a prolate cycloid: rolls along, curling back on itself */
-        const t = ((s + carry) / 8) * Math.PI * 2;
-        a = s - 2.6 * Math.sin(t);
-        o = 2.6 * (1 - Math.cos(t)) - 1.3;
+        const t = ((s + carry) / L.waveLength) * Math.PI * 2;
+        a = s - L.loopSize * Math.sin(t);
+        o = L.loopSize * (1 - Math.cos(t)) - L.loopSize / 2;
       }
+      o += L.wobble * wander(s + carry, seed);
       const x = ax + tx * a + nx * o;
       const y = ay + ty * a + ny * o;
       d += `${d && s > 0 ? "L" : "M"}${f(x)} ${f(y)}`;
@@ -108,7 +168,7 @@ function along(points: Pt[], kind: "line" | "wavy" | "loops"): string {
   return d;
 }
 
-export type Stroke = { d: string; color: string; width?: number; fill?: string };
+export type Stroke = { d: string; color: string; width?: number; fill?: string; pts?: Pt[]; kind?: "line" | "wavy" | "loops" };
 
 const ring = (i: number): Pt[][] => [
   [
@@ -130,22 +190,30 @@ const ring = (i: number): Pt[][] => [
 ];
 
 /* Each side in the next colour, the way a handful of pens is used. */
-const pens = (pen: number) => PENS[pen]?.colors ?? PENS[0].colors;
-const nth = (pen: number, k: number) => {
-  const c = pens(pen);
+const nth = (L: Look, pen: number, k: number) => {
+  const c = L.pens[pen] ?? L.pens[0];
   return c[k % c.length];
 };
 
+/* A line drawn along points: kept as points, so each pass is drawn fresh. */
+const line = (pts: Pt[], kind: "line" | "wavy" | "loops", color: string, width?: number): Stroke => ({
+  d: "",
+  pts,
+  kind,
+  color,
+  width,
+});
+
 /* A sprig of holly: two leaves and a pair of berries, at a corner,
    turned to face into the envelope. */
-function holly(x: number, y: number, rot: number, pen: number, size = 1): Stroke[] {
-  const s = size * 1.9;
+function holly(L: Look, x: number, y: number, rot: number, pen: number, size = 1): Stroke[] {
+  const s = size * L.holly;
   const leaf = () =>
     `M0 0 C${f(3 * s)} ${f(-3.4 * s)} ${f(9 * s)} ${f(-3.6 * s)} ${f(13 * s)} 0 C${f(9 * s)} ${f(3.6 * s)} ${f(3 * s)} ${f(3.4 * s)} 0 0 M0 0 L${f(11 * s)} 0`;
   const g = (d: string, r: number) => `<g transform="translate(${f(x)} ${f(y)}) rotate(${rot + r})"><path d="${d}"/></g>`;
   return [
-    { d: g(leaf(), 10), color: nth(pen, 0), width: 0.9 },
-    { d: g(leaf(), 75), color: nth(pen, 1), width: 0.9 },
+    { d: g(leaf(), 10), color: nth(L, pen, 0), width: 0.9 },
+    { d: g(leaf(), 75), color: nth(L, pen, 1), width: 0.9 },
     {
       d: `<g transform="translate(${f(x)} ${f(y)}) rotate(${rot})"><circle cx="${f(3 * s)}" cy="${f(3 * s)}" r="${f(1.5 * s)}"/><circle cx="${f(5.4 * s)}" cy="${f(1.4 * s)}" r="${f(1.5 * s)}"/></g>`,
       color: "#b3262f",
@@ -156,64 +224,69 @@ function holly(x: number, y: number, rot: number, pen: number, size = 1): Stroke
 }
 
 /* A trailing sprig, for the vines: a curve with leaves off it. */
-function vine(x: number, y: number, len: number, pen: number): Stroke[] {
+function vine(L: Look, x: number, y: number, len0: number, pen: number): Stroke[] {
+  const len = len0 * L.vine;
+  const v = L.vine;
   let leaves = "";
   for (let k = 1; k < 6; k++) {
     const t = k / 6;
     const lx = x + len * t;
-    const ly = y + Math.sin(t * Math.PI * 2) * 1.6;
+    const ly = y + Math.sin(t * Math.PI * 2) * 1.6 * v;
     const up = k % 2 ? -1 : 1;
-    leaves += `M${f(lx)} ${f(ly)} q3 ${f(up * 5)} 7.5 ${f(up * 3.3)} q-4.5 ${f(-up * 0.9)} -7.5 ${f(-up * 3.3)}`;
+    leaves += `M${f(lx)} ${f(ly)} q${f(3 * v)} ${f(up * 5 * v)} ${f(7.5 * v)} ${f(up * 3.3 * v)} q${f(-4.5 * v)} ${f(-up * 0.9 * v)} ${f(-7.5 * v)} ${f(-up * 3.3 * v)}`;
   }
   const stem = Array.from({ length: 25 }, (_, i) => {
     const t = i / 24;
-    return `${i ? "L" : "M"}${f(x + len * t)} ${f(y + Math.sin(t * Math.PI * 2) * 1.6)}`;
+    return `${i ? "L" : "M"}${f(x + len * t)} ${f(y + Math.sin(t * Math.PI * 2) * 1.6 * v)}`;
   }).join("");
   return [
-    { d: stem, color: nth(pen, 0) },
-    { d: leaves, color: nth(pen, 1), width: 0.8 },
+    { d: stem, color: nth(L, pen, 0) },
+    { d: leaves, color: nth(L, pen, 1), width: 0.8 },
   ];
 }
 
-const bow = (x: number, y: number, color: string): Stroke => ({
-  d: `M${x} ${y} c-6 -7 -14 -3 -9 2 c2 2 6 0 9 -2 M${x} ${y} c6 -7 14 -3 9 2 c-2 2 -6 0 -9 -2 M${x} ${y} c-1 4 -3 8 -6 11 M${x} ${y} c1 4 3 8 7 10`,
-  color,
-});
+const bow = (L: Look, x: number, y: number, color: string): Stroke => {
+  const b = L.bow;
+  const n = (v: number) => f(v * b);
+  return {
+    d: `M${x} ${y} c${n(-6)} ${n(-7)} ${n(-14)} ${n(-3)} ${n(-9)} ${n(2)} c${n(2)} ${n(2)} ${n(6)} 0 ${n(9)} ${n(-2)} M${x} ${y} c${n(6)} ${n(-7)} ${n(14)} ${n(-3)} ${n(9)} ${n(2)} c${n(-2)} ${n(2)} ${n(-6)} 0 ${n(-9)} ${n(-2)} M${x} ${y} c${n(-1)} ${n(4)} ${n(-3)} ${n(8)} ${n(-6)} ${n(11)} M${x} ${y} c${n(1)} ${n(4)} ${n(3)} ${n(8)} ${n(7)} ${n(10)}`,
+    color,
+  };
+};
 
 /**
  * What is drawn on the back, in two layers: the body of the envelope
  * (under the flap) and the flap itself, in the flap's own box, which is
  * the top 92 of the 160.
  */
-export function backDoodle(d: Deco): { body: Stroke[]; flap: Stroke[] } {
+export function backDoodle(d: Deco, L: Look = LOOK_DEFAULT): { body: Stroke[]; flap: Stroke[] } {
   const id = DOODLES[d.doodle]?.id ?? "none";
-  const i = 7;
-  if (id === "none") return { body: [], flap: [] };
-  if (id === "airmail") return { body: [], flap: [] };
+  const i = L.inset;
+  if (id === "none" || id === "airmail") return { body: [], flap: [] };
   const flapEdge = (kind: "line" | "wavy" | "loops"): Stroke[] => [
-    { d: along([[10, 4], [108, TIP - 9]], kind), color: nth(d.pen, 1) },
-    { d: along([[108, TIP - 9], [EW - 10, 4]], kind), color: nth(d.pen, 2) },
+    line([[10, 4], [108, TIP - 9]], kind, nth(L, d.pen, 1)),
+    line([[108, TIP - 9], [EW - 10, 4]], kind, nth(L, d.pen, 2)),
   ];
   if (id === "wavy" || id === "loops") {
     const sides = ring(i)
       .slice(1)
-      .map((pts, k) => ({ d: along(pts, id), color: nth(d.pen, k + 1) }));
+      .map((pts, k) => line(pts, id, nth(L, d.pen, k + 1)));
     return { body: sides, flap: flapEdge(id) };
   }
   if (id === "holly") {
     return {
-      body: [...holly(i + 7, EH - i - 7, -45, d.pen), ...holly(EW - i - 7, EH - i - 7, -135, d.pen)],
+      body: [...holly(L, i + 7, EH - i - 7, -45, d.pen), ...holly(L, EW - i - 7, EH - i - 7, -135, d.pen)],
       /* the flap is widest across its top, so its sprig sits there */
-      flap: [...holly(EW / 2 - 3, 14, 30, d.pen, 0.9), ...holly(EW / 2 + 3, 14, 150, d.pen, 0.9)],
+      flap: [...holly(L, EW / 2 - 3, 14, 30, d.pen, 0.9), ...holly(L, EW / 2 + 3, 14, 150, d.pen, 0.9)],
     };
   }
   if (id === "vines") {
     return {
       body: [
         /* the top is under the flap, and the pocket is open there */
-        ...ring(i).slice(1).map((pts) => ({ d: along(pts, "line"), color: nth(d.pen, 0), width: 0.7 })),
-        ...ring(i + 2.4).slice(1).map((pts) => ({ d: along(pts, "line"), color: nth(d.pen, 0), width: 0.5 })),
-        ...vine(EW / 2 - 30, EH - 17, 60, d.pen),
+        ...ring(i).slice(1).map((pts) => line(pts, "line", nth(L, d.pen, 0), 0.7)),
+        ...ring(i + 2.4).slice(1).map((pts) => line(pts, "line", nth(L, d.pen, 0), 0.5)),
+        ...vine(L, EW / 2 - 30, EH - 17, 60, d.pen),
       ],
       flap: flapEdge("line"),
     };
@@ -221,44 +294,57 @@ export function backDoodle(d: Deco): { body: Stroke[]; flap: Stroke[] } {
   /* bow: one fine line round the edge and down the flap, tied below
      the wax, which sits on the flap's point */
   return {
-    body: [
-      ...ring(i)
-        .slice(1)
-        .map((pts) => ({ d: along(pts, "line"), color: nth(d.pen, 0), width: 0.7 })),
-      bow(EW / 2, EH - 26, nth(d.pen, 0)),
-    ],
-    flap: flapEdge("line").map((s) => ({ ...s, color: nth(d.pen, 0), width: 0.7 })),
+    body: [...ring(i).slice(1).map((pts) => line(pts, "line", nth(L, d.pen, 0), 0.7)), bow(L, EW / 2, EH - 26, nth(L, d.pen, 0))],
+    flap: flapEdge("line").map((s) => ({ ...s, color: nth(L, d.pen, 0), width: 0.7 })),
   };
 }
 
 /** What is drawn round the front, where the address goes. */
-export function frontDoodle(d: Deco): Stroke[] {
+export function frontDoodle(d: Deco, L: Look = LOOK_DEFAULT): Stroke[] {
   const id = DOODLES[d.doodle]?.id ?? "none";
-  const i = 7;
+  const i = L.inset;
   if (id === "none" || id === "airmail") return [];
-  if (id === "wavy" || id === "loops") return ring(i).map((pts, k) => ({ d: along(pts, id), color: nth(d.pen, k) }));
+  if (id === "wavy" || id === "loops") return ring(i).map((pts, k) => line(pts, id, nth(L, d.pen, k)));
   if (id === "holly")
     return [
-      ...holly(i + 7, i + 7, 45, d.pen),
-      ...holly(i + 7, EH - i - 7, -45, d.pen),
-      ...holly(EW - i - 7, EH - i - 7, -135, d.pen),
+      ...holly(L, i + 7, i + 7, 45, d.pen),
+      ...holly(L, i + 7, EH - i - 7, -45, d.pen),
+      ...holly(L, EW - i - 7, EH - i - 7, -135, d.pen),
     ];
   if (id === "vines")
     return [
-      ...ring(i).map((pts) => ({ d: along(pts, "line"), color: nth(d.pen, 0), width: 0.7 })),
-      ...ring(i + 2.4).map((pts) => ({ d: along(pts, "line"), color: nth(d.pen, 0), width: 0.5 })),
-      ...vine(24, 20, 56, d.pen),
-      ...vine(EW - 80, EH - 20, 56, d.pen),
+      ...ring(i).map((pts) => line(pts, "line", nth(L, d.pen, 0), 0.7)),
+      ...ring(i + 2.4).map((pts) => line(pts, "line", nth(L, d.pen, 0), 0.5)),
+      ...vine(L, 24, 20, 56, d.pen),
+      ...vine(L, EW - 80, EH - 20, 56, d.pen),
     ];
-  return [...ring(i).map((pts) => ({ d: along(pts, "line"), color: nth(d.pen, 0), width: 0.7 })), bow(28, 22, nth(d.pen, 0))];
+  return [...ring(i).map((pts) => line(pts, "line", nth(L, d.pen, 0), 0.7)), bow(L, 28, 22, nth(L, d.pen, 0))];
 }
 
-/** Strokes as SVG markup: a path, or a group already drawn. */
-export const strokesSvg = (list: Stroke[]) =>
-  list
+/**
+ * Strokes as SVG markup, in paint-pen ink: a slightly ragged edge, and
+ * for each line a second, fainter pass that does not quite follow the
+ * first, the way a pen goes back over a line.
+ */
+export const strokesSvg = (list: Stroke[], L: Look = LOOK_DEFAULT) => {
+  if (!list.length) return "";
+  const filter = `pc-ink-${Math.round(L.grain * 100)}`;
+  const defs =
+    L.grain > 0
+      ? `<defs><filter id="${filter}" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="${f(L.grain)}" xChannelSelector="R" yChannelSelector="G"/></filter></defs>`
+      : "";
+  const paths = list
     .map((s) => {
-      const w = (s.width ?? 1.1) * 1.45;
-      const paint = `fill="${s.fill ?? "none"}" stroke="${s.color}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"`;
-      return s.d.startsWith("<") ? `<g ${paint}>${s.d}</g>` : `<path d="${s.d}" ${paint}/>`;
+      const w = (s.width ?? 1.1) * L.width;
+      const paint = (op: number, ww: number) =>
+        `fill="${s.fill ?? "none"}" stroke="${s.color}" stroke-width="${Math.max(0.1, ww).toFixed(2)}" stroke-opacity="${op.toFixed(2)}" fill-opacity="${op.toFixed(2)}" stroke-linecap="round" stroke-linejoin="round"`;
+      if (s.pts && s.kind) {
+        const main = `<path d="${along(s.pts, s.kind, L)}" ${paint(L.ink, w)}/>`;
+        const again = L.retrace > 0 ? `<path d="${along(s.pts, s.kind, L, 1)}" ${paint(L.ink * L.retrace, w * 0.7)}/>` : "";
+        return main + again;
+      }
+      return s.d.startsWith("<") ? `<g ${paint(L.ink, w)}>${s.d}</g>` : `<path d="${s.d}" ${paint(L.ink, w)}/>`;
     })
     .join("");
+  return `${defs}<g${L.grain > 0 ? ` filter="url(#${filter})"` : ""}>${paths}</g>`;
+};
