@@ -111,8 +111,8 @@ export const demos: Partial<Record<number, () => ReactNode>> = {
      and at /woodcut, waits for a day of its own; so does "A slider
      with detents", which was 14 before it. */
   14: GiftDoor,
-  /* 15 is the wishlist for 2027 you mark up by hand, also at
-     /wishlist; its wishes are placeholders in src/data/wishlist.ts.
+  /* 15 is the wishlist for 2027, on day 14's page, also at /wishlist;
+     its wishes are in src/data/wishlist.ts.
      The stamp you set yourself, which was day 15, waits for a day of
      its own at /postage, in ./PostageDoor.tsx; so does "An empty state
      that fills itself". */
