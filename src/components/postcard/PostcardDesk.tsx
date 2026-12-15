@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { decodeXmas, type XmasStamp } from "@/components/postage/christmas";
 import ChristmasStamp from "@/components/postage/ChristmasStamp";
 import Postmark from "@/components/postage/Postmark";
+import { linkFor } from "./code";
 import CrossStitch, { type Stitches } from "./CrossStitch";
 import { CHARTS, PICTURES, STAMPS, stitchesOf, THREADS, threadIds, type Picture, type Thread } from "./kit";
 import styles from "./postcard.module.css";
@@ -109,7 +110,25 @@ export default function PostcardDesk({ embedded = false }: { embedded?: boolean 
     later(t + 2560, () => setPhase("sent"));
   };
 
+  /* Sent: the card as a link, for whoever it is for. */
+  const [copied, setCopied] = useState<"" | "yes" | "show">("");
+  const [link, setLink] = useState("");
+  const copyLink = async () => {
+    const url = await linkFor({ pic: Math.max(0, pic), stamp: s, at, message, to, stitches });
+    setLink(url);
+    try {
+      await navigator.clipboard.writeText(url);
+      setCopied("yes");
+      later(2200, () => setCopied((c) => (c === "yes" ? "" : c)));
+    } catch {
+      /* no clipboard: show the link to copy by hand */
+      setCopied("show");
+    }
+  };
+
   const again = () => {
+    setCopied("");
+    setLink("");
     timers.current.forEach(clearTimeout);
     timers.current = [];
     setPhase("edit");
@@ -254,8 +273,24 @@ export default function PostcardDesk({ embedded = false }: { embedded?: boolean 
       <div className={styles.controls}>
         {phase === "sent" ? (
           <div className={styles.done}>
-            <p className={styles.doneLine}>Sealed, and on its way{name ? ` to ${name}` : ""}.</p>
-            <button type="button" className={styles.primary} onClick={again}>
+            <p className={styles.doneLine}>Sealed{name ? ` for ${name}` : ""}. Send them the link.</p>
+            <button type="button" className={styles.primary} onClick={copyLink}>
+              {copied === "yes" ? "Link copied" : "Copy link for a friend"}
+            </button>
+            {copied === "show" && (
+              <input
+                className={styles.linkBox}
+                readOnly
+                value={link}
+                aria-label="The postcard's link"
+                onFocus={(e) => e.currentTarget.select()}
+                autoFocus
+              />
+            )}
+            {pic === -1 && (
+              <p className={styles.hint}>Your own photo stays with you, so the link carries the snowy street instead.</p>
+            )}
+            <button type="button" className={styles.secondary} onClick={again}>
               Write another
             </button>
           </div>

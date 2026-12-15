@@ -1,0 +1,109 @@
+/**
+ * A postcard, packed into the link that carries it.
+ *
+ * Like the letter, there is no server: the whole card rides after the
+ * `#` of the link, which a browser never sends anywhere, so nothing is
+ * stored and nothing is logged. Everything travels as settings — which
+ * picture, the stamp's code from day 19, where it sits, the message,
+ * the name, and the cloth as one character a square.
+ *
+ * A photo of your own does not travel: it is far too big for a link,
+ * so a card made on one goes out on the first of the pictures instead.
+ *
+ * Format: one version character, then base64url. "2" is deflated JSON,
+ * "3" is plain JSON for a browser without CompressionStream.
+ */
+
+import { decodeXmas, encodeXmas, type XmasStamp } from "@/components/postage/christmas";
+import type { Stitches } from "./CrossStitch";
+import { CLOTH, PICTURES, threadIds, type Thread } from "./kit";
+
+export type Postcard = {
+  /** Index into PICTURES. */
+  pic: number;
+  stamp: XmasStamp;
+  /** Where the stamp sits, in percent of the card. */
+  at: { x: number; y: number };
+  message: string;
+  to: string;
+  stitches: Stitches;
+};
+
+export const LIMITS = { message: 180, to: 28 };
+
+const CODE: Record<Thread, string> = { red: "r", green: "g", gold: "y", blue: "b" };
+const THREAD: Record<string, Thread> = { r: "red", g: "green", y: "gold", b: "blue" };
+
+const toB64 = (bytes: Uint8Array) => {
+  let s = "";
+  bytes.forEach((b) => (s += String.fromCharCode(b)));
+  return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+};
+const fromB64 = (s: string) => {
+  const b = atob(s.replace(/-/g, "+").replace(/_/g, "/"));
+  return Uint8Array.from(b, (c) => c.charCodeAt(0));
+};
+const pipe = async (bytes: Uint8Array, stream: CompressionStream | DecompressionStream) =>
+  new Uint8Array(await new Response(new Blob([bytes as BlobPart]).stream().pipeThrough(stream)).arrayBuffer());
+
+export async function encode(p: Postcard): Promise<string> {
+  let cloth = "";
+  for (let i = 0; i < CLOTH * CLOTH; i++) {
+    const s = p.stitches.get(i);
+    cloth += s ? CODE[s.t] : ".";
+  }
+  const json = JSON.stringify({
+    p: PICTURES[p.pic] ? p.pic : 0,
+    s: encodeXmas({ ...p.stamp, mark: false }),
+    a: [Math.round(p.at.x * 10) / 10, Math.round(p.at.y * 10) / 10],
+    m: p.message.slice(0, LIMITS.message),
+    t: p.to.slice(0, LIMITS.to),
+    c: cloth.replace(/\.+$/, ""),
+  });
+  const raw = new TextEncoder().encode(json);
+  if (typeof CompressionStream === "undefined") return "3" + toB64(raw);
+  return "2" + toB64(await pipe(raw, new CompressionStream("deflate-raw")));
+}
+
+const clip = (v: unknown, n: number) => (typeof v === "string" ? v.slice(0, n) : "");
+const num = (v: unknown, lo: number, hi: number, fallback: number) => {
+  const n = Number(v);
+  return Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : fallback;
+};
+
+/** Null for anything that is not a postcard, rather than a half-read one. */
+export async function decode(code: string): Promise<Postcard | null> {
+  try {
+    const v = code[0];
+    let bytes = fromB64(code.slice(1));
+    if (v === "2") bytes = await pipe(bytes, new DecompressionStream("deflate-raw"));
+    else if (v !== "3") return null;
+    const o = JSON.parse(new TextDecoder().decode(bytes));
+    if (!o || typeof o !== "object") return null;
+    const stamp = decodeXmas(typeof o.s === "string" ? o.s : null);
+    if (!stamp) return null;
+    const a = Array.isArray(o.a) ? o.a : [];
+    const stitches: Stitches = new Map();
+    const cloth = clip(o.c, CLOTH * CLOTH);
+    [...cloth].forEach((ch, i) => {
+      const t = THREAD[ch];
+      if (t && threadIds.includes(t)) stitches.set(i, { t, delay: 0 });
+    });
+    const pic = Math.floor(Number(o.p));
+    return {
+      pic: pic >= 0 && pic < PICTURES.length ? pic : 0,
+      stamp,
+      at: { x: num(a[0], 0, 76, 70), y: num(a[1], 0, 78, 4) },
+      message: clip(o.m, LIMITS.message),
+      to: clip(o.t, LIMITS.to),
+      stitches,
+    };
+  } catch {
+    return null;
+  }
+}
+
+/** The link for a card: its own page, with the card after the `#`. */
+export async function linkFor(p: Postcard) {
+  return `${window.location.origin}/postcard/open#${await encode(p)}`;
+}
