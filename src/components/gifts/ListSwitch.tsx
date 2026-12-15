@@ -10,7 +10,7 @@ import Link from "next/link";
  */
 const lists = [
   { id: "objects", label: "My objects", href: "/objects", opens: null },
-  { id: "wishlist", label: "Wishlist", href: "/wishlist", opens: "Dec 15" },
+  { id: "wishlist", label: "Wishlist", href: "/wishlist", opens: null },
 ] as const;
 
 /**
