@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import ChristmasStamp from "@/components/postage/ChristmasStamp";
 import CrossStitch, { type Stitches } from "./CrossStitch";
 import { decode, type Postcard } from "./code";
+import { EnvelopePreview, StitchBorder } from "./EnvelopeArt";
 import Greeting from "./Greeting";
 import { PICTURES, THREADS } from "./kit";
 import { PictureView } from "./PostcardDesk";
@@ -15,17 +16,26 @@ import styles from "./postcard.module.css";
  *
  * The cross stitch is sewn the first time the back comes round, square
  * by square, so the patch is made in front of you rather than found.
+ *
+ * A card sent in a decorated envelope arrives in it: the front, with
+ * your name and the postmark, then turned over to the wax, which breaks
+ * when you tap it and lets the card out.
  */
 export default function PostcardOpen() {
   const [card, setCard] = useState<Postcard | null | "none">(null);
   const [back, setBack] = useState(false);
   const [sewn, setSewn] = useState<Stitches | null>(null);
+  /* the envelope: its front, its back, the seal broken, then the card */
+  const [env, setEnv] = useState<"front" | "back" | "broken" | "open">("front");
 
   useEffect(() => {
     const read = () => {
       const code = window.location.hash.slice(1);
       if (!code) return setCard("none");
-      decode(code).then((p) => setCard(p ?? "none"));
+      decode(code).then((p) => {
+        setCard(p ?? "none");
+        setEnv(p?.deco ? "front" : "open");
+      });
     };
     read();
     window.addEventListener("hashchange", read);
@@ -61,6 +71,35 @@ export default function PostcardOpen() {
 
   const name = card.to.trim();
 
+  if (card.deco && env !== "open") {
+    const step = () => {
+      if (env === "front") setEnv("back");
+      else if (env === "back") {
+        setEnv("broken");
+        window.setTimeout(() => setEnv("open"), 650);
+      }
+    };
+    return (
+      <div className={styles.open}>
+        <p className={styles.openFor}>{name ? `For ${name}` : "For you"}</p>
+        <div className={styles.openEnv} data-tab="envelope" data-env={env}>
+          <button
+            type="button"
+            className={styles.preview}
+            onClick={step}
+            aria-label={env === "front" ? "An envelope for you. Turn it over." : "The sealed back. Break the seal to open it."}
+          >
+            <EnvelopePreview deco={card.deco} name={name} front={env === "front"} broken={env === "broken"} />
+          </button>
+        </div>
+        <p className={styles.openHint}>{env === "front" ? "Tap to turn it over" : "Tap the seal to open it"}</p>
+        <a className={styles.openOwn} href="/postcard">
+          Make your own postcard
+        </a>
+      </div>
+    );
+  }
+
   return (
     <div className={styles.open}>
       <p className={styles.openFor}>{name ? `For ${name}` : "For you"}</p>
@@ -88,10 +127,15 @@ export default function PostcardOpen() {
           </div>
 
           <div className={`${styles.face} ${styles.back}`} aria-hidden={!back}>
+            {card.stitchMode !== "patch" && sewn && <StitchBorder thread={card.borderThread} delay={480} />}
             <div className={styles.postcardWord}>Post card</div>
             <p className={`${styles.message} ${styles.messageRead}`}>{card.message}</p>
             <div className={styles.lower}>
-              <CrossStitch stitches={sewn ?? new Map()} thread="red" onChange={() => {}} disabled />
+              {card.stitchMode !== "border" ? (
+                <CrossStitch stitches={sewn ?? new Map()} thread="red" onChange={() => {}} disabled />
+              ) : (
+                <span />
+              )}
               <div className={styles.address}>
                 <span className={styles.toLabel}>
                   To <span className={styles.to}>{name}</span>

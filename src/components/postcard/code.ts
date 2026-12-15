@@ -7,6 +7,10 @@
  * picture, the stamp's code from day 19, where it sits, the message,
  * the name, the greeting on the front and its thread, and the cloth as
  * one character a square. A link made before the greeting has none.
+ * Then how the back is stitched (a patch, a border or both, and the
+ * border's thread) and how the envelope is decorated, as five small
+ * numbers. A link made before those opens as a patch in a plain cream
+ * airmail envelope.
  *
  * A photo of your own does not travel: it is far too big for a link,
  * so a card made on one goes out on the first of the pictures instead.
@@ -17,7 +21,8 @@
 
 import { decodeXmas, encodeXmas, type XmasStamp } from "@/components/postage/christmas";
 import type { Stitches } from "./CrossStitch";
-import { CLOTH, PICTURES, threadIds, type Thread } from "./kit";
+import { cleanDeco, type Deco, packDeco } from "./envelope";
+import { CLOTH, PICTURES, threadIds, type StitchMode, type Thread } from "./kit";
 
 export type Postcard = {
   /** Index into PICTURES. */
@@ -31,12 +36,18 @@ export type Postcard = {
   greeting: string;
   greetThread: Thread;
   stitches: Stitches;
+  stitchMode: StitchMode;
+  borderThread: Thread;
+  /** Null for a link made before envelopes were decorated. */
+  deco: Deco | null;
 };
 
 export const LIMITS = { message: 180, to: 28, greeting: 24 };
 
 const CODE: Record<Thread, string> = { red: "r", green: "g", gold: "y", blue: "b" };
 const THREAD: Record<string, Thread> = { r: "red", g: "green", y: "gold", b: "blue" };
+const MODE: Record<string, StitchMode> = { p: "patch", b: "border", 2: "both" };
+const MODE_CODE: Record<StitchMode, string> = { patch: "p", border: "b", both: "2" };
 
 const toB64 = (bytes: Uint8Array) => {
   let s = "";
@@ -64,7 +75,10 @@ export async function encode(p: Postcard): Promise<string> {
     t: p.to.slice(0, LIMITS.to),
     g: p.greeting.slice(0, LIMITS.greeting),
     h: CODE[p.greetThread],
-    c: cloth.replace(/\.+$/, ""),
+    c: p.stitchMode === "border" ? "" : cloth.replace(/\.+$/, ""),
+    x: MODE_CODE[p.stitchMode],
+    k: CODE[p.borderThread],
+    e: p.deco ? packDeco(p.deco) : undefined,
   });
   const raw = new TextEncoder().encode(json);
   if (typeof CompressionStream === "undefined") return "3" + toB64(raw);
@@ -105,6 +119,9 @@ export async function decode(code: string): Promise<Postcard | null> {
       greeting: clip(o.g, LIMITS.greeting),
       greetThread: (typeof o.h === "string" && THREAD[o.h]) || "red",
       stitches,
+      stitchMode: (typeof o.x === "string" && MODE[o.x]) || "patch",
+      borderThread: (typeof o.k === "string" && THREAD[o.k]) || "green",
+      deco: Array.isArray(o.e) ? cleanDeco(o.e) : null,
     };
   } catch {
     return null;

@@ -2,17 +2,19 @@
 
 import { useDialKit } from "dialkit";
 import { useEffect, useRef, useState } from "react";
-import Seal from "@/components/letter/Seal";
 import { decodeXmas, type XmasStamp } from "@/components/postage/christmas";
 import ChristmasStamp from "@/components/postage/ChristmasStamp";
-import Postmark from "@/components/postage/Postmark";
 import { LIMITS, linkFor } from "./code";
 import CrossStitch, { type Stitches } from "./CrossStitch";
+import { Doodle, EnvelopeFront, EnvelopePreview, envVars, isAirmail, StitchBorder, WaxSeal } from "./EnvelopeArt";
+import { backDoodle, type Deco, DECO_DEFAULT, DOODLES, EH, EW, PAPERS, PENS, SEAL_MOTIFS, SEALS, strokesSvg, TIP } from "./envelope";
 import Greeting from "./Greeting";
-import { CHARTS, PICTURES, STAMPS, stitchesOf, THREADS, threadIds, type Picture, type Thread } from "./kit";
+import { CHARTS, PICTURES, STAMPS, stitchesOf, THREADS, threadIds, type Picture, type StitchMode, type Thread } from "./kit";
 import styles from "./postcard.module.css";
 
 type Side = "front" | "back";
+/* What the controls are on: either side of the card, or its envelope. */
+type Tab = Side | "envelope";
 /* The send, in order: the card turns to its picture, lifts and turns on
    its side over an envelope that has come up to meet it, drops in, the
    flap folds over, and the envelope turns to show who it is for. */
@@ -45,6 +47,9 @@ const reduced = () =>
  */
 export default function PostcardDesk({ embedded = false }: { embedded?: boolean }) {
   const [side, setSide] = useState<Side>("front");
+  const [tab, setTab] = useState<Tab>("front");
+  const [deco, setDeco] = useState<Deco>(DECO_DEFAULT);
+  const [envTurned, setEnvTurned] = useState(false);
   const [phase, setPhase] = useState<Phase>("edit");
 
   const [pic, setPic] = useState(0);
@@ -60,6 +65,8 @@ export default function PostcardDesk({ embedded = false }: { embedded?: boolean 
   const [to, setTo] = useState("");
   const [thread, setThread] = useState<Thread>("red");
   const [stitches, setStitches] = useState<Stitches>(() => new Map());
+  const [stitchMode, setStitchMode] = useState<StitchMode>("both");
+  const [borderThread, setBorderThread] = useState<Thread>("green");
   const [nudge, setNudge] = useState(0);
 
   const stageRef = useRef<HTMLDivElement>(null);
@@ -200,9 +207,15 @@ export default function PostcardDesk({ embedded = false }: { embedded?: boolean 
     later(t, () => setPhase("sent"));
   };
 
+  const pickTab = (t: Tab) => {
+    setTab(t);
+    if (t !== "envelope") setSide(t);
+  };
+
   replayRef.current = () => {
     timers.current.forEach(clearTimeout);
     timers.current = [];
+    setTab("front");
     setSide("front");
     setPhase("edit");
     later(450, () => run(0));
@@ -211,26 +224,30 @@ export default function PostcardDesk({ embedded = false }: { embedded?: boolean 
   const send = () => {
     if (phase !== "edit") return;
     if (!message.trim()) {
-      setSide("back");
+      const was = tab;
+      pickTab("back");
       setNudge((n) => n + 1);
-      later(side === "back" ? 0 : 700, () => textRef.current?.focus({ preventScroll: true }));
+      later(was === "back" ? 0 : 700, () => textRef.current?.focus({ preventScroll: true }));
       return;
     }
     (document.activeElement as HTMLElement | null)?.blur?.();
     if (reduced()) {
-      setSide("front");
+      pickTab("front");
       setPhase("sent");
       return;
     }
-    setSide("front");
-    run(side === "back" ? 700 : 0);
+    /* from the envelope, the card comes back first; from the back, it
+       turns to its picture */
+    const wait = tab === "envelope" ? 420 : side === "back" ? 700 : 0;
+    pickTab("front");
+    run(wait);
   };
 
   /* Sent: the card as a link, for whoever it is for. */
   const [copied, setCopied] = useState<"" | "yes" | "show">("");
   const [link, setLink] = useState("");
   const copyLink = async () => {
-    const url = await linkFor({ pic: Math.max(0, pic), stamp: s, at, message, to, greeting, greetThread, stitches });
+    const url = await linkFor({ pic: Math.max(0, pic), stamp: s, at, message, to, greeting, greetThread, stitches, stitchMode, borderThread, deco });
     setLink(url);
     try {
       await navigator.clipboard.writeText(url);
@@ -248,7 +265,7 @@ export default function PostcardDesk({ embedded = false }: { embedded?: boolean 
     timers.current.forEach(clearTimeout);
     timers.current = [];
     setPhase("edit");
-    setSide("front");
+    pickTab("front");
     setMessage("");
     setTo("");
     setStitches(new Map());
@@ -295,6 +312,10 @@ export default function PostcardDesk({ embedded = false }: { embedded?: boolean 
 
   const name = to.trim();
   const busy = phase !== "edit";
+  const patch = stitchMode !== "border";
+  const border = stitchMode !== "patch";
+  const back = backDoodle(deco);
+  const setD = (k: keyof Deco, v: number) => setDeco((o) => ({ ...o, [k]: v }));
 
   return (
     <div className={`${styles.desk} ${embedded ? styles.embedded : ""}`}>
@@ -303,7 +324,8 @@ export default function PostcardDesk({ embedded = false }: { embedded?: boolean 
         ref={stageRef}
         className={styles.stage}
         data-phase={phase}
-        style={{ ...vars, ["--cw" as string]: `${size.cw}px`, ["--sh" as string]: `${size.sh}px` }}
+        data-tab={tab}
+        style={{ ...vars, ...envVars(deco), ["--cw" as string]: `${size.cw}px`, ["--sh" as string]: `${size.sh}px` }}
       >
         {size.cw > 0 && (
           <>
@@ -330,6 +352,7 @@ export default function PostcardDesk({ embedded = false }: { embedded?: boolean 
                 </div>
 
                 <div className={`${styles.face} ${styles.back}`} aria-hidden={side !== "back"} inert={side !== "back" || busy}>
+                  {border && <StitchBorder key={`${stitchMode}-${borderThread}`} thread={borderThread} />}
                   <div className={styles.postcardWord}>Post card</div>
                   <textarea
                     key={nudge}
@@ -342,7 +365,11 @@ export default function PostcardDesk({ embedded = false }: { embedded?: boolean 
                     aria-label="Your message"
                   />
                   <div className={styles.lower}>
-                    <CrossStitch stitches={stitches} thread={thread} onChange={setStitches} disabled={busy} />
+                    {patch ? (
+                      <CrossStitch stitches={stitches} thread={thread} onChange={setStitches} disabled={busy} />
+                    ) : (
+                      <span />
+                    )}
                     <div className={styles.address}>
                       <label className={styles.toLabel}>
                         To
@@ -363,30 +390,40 @@ export default function PostcardDesk({ embedded = false }: { embedded?: boolean 
             </div>
 
             <div className={`${styles.env} ${styles.pocket}`} aria-hidden="true">
-              <svg viewBox="0 0 108 80" preserveAspectRatio="none">
-                <path d="M0 0 L54 40 L108 0 V80 H0 Z" fill="#efe5d2" />
-                <path d="M0 80 L46 41 M108 80 L62 41" stroke="rgba(90,65,30,.16)" strokeWidth=".5" fill="none" />
-                <path d="M0 0 L54 40 L108 0" stroke="rgba(90,65,30,.18)" strokeWidth=".5" fill="none" />
+              <svg viewBox={`0 0 ${EW} ${EH}`} preserveAspectRatio="none">
+                <path d={`M0 0 L${EW / 2} ${EH / 2} L${EW} 0 V${EH} H0 Z`} fill="var(--envShade)" />
+                <path d={`M0 ${EH} L92 82 M${EW} ${EH} L124 82`} stroke="rgba(40,25,10,.16)" strokeWidth=".8" fill="none" />
+                <path d={`M0 0 L${EW / 2} ${EH / 2} L${EW} 0`} stroke="rgba(40,25,10,.18)" strokeWidth=".8" fill="none" />
+                <g dangerouslySetInnerHTML={{ __html: strokesSvg(back.body) }} />
               </svg>
             </div>
             <div className={`${styles.env} ${styles.flap}`} aria-hidden="true">
-              <span className={styles.flapOut} />
+              <span className={styles.flapOut}>
+                <Doodle svg={strokesSvg(back.flap)} h={TIP} />
+              </span>
               <span className={styles.flapIn} />
             </div>
 
             <div className={`${styles.env} ${styles.wax}`} aria-hidden="true">
-              <Seal wax="cranberry" motif="holly" initial="" pour={0.85} seed={7} pressed className={styles.waxSeal} />
+              <WaxSeal deco={deco} className={styles.waxSeal} />
             </div>
 
-            <div className={`${styles.env} ${styles.envFront}`} aria-hidden={phase !== "sent"}>
-              <Postmark className={styles.postmark} />
-              <div className={styles.envTo}>
-                <span className={styles.envToWord}>To</span>
-                <span className={styles.envName}>{name || "someone dear"}</span>
-                <span className={styles.rule} />
-                <span className={styles.rule} />
-              </div>
+            <div
+              className={`${styles.env} ${styles.envFront} ${isAirmail(deco) ? styles.airmail : ""}`}
+              aria-hidden={phase !== "sent"}
+            >
+              <EnvelopeFront deco={deco} name={name} />
             </div>
+
+            <button
+              type="button"
+              className={styles.preview}
+              onClick={() => setEnvTurned((t) => !t)}
+              inert={tab !== "envelope" || busy}
+              aria-label={envTurned ? "The front of the envelope. Tap to turn it over." : "The back of the envelope. Tap to turn it over."}
+            >
+              <EnvelopePreview deco={deco} name={name} front={envTurned} />
+            </button>
           </>
         )}
       </div>
@@ -417,24 +454,100 @@ export default function PostcardDesk({ embedded = false }: { embedded?: boolean 
           </div>
         ) : (
           <>
-            <div className={styles.sides} role="tablist" aria-label="Side of the card">
-              {(["front", "back"] as const).map((k) => (
+            <div className={styles.sides} role="tablist" aria-label="What to work on">
+              {(["front", "back", "envelope"] as const).map((k) => (
                 <button
                   key={k}
                   type="button"
                   role="tab"
-                  aria-selected={side === k}
+                  aria-selected={tab === k}
                   className={styles.sideTab}
-                  onClick={() => setSide(k)}
+                  onClick={() => pickTab(k)}
                   disabled={busy}
                 >
-                  {k === "front" ? "Front" : "Back"}
+                  {k === "front" ? "Front" : k === "back" ? "Back" : "Envelope"}
                 </button>
               ))}
-              <span className={styles.sidePill} data-side={side} aria-hidden="true" />
+              <span className={styles.sidePill} data-side={tab} aria-hidden="true" />
             </div>
 
-            {side === "front" ? (
+            {tab === "envelope" ? (
+              <>
+                <Row label="Paper">
+                  {PAPERS.map((p, i) => (
+                    <button
+                      key={p.id}
+                      type="button"
+                      className={`${styles.swatch} ${styles.paperSwatch}`}
+                      aria-pressed={deco.paper === i}
+                      aria-label={`${p.name} paper`}
+                      title={p.name}
+                      style={{ ["--thread" as string]: p.paper }}
+                      onClick={() => setD("paper", i)}
+                    />
+                  ))}
+                </Row>
+                <Row label="Doodle">
+                  {DOODLES.map((o, i) => (
+                    <button
+                      key={o.id}
+                      type="button"
+                      className={styles.chip}
+                      aria-pressed={deco.doodle === i}
+                      onClick={() => setD("doodle", i)}
+                    >
+                      {o.name}
+                    </button>
+                  ))}
+                </Row>
+                <Row label="Pen">
+                  {PENS.map((o, i) => (
+                    <button
+                      key={o.id}
+                      type="button"
+                      className={`${styles.swatch} ${styles.swatchSmall} ${styles.penSwatch}`}
+                      aria-pressed={deco.pen === i}
+                      aria-label={`${o.name} pen`}
+                      title={o.name}
+                      style={{
+                        ["--thread" as string]:
+                          o.colors.length > 1 ? `conic-gradient(${o.colors.join(", ")}, ${o.colors[0]})` : o.colors[0],
+                      }}
+                      onClick={() => setD("pen", i)}
+                      disabled={DOODLES[deco.doodle].id === "airmail" || DOODLES[deco.doodle].id === "none"}
+                    />
+                  ))}
+                </Row>
+                <Row label="Wax">
+                  {SEALS.map((o, i) => (
+                    <button
+                      key={o.wax}
+                      type="button"
+                      className={`${styles.chip} ${styles.waxChip}`}
+                      aria-pressed={deco.seal === i}
+                      aria-label={`${o.name} wax`}
+                      title={o.name}
+                      onClick={() => setD("seal", i)}
+                    >
+                      <WaxSeal deco={{ ...deco, seal: i }} className={styles.waxChipArt} />
+                    </button>
+                  ))}
+                  {SEAL_MOTIFS.map((m, i) => (
+                    <button
+                      key={m}
+                      type="button"
+                      className={styles.chip}
+                      aria-pressed={deco.motif === i}
+                      aria-label={`${m} pressed into the wax`}
+                      onClick={() => setD("motif", i)}
+                    >
+                      {m === "snowflake" ? "Snow" : m[0].toUpperCase() + m.slice(1)}
+                    </button>
+                  ))}
+                </Row>
+                <p className={styles.hint}>Tap the envelope to turn it over.</p>
+              </>
+            ) : tab === "front" ? (
               <>
                 <Row label="Picture">
                   {PICTURES.map((p, i) => (
@@ -512,6 +625,39 @@ export default function PostcardDesk({ embedded = false }: { embedded?: boolean 
               </>
             ) : (
               <>
+                <Row label="Cross stitch">
+                  {(["patch", "border", "both"] as const).map((m) => (
+                    <button
+                      key={m}
+                      type="button"
+                      className={styles.chip}
+                      aria-pressed={stitchMode === m}
+                      onClick={() => setStitchMode(m)}
+                      disabled={busy}
+                    >
+                      {m === "patch" ? "Patch" : m === "border" ? "Border" : "Both"}
+                    </button>
+                  ))}
+                </Row>
+                {border && (
+                  <Row label="Border thread">
+                    {threadIds.map((t) => (
+                      <button
+                        key={t}
+                        type="button"
+                        className={`${styles.swatch} ${styles.swatchSmall}`}
+                        aria-pressed={borderThread === t}
+                        aria-label={`${THREADS[t].name} thread for the border`}
+                        title={THREADS[t].name}
+                        style={{ ["--thread" as string]: THREADS[t].color }}
+                        onClick={() => setBorderThread(t)}
+                        disabled={busy}
+                      />
+                    ))}
+                  </Row>
+                )}
+                {patch && (
+                <>
                 <Row label="Thread">
                   {threadIds.map((t) => (
                     <button
@@ -542,7 +688,9 @@ export default function PostcardDesk({ embedded = false }: { embedded?: boolean 
                     Unpick
                   </button>
                 </Row>
-                <p className={styles.hint}>Drag over the cloth to stitch. Start on a stitch to unpick.</p>
+                </>
+                )}
+                {patch && <p className={styles.hint}>Drag over the cloth to stitch. Start on a stitch to unpick.</p>}
               </>
             )}
 
