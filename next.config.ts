@@ -1,7 +1,10 @@
 import type { NextConfig } from "next";
+import createMDX from "@next/mdx";
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  /* Notes and writing are .mdx files under src/content. */
+  pageExtensions: ["ts", "tsx", "md", "mdx"],
   /* The calendar runs to the end of December now, so it lives at /31.
      Links already posted to /25 and /25/<day> still land on it. */
   async redirects() {
@@ -14,4 +17,4 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default nextConfig;
+export default createMDX({})(nextConfig);

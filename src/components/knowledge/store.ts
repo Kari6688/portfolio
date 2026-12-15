@@ -225,6 +225,21 @@ function write(state: MapState) {
   }
 }
 
+/**
+ * Puts one card on the board from outside the map (a passage saved
+ * from a note, say), without a live board on the page.
+ */
+export function appendToBoard(card: NewCard): Card {
+  const state = read();
+  const at = freeSpot(state.cards, new Map(), { x: 0, y: 0 }, 160);
+  const full = { ...card, id: uid(), x: at.x, y: at.y, createdAt: Date.now() } as Card;
+  write({ ...state, cards: [...state.cards, full] });
+  return full;
+}
+
+/** The board as it is saved, for pages that only read it. */
+export const readBoard = () => read();
+
 /** A card as the composer makes it: everything but where and when. */
 export type NewCard = Card extends infer C ? (C extends Card ? Omit<C, "id" | "x" | "y" | "createdAt"> : never) : never;
 
