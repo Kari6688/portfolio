@@ -73,7 +73,17 @@
   perspective: 1800px;
   transition:
     transform 760ms cubic-bezier(0.55, 0.05, 0.25, 1),
-    opacity 120ms linear;
+    opacity 220ms linear;
+}
+
+/* On the envelope tab the card steps back and the envelope comes
+   forward in its place. */
+[data-tab="envelope"] .mover {
+  opacity: 0;
+  transform: scale(0.94);
+  transition:
+    transform 320ms cubic-bezier(0.3, 0.7, 0.3, 1),
+    opacity 180ms linear;
 }
 
 .card {
@@ -481,7 +491,7 @@
 
 /* outside: paper, point down, with a crease along its edges */
 .flapOut {
-  background: linear-gradient(180deg, #f6eedf, #efe5d2);
+  background: var(--envPaper, #f1e7d4);
   clip-path: polygon(0 0, 100% 0, 53.5% 96%, 50% 100%, 46.5% 96%);
 }
 
@@ -501,13 +511,13 @@
   z-index: 5;
   overflow: hidden;
   border-radius: 1.2% / 1.6%;
-  background: #f4ecdc;
+  background: var(--envPaper, #f1e7d4);
   transform: scaleX(0);
   box-shadow: 0 12px 22px -6px rgba(40, 30, 15, 0.22), 0 1px 2px rgba(40, 30, 15, 0.12);
 }
 
 /* airmail, at Christmas: a border of red and green */
-.envFront::before {
+.airmail::before {
   content: "";
   position: absolute;
   inset: 0;
@@ -523,7 +533,22 @@
   opacity: 0.85;
 }
 
-.env .postmark {
+.envTo .rule {
+  background: color-mix(in srgb, var(--envText, #2b2520) 30%, transparent);
+}
+
+/* pen strokes, stretched over the piece they are drawn on */
+.doodle {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.env .postmark,
+.preview .postmark {
   position: absolute;
   top: 11%;
   right: 7%;
@@ -545,7 +570,8 @@
   font-size: calc(var(--cw) * 0.03);
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: #8a8276;
+  color: var(--envText, #2b2520);
+  opacity: 0.6;
   margin-bottom: calc(var(--cw) * -0.03);
 }
 
@@ -553,8 +579,8 @@
   font-family: var(--font-display);
   font-size: calc(var(--cw) * 0.075);
   line-height: 1.1;
-  color: #2b2520;
-  border-bottom: 1px solid rgba(80, 60, 35, 0.3);
+  color: var(--envText, #2b2520);
+  border-bottom: 1px solid color-mix(in srgb, var(--envText, #2b2520) 30%, transparent);
   padding-bottom: calc(var(--cw) * 0.012);
   white-space: nowrap;
   overflow: hidden;
@@ -742,7 +768,7 @@
 .sides {
   position: relative;
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: 1fr 1fr 1fr;
   padding: 3px;
   border-radius: 999px;
   background: rgba(35, 30, 20, 0.07);
@@ -774,7 +800,7 @@
   top: 3px;
   bottom: 3px;
   left: 3px;
-  width: calc(50% - 3px);
+  width: calc((100% - 6px) / 3);
   border-radius: 999px;
   background: #fff;
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08), 0 2px 8px rgba(0, 0, 0, 0.05);
@@ -783,6 +809,10 @@
 
 .sidePill[data-side="back"] {
   transform: translateX(100%);
+}
+
+.sidePill[data-side="envelope"] {
+  transform: translateX(200%);
 }
 
 .row {
@@ -939,6 +969,50 @@
 
 .chip:active {
   transform: scale(0.96);
+}
+
+.chip[aria-pressed="true"] {
+  background: var(--ink);
+  color: #f7f3ea;
+  box-shadow: none;
+}
+
+.paperSwatch {
+  background: var(--thread);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12), inset 0 -2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.paperSwatch[aria-pressed="true"] {
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12), 0 0 0 2px var(--paper), 0 0 0 3.5px var(--ink);
+}
+
+.penSwatch {
+  background: var(--thread);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.14);
+}
+
+.penSwatch:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+/* a wax chip is the seal itself, small */
+.waxChip,
+.waxChip[aria-pressed="true"] {
+  width: 2.1rem;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.waxChip[aria-pressed="true"] {
+  box-shadow: 0 0 0 1.5px var(--ink);
+}
+
+.waxChipArt {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 
 .chipQuiet {
@@ -1275,4 +1349,176 @@
   .openCard .card {
     transition: none;
   }
+}
+
+/* ----------------------------------------------- stitched border */
+
+/* Cross stitches all the way round the back, just in from the edge. */
+.stitchBorder {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* ------------------------------------------- the envelope, decorated */
+
+/* Where the envelope is decorated: the same size as the one the card
+   goes into, in the middle of the stage, turned over with a tap. */
+.preview {
+  position: absolute;
+  z-index: 6;
+  left: 50%;
+  top: 50%;
+  width: calc(var(--cw) * var(--ew));
+  height: calc(var(--cw) * var(--eh));
+  margin: calc(var(--cw) * var(--eh) * -0.5) 0 0 calc(var(--cw) * var(--ew) * -0.5);
+  padding: 0;
+  border: 0;
+  background: none;
+  perspective: 1600px;
+  cursor: pointer;
+  opacity: 0;
+  transform: scale(0.94);
+  pointer-events: none;
+  transition:
+    transform 240ms cubic-bezier(0.3, 0.7, 0.3, 1),
+    opacity 160ms linear;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+[data-tab="envelope"] .preview {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+  transition:
+    transform 380ms 80ms cubic-bezier(0.2, 0.8, 0.3, 1),
+    opacity 220ms 80ms linear;
+}
+
+.stage:not([data-phase="edit"]) .preview {
+  opacity: 0;
+  transition: none;
+}
+
+.preview:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 6px;
+  border-radius: 4px;
+}
+
+.previewTurn {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transition: transform 620ms cubic-bezier(0.45, 0, 0.2, 1);
+}
+
+.previewTurn[data-front] {
+  transform: rotateY(180deg);
+}
+
+.previewFace {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 1.2% / 1.6%;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  box-shadow:
+    0 1px 2px rgba(40, 30, 15, 0.14),
+    0 12px 26px -8px rgba(40, 30, 15, 0.26);
+}
+
+.previewPaper {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.previewFront {
+  background: var(--envPaper);
+  transform: rotateY(180deg);
+}
+
+.previewSeal {
+  position: absolute;
+  left: 50%;
+  top: 53%;
+  width: calc(var(--cw) * var(--seal));
+  height: calc(var(--cw) * var(--seal));
+  margin: calc(var(--cw) * var(--seal) * -0.5) 0 0 calc(var(--cw) * var(--seal) * -0.5);
+  filter: drop-shadow(0 2px 2px rgba(60, 10, 15, 0.35));
+}
+
+@media (hover: hover) {
+  [data-tab="envelope"] .preview:hover .previewTurn {
+    translate: 0 -3px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .preview,
+  .previewTurn,
+  [data-tab="envelope"] .mover {
+    transition: none;
+  }
+}
+
+/* ------------------------------------------ the envelope, received */
+
+/* The envelope that arrives: as wide as a phone allows, and a little
+   way into a desk's. Its sizes are in the same terms as the desk's. */
+.openEnv {
+  --cw: calc(min(90vw, 34rem, (100svh - 12rem) * 1.38) / 1.08);
+  --ew: 1.08;
+  --eh: 0.78;
+  --seal: 0.28;
+  position: relative;
+  width: calc(var(--cw) * var(--ew));
+  height: calc(var(--cw) * var(--eh));
+  animation: arrive 700ms 150ms cubic-bezier(0.2, 0.8, 0.25, 1) both;
+}
+
+/* the seal breaks: its halves come apart, and the envelope falls away */
+.openEnv [data-half="left"] {
+  animation: halfLeft 420ms cubic-bezier(0.3, 0.7, 0.4, 1) both;
+}
+
+.openEnv [data-half="right"] {
+  animation: halfRight 420ms cubic-bezier(0.3, 0.7, 0.4, 1) both;
+}
+
+@keyframes halfLeft {
+  to {
+    transform: translate(-7px, 3px) rotate(-9deg);
+  }
+}
+
+@keyframes halfRight {
+  to {
+    transform: translate(7px, 4px) rotate(8deg);
+  }
+}
+
+.openEnv[data-env="broken"] .preview {
+  opacity: 0;
+  transform: translateY(18%) scale(0.96);
+  transition:
+    transform 380ms 260ms cubic-bezier(0.5, 0, 0.75, 0),
+    opacity 300ms 320ms linear;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .openEnv,
+  .openEnv [data-half] {
+    animation: none;
+  }
+}
+
+/* with a stitched border, the writing keeps clear of it */
+.back:has(.stitchBorder) {
+  padding: 8.5cqw 9cqw 9cqw;
 }
