@@ -1219,14 +1219,16 @@
 .lamp:has(.stampDesk),
 .lamp:has(.lampDoor),
 .lamp:has(.billDoor),
-.lamp:has(.rippleDoor) {
+.lamp:has(.rippleDoor),
+.lamp:has(.giftDoor) {
   padding: 0;
 }
 
 .lamp:has(.stampDesk) .lampBody,
 .lamp:has(.lampDoor) .lampBody,
 .lamp:has(.billDoor) .lampBody,
-.lamp:has(.rippleDoor) .lampBody {
+.lamp:has(.rippleDoor) .lampBody,
+.lamp:has(.giftDoor) .lampBody {
   width: 100%;
   height: 100%;
   border-radius: 0;
@@ -1520,11 +1522,9 @@
   min-height: 0;
 }
 
-/* Day 14 in the panel: a wide white card, so the guide gets four
-   columns on a desktop; on a phone it takes the window, two by two. */
+/* Day 14 in the panel: the guide takes the whole window, on white, so
+   it reads as the page it is: four columns on a desktop, two on a phone. */
 .lamp:has(.giftDoor) .lampBody {
-  width: min(100%, 68rem);
-  height: min(100%, 46rem);
   background: #ffffff;
 }
 
