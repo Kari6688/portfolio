@@ -38,6 +38,8 @@ export type Postcard = {
   stitches: Stitches;
   stitchMode: StitchMode;
   borderThread: Thread;
+  /** The front shown as dots, which move under a finger. */
+  dither: boolean;
   /** Null for a link made before envelopes were decorated. */
   deco: Deco | null;
 };
@@ -77,6 +79,7 @@ export async function encode(p: Postcard): Promise<string> {
     h: CODE[p.greetThread],
     c: p.stitchMode === "border" ? "" : cloth.replace(/\.+$/, ""),
     x: MODE_CODE[p.stitchMode],
+    d: p.dither ? 1 : undefined,
     k: CODE[p.borderThread],
     e: p.deco ? packDeco(p.deco) : undefined,
   });
@@ -120,6 +123,7 @@ export async function decode(code: string): Promise<Postcard | null> {
       greetThread: (typeof o.h === "string" && THREAD[o.h]) || "red",
       stitches,
       stitchMode: (typeof o.x === "string" && MODE[o.x]) || "patch",
+      dither: o.d === 1 || PICTURES[pic]?.printed === "dots",
       borderThread: (typeof o.k === "string" && THREAD[o.k]) || "green",
       deco: Array.isArray(o.e) ? cleanDeco(o.e) : null,
     };

@@ -8,8 +8,9 @@ import { LIMITS, linkFor } from "./code";
 import CrossStitch, { type Stitches } from "./CrossStitch";
 import { Doodle, EnvelopeFront, EnvelopePreview, envVars, isAirmail, StitchBorder, WaxSeal } from "./EnvelopeArt";
 import { backDoodle, type Deco, DECO_DEFAULT, DOODLES, EH, EW, PAPERS, PENS, SEAL_MOTIFS, SEALS, strokesSvg, TIP } from "./envelope";
+import Dither from "./Dither";
 import Greeting from "./Greeting";
-import { CHARTS, PICTURES, STAMPS, stitchesOf, THREADS, threadIds, type Picture, type StitchMode, type Thread } from "./kit";
+import { canDither, CHARTS, PICTURES, STAMPS, stitchesOf, THREADS, threadIds, type Picture, type StitchMode, type Thread } from "./kit";
 import styles from "./postcard.module.css";
 
 type Side = "front" | "back";
@@ -59,6 +60,7 @@ export default function PostcardDesk({ embedded = false }: { embedded?: boolean 
   const [seed, setSeed] = useState(STAMPS[0].stamp.seed);
   const [at, setAt] = useState({ x: 70, y: 4 });
   const [greeting, setGreeting] = useState("Merry & bright");
+  const [dots, setDots] = useState(false);
   const [greetThread, setGreetThread] = useState<Thread>("red");
 
   const [message, setMessage] = useState("");
@@ -106,6 +108,8 @@ export default function PostcardDesk({ embedded = false }: { embedded?: boolean 
 
   const picture: Picture = pic === -1 ? { id: "own", name: "Your photo", src: own ?? undefined, at: "50% 50%" } : PICTURES[pic];
   const s: XmasStamp = { ...stamps[stamp].stamp, seed };
+  /* the dot tree is only ever dots; a photo, if asked; a printed card never */
+  const dither = canDither(picture) && (dots || picture.printed === "dots");
 
   const later = (ms: number, f: () => void) => timers.current.push(window.setTimeout(f, ms));
 
@@ -247,7 +251,7 @@ export default function PostcardDesk({ embedded = false }: { embedded?: boolean 
   const [copied, setCopied] = useState<"" | "yes" | "show">("");
   const [link, setLink] = useState("");
   const copyLink = async () => {
-    const url = await linkFor({ pic: Math.max(0, pic), stamp: s, at, message, to, greeting, greetThread, stitches, stitchMode, borderThread, deco });
+    const url = await linkFor({ pic: Math.max(0, pic), stamp: s, at, message, to, greeting, greetThread, stitches, stitchMode, borderThread, deco, dither: dither && pic !== -1 });
     setLink(url);
     try {
       await navigator.clipboard.writeText(url);
@@ -334,7 +338,7 @@ export default function PostcardDesk({ embedded = false }: { embedded?: boolean 
             <div className={styles.mover}>
               <div ref={cardRef} className={styles.card} data-side={side}>
                 <div className={`${styles.face} ${styles.front}`} aria-hidden={side !== "front"} inert={side !== "front" || busy}>
-                  <PictureView picture={picture} plain={!!greeting.trim()} />
+                  <PictureView picture={picture} plain={!!greeting.trim()} dither={dither} />
                   <Greeting text={greeting} color={THREADS[greetThread].color} />
                   <button
                     type="button"
@@ -597,6 +601,21 @@ export default function PostcardDesk({ embedded = false }: { embedded?: boolean 
                     </button>
                   ))}
                 </Row>
+                <Row label="Dots">
+                  {(["Off", "On"] as const).map((k) => (
+                    <button
+                      key={k}
+                      type="button"
+                      className={styles.chip}
+                      aria-pressed={k === "On" ? dither : !dither}
+                      aria-label={k === "On" ? "Show the picture as dots" : "Show the picture as it is"}
+                      onClick={() => setDots(k === "On")}
+                      disabled={busy || !canDither(picture) || picture.printed === "dots"}
+                    >
+                      {k}
+                    </button>
+                  ))}
+                </Row>
                 <Row label="Greeting">
                   <input
                     className={styles.greetInput}
@@ -621,7 +640,11 @@ export default function PostcardDesk({ embedded = false }: { embedded?: boolean 
                     />
                   ))}
                 </Row>
-                <p className={styles.hint}>Drag the stamp to move it. Tap it for another print.</p>
+                <p className={styles.hint}>
+                  {dither
+                    ? "Run a finger through the dots, or tap them. Drag the stamp to move it."
+                    : "Drag the stamp to move it. Tap it for another print."}
+                </p>
               </>
             ) : (
               <>
@@ -715,9 +738,27 @@ function Row({ label, children }: { label: string; children: React.ReactNode }) 
 }
 
 /** The front's picture, at full size on the card or as a thumbnail. */
-export function PictureView({ picture, small, plain }: { picture: Picture; small?: boolean; plain?: boolean }) {
+export function PictureView({
+  picture,
+  small,
+  plain,
+  dither,
+}: {
+  picture: Picture;
+  small?: boolean;
+  plain?: boolean;
+  /** Shown as dots that move under a finger. */
+  dither?: boolean;
+}) {
   /* A stitched greeting takes the place of the printed one. */
   const words = !small && !plain;
+  if (picture.printed === "dots" || (dither && picture.src)) {
+    return (
+      <div className={`${styles.pic} ${styles.dots}`}>
+        <Dither src={picture.src} at={picture.at} cols={small ? 22 : 56} live={!small} />
+      </div>
+    );
+  }
   if (picture.printed === "fawns") {
     return (
       <div className={`${styles.pic} ${styles.fawns}`}>
