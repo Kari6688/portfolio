@@ -218,7 +218,7 @@ export default function GiftGuide({
         {shown.length ? (
           <ul
             key={filter}
-            className="grid animate-in grid-cols-2 gap-x-3 gap-y-6 px-5 pt-3 pb-16 duration-300 fade-in @2xl:grid-cols-3 @3xl:gap-x-4 @3xl:gap-y-10 @3xl:px-8 @5xl:grid-cols-4"
+            className={`grid animate-in grid-cols-2 gap-x-3 gap-y-6 px-5 pt-3 ${embedded ? "pb-24" : "pb-16"} duration-300 fade-in @2xl:grid-cols-3 @3xl:gap-x-4 @3xl:gap-y-10 @3xl:px-8 @5xl:grid-cols-4`}
           >
             {shown.map((g) => (
               <li key={g.id}>
@@ -281,7 +281,11 @@ export default function GiftGuide({
                 className="animate-in duration-700 ease-out fade-in zoom-in-90"
               />
             </div>
-            <div className="flex flex-col gap-4 px-5 pt-1 pb-4 @2xl:py-6 @2xl:pr-6 @2xl:pl-3">
+            {/* on the advent wall the before/after pill sits over the bottom
+                of the window, so the sheet leaves it room on a phone */}
+            <div
+              className={`flex flex-col gap-4 px-5 pt-1 @2xl:py-6 @2xl:pr-6 @2xl:pl-3 ${embedded ? "pb-20" : "pb-4"}`}
+            >
               <div className="flex items-center gap-2">
                 <Badge variant="secondary" className="font-normal">
                   {current.category}
