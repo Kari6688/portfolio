@@ -72,11 +72,16 @@ export const base: Font = {
   "*": g("..... #.#.# .###. ##### .###. #.#.# ....."),
 };
 
-/** What a typed character is set as, or null if the face has none. */
+/** What a typed character is set as, or null if the face has none. A
+    face with no lower case sets it as capitals. */
 export function setAs(ch: string, font: Font): string | null {
+  if (font[ch]) return ch;
   const up = ch.toUpperCase();
   return font[up] ? up : null;
 }
+
+/** How tall a face is, in squares. */
+export const height = (font: Font) => (font.A ?? font[" "]).length;
 
 /** "<3" is a heart: there is no key for one on most keyboards. */
 export const normalise = (text: string) => text.replace(/<3/g, "♥");
@@ -99,7 +104,8 @@ export type Laid = { glyphs: Placed[]; cols: number; rows: number; broke: boolea
  * Breaks at spaces, and inside a word only when the word on its own is
  * wider than a line.
  */
-export function lay(text: string, font: Font, max: number): Laid {
+export function lay(text: string, font: Font, max: number, lead = LEAD): Laid {
+  const tall = height(font);
   type Item = { index: number; ch: string; w: number };
   const words: Item[][] = [[]];
   [...text].forEach((c, index) => {
@@ -146,7 +152,7 @@ export function lay(text: string, font: Font, max: number): Laid {
   const glyphs: Placed[] = [];
   used.forEach((line, li) => {
     let x = Math.floor((cols - widths[li]) / 2);
-    const y = li * (ROWS + LEAD);
+    const y = li * (tall + lead);
     line.forEach((word, wi) => {
       if (wi) x += space;
       word.forEach((it, ii) => {
@@ -156,6 +162,84 @@ export function lay(text: string, font: Font, max: number): Laid {
       });
     });
   });
-  const rows = used.length ? used.length * ROWS + (used.length - 1) * LEAD : 0;
+  const rows = used.length ? used.length * tall + (used.length - 1) * lead : 0;
   return { glyphs, cols, rows, broke };
+}
+
+/* ---- styles ----------------------------------------------------------- */
+
+export type Style = { italic: boolean; bold: boolean };
+
+/** How far right italic pushes a row: one square every few rows, more
+    toward the top, the way a bitmap italic is slanted. */
+export const lean = (y: number, rows: number) =>
+  Math.floor((rows - 1 - y) / (rows <= 8 ? 2.5 : 4));
+
+const filled = (v: string | undefined) => !!v && v !== ".";
+
+/**
+ * A face set in a style, worked out square by square rather than drawn
+ * again: italic slides each row over, bold doubles every square onto the
+ * one to its right, which is how bitmap faces have always done both.
+ */
+export function styled(font: Font, style: Style): Font {
+  if (!style.italic && !style.bold) return font;
+  const out: Font = {};
+  for (const [ch, g] of Object.entries(font)) {
+    const rows = g.length;
+    let rowsOut = g;
+    if (style.bold)
+      rowsOut = rowsOut.map((row) =>
+        [...row + "."].map((v, x) => (filled(v) ? v : filled(row[x - 1]) ? "#" : ".")).join(""),
+      );
+    if (style.italic) {
+      const cut = trim(rowsOut);
+      const extra = lean(0, rows);
+      rowsOut = rowsOut.map((row, y) =>
+        (".".repeat(lean(y, rows)) + row + ".".repeat(extra - lean(y, rows))).slice(cut.l, cut.r),
+      );
+    }
+    out[ch] = rowsOut;
+  }
+  return out;
+}
+
+/* The empty columns a slant leaves either side of a letter, which italic
+   takes off again so the letters keep their spacing. */
+function trim(g: Glyph) {
+  const rows = g.length;
+  const w = g[0].length + lean(0, rows);
+  let l = w;
+  let r = 0;
+  g.forEach((row, y) =>
+    [...row].forEach((v, x) => {
+      if (!filled(v)) return;
+      l = Math.min(l, x + lean(y, rows));
+      r = Math.max(r, x + lean(y, rows) + 1);
+    }),
+  );
+  return r <= l ? { l: 0, r: w } : { l, r };
+}
+
+/**
+ * Write one square of a styled letter back into the letter it was made
+ * from, so drawing on an italic or a bold changes the face underneath.
+ */
+export function unstyle(g: Glyph, style: Style, dx: number, dy: number, value: string): Glyph {
+  const w = g[0].length;
+  /* Undo the italic first: the bold glyph is what was slanted. */
+  let bold = g;
+  if (style.bold)
+    bold = g.map((row) =>
+      [...row + "."].map((v, x) => (filled(v) ? v : filled(row[x - 1]) ? "#" : ".")).join(""),
+    );
+  const bx = style.italic ? dx + trim(bold).l - lean(dy, g.length) : dx;
+  const set = (row: string, x: number, v: string) =>
+    x < 0 || x >= w ? row : row.slice(0, x) + v + row.slice(x + 1);
+  return g.map((row, y) => {
+    if (y !== dy) return row;
+    if (!style.bold) return set(row, bx, value);
+    if (value === ".") return set(set(row, bx, "."), bx - 1, ".");
+    return bx < w ? set(row, bx, value) : set(row, bx - 1, value);
+  });
 }

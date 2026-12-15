@@ -172,6 +172,83 @@
   color: var(--ink);
 }
 
+.toggles {
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 999px;
+  background: rgba(22, 20, 26, 0.07);
+}
+
+.toggle {
+  display: grid;
+  place-items: center;
+  width: 2.125rem;
+  height: 2.125rem;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--mute);
+  font: inherit;
+  font-size: 0.9375rem;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.toggle i {
+  font-family: Georgia, "Times New Roman", serif;
+}
+
+.toggle[aria-pressed="true"],
+.toggle[aria-checked="true"] {
+  background: var(--card);
+  color: var(--ink);
+  box-shadow: 0 1px 2px rgba(22, 20, 26, 0.14), 0 0 0 0.5px rgba(22, 20, 26, 0.06);
+}
+
+.toggle:active {
+  transform: scale(0.94);
+}
+
+/* The three pixels, drawn as what they are. */
+.shape {
+  width: 0.75rem;
+  height: 0.75rem;
+  background: currentColor;
+}
+
+.shape[data-shape="dot"] {
+  border-radius: 50%;
+}
+
+.shape[data-shape="blob"] {
+  width: 0.875rem;
+  height: 0.875rem;
+  border-radius: 32%;
+}
+
+.weight {
+  display: flex;
+  flex: 1 1 8rem;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 7rem;
+  color: var(--mute);
+  font-size: 0.8125rem;
+}
+
+.weight input {
+  flex: 1;
+  min-width: 0;
+  accent-color: var(--ink);
+}
+
+.toggle:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
 .swatches {
   display: flex;
   gap: 0.375rem;

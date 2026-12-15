@@ -16,6 +16,10 @@ export type ThreadId = (typeof threads)[number]["id"];
 /** A whole cross, or a half stitch: one leg, either way. */
 export type Stitch = "#" | "/" | "\\";
 
+/** What a pixel is drawn as: a square, a round dot, or a soft square big
+    enough to run into its neighbours. */
+export type Shape = "square" | "dot" | "blob";
+
 export const CLOTH = "#efe8d9";
 export const SCREEN = "#f4f3f0";
 
@@ -101,17 +105,34 @@ export function pixel(
   p: number,
   hex: string,
   kind: Stitch = "#",
+  shape: Shape = "square",
+  weight = 0.6,
 ) {
   if (p <= 0) return;
   const k = ease(Math.min(1, p));
-  const gap = cell >= 8 ? Math.max(1, cell * 0.06) : 0;
-  const s = (cell - gap) * (0.55 + 0.45 * k);
+  /* Weight is how much of its square a pixel takes: a speck at the thin
+     end, the whole square and past it at the heavy end. */
+  const size =
+    shape === "dot"
+      ? cell * Math.min(1.15, 0.28 + 1.0 * weight)
+      : shape === "blob"
+        ? cell * (0.82 + 0.42 * weight)
+        : Math.min(cell, cell * (0.42 + 0.85 * weight));
+  const s = size * (0.55 + 0.45 * k);
   const l = x + (cell - s) / 2;
   const t = y + (cell - s) / 2;
   ctx.globalAlpha = Math.min(1, p * 1.6);
   ctx.fillStyle = hex;
-  if (kind === "#") ctx.fillRect(l, t, s, s);
-  else {
+  if (kind === "#") {
+    if (shape === "square") ctx.fillRect(l, t, s, s);
+    else {
+      ctx.beginPath();
+      if (shape === "dot") ctx.arc(x + cell / 2, y + cell / 2, s / 2, 0, Math.PI * 2);
+      else if (ctx.roundRect) ctx.roundRect(l, t, s, s, s * 0.34);
+      else ctx.rect(l, t, s, s);
+      ctx.fill();
+    }
+  } else {
     /* A band along the diagonal the leg would take, wide as half a square. */
     const b = s * 0.5;
     ctx.beginPath();
@@ -158,12 +179,13 @@ function strand(
   cell: number,
   hex: string,
   key: string,
+  weight: number,
 ) {
   if (t <= 0) return;
   const k = Math.min(1, t);
   const ex = leg.ax + (leg.bx - leg.ax) * k;
   const ey = leg.ay + (leg.by - leg.ay) * k;
-  const w = Math.max(1.4, cell * 0.3);
+  const w = Math.max(1.2, cell * (0.14 + 0.27 * weight));
   /* The shadow it casts on the cloth. */
   ctx.strokeStyle = "rgba(70,50,20,0.2)";
   ctx.lineWidth = w;
@@ -219,13 +241,14 @@ export function cross(
   hex: string,
   key: string,
   kind: Stitch = "#",
+  weight = 0.6,
 ) {
   if (s <= 0) return;
   ctx.lineCap = "round";
   const [under, over] = legs(x, y, cell, key);
-  if (kind === "\\") return strand(ctx, over, s, cell, hex, key + "o");
-  strand(ctx, under, s, cell, hex, key + "u");
-  if (kind === "#") strand(ctx, over, s - 1, cell, hex, key + "o");
+  if (kind === "\\") return strand(ctx, over, s, cell, hex, key + "o", weight);
+  strand(ctx, under, s, cell, hex, key + "u", weight);
+  if (kind === "#") strand(ctx, over, s - 1, cell, hex, key + "o", weight);
 }
 
 /** Where the needle is: at the end of the leg that is going in. */
