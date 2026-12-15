@@ -14,7 +14,7 @@ import BackLink from "@/components/shell/BackLink";
 import { useConnect } from "@/components/connect/useConnect";
 import { conceptsOf, shared, type Concepts, type Shared } from "./concepts";
 import { kindOf, type Lit } from "./kinds";
-import { asUrl, freeSpot, siteOf, useMapStore, type NewCard } from "./store";
+import { asUrl, cardFromText, freeSpot, readLink, siteOf, useMapStore, type NewCard } from "./store";
 import { CARD_W, type Card, type CardKind, type View } from "./types";
 import styles from "./knowledge.module.css";
 
@@ -496,42 +496,16 @@ export default function KnowledgeMap({
   );
 
   const save = () => {
-    const raw = text.trim();
-    if (!raw) return;
+    const card = cardFromText(text, { title });
+    if (!card) return;
     const r = stageRef.current!.getBoundingClientRect();
     const centre = toWorld(r.left + box.w / 2, r.top + (box.h - bottomRoom) / 2);
-    const t = title.trim() || undefined;
-    let made: Card;
-    if (url) {
-      made = addCard({ kind: "link", url, site: siteOf(url), title: t }, freeSpot(cards, sizes, centre, 120));
-      void unfurl(made.id, url);
-    } else {
-      // "Words. — Someone" keeps who said it apart from what they said.
-      const m = raw.match(/^([\s\S]+?)\s+[—–-]{1,2}\s*([^—–\n]{2,80})$/);
-      const body = (m ? m[1] : raw).replace(/^["“”']+|["“”']+$/g, "").trim();
-      made = addCard(
-        { kind: "quote", text: body, source: m ? m[2].trim() : undefined, title: t },
-        freeSpot(cards, sizes, centre, 140),
-      );
-    }
+    const made = addCard(card, freeSpot(cards, sizes, centre, card.kind === "link" ? 120 : 140));
+    if (made.kind === "link") void readLink(made.url).then((meta) => patchCard(made.id, meta));
     setFresh(made.id);
     window.setTimeout(() => setFresh((f) => (f === made.id ? null : f)), 700);
     setText("");
     setTitle("");
-  };
-
-  const unfurl = async (id: string, href: string) => {
-    try {
-      const res = await fetch(`/api/knowledge/unfurl?url=${encodeURIComponent(href)}`);
-      if (!res.ok) return;
-      const meta = (await res.json()) as { title?: string; description?: string };
-      patchCard(id, {
-        ...(meta.title ? { pageTitle: meta.title } : {}),
-        ...(meta.description ? { description: meta.description } : {}),
-      });
-    } catch {
-      /* Offline, or the page would not say: the card keeps its link. */
-    }
   };
 
   // Paste anywhere on the page, not only into the box.

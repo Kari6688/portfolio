@@ -57,6 +57,41 @@ export function slugWords(url: string): string {
   }
 }
 
+/**
+ * What a typed or shared piece of text becomes: a link card when it is a
+ * link, otherwise a quote, with "Words. — Someone" split so who said it
+ * stays apart from what they said. Shared by the map's composer and the
+ * library's.
+ */
+export function cardFromText(raw: string, opts: { title?: string; source?: string; url?: string } = {}): NewCard | null {
+  const t = raw.trim();
+  if (!t) return null;
+  const title = opts.title?.trim() || undefined;
+  const link = asUrl(t);
+  if (link) return { kind: "link", url: link, site: siteOf(link), title };
+  const m = t.match(/^([\s\S]+?)\s+[—–-]{1,2}\s*([^—–\n]{2,80})$/);
+  const body = (m ? m[1] : t).replace(/^["“”']+|["“”']+$/g, "").trim();
+  const source = opts.source?.trim() || (m ? m[2].trim() : undefined);
+  const from = opts.url ? asUrl(opts.url) ?? undefined : undefined;
+  return { kind: "quote", text: body, source, title, ...(from ? { url: from } : {}) };
+}
+
+/** Asks the site for a saved link's own title and description. */
+export async function readLink(href: string): Promise<{ pageTitle?: string; description?: string }> {
+  try {
+    const res = await fetch(`/api/knowledge/unfurl?url=${encodeURIComponent(href)}`);
+    if (!res.ok) return {};
+    const meta = (await res.json()) as { title?: string; description?: string };
+    return {
+      ...(meta.title ? { pageTitle: meta.title } : {}),
+      ...(meta.description ? { description: meta.description } : {}),
+    };
+  } catch {
+    /* Offline, or the page would not say: the card keeps its link. */
+    return {};
+  }
+}
+
 const t0 = Date.UTC(2026, 11, 21);
 
 /**

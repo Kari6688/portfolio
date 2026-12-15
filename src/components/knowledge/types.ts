@@ -49,6 +49,8 @@ export type QuoteCard = Base & {
   text: string;
   /** Who said it, or where it is from. */
   source?: string;
+  /** The page it was saved from, when it came in through the share sheet. */
+  url?: string;
 };
 
 /**
