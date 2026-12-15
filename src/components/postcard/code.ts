@@ -5,7 +5,8 @@
  * `#` of the link, which a browser never sends anywhere, so nothing is
  * stored and nothing is logged. Everything travels as settings — which
  * picture, the stamp's code from day 19, where it sits, the message,
- * the name, and the cloth as one character a square.
+ * the name, the greeting on the front and its thread, and the cloth as
+ * one character a square. A link made before the greeting has none.
  *
  * A photo of your own does not travel: it is far too big for a link,
  * so a card made on one goes out on the first of the pictures instead.
@@ -26,10 +27,13 @@ export type Postcard = {
   at: { x: number; y: number };
   message: string;
   to: string;
+  /** Stitched across the front, in day 16's letters; may be empty. */
+  greeting: string;
+  greetThread: Thread;
   stitches: Stitches;
 };
 
-export const LIMITS = { message: 180, to: 28 };
+export const LIMITS = { message: 180, to: 28, greeting: 24 };
 
 const CODE: Record<Thread, string> = { red: "r", green: "g", gold: "y", blue: "b" };
 const THREAD: Record<string, Thread> = { r: "red", g: "green", y: "gold", b: "blue" };
@@ -58,6 +62,8 @@ export async function encode(p: Postcard): Promise<string> {
     a: [Math.round(p.at.x * 10) / 10, Math.round(p.at.y * 10) / 10],
     m: p.message.slice(0, LIMITS.message),
     t: p.to.slice(0, LIMITS.to),
+    g: p.greeting.slice(0, LIMITS.greeting),
+    h: CODE[p.greetThread],
     c: cloth.replace(/\.+$/, ""),
   });
   const raw = new TextEncoder().encode(json);
@@ -96,6 +102,8 @@ export async function decode(code: string): Promise<Postcard | null> {
       at: { x: num(a[0], 0, 76, 70), y: num(a[1], 0, 78, 4) },
       message: clip(o.m, LIMITS.message),
       to: clip(o.t, LIMITS.to),
+      greeting: clip(o.g, LIMITS.greeting),
+      greetThread: (typeof o.h === "string" && THREAD[o.h]) || "red",
       stitches,
     };
   } catch {

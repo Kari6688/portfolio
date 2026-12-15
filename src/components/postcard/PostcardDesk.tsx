@@ -6,8 +6,9 @@ import Seal from "@/components/letter/Seal";
 import { decodeXmas, type XmasStamp } from "@/components/postage/christmas";
 import ChristmasStamp from "@/components/postage/ChristmasStamp";
 import Postmark from "@/components/postage/Postmark";
-import { linkFor } from "./code";
+import { LIMITS, linkFor } from "./code";
 import CrossStitch, { type Stitches } from "./CrossStitch";
+import Greeting from "./Greeting";
 import { CHARTS, PICTURES, STAMPS, stitchesOf, THREADS, threadIds, type Picture, type Thread } from "./kit";
 import styles from "./postcard.module.css";
 
@@ -34,7 +35,8 @@ const reduced = () =>
  *
  * The front is a picture and a stamp: pick one of a few, or your own
  * photo, and pick one of day 19's Christmas stamps, which lands with a
- * press and can be dragged where you want it. Turn the card over and
+ * press and can be dragged where you want it. Across the bottom, a few
+ * words of greeting are cross-stitched in day 16's letters as you type. Turn the card over and
  * the back is a message and a patch of aida to cross-stitch on, by
  * dragging over it or by sewing out a chart. Send it, and it goes into
  * an envelope that seals itself and turns over to show who it is for.
@@ -51,6 +53,8 @@ export default function PostcardDesk({ embedded = false }: { embedded?: boolean 
   const [stamp, setStamp] = useState(0);
   const [seed, setSeed] = useState(STAMPS[0].stamp.seed);
   const [at, setAt] = useState({ x: 70, y: 4 });
+  const [greeting, setGreeting] = useState("Merry & bright");
+  const [greetThread, setGreetThread] = useState<Thread>("red");
 
   const [message, setMessage] = useState("");
   const [to, setTo] = useState("");
@@ -226,7 +230,7 @@ export default function PostcardDesk({ embedded = false }: { embedded?: boolean 
   const [copied, setCopied] = useState<"" | "yes" | "show">("");
   const [link, setLink] = useState("");
   const copyLink = async () => {
-    const url = await linkFor({ pic: Math.max(0, pic), stamp: s, at, message, to, stitches });
+    const url = await linkFor({ pic: Math.max(0, pic), stamp: s, at, message, to, greeting, greetThread, stitches });
     setLink(url);
     try {
       await navigator.clipboard.writeText(url);
@@ -308,7 +312,8 @@ export default function PostcardDesk({ embedded = false }: { embedded?: boolean 
             <div className={styles.mover}>
               <div ref={cardRef} className={styles.card} data-side={side}>
                 <div className={`${styles.face} ${styles.front}`} aria-hidden={side !== "front"} inert={side !== "front" || busy}>
-                  <PictureView picture={picture} />
+                  <PictureView picture={picture} plain={!!greeting.trim()} />
+                  <Greeting text={greeting} color={THREADS[greetThread].color} />
                   <button
                     type="button"
                     className={styles.stamp}
@@ -479,6 +484,30 @@ export default function PostcardDesk({ embedded = false }: { embedded?: boolean 
                     </button>
                   ))}
                 </Row>
+                <Row label="Greeting">
+                  <input
+                    className={styles.greetInput}
+                    value={greeting}
+                    onChange={(e) => setGreeting(e.target.value)}
+                    maxLength={LIMITS.greeting}
+                    placeholder="A few words to stitch"
+                    aria-label="Greeting, stitched on the front"
+                    disabled={busy}
+                  />
+                  {threadIds.map((t) => (
+                    <button
+                      key={t}
+                      type="button"
+                      className={`${styles.swatch} ${styles.swatchSmall}`}
+                      aria-pressed={greetThread === t}
+                      aria-label={`${THREADS[t].name} thread for the greeting`}
+                      title={THREADS[t].name}
+                      style={{ ["--thread" as string]: THREADS[t].color }}
+                      onClick={() => setGreetThread(t)}
+                      disabled={busy}
+                    />
+                  ))}
+                </Row>
                 <p className={styles.hint}>Drag the stamp to move it. Tap it for another print.</p>
               </>
             ) : (
@@ -538,11 +567,13 @@ function Row({ label, children }: { label: string; children: React.ReactNode }) 
 }
 
 /** The front's picture, at full size on the card or as a thumbnail. */
-export function PictureView({ picture, small }: { picture: Picture; small?: boolean }) {
+export function PictureView({ picture, small, plain }: { picture: Picture; small?: boolean; plain?: boolean }) {
+  /* A stitched greeting takes the place of the printed one. */
+  const words = !small && !plain;
   if (picture.printed === "fawns") {
     return (
       <div className={`${styles.pic} ${styles.fawns}`}>
-        {!small && (
+        {words && (
           <span className={`${styles.greet} ${styles.greetLeft}`}>
             Merry
             <br />
@@ -559,7 +590,7 @@ export function PictureView({ picture, small }: { picture: Picture; small?: bool
     return (
       <div className={`${styles.pic} ${styles.bauble}`}>
         <span className={styles.baubleArt} />
-        {!small && <span className={`${styles.greet} ${styles.greetLow}`}>Season&rsquo;s greetings</span>}
+        {words && <span className={`${styles.greet} ${styles.greetLow}`}>Season&rsquo;s greetings</span>}
       </div>
     );
   }

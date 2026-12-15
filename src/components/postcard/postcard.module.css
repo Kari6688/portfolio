@@ -115,6 +115,33 @@
     #f8f3e8;
 }
 
+/* ---------------------------------------------------------- greeting */
+
+/* A strip of aida across the bottom of the picture, stitched with the
+   greeting; under the stamp, over the picture. */
+.greeting {
+  position: absolute;
+  z-index: 1;
+  left: 50%;
+  bottom: 5.5%;
+  transform: translateX(-50%) rotate(-1.2deg);
+  pointer-events: none;
+  line-height: 0;
+}
+
+.greeting[hidden] {
+  display: none;
+}
+
+.greetingCloth {
+  display: block;
+  border-radius: 1px;
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.5) inset,
+    0 2px 3px rgba(40, 25, 10, 0.22),
+    0 8px 18px -6px rgba(40, 25, 10, 0.35);
+}
+
 /* ----------------------------------------------------------- picture */
 
 .pic {
@@ -859,6 +886,32 @@
   box-shadow: inset 0 -2px 4px rgba(0, 0, 0, 0.2);
   transition: box-shadow 160ms, transform 160ms;
   touch-action: manipulation;
+}
+
+.swatchSmall {
+  width: 1.7rem;
+  height: 1.7rem;
+  align-self: center;
+}
+
+.greetInput {
+  flex: 1 1 9rem;
+  min-width: 0;
+  height: 2.1rem;
+  padding: 0 0.8rem;
+  border: 0;
+  border-radius: 999px;
+  background: #fff;
+  font: inherit;
+  /* 16px keeps a phone from zooming in on it */
+  font-size: 1rem;
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08);
+}
+
+.greetInput:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 1px;
 }
 
 .swatch[aria-pressed="true"] {
