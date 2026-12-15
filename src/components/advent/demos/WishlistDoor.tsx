@@ -1,18 +1,18 @@
 "use client";
 
-import Wishlist from "@/components/wishlist/Wishlist";
+import GiftGuide from "@/components/gifts/GiftGuide";
+import { wishlist } from "@/components/gifts/wishlist";
 import styles from "../advent.module.css";
 
 /**
- * Day 15 — a wishlist for 2027 you mark up by hand.
+ * Day 15: wishlist for 2027, set on day 14's page.
  *
- * The pad live in the panel, in the tiles' 4:5 shape. /wishlist has it
- * full-window; both keep their marks in the one place in this browser.
+ * The same page as /wishlist, live in the panel.
  */
 export default function WishlistDoor() {
   return (
-    <div className={styles.wishlistDoor}>
-      <Wishlist embedded />
+    <div className={styles.giftDoor}>
+      <GiftGuide embedded collection={wishlist} />
     </div>
   );
 }

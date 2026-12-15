@@ -140,10 +140,10 @@ export const doors: Door[] = [
   },
   {
     day: 15,
-    kind: "Gesture",
-    title: "A wishlist you mark up by hand",
+    kind: "Layout",
+    title: "The next things",
     premise:
-      "A pad with three sheets for 2027: things to keep, things to do, books to read. Mark it the way you would with a pen. Tap a wish and the pen goes round it, for the ones wanted most. Draw a line through one when it comes true and the pen follows your finger as far as it goes; lift off early and the line lifts with it, so crossing off is a decision rather than a slip. Write your own at the bottom of a sheet. The pad keeps it all, in this browser, for next year.",
+      "The other half of the small things: a wishlist for 2027, set on the same page. The things I want next, each a picture with its name under it, with the same search, tabs and sort. Open one and it comes forward with its brand, its name and where to find it; the top bar links back to what I loved this year.",
   },
   {
     day: 16,

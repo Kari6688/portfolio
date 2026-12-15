@@ -19,8 +19,6 @@ const CAP = 300;
 
 const price = (g: Gift) =>
   g.price === null ? "" : `$${g.price.toLocaleString("en-US")}`;
-/* the price range only earns its place once something has a price */
-const priced = gifts.some((g) => g.price !== null);
 
 /**
  * Favourite things of 2026: things I appreciated this year, worth giving.
@@ -32,11 +30,41 @@ const priced = gifts.some((g) => g.price !== null);
  * playground's kit (shadcn/ui and Geist), scoped to this page; see
  * gifts-ui.css.
  */
+/**
+ * The same page holds more than one list: day 14's favourite things
+ * from 2026 (the default) and day 15's wishlist for 2027, each linking
+ * to the other from the top bar.
+ */
+export type Collection = {
+  /** which list this is, for the objects / wishlist switch */
+  id: "objects" | "wishlist";
+  items: Gift[];
+  title: string;
+  subtitle: string;
+  /** e.g. "lamp", for the search box */
+  example: string;
+  link: { href: string; label: string };
+};
+
+export const favourites: Collection = {
+  id: "objects",
+  items: gifts,
+  title: "the small things",
+  subtitle: "favorite objects from 2026",
+  example: "lamp",
+  link: { href: "/wishlist", label: "Wishlist 2027 →" },
+};
+
 export default function GiftGuide({
   embedded = false,
+  collection = favourites,
 }: {
   embedded?: boolean;
+  collection?: Collection;
 }) {
+  const { items } = collection;
+  /* the price range only earns its place once something has a price */
+  const priced = items.some((g) => g.price !== null);
   const [filter, setFilter] = useState<Filter>("All");
   const [range, setRange] = useState<[number, number]>([0, CAP]);
   const [query, setQuery] = useState("");
@@ -45,7 +73,7 @@ export default function GiftGuide({
   const shown = useMemo(() => {
     const q = query.trim().toLowerCase();
     const [lo, hi] = range;
-    const list = gifts.filter((g) => {
+    const list = items.filter((g) => {
       if (filter !== "All" && g.category !== filter) return false;
       if (
         q &&
@@ -60,7 +88,7 @@ export default function GiftGuide({
       return true;
     });
     return list;
-  }, [filter, range, query]);
+  }, [items, filter, range, query]);
 
   const at = open ? shown.findIndex((g) => g.id === open) : -1;
   const current = at >= 0 ? shown[at] : null;
@@ -90,7 +118,7 @@ export default function GiftGuide({
       <Input
         value={query}
         onChange={(e) => setQuery(e.target.value)}
-        placeholder="Search, e.g. lamp"
+        placeholder={`Search, e.g. ${collection.example}`}
         aria-label="Search"
         className="h-9 rounded-full border-transparent bg-muted pl-9 text-[13px] shadow-none focus-visible:border-transparent focus-visible:ring-0"
       />
@@ -113,20 +141,20 @@ export default function GiftGuide({
             "absolute top-1/2 left-1/2 hidden w-[min(24rem,40%)] -translate-x-1/2 -translate-y-1/2 @2xl:block",
           )}
           <a
-            href="/wishlist"
+            href={collection.link.href}
             className={`ml-auto shrink-0 text-[13px] leading-none text-muted-foreground transition-colors hover:text-foreground ${embedded ? "mr-10" : ""}`}
           >
-            Wishlist 2027 →
+            {collection.link.label}
           </a>
         </nav>
 
         {/* hero */}
         <header className="px-5 pt-10 pb-10 text-center @3xl:pt-16 @3xl:pb-14">
           <h1 className="text-2xl leading-tight font-medium tracking-tight @3xl:text-3xl">
-            the small things
+            {collection.title}
           </h1>
           <p className="mx-auto mt-2 max-w-sm text-sm text-muted-foreground">
-            favorite objects from 2026
+            {collection.subtitle}
           </p>
           {search("relative mx-auto mt-6 block max-w-xs @2xl:hidden")}
         </header>
@@ -143,7 +171,7 @@ export default function GiftGuide({
                 [
                   "All",
                   ...categories.filter((c) =>
-                    gifts.some((g) => g.category === c),
+                    items.some((g) => g.category === c),
                   ),
                 ] as Filter[]
               ).map((c) => (
