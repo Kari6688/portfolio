@@ -361,7 +361,7 @@ export default function GiftGuide({
  * slides away and closes; short of that it settles back. Wider, it is a
  * centred card and does not drag.
  */
-function Sheet({
+export function Sheet({
   onClose,
   className,
   children,

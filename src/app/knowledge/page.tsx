@@ -1,12 +1,26 @@
-import type { Metadata } from "next";
-import VoiceMap from "@/components/knowledge/voice/VoiceMap";
+import type { Metadata, Viewport } from "next";
+import Library from "@/components/knowledge/library/Library";
 import { share } from "@/lib/meta";
 
-export const metadata: Metadata = share(
-  "A knowledge map",
-  "One place for the links, quotes, photos and spoken thoughts you save. Each one is a card on a canvas; bring two cards close and what they share surfaces between them.",
-);
+export const metadata: Metadata = {
+  ...share(
+    "The kept things",
+    "One place for the quotes, links, photos and spoken thoughts you save: a library to search, and a map where what they share surfaces between them.",
+  ),
+  /* Added to a home screen or the Dock, it opens as its own app. */
+  manifest: "/knowledge.webmanifest",
+  appleWebApp: { capable: true, title: "Kept", statusBarStyle: "default" },
+  icons: { apple: "/img/kept/apple-touch-icon.png" },
+};
+
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: dark)", color: "#1b1a18" },
+  ],
+  viewportFit: "cover",
+};
 
 export default function KnowledgePage() {
-  return <VoiceMap connect />;
+  return <Library />;
 }
