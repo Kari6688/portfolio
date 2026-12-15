@@ -140,12 +140,6 @@ export default function GiftGuide({
           {search(
             "absolute top-1/2 left-1/2 hidden w-[min(24rem,40%)] -translate-x-1/2 -translate-y-1/2 @2xl:block",
           )}
-          <a
-            href={collection.link.href}
-            className={`ml-auto shrink-0 text-[13px] leading-none text-muted-foreground transition-colors hover:text-foreground ${embedded ? "mr-10" : ""}`}
-          >
-            {collection.link.label}
-          </a>
         </nav>
 
         {/* hero */}
