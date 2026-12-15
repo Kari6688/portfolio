@@ -150,7 +150,7 @@ export const doors: Door[] = [
     kind: "Controls",
     title: "Type you can sew",
     premise:
-      "A pixel face and a cross-stitch alphabet are the same idea in two materials: a letter drawn in squares. Type a line and it is set in one face, seven squares tall, either lit on a screen or sewn into aida, and switching between them goes square by square in the order a hand would sew. New letters are stitched in cross by cross with the needle still in the thread. And the face is yours: tap a square of any letter to redraw it, and every other one of that letter changes with it.",
+      "A pixel face and a cross-stitch alphabet are the same idea in two materials: a letter drawn in squares. Type a line and it is set in one face, seven squares tall, either lit on a screen or sewn into aida, and switching between them goes square by square in the order a hand would sew. New letters are stitched in cross by cross with the needle still in the thread. And the face is yours: tap a square of any letter to redraw it, again to make it a half stitch, and every other one of that letter changes with it.",
   },
   {
     day: 17,

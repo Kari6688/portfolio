@@ -8,7 +8,9 @@
  * for is left out rather than guessed at.
  */
 
-export type Glyph = string[]; // rows, "#" is a square, "." is cloth
+/** Rows: "#" is a whole square, "/" and "\\" half of one (a single
+    leg, either way), "." is cloth. */
+export type Glyph = string[];
 export type Font = Record<string, Glyph>;
 
 export const ROWS = 7;
