@@ -2,7 +2,9 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { ArrowLeft, BookmarkPlus, Check, Copy, Link as LinkIcon } from "lucide-react";
 import { appendToBoard, readBoard } from "@/components/knowledge/store";
+import { Button } from "@/components/playground/ui/button";
 import { SECTION_LABEL, type Section } from "@/content";
 import styles from "./reading.module.css";
 
@@ -143,18 +145,22 @@ export default function Reader({ title, section, children }: { title: string; se
   };
 
   return (
-    <article className={styles.reader}>
-      <div className={styles.tools}>
-        <Link href={`/${section}`} className={`${styles.tool} ${styles.toList} bit`}>
-          ← {SECTION_LABEL[section]}
-        </Link>
-        <button
+    <article className="mx-auto max-w-2xl px-5 pt-[calc(env(safe-area-inset-top)+1.25rem)] pb-32 lg:mx-0 lg:ml-[clamp(2rem,6vw,6rem)] lg:pt-6">
+      <div className="flex items-center justify-between gap-3 lg:justify-end">
+        <Button asChild variant="ghost" size="sm" className="-ml-3 rounded-full text-muted-foreground lg:hidden">
+          <Link href={`/${section}`}>
+            <ArrowLeft /> {SECTION_LABEL[section]}
+          </Link>
+        </Button>
+        <Button
           type="button"
-          className={`${styles.tool} bit`}
+          variant="ghost"
+          size="sm"
+          className="-mr-3 cursor-pointer rounded-full text-muted-foreground"
           onClick={() => void navigator.clipboard?.writeText(location.href.split("#")[0]).then(() => setLinked(true))}
         >
-          {linked ? "Link copied" : "Copy link"}
-        </button>
+          {linked ? <Check /> : <LinkIcon />} {linked ? "Link copied" : "Copy link"}
+        </Button>
       </div>
 
       <div ref={body} className={styles.body}>
@@ -163,8 +169,7 @@ export default function Reader({ title, section, children }: { title: string; se
 
       {bar && (
         <div
-          className={styles.bar}
-          data-below={bar.below ? "" : undefined}
+          className={`fixed z-50 flex animate-in items-center rounded-full bg-foreground p-0.5 text-[13px] text-background shadow-lg duration-150 fade-in zoom-in-95 ${bar.below ? "-translate-x-1/2" : "-translate-x-1/2 -translate-y-full"}`}
           style={{ left: bar.x, top: bar.y }}
           // Keeps the selection: a press here would otherwise clear it.
           onPointerDown={(e) => e.preventDefault()}
@@ -173,15 +178,17 @@ export default function Reader({ title, section, children }: { title: string; se
           aria-label="Selection"
         >
           {said ? (
-            <span className={`${styles.barSaid} bit`}>{said}</span>
+            <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5">
+              <Check className="size-3.5" /> {said}
+            </span>
           ) : (
             <>
-              <button type="button" className={`${styles.barBtn} bit`} onClick={copy}>
-                Copy
+              <button type="button" className={btn} onClick={copy}>
+                <Copy className="size-3.5" /> Copy
               </button>
-              <span className={styles.barRule} aria-hidden="true" />
-              <button type="button" className={`${styles.barBtn} bit`} onClick={keep}>
-                <span className={styles.dot} aria-hidden="true" /> Keep
+              <span className="h-3.5 w-px bg-background/20" aria-hidden="true" />
+              <button type="button" className={btn} onClick={keep}>
+                <BookmarkPlus className="size-3.5" /> Keep
               </button>
             </>
           )}
@@ -190,3 +197,6 @@ export default function Reader({ title, section, children }: { title: string; se
     </article>
   );
 }
+
+const btn =
+  "inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3.5 py-1.5 leading-none transition-colors hover:bg-background/15";

@@ -1,5 +1,6 @@
 /*
-  The library (day 21 grown into an app) is set in the wishlist's kit,
+  The library (day 21 grown into an app), and notes and writing
+  (components/reading), are set in the wishlist's kit,
   copied from gifts-ui.css and scoped to its own wrapper, `.kx`, so the
   two pages can change apart. Unlike the wishlist it follows the phone's
   light or dark setting.
@@ -22,6 +23,7 @@
 @import "tw-animate-css";
 
 @source "./";
+@source "../../reading/";
 @source "../../playground/ui/textarea.tsx";
 @source "../../playground/ui/badge.tsx";
 @source "../../playground/ui/input.tsx";
@@ -105,6 +107,12 @@
     --ring: oklch(0.55 0 0);
     color-scheme: dark;
   }
+}
+
+/* No accent, not even the browser's blue for a selection. */
+:where(.kx) ::selection {
+  background: color-mix(in oklch, var(--foreground) 16%, transparent);
+  color: inherit;
 }
 
 /* A quote reads as a quote: the site's display face, not the UI's. */
