@@ -156,6 +156,12 @@ export default function GiftGuide({
         {/* filters */}
         <div className="sticky top-0 z-10 bg-background/90 backdrop-blur">
           <div className="flex flex-col gap-3 px-5 py-3 @3xl:flex-row @3xl:items-center @3xl:gap-6 @3xl:px-8">
+            {/* which list first, on a phone a full-width pill over the
+                tabs; from @3xl it moves to the right end of the row */}
+            <ListSwitch
+              current={collection.id}
+              className="w-full [&>a]:flex-1 [&>a]:text-center @3xl:order-last @3xl:ml-auto @3xl:w-auto @3xl:[&>a]:flex-none"
+            />
             <div
               role="tablist"
               aria-label="Category"
@@ -181,30 +187,31 @@ export default function GiftGuide({
                 </button>
               ))}
             </div>
-            <div className="flex items-center gap-4 @3xl:ml-auto">
-              {priced && (
-                <div className="flex min-w-0 flex-1 items-center gap-3 @3xl:w-64 @3xl:flex-none">
-                  <span className="shrink-0 text-xs text-muted-foreground tabular-nums">
-                    ${range[0]}
-                  </span>
-                  <Slider
-                    value={range}
-                    onValueChange={(v) => setRange([v[0], v[1]])}
-                    min={0}
-                    max={CAP}
-                    step={10}
-                    minStepsBetweenThumbs={1}
-                    aria-label="Price range"
-                    className="[&_[data-slot=slider-thumb]]:size-3.5"
-                  />
-                  <span className="w-11 shrink-0 text-xs text-muted-foreground tabular-nums">
-                    ${range[1]}
-                    {range[1] >= CAP ? "+" : ""}
-                  </span>
-                </div>
-              )}
-              <ListSwitch current={collection.id} />
-            </div>
+            {priced && (
+              <div className="flex items-center gap-4 @3xl:ml-auto">
+                {
+                  <div className="flex min-w-0 flex-1 items-center gap-3 @3xl:w-64 @3xl:flex-none">
+                    <span className="shrink-0 text-xs text-muted-foreground tabular-nums">
+                      ${range[0]}
+                    </span>
+                    <Slider
+                      value={range}
+                      onValueChange={(v) => setRange([v[0], v[1]])}
+                      min={0}
+                      max={CAP}
+                      step={10}
+                      minStepsBetweenThumbs={1}
+                      aria-label="Price range"
+                      className="[&_[data-slot=slider-thumb]]:size-3.5"
+                    />
+                    <span className="w-11 shrink-0 text-xs text-muted-foreground tabular-nums">
+                      ${range[1]}
+                      {range[1] >= CAP ? "+" : ""}
+                    </span>
+                  </div>
+                }
+              </div>
+            )}
           </div>
         </div>
 
