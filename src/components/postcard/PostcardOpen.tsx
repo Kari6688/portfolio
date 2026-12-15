@@ -4,7 +4,8 @@ import { useEffect, useState } from "react";
 import ChristmasStamp from "@/components/postage/ChristmasStamp";
 import CrossStitch, { type Stitches } from "./CrossStitch";
 import { decode, type Postcard } from "./code";
-import { PICTURES } from "./kit";
+import Greeting from "./Greeting";
+import { PICTURES, THREADS } from "./kit";
 import { PictureView } from "./PostcardDesk";
 import styles from "./postcard.module.css";
 
@@ -79,7 +80,8 @@ export default function PostcardOpen() {
       >
         <div className={styles.card} data-side={back ? "back" : "front"}>
           <div className={`${styles.face} ${styles.front}`} aria-hidden={back}>
-            <PictureView picture={PICTURES[card.pic]} />
+            <PictureView picture={PICTURES[card.pic]} plain={!!card.greeting.trim()} />
+            <Greeting text={card.greeting} color={THREADS[card.greetThread].color} delay={500} />
             <span className={styles.stamp} style={{ left: `${card.at.x}%`, top: `${card.at.y}%` }}>
               <ChristmasStamp stamp={card.stamp} className={`${styles.stampArt} ${styles.stampStill}`} />
             </span>
