@@ -17,6 +17,7 @@
 @import "tw-animate-css";
 
 @source "./";
+@source "../advent/AdventSurface.tsx";
 @source "../playground/ui/badge.tsx";
 @source "../playground/ui/input.tsx";
 @source "../playground/ui/slider.tsx";
