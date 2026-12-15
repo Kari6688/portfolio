@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useState, type CSSProperties } from "react";
 
 const MONTHS = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
 
@@ -23,7 +23,9 @@ export default function Postmark({
   seed = 1,
   ink = "#2a2522",
   className,
+  style,
 }: {
+  style?: CSSProperties;
   town?: string;
   line?: string;
   date?: Date;
@@ -50,7 +52,7 @@ export default function Postmark({
   };
 
   return (
-    <svg className={className} viewBox="0 0 260 130" aria-hidden="true">
+    <svg className={className} style={style} viewBox="0 0 260 130" aria-hidden="true">
       <defs>
         <path id={id("top")} d={`M${cx - r + 9} ${cy} A${r - 9} ${r - 9} 0 0 1 ${cx + r - 9} ${cy}`} />
         <path id={id("bot")} d={`M${cx - r + 8} ${cy} A${r - 8} ${r - 8} 0 0 0 ${cx + r - 8} ${cy}`} />
@@ -66,7 +68,7 @@ export default function Postmark({
           <feComposite in="d1" in2="pins" operator="in" />
         </filter>
       </defs>
-      <g filter={`url(#${id("hand")})`} fill="none" stroke={ink} style={{ mixBlendMode: "multiply" }}>
+      <g filter={`url(#${id("hand")})`} fill="none" stroke={ink} opacity="0.92">
         {[24, 44, 64, 84, 104].map((y) => (
           <path key={y} d={wave(y)} strokeWidth="3.4" strokeLinecap="round" />
         ))}

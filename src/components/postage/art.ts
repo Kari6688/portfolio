@@ -230,7 +230,7 @@ export type Border = {
   frame: (f: string, c: string) => string;
   /** Where the caption and the value sit. */
   caption: { y: number; size: number };
-  value: { x: number; y: number; anchor: "start" | "end" | "middle" };
+  value: { x: number; y: number; anchor: "start" | "end" | "middle"; size?: number };
 };
 
 /* The cartouche: an oval with its four shoulders turned in. */

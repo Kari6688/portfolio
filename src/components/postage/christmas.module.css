@@ -29,21 +29,21 @@
    a hand brings a postmark down. */
 .postmark {
   position: absolute;
-  top: 5%;
-  right: -6%;
-  width: 84%;
+  top: var(--mark-top, 5%);
+  right: var(--mark-right, -6%);
+  width: var(--mark-w, 84%);
   height: auto;
   pointer-events: none;
-  transform: rotate(-9deg);
+  transform: rotate(var(--mark-turn, -9deg));
   transform-origin: 74% 50%;
   animation: frank 300ms cubic-bezier(0.2, 0.8, 0.3, 1) both;
 }
 
 /* down hard, then the ink is just there */
 @keyframes frank {
-  0% { opacity: 0; transform: rotate(-9deg) scale(1.22); }
-  55% { opacity: 1; transform: rotate(-9deg) scale(0.98); }
-  100% { opacity: 1; transform: rotate(-9deg) scale(1); }
+  0% { opacity: 0; transform: rotate(var(--mark-turn, -9deg)) scale(1.22); }
+  55% { opacity: 1; transform: rotate(var(--mark-turn, -9deg)) scale(0.98); }
+  100% { opacity: 1; transform: rotate(var(--mark-turn, -9deg)) scale(1); }
 }
 
 .icon {

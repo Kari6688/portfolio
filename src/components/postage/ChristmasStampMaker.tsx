@@ -4,7 +4,7 @@ import { useEffect, useId, useState } from "react";
 import { borders, card, perforated } from "./art";
 import ChristmasStamp from "./ChristmasStamp";
 import { christmasInks, christmasMotifs, WORDS_MAX, XMAS_DEFAULT, type XmasStamp } from "./christmas";
-import { PRESS, type Press } from "./defaults";
+import { XMAS_TUNE, type XmasTune } from "./christmasTune";
 import Postmark from "./Postmark";
 import styles from "./postage.module.css";
 import xmas from "./christmas.module.css";
@@ -26,12 +26,13 @@ const CHIP = "#f1eee6";
  * through `onChange`, so the postcard can take the stamp with it.
  */
 export default function ChristmasStampMaker({
-  press = PRESS,
+  tune = XMAS_TUNE,
   embedded = false,
   initial,
   onChange,
 }: {
-  press?: Press;
+  /** The presets' numbers: the dials on /christmas-stamps pass theirs. */
+  tune?: XmasTune;
   embedded?: boolean;
   initial?: XmasStamp;
   onChange?: (stamp: XmasStamp) => void;
@@ -65,9 +66,24 @@ export default function ChristmasStampMaker({
             aria-label="Print another"
             title="Print another"
           >
-            <ChristmasStamp stamp={stamp} press={press} className={styles.stamp} printClass={styles.print} />
+            <ChristmasStamp stamp={stamp} tune={tune} className={styles.stamp} printClass={styles.print} />
           </button>
-          {stamp.mark && <Postmark key={`mark${markKey}`} seed={markKey + 1} className={xmas.postmark} />}
+          {stamp.mark && (
+            <Postmark
+              key={`mark${markKey}`}
+              seed={markKey + 1}
+              town={tune.mark.town}
+              line={tune.mark.line}
+              ink={tune.mark.ink}
+              className={xmas.postmark}
+              style={{
+                ["--mark-w" as string]: `${tune.mark.width}%`,
+                ["--mark-right" as string]: `${tune.mark.right}%`,
+                ["--mark-top" as string]: `${tune.mark.top}%`,
+                ["--mark-turn" as string]: `${tune.mark.angle}deg`,
+              }}
+            />
+          )}
         </div>
       </div>
 
