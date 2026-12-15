@@ -119,7 +119,7 @@ export default function PostcardOpen() {
       >
         <div className={styles.card} data-side={back ? "back" : "front"}>
           <div className={`${styles.face} ${styles.front}`} aria-hidden={back}>
-            <PictureView picture={PICTURES[card.pic]} plain={!!card.greeting.trim()} />
+            <PictureView picture={PICTURES[card.pic]} plain={!!card.greeting.trim()} dither={card.dither} />
             <Greeting text={card.greeting} color={THREADS[card.greetThread].color} delay={500} />
             <span className={styles.stamp} style={{ left: `${card.at.x}%`, top: `${card.at.y}%` }}>
               <ChristmasStamp stamp={card.stamp} className={`${styles.stampArt} ${styles.stampStill}`} />
