@@ -9,7 +9,11 @@ const PICKED = ["globe-lamp", "black-ankle-boot", "aesop-hwyl", "white-kettle"];
  */
 export default function GiftTile() {
   return (
-    <div className="gx absolute inset-0 grid grid-cols-2 content-center gap-2 p-4" role="img" aria-label="A grid of favourite objects and places">
+    <div
+      className="gx absolute inset-0 grid grid-cols-2 content-center gap-2 p-4"
+      role="img"
+      aria-label="A grid of favourite objects and places"
+    >
       {PICKED.map((id) => {
         const g = gifts.find((x) => x.id === id);
         return g ? <Picture key={id} gift={g} /> : null;
