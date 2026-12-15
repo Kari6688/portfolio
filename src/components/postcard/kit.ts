@@ -14,7 +14,7 @@ export type Picture = {
   /** Where the photo is cut, as object-position. */
   at?: string;
   /** A printed card instead of a photo: drawn in the component. */
-  printed?: "fawns" | "bauble" | "dots";
+  printed?: "fawns" | "bauble";
 };
 
 export const PICTURES: Picture[] = [
@@ -23,12 +23,10 @@ export const PICTURES: Picture[] = [
   { id: "window", name: "Window", src: "/frost/window-snow.webp", at: "50% 45%" },
   { id: "bauble", name: "Bauble", printed: "bauble" },
   { id: "evening", name: "Evening in", src: "/lamps/room-living.webp", at: "78% 50%" },
-  /* last, so links made before it keep their pictures */
-  { id: "dots", name: "Dot tree", printed: "dots" },
 ];
 
-/** Whether a picture can be shown as dots: a photo can, and the dot tree is nothing else. */
-export const canDither = (p: Picture) => !!p.src || p.printed === "dots";
+/** Whether a picture can be shown as dots: a photo can, a printed card cannot. */
+export const canDither = (p: Picture) => !!p.src;
 
 /** Day 19's Christmas stamps, a few of them ready to put on. */
 const xmas = (name: string, m: number, k: number, b: number, seed: number) => ({
