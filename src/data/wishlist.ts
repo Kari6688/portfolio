@@ -45,13 +45,6 @@ export const wishes: Gift[] = [
     image: "/gifts/node75-keyboard.webp",
   },
   {
-    id: "vuja-de-bag",
-    name: "Bag",
-    maker: "Vuja Dé",
-    category: "Wardrobe",
-    price: null,
-  },
-  {
     id: "tomato-candle",
     name: "Heirloom tomato candle",
     maker: "Flamingo Estate",
@@ -67,12 +60,6 @@ export const wishes: Gift[] = [
     category: "Wardrobe",
     price: null,
     href: "https://www.cos.com/en-ca/women/womenswear/coatsjackets/jackets/funnelneck/product/leather-funnel-neck-jacket-black-1350838001",
-    image: "/gifts/funnel-neck-jacket.webp",
-  },
-  {
-    id: "leather-bag",
-    name: "Leather bag",
-    category: "Wardrobe",
-    price: null,
+    image: "/gifts/leather-jacket.webp",
   },
 ];
