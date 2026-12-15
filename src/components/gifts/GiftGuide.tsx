@@ -113,7 +113,7 @@ export default function GiftGuide({
         onChange={(e) => setQuery(e.target.value)}
         placeholder="Search, e.g. lamp"
         aria-label="Search"
-        className="h-9 rounded-full border-transparent bg-muted pl-9 text-[13px] shadow-none"
+        className="h-9 rounded-full border-transparent bg-muted pl-9 text-[13px] shadow-none focus-visible:border-transparent focus-visible:ring-0"
       />
     </label>
   );
