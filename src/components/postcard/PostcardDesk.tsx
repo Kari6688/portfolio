@@ -1,6 +1,8 @@
 "use client";
 
+import { useDialKit } from "dialkit";
 import { useEffect, useRef, useState } from "react";
+import Seal from "@/components/letter/Seal";
 import { decodeXmas, type XmasStamp } from "@/components/postage/christmas";
 import ChristmasStamp from "@/components/postage/ChristmasStamp";
 import Postmark from "@/components/postage/Postmark";
@@ -13,7 +15,16 @@ type Side = "front" | "back";
 /* The send, in order: the card turns to its picture, lifts and turns on
    its side over an envelope that has come up to meet it, drops in, the
    flap folds over, and the envelope turns to show who it is for. */
-type Phase = "edit" | "lift" | "in" | "seal" | "squeeze" | "sent";
+type Phase = "edit" | "lift" | "drop" | "fold" | "wax" | "squeeze" | "sent";
+
+/* An easing dial as a CSS curve; a spring, if the dial is switched to
+   one, falls back to the default. */
+type Curve = { type: string; ease?: number[] };
+const bezier = (c: unknown, fallback: string) => {
+  const e = (c as Curve | undefined)?.ease;
+  return Array.isArray(e) && e.length === 4 ? `cubic-bezier(${e.join(", ")})` : fallback;
+};
+const ease = (duration: number, e: [number, number, number, number]) => ({ type: "easing" as const, duration, ease: e });
 
 const reduced = () =>
   typeof matchMedia !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -87,6 +98,112 @@ export default function PostcardDesk({ embedded = false }: { embedded?: boolean 
 
   const later = (ms: number, f: () => void) => timers.current.push(window.setTimeout(f, ms));
 
+  /* The send, on dials: how far and how fast the card goes in, the
+     envelope's size, and the wax. Shown in development or with ?dials. */
+  const replayRef = useRef<() => void>(() => {});
+  const d = useDialKit(
+    "Postcard into envelope",
+    {
+      replay: { type: "action", label: "Replay" },
+      /* 1 is real time; lower to watch it slowly. */
+      speed: [1, 0.1, 2, 0.05],
+      card: {
+        /* how small it gets on its side, against its size on the desk */
+        scale: [0.62, 0.45, 0.72, 0.01],
+        /* where it waits above the envelope, and where it ends up in
+           it, in card widths from the middle */
+        above: [-0.44, -0.8, 0, 0.01],
+        inside: [0.36, 0.1, 0.6, 0.01],
+        lift: ease(0.75, [0.55, 0.05, 0.25, 1]),
+        pause: [100, 0, 800, 10],
+        drop: ease(0.65, [0.5, 0, 0.3, 1]),
+      },
+      envelope: {
+        width: [1.08, 0.9, 1.3, 0.01],
+        height: [0.78, 0.65, 0.95, 0.01],
+        /* how far below the middle it sits */
+        below: [0.32, 0, 0.6, 0.01],
+        /* when it starts coming up, as a share of the card's lift */
+        riseAt: [0.6, 0, 1, 0.05],
+        rise: ease(0.7, [0.2, 0.8, 0.25, 1]),
+        fold: ease(0.56, [0.5, 0, 0.25, 1]),
+      },
+      seal: {
+        size: [0.28, 0.12, 0.45, 0.01],
+        press: [420, 100, 1200, 10],
+        hold: [380, 0, 1500, 10],
+        turn: [260, 100, 800, 10],
+      },
+    },
+    {
+      id: "postcard-send",
+      persist: true,
+      onAction: (path: string) => {
+        if (path.endsWith("replay")) replayRef.current();
+      },
+    },
+  );
+  const sp = 1 / Math.max(0.1, d.speed);
+  const ms = (c: unknown, fallback: number) => {
+    const v = Number((c as { duration?: number } | undefined)?.duration);
+    return (Number.isFinite(v) ? v * 1000 : fallback) * sp;
+  };
+  const T = {
+    lift: ms(d.card.lift, 750),
+    pause: d.card.pause * sp,
+    drop: ms(d.card.drop, 650),
+    rise: ms(d.envelope.rise, 700),
+    fold: ms(d.envelope.fold, 560),
+    wax: d.seal.press * sp,
+    hold: d.seal.hold * sp,
+    turn: d.seal.turn * sp,
+  };
+  const vars = {
+    "--k": d.card.scale,
+    "--lift": d.card.above,
+    "--drop": d.card.inside,
+    "--ew": d.envelope.width,
+    "--eh": d.envelope.height,
+    "--ey": d.envelope.below,
+    "--seal": d.seal.size,
+    "--liftT": T.lift,
+    "--liftE": bezier(d.card.lift, "cubic-bezier(0.55, 0.05, 0.25, 1)"),
+    "--dropT": T.drop,
+    "--dropE": bezier(d.card.drop, "cubic-bezier(0.5, 0, 0.3, 1)"),
+    "--riseT": T.rise,
+    "--riseAt": d.envelope.riseAt,
+    "--riseE": bezier(d.envelope.rise, "cubic-bezier(0.2, 0.8, 0.25, 1)"),
+    "--foldT": T.fold,
+    "--foldE": bezier(d.envelope.fold, "cubic-bezier(0.5, 0, 0.25, 1)"),
+    "--waxT": T.wax,
+    "--turnT": T.turn,
+  } as React.CSSProperties;
+
+  /* The card goes in: one step after another, each when the last has
+     had its time. */
+  const run = (from: number) => {
+    let t = from;
+    later(t, () => setPhase("lift"));
+    t += Math.max(T.lift, d.envelope.riseAt * T.lift + T.rise) + T.pause;
+    later(t, () => setPhase("drop"));
+    t += T.drop;
+    later(t, () => setPhase("fold"));
+    t += T.fold;
+    later(t, () => setPhase("wax"));
+    t += T.wax + T.hold;
+    later(t, () => setPhase("squeeze"));
+    t += T.turn;
+    later(t, () => setPhase("sent"));
+  };
+
+  replayRef.current = () => {
+    timers.current.forEach(clearTimeout);
+    timers.current = [];
+    setSide("front");
+    setPhase("edit");
+    later(450, () => run(0));
+  };
+
   const send = () => {
     if (phase !== "edit") return;
     if (!message.trim()) {
@@ -101,13 +218,8 @@ export default function PostcardDesk({ embedded = false }: { embedded?: boolean 
       setPhase("sent");
       return;
     }
-    const t = side === "back" ? 700 : 0;
     setSide("front");
-    later(t, () => setPhase("lift"));
-    later(t + 850, () => setPhase("in"));
-    later(t + 1600, () => setPhase("seal"));
-    later(t + 2250, () => setPhase("squeeze"));
-    later(t + 2560, () => setPhase("sent"));
+    run(side === "back" ? 700 : 0);
   };
 
   /* Sent: the card as a link, for whoever it is for. */
@@ -187,7 +299,7 @@ export default function PostcardDesk({ embedded = false }: { embedded?: boolean 
         ref={stageRef}
         className={styles.stage}
         data-phase={phase}
-        style={{ ["--cw" as string]: `${size.cw}px`, ["--sh" as string]: `${size.sh}px` }}
+        style={{ ...vars, ["--cw" as string]: `${size.cw}px`, ["--sh" as string]: `${size.sh}px` }}
       >
         {size.cw > 0 && (
           <>
@@ -255,6 +367,10 @@ export default function PostcardDesk({ embedded = false }: { embedded?: boolean 
             <div className={`${styles.env} ${styles.flap}`} aria-hidden="true">
               <span className={styles.flapOut} />
               <span className={styles.flapIn} />
+            </div>
+
+            <div className={`${styles.env} ${styles.wax}`} aria-hidden="true">
+              <Seal wax="cranberry" motif="holly" initial="" pour={0.85} seed={7} pressed className={styles.waxSeal} />
             </div>
 
             <div className={`${styles.env} ${styles.envFront}`} aria-hidden={phase !== "sent"}>
