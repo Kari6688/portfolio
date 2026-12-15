@@ -9,7 +9,14 @@ import {
   type ReactNode,
 } from "react";
 import { GeistSans } from "geist/font/sans";
-import { ArrowUpRight, ImageIcon, Search, X } from "lucide-react";
+import {
+  ArrowUpRight,
+  ImageIcon,
+  LayoutGrid,
+  List,
+  Search,
+  X,
+} from "lucide-react";
 import BackLink from "@/components/shell/BackLink";
 import { Badge } from "@/components/playground/ui/badge";
 import { Button } from "@/components/playground/ui/button";
@@ -24,8 +31,19 @@ type Filter = "All" | Category;
 /* the top of the price filter; past it is "and up" */
 const CAP = 300;
 
-const price = (g: Gift) =>
-  g.price === null ? "" : `$${g.price.toLocaleString("en-US")}`;
+const money = (n: number) =>
+  `$${n.toLocaleString("en-US", { maximumFractionDigits: 2 })}`;
+const price = (g: Gift) => (g.price === null ? "" : money(g.price));
+
+/*
+ * What the wishlist's total could be instead. Rough on purpose: a book
+ * at about $20, an online design course at about $200, and the money
+ * left in an index fund for ten years at about 7% a year.
+ */
+const BOOK = 20;
+const COURSE = 200;
+const RATE = 0.07;
+const YEARS = 10;
 
 /**
  * Favourite things of 2026: things I appreciated this year, worth giving.
@@ -51,6 +69,12 @@ export type Collection = {
   /** e.g. "lamp", for the search box */
   example: string;
   link: { href: string; label: string };
+  /**
+   * Set to open as a list (small photo, name, price) with a running
+   * total and what that money could be instead, with a switch back to
+   * the grid. Left out, the page is the grid alone.
+   */
+  view?: "list" | "grid";
 };
 
 export const favourites: Collection = {
@@ -76,6 +100,9 @@ export default function GiftGuide({
   const [range, setRange] = useState<[number, number]>([0, CAP]);
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState<string | null>(null);
+  const [view, setView] = useState(collection.view ?? "grid");
+  const tally = collection.view !== undefined;
+  const list = view === "list";
 
   const shown = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -192,8 +219,15 @@ export default function GiftGuide({
                   {c}
                 </button>
               ))}
+              {tally && (
+                <ViewSwitch
+                  view={view}
+                  onChange={setView}
+                  className="ml-auto @3xl:ml-4"
+                />
+              )}
             </div>
-            {priced && (
+            {priced && !list && (
               <div className="flex items-center gap-4 @3xl:ml-auto">
                 {
                   <div className="flex min-w-0 flex-1 items-center gap-3 @3xl:w-64 @3xl:flex-none">
@@ -222,7 +256,44 @@ export default function GiftGuide({
         </div>
 
         {/* the things */}
-        {shown.length ? (
+        {shown.length && list ? (
+          <div
+            key={filter}
+            className={`animate-in px-5 pt-1 duration-300 fade-in @3xl:px-8 ${embedded ? "pb-24" : "pb-16"}`}
+          >
+            <ul className="border-t">
+              {shown.map((g) => (
+                <li key={g.id} className="border-b">
+                  <button
+                    type="button"
+                    onClick={() => setOpen(g.id)}
+                    className="group flex w-full cursor-pointer items-center gap-4 py-3 text-left"
+                  >
+                    <Picture
+                      gift={g}
+                      thumb
+                      className="transition-transform duration-500 ease-out group-hover:scale-[1.06]"
+                    />
+                    <span className="min-w-0 flex-1">
+                      {g.maker && (
+                        <span className="block truncate text-xs text-muted-foreground">
+                          {g.maker}
+                        </span>
+                      )}
+                      <span className="block truncate text-sm">{g.name}</span>
+                    </span>
+                    <span
+                      className={`shrink-0 text-sm tabular-nums ${g.price === null ? "text-muted-foreground" : ""}`}
+                    >
+                      {g.price === null ? "Price to come" : price(g)}
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+            <Total items={shown} />
+          </div>
+        ) : shown.length ? (
           <ul
             key={filter}
             className={`grid animate-in grid-cols-2 gap-x-3 gap-y-6 px-5 pt-3 ${embedded ? "pb-24" : "pb-16"} duration-300 fade-in @2xl:grid-cols-3 @3xl:gap-x-4 @3xl:gap-y-10 @3xl:px-8 @5xl:grid-cols-4`}
@@ -442,15 +513,18 @@ export function Sheet({
 export function Picture({
   gift,
   large = false,
+  thumb = false,
   className = "",
 }: {
   gift: Gift;
   large?: boolean;
+  /** the small square at the front of a list row */
+  thumb?: boolean;
   className?: string;
 }) {
   return (
     <div
-      className={`relative overflow-hidden bg-muted ${large ? "aspect-[4/3] rounded-xl @2xl:aspect-[4/5]" : "aspect-[4/5] rounded-md"}`}
+      className={`relative shrink-0 overflow-hidden bg-muted ${large ? "aspect-[4/3] rounded-xl @2xl:aspect-[4/5]" : thumb ? "size-16 rounded-md @3xl:size-[72px]" : "aspect-[4/5] rounded-md"}`}
     >
       <div className={`absolute inset-0 ${className}`}>
         {gift.image ? (
@@ -460,7 +534,7 @@ export function Picture({
             alt={gift.name}
             draggable={false}
             loading="lazy"
-            className={`size-full ${gift.fit === "cover" ? "object-cover" : "object-contain p-[16%]"}`}
+            className={`size-full ${gift.fit === "cover" ? "object-cover" : thumb ? "object-contain p-[10%]" : "object-contain p-[16%]"}`}
           />
         ) : (
           <div
@@ -476,6 +550,107 @@ export function Picture({
         )}
       </div>
     </div>
+  );
+}
+
+/** Grid or list, two small icon buttons at the end of the tabs. */
+function ViewSwitch({
+  view,
+  onChange,
+  className = "",
+}: {
+  view: "list" | "grid";
+  onChange: (v: "list" | "grid") => void;
+  className?: string;
+}) {
+  const opts = [
+    { id: "list", label: "List", Icon: List },
+    { id: "grid", label: "Grid", Icon: LayoutGrid },
+  ] as const;
+  return (
+    <div
+      role="group"
+      aria-label="View"
+      className={`flex shrink-0 items-center gap-0.5 ${className}`}
+    >
+      {opts.map(({ id, label, Icon }) => (
+        <button
+          key={id}
+          type="button"
+          aria-label={label}
+          aria-pressed={view === id}
+          onClick={() => onChange(id)}
+          className={`grid size-7 cursor-pointer place-items-center rounded-full transition-colors ${view === id ? "bg-muted text-foreground" : "text-muted-foreground hover:text-foreground"}`}
+        >
+          <Icon className="size-4" strokeWidth={1.75} />
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/**
+ * The sum of what is showing, and what that money could be instead:
+ * books, design courses, or what it grows to left invested.
+ */
+function Total({ items }: { items: Gift[] }) {
+  const total = items.reduce((n, g) => n + (g.price ?? 0), 0);
+  const missing = items.filter((g) => g.price === null).length;
+  const grown = total * (1 + RATE) ** YEARS;
+  const instead = [
+    {
+      n: Math.floor(total / BOOK).toLocaleString("en-US"),
+      what: "books",
+      at: `at ~$${BOOK} each`,
+    },
+    {
+      n: Math.floor(total / COURSE).toLocaleString("en-US"),
+      what: "design courses",
+      at: `at ~$${COURSE} each`,
+    },
+    {
+      n: money(Math.round(grown)),
+      what: `in ${YEARS} years`,
+      at: `invested at ~${Math.round(RATE * 100)}% a year`,
+    },
+  ];
+  return (
+    <section aria-label="Total" className="pt-6">
+      <div className="flex items-baseline justify-between gap-4">
+        <div>
+          <p className="text-sm">Total</p>
+          {missing > 0 && (
+            <p className="mt-0.5 text-xs text-muted-foreground">
+              +{missing} price to come
+            </p>
+          )}
+        </div>
+        <p className="text-2xl font-medium tracking-tight tabular-nums">
+          {money(total)}
+        </p>
+      </div>
+      {total > 0 && (
+        <div className="mt-6 rounded-xl bg-muted/60 p-4 @3xl:p-5">
+          <p className="text-xs text-muted-foreground">Or the same money as</p>
+          <ul className="mt-3 grid gap-3 @xl:grid-cols-3 @xl:gap-4">
+            {instead.map((x) => (
+              <li
+                key={x.what}
+                className="flex flex-wrap items-baseline gap-x-2 @xl:flex-col @xl:gap-0.5"
+              >
+                <span className="text-lg font-medium tracking-tight tabular-nums">
+                  {x.n}
+                </span>
+                <span className="text-sm">{x.what}</span>
+                <span className="basis-full text-xs text-muted-foreground @xl:basis-auto">
+                  {x.at}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </section>
   );
 }
 
