@@ -209,7 +209,7 @@ export default function GiftGuide({
                   </span>
                 </div>
               )}
-              <ListSwitch current="objects" />
+              <ListSwitch current={collection.id} />
             </div>
           </div>
         </div>
