@@ -401,18 +401,21 @@
 
 /* Every piece of the envelope sits in the same box, a landscape
    envelope just under the middle, and they move together. */
+/* The geometry and the timing all come from the stage, as shares of
+   the card's width and as milliseconds, so the dials can move them:
+   --ew/--eh the envelope's size, --ey how far below the middle it sits. */
 .env {
   position: absolute;
-  left: calc(50% - var(--cw) * 0.54);
-  top: calc(50% - var(--cw) * 0.15);
-  width: calc(var(--cw) * 1.08);
-  height: calc(var(--cw) * 0.8);
+  left: calc(50% - var(--cw) * var(--ew) / 2);
+  top: calc(50% + var(--cw) * (var(--ey) - var(--eh) / 2));
+  width: calc(var(--cw) * var(--ew));
+  height: calc(var(--cw) * var(--eh));
   opacity: 0;
   pointer-events: none;
   transform: translateY(calc(var(--cw) * 0.9));
   transition:
-    transform 760ms cubic-bezier(0.2, 0.8, 0.25, 1),
-    opacity 320ms linear;
+    transform calc(var(--riseT) * 1ms) var(--riseE),
+    opacity calc(var(--riseT) * 0.4ms) linear;
 }
 
 .env svg {
@@ -437,7 +440,7 @@
 
 .flap {
   z-index: 0;
-  height: calc(var(--cw) * 0.46);
+  height: calc(var(--cw) * var(--eh) * 0.575);
   transform-origin: 50% 0;
   filter: drop-shadow(0 1.5px 1.5px rgba(90, 65, 30, 0.2));
   transform: translateY(calc(var(--cw) * 0.9)) scaleX(1) perspective(900px) rotateX(180deg);
@@ -533,55 +536,120 @@
 
 /* ------------------------------------------------------------ phases */
 
+/* lift: the card shrinks and turns on its side, clear above the
+   envelope, which comes up underneath it. Nothing overlaps yet. */
 [data-phase="lift"] .mover {
-  transform: translateY(calc(var(--cw) * -0.35)) rotate(-90deg) scale(0.7);
+  transform: translateY(calc(var(--cw) * var(--lift))) rotate(-90deg) scale(var(--k));
+  transition: transform calc(var(--liftT) * 1ms) var(--liftE);
 }
 
-[data-phase="in"] .mover,
-[data-phase="seal"] .mover {
-  transform: translateY(calc(var(--cw) * 0.28)) rotate(-90deg) scale(0.7);
-  transition: transform 700ms cubic-bezier(0.5, 0, 0.3, 1);
+/* drop: straight down into the pocket, between the lining and the
+   front, and it stays there while the flap folds and the wax goes on */
+[data-phase="drop"] .mover,
+[data-phase="fold"] .mover,
+[data-phase="wax"] .mover {
+  transform: translateY(calc(var(--cw) * var(--drop))) rotate(-90deg) scale(var(--k));
+  transition: transform calc(var(--dropT) * 1ms) var(--dropE);
 }
 
 [data-phase="squeeze"] .mover,
 [data-phase="sent"] .mover {
-  transform: translateY(calc(var(--cw) * 0.28)) rotate(-90deg) scale(0.7);
+  transform: translateY(calc(var(--cw) * var(--drop))) rotate(-90deg) scale(var(--k));
   opacity: 0;
   transition: none;
 }
 
-[data-phase="lift"] .env:not(.envFront),
-[data-phase="in"] .env:not(.envFront),
-[data-phase="seal"] .env:not(.envFront) {
+/* the envelope comes up once the card has mostly turned, so the card's
+   swinging corners never cross it */
+[data-phase="lift"] .env:not(.envFront) {
+  opacity: 1;
+  transform: none;
+  transition-delay: calc(var(--riseAt) * var(--liftT) * 1ms);
+}
+
+[data-phase="drop"] .env:not(.envFront),
+[data-phase="fold"] .env:not(.envFront),
+[data-phase="wax"] .env:not(.envFront) {
   opacity: 1;
   transform: none;
 }
 
 [data-phase="lift"] .env.flap,
-[data-phase="in"] .env.flap {
+[data-phase="drop"] .env.flap {
   transform: translateY(0) scaleX(1) perspective(900px) rotateX(180deg);
 }
 
-[data-phase="seal"] .env.flap {
+[data-phase="lift"] .env.flap {
+  transition-delay: calc(var(--riseAt) * var(--liftT) * 1ms);
+}
+
+[data-phase="fold"] .env.flap,
+[data-phase="wax"] .env.flap {
   z-index: 4;
   transform: translateY(0) scaleX(1) perspective(900px) rotateX(0deg);
-  transition: transform 560ms cubic-bezier(0.5, 0, 0.25, 1);
+  transition: transform calc(var(--foldT) * 1ms) var(--foldE);
 }
 
-[data-phase="seal"] .flapIn,
+/* the lining shows while the flap stands up, the paper once it is past
+   edge on, halfway through the fold */
+[data-phase="fold"] .flapIn,
+[data-phase="wax"] .flapIn,
 [data-phase="squeeze"] .flapIn {
   visibility: hidden;
-  transition: visibility 0s 250ms;
+  transition: visibility 0s calc(var(--foldT) * 0.45ms);
 }
 
-[data-phase="seal"] .flapOut,
+[data-phase="fold"] .flapOut,
+[data-phase="wax"] .flapOut,
 [data-phase="squeeze"] .flapOut {
   visibility: visible;
-  transition: visibility 0s 250ms;
+  transition: visibility 0s calc(var(--foldT) * 0.45ms);
 }
 
 .flapOut {
   visibility: hidden;
+}
+
+/* the wax, on the point of the flap: poured and pressed */
+.wax {
+  z-index: 5;
+  background: none;
+}
+
+.env .waxSeal {
+  position: absolute;
+  left: 50%;
+  /* the flap's point is 57.5% of the way down; the wax sits just on it */
+  top: 53%;
+  width: calc(var(--cw) * var(--seal));
+  height: calc(var(--cw) * var(--seal));
+  margin: calc(var(--cw) * var(--seal) * -0.5) 0 0 calc(var(--cw) * var(--seal) * -0.5);
+  opacity: 0;
+  filter: drop-shadow(0 2px 2px rgba(60, 10, 15, 0.35));
+}
+
+[data-phase="wax"] .waxSeal,
+[data-phase="squeeze"] .waxSeal {
+  opacity: 1;
+  animation: waxOn calc(var(--waxT) * 1ms) cubic-bezier(0.3, 0.7, 0.4, 1) both;
+}
+
+[data-phase="squeeze"] .waxSeal {
+  animation: none;
+}
+
+@keyframes waxOn {
+  0% {
+    opacity: 0;
+    transform: scale(1.5) translateY(-12%);
+  }
+  40% {
+    opacity: 1;
+    transform: scale(0.92);
+  }
+  100% {
+    transform: none;
+  }
 }
 
 /* turned over: everything on the back narrows to nothing… */
@@ -594,7 +662,7 @@
 [data-phase="squeeze"] .env:not(.envFront) {
   opacity: 1;
   transform: scaleX(0);
-  transition: transform 260ms cubic-bezier(0.5, 0, 0.9, 0.5);
+  transition: transform calc(var(--turnT) * 1ms) cubic-bezier(0.5, 0, 0.9, 0.5);
 }
 
 [data-phase="squeeze"] .env.flap {
@@ -607,14 +675,14 @@
   opacity: 1;
   transform: none;
   /* then it rises to the middle, where the card was */
-  translate: 0 calc(var(--cw) * -0.22);
+  translate: 0 calc(var(--cw) * var(--ey) * -1);
   transition:
-    transform 300ms cubic-bezier(0.1, 0.5, 0.5, 1),
-    translate 700ms 500ms cubic-bezier(0.3, 0.7, 0.3, 1);
+    transform calc(var(--turnT) * 1.15ms) cubic-bezier(0.1, 0.5, 0.5, 1),
+    translate 700ms calc(var(--turnT) * 1.9ms) cubic-bezier(0.3, 0.7, 0.3, 1);
 }
 
 [data-phase="sent"] .postmark {
-  animation: postmark 360ms 260ms cubic-bezier(0.3, 0.7, 0.4, 1) both;
+  animation: postmark 360ms calc(var(--turnT) * 1ms) cubic-bezier(0.3, 0.7, 0.4, 1) both;
 }
 
 @keyframes postmark {
