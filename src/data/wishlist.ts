@@ -5,9 +5,8 @@ import type { Gift } from "./gifts";
  *
  * Same shape as day 14's favourites (src/data/gifts.ts) and shown by the
  * same page. Names, brands and links come from the Wishlist tab of her
- * Notion list (tracking parameters stripped). No photos yet: drop a
- * cut-out in /public/gifts and set `image` to show it; until then each
- * one is a plain placeholder.
+ * Notion list (tracking parameters stripped). Photos are cut-outs in
+ * /public/gifts; one without `image` shows a plain placeholder.
  */
 export const wishes: Gift[] = [
   {
@@ -17,6 +16,7 @@ export const wishes: Gift[] = [
     category: "Wardrobe",
     price: null,
     href: "https://www.aritzia.com/us/en/product/essential-cashmere-key-small-triangle-scarf/129313.html?color=4425",
+    image: "/gifts/triangle-scarf.webp",
   },
   {
     id: "honeysuckle-candle",
@@ -25,6 +25,7 @@ export const wishes: Gift[] = [
     category: "Home",
     price: null,
     href: "https://www.perfumesloewe.com/int/en_US/home-scents/honeysuckle/honeysuckle-candle-LWCandleHoneysuckle.html",
+    image: "/gifts/honeysuckle-candle.webp",
   },
   {
     id: "apron-loafers",
@@ -41,6 +42,7 @@ export const wishes: Gift[] = [
     category: "Everyday",
     price: null,
     href: "https://nuphy.com/products/nuphy-node-series-low-profile?variant=68441411321965",
+    image: "/gifts/node75-keyboard.webp",
   },
   {
     id: "vuja-de-bag",
@@ -56,6 +58,7 @@ export const wishes: Gift[] = [
     category: "Home",
     price: null,
     href: "https://flamingoestate.com/products/roma-heirloom-tomato-soy-wax-candle",
+    image: "/gifts/tomato-candle.webp",
   },
   {
     id: "funnel-neck-jacket",
@@ -64,6 +67,7 @@ export const wishes: Gift[] = [
     category: "Wardrobe",
     price: null,
     href: "https://www.cos.com/en-ca/women/womenswear/coatsjackets/jackets/funnelneck/product/leather-funnel-neck-jacket-black-1350838001",
+    image: "/gifts/funnel-neck-jacket.webp",
   },
   {
     id: "leather-bag",
