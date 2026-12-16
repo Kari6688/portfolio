@@ -10,6 +10,7 @@ import { Doodle, EnvelopeFront, EnvelopePreview, envVars, isAirmail, StitchBorde
 import { backDoodle, type Deco, DECO_DEFAULT, type Look, LOOK_DEFAULT, DOODLES, EH, EW, PAPERS, PENS, SEAL_MOTIFS, SEALS, strokesSvg, TIP } from "./envelope";
 import Dither from "./Dither";
 import Greeting, { GREET_AT } from "./Greeting";
+import { type Palette, PALETTE_DEFAULT, PaletteContext } from "./palette";
 import { canDither, CHARTS, PICTURES, STAMPS, stitchesOf, THREADS, threadIds, type Picture, type StitchMode, type Thread } from "./kit";
 import styles from "./postcard.module.css";
 
@@ -223,9 +224,79 @@ export default function PostcardDesk({ embedded = false }: { embedded?: boolean 
     },
     { id: "postcard-envelope", persist: true },
   );
+  /* Every other colour, on a third panel: the desk, the card, the
+     threads, the envelope's lining and stripes and ink, and the wax. */
+  const col = (v: string) => ({ type: "color" as const, default: v });
+  const c = useDialKit(
+    "Postcard colours",
+    {
+      desk: {
+        background: col("#ebe6dc"),
+        glow: col("#f6f2ea"),
+        ink: col("#23211e"),
+        dim: col("#7a746b"),
+      },
+      card: {
+        front: col("#fbf8f1"),
+        back: col("#f8f3e8"),
+        writing: col("#2b2520"),
+        labels: col("#8a8276"),
+        rules: col("#503c23"),
+        aida: col(PALETTE_DEFAULT.aida),
+        tacking: col(PALETTE_DEFAULT.tack),
+        dots: col("#0b0b0c"),
+      },
+      threads: Object.fromEntries(threadIds.map((t) => [t, col(PALETTE_DEFAULT.threads[t])])),
+      envelope: {
+        lining: col("#8f1d27"),
+        liningDots: col("#e8be6e"),
+        airmailA: col("#a3222c"),
+        airmailB: col("#2f6b45"),
+        berries: col(LOOK_DEFAULT.berry),
+        nameOnLight: col(LOOK_DEFAULT.textLight),
+        nameOnDark: col(LOOK_DEFAULT.textDark),
+        postmarkOnLight: col(LOOK_DEFAULT.postmarkLight),
+        postmarkOnDark: col(LOOK_DEFAULT.postmarkDark),
+      },
+      wax: Object.fromEntries(SEALS.map((w, i) => [w.wax, col(LOOK_DEFAULT.wax[i])])),
+    },
+    { id: "postcard-colours", persist: true },
+  );
+  const str = (o: unknown, k: string, fallback: string) => {
+    const v = (o as Record<string, unknown>)?.[k];
+    return typeof v === "string" && v ? v : fallback;
+  };
+  const palette: Palette = {
+    threads: Object.fromEntries(threadIds.map((t) => [t, str(c.threads, t, PALETTE_DEFAULT.threads[t])])) as Palette["threads"],
+    aida: c.card.aida,
+    tack: c.card.tacking,
+  };
+  const colourVars = {
+    "--pcDesk": c.desk.background,
+    "--pcGlow": c.desk.glow,
+    "--ink": c.desk.ink,
+    "--dim": c.desk.dim,
+    "--paper": c.card.front,
+    "--pcCardBack": c.card.back,
+    "--pcCardText": c.card.writing,
+    "--pcCardLabel": c.card.labels,
+    "--pcCardRule": c.card.rules,
+    "--pcDots": c.card.dots,
+    "--pcLining": c.envelope.lining,
+    "--pcLiningDot": `color-mix(in srgb, ${c.envelope.liningDots} 55%, transparent)`,
+    "--pcAirA": c.envelope.airmailA,
+    "--pcAirB": c.envelope.airmailB,
+  } as React.CSSProperties;
+
   const look: Look = {
     ...e.pen,
     ...e.patterns,
+    berry: c.envelope.berries,
+    wax: SEALS.map((w, i) => str(c.wax, w.wax, LOOK_DEFAULT.wax[i])),
+    textLight: c.envelope.nameOnLight,
+    textDark: c.envelope.nameOnDark,
+    postmarkLight: c.envelope.postmarkOnLight,
+    postmarkDark: c.envelope.postmarkOnDark,
     papers: PAPERS.map((p) => String((e.papers as Record<string, unknown>)[p.id] ?? p.paper)),
     pens: [[e.pens.white], [e.pens.gold], [e.pens.red], [e.pens.many1, e.pens.many2, e.pens.many3, e.pens.many4]].map((l) =>
       l.map(String),
@@ -419,7 +490,8 @@ export default function PostcardDesk({ embedded = false }: { embedded?: boolean 
   const setD = (k: keyof Deco, v: number) => setDeco((o) => ({ ...o, [k]: v }));
 
   return (
-    <div className={`${styles.desk} ${embedded ? styles.embedded : ""}`}>
+    <PaletteContext.Provider value={palette}>
+    <div className={`${styles.desk} ${embedded ? styles.embedded : ""}`} style={colourVars}>
       <div className={styles.layout}>
       <div
         ref={stageRef}
@@ -436,7 +508,7 @@ export default function PostcardDesk({ embedded = false }: { embedded?: boolean 
               <div ref={cardRef} className={styles.card} data-side={side}>
                 <div className={`${styles.face} ${styles.front}`} aria-hidden={side !== "front"} inert={side !== "front" || busy}>
                   <PictureView picture={picture} plain={!!greeting.trim()} dither={dither} />
-                  <Greeting text={greeting} color={THREADS[greetThread].color} at={greetAt} move={greetMove} />
+                  <Greeting text={greeting} color={palette.threads[greetThread]} at={greetAt} move={greetMove} />
                   <button
                     type="button"
                     className={styles.stamp}
@@ -506,7 +578,7 @@ export default function PostcardDesk({ embedded = false }: { embedded?: boolean 
             </div>
 
             <div className={`${styles.env} ${styles.wax}`} aria-hidden="true">
-              <WaxSeal deco={deco} className={styles.waxSeal} />
+              <WaxSeal deco={deco} className={styles.waxSeal} look={look} />
             </div>
 
             <div
@@ -632,7 +704,7 @@ export default function PostcardDesk({ embedded = false }: { embedded?: boolean 
                       title={o.name}
                       onClick={() => setD("seal", i)}
                     >
-                      <WaxSeal deco={{ ...deco, seal: i }} className={styles.waxChipArt} />
+                      <WaxSeal deco={{ ...deco, seal: i }} className={styles.waxChipArt} look={look} />
                     </button>
                   ))}
                   {SEAL_MOTIFS.map((m, i) => (
@@ -733,7 +805,7 @@ export default function PostcardDesk({ embedded = false }: { embedded?: boolean 
                       aria-pressed={greetThread === t}
                       aria-label={`${THREADS[t].name} thread for the greeting`}
                       title={THREADS[t].name}
-                      style={{ ["--thread" as string]: THREADS[t].color }}
+                      style={{ ["--thread" as string]: palette.threads[t] }}
                       onClick={() => setGreetThread(t)}
                       disabled={busy}
                     />
@@ -771,7 +843,7 @@ export default function PostcardDesk({ embedded = false }: { embedded?: boolean 
                         aria-pressed={borderThread === t}
                         aria-label={`${THREADS[t].name} thread for the border`}
                         title={THREADS[t].name}
-                        style={{ ["--thread" as string]: THREADS[t].color }}
+                        style={{ ["--thread" as string]: palette.threads[t] }}
                         onClick={() => setBorderThread(t)}
                         disabled={busy}
                       />
@@ -789,7 +861,7 @@ export default function PostcardDesk({ embedded = false }: { embedded?: boolean 
                       aria-pressed={thread === t}
                       aria-label={`${THREADS[t].name} thread`}
                       title={THREADS[t].name}
-                      style={{ ["--thread" as string]: THREADS[t].color }}
+                      style={{ ["--thread" as string]: palette.threads[t] }}
                       onClick={() => setThread(t)}
                       disabled={busy}
                     />
@@ -824,6 +896,7 @@ export default function PostcardDesk({ embedded = false }: { embedded?: boolean 
       </div>
       </div>
     </div>
+    </PaletteContext.Provider>
   );
 }
 

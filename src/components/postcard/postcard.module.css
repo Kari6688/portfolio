@@ -12,8 +12,8 @@
   min-height: 100svh;
   display: flex;
   background:
-    radial-gradient(70% 60% at 38% 45%, #f6f2ea, transparent 75%),
-    #ebe6dc;
+    radial-gradient(70% 60% at 38% 45%, var(--pcGlow, #f6f2ea), transparent 75%),
+    var(--pcDesk, #ebe6dc);
   color: var(--ink);
   font-family: var(--font-text);
   -webkit-tap-highlight-color: transparent;
@@ -122,7 +122,7 @@
   /* a little tooth to the card */
   background:
     radial-gradient(120% 90% at 30% 20%, rgba(255, 255, 255, 0.6), transparent 60%),
-    #f8f3e8;
+    var(--pcCardBack, #f8f3e8);
 }
 
 /* ---------------------------------------------------------- greeting */
@@ -317,7 +317,7 @@
   letter-spacing: 0.32em;
   text-transform: uppercase;
   text-align: center;
-  color: #8a8276;
+  color: var(--pcCardLabel, #8a8276);
   padding-bottom: 3cqw;
 }
 
@@ -335,14 +335,14 @@
       to bottom,
       transparent 0,
       transparent calc(1.5em - 1px),
-      rgba(80, 60, 35, 0.16) calc(1.5em - 1px),
-      rgba(80, 60, 35, 0.16) 1.5em
+      color-mix(in srgb, var(--pcCardRule, #503c23) 16%, transparent) calc(1.5em - 1px),
+      color-mix(in srgb, var(--pcCardRule, #503c23) 16%, transparent) 1.5em
     );
   background-attachment: local;
   font-family: var(--font-display);
   font-size: max(16px, 5.4cqw);
   line-height: 1.5em;
-  color: #2b2520;
+  color: var(--pcCardText, #2b2520);
   overflow: auto;
 }
 
@@ -374,7 +374,7 @@
   align-items: end;
   padding-top: 4.5cqw;
   margin-top: 3cqw;
-  border-top: 1px dashed rgba(80, 60, 35, 0.3);
+  border-top: 1px dashed color-mix(in srgb, var(--pcCardRule, #503c23) 30%, transparent);
 }
 
 .cloth {
@@ -420,8 +420,8 @@
   font-size: 3.4cqw;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: #8a8276;
-  border-bottom: 1px solid rgba(80, 60, 35, 0.3);
+  color: var(--pcCardLabel, #8a8276);
+  border-bottom: 1px solid color-mix(in srgb, var(--pcCardRule, #503c23) 30%, transparent);
   padding-bottom: 0.6cqw;
 }
 
@@ -436,7 +436,7 @@
   font-size: max(16px, 5.2cqw);
   letter-spacing: 0;
   text-transform: none;
-  color: #2b2520;
+  color: var(--pcCardText, #2b2520);
 }
 
 .to::placeholder {
@@ -446,7 +446,7 @@
 .rule {
   display: block;
   height: 1px;
-  background: rgba(80, 60, 35, 0.3);
+  background: color-mix(in srgb, var(--pcCardRule, #503c23) 30%, transparent);
 }
 
 /* ---------------------------------------------------------- envelope */
@@ -480,8 +480,8 @@
   z-index: 1;
   border-radius: 1.2% / 1.6%;
   background:
-    radial-gradient(circle, rgba(232, 190, 110, 0.55) 0.9px, transparent 1.3px) 0 0 / 11px 11px,
-    linear-gradient(180deg, #7e1822, #962431);
+    radial-gradient(circle, var(--pcLiningDot, rgba(232, 190, 110, 0.55)) 0.9px, transparent 1.3px) 0 0 / 11px 11px,
+    linear-gradient(180deg, color-mix(in srgb, var(--pcLining, #8f1d27) 88%, #000), color-mix(in srgb, var(--pcLining, #8f1d27) 92%, #fff));
   box-shadow: 0 1px 2px rgba(40, 30, 15, 0.12);
 }
 
@@ -517,8 +517,8 @@
 .flapIn {
   transform: rotateX(180deg);
   background:
-    radial-gradient(circle, rgba(232, 190, 110, 0.55) 0.9px, transparent 1.3px) 0 0 / 11px 11px,
-    #8f1d27;
+    radial-gradient(circle, var(--pcLiningDot, rgba(232, 190, 110, 0.55)) 0.9px, transparent 1.3px) 0 0 / 11px 11px,
+    var(--pcLining, #8f1d27);
   clip-path: polygon(0 100%, 100% 100%, 53.5% 4%, 50% 0, 46.5% 4%);
 }
 
@@ -537,7 +537,13 @@
   position: absolute;
   inset: 0;
   padding: calc(var(--cw) * 0.022);
-  background: repeating-linear-gradient(-45deg, #a3222c 0 12px, transparent 12px 20px, #2f6b45 20px 32px, transparent 32px 40px);
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--pcAirA, #a3222c) 0 12px,
+    transparent 12px 20px,
+    var(--pcAirB, #2f6b45) 20px 32px,
+    transparent 32px 40px
+  );
   -webkit-mask:
     linear-gradient(#000 0 0) content-box,
     linear-gradient(#000 0 0);
@@ -1541,7 +1547,7 @@
 /* ------------------------------------------------------------ dots */
 
 .dots {
-  background: #0b0b0c;
+  background: var(--pcDots, #0b0b0c);
 }
 
 .dither {

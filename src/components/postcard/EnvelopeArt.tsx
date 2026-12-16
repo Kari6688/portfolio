@@ -17,7 +17,9 @@ import {
   strokesSvg,
   TIP,
 } from "./envelope";
-import { THREADS, type Thread } from "./kit";
+import type { Thread } from "./kit";
+import { mixHex, usePalette } from "./palette";
+import { WAXES } from "@/components/letter/code";
 import styles from "./postcard.module.css";
 
 /** Pen strokes over a piece of the envelope, stretched to fit it. */
@@ -43,16 +45,34 @@ export const envVars = (d: Deco, L: Look = LOOK_DEFAULT) => {
     ["--envPaper" as string]: paper,
     /* the body, a shade under the flap */
     ["--envShade" as string]: `color-mix(in srgb, ${paper} 93%, #000)`,
-    ["--envText" as string]: p.text,
+    ["--envText" as string]: p.dark ? L.textDark : L.textLight,
   } as React.CSSProperties;
 };
 export const isAirmail = (d: Deco) => DOODLES[d.doodle]?.id === "airmail";
 
 /** The wax, in its colour and with its motif pressed in. */
-export function WaxSeal({ deco, broken, className }: { deco: Deco; broken?: boolean; className?: string }) {
+export function WaxSeal({
+  deco,
+  broken,
+  className,
+  look = LOOK_DEFAULT,
+}: {
+  deco: Deco;
+  broken?: boolean;
+  className?: string;
+  look?: Look;
+}) {
+  const wax = (SEALS[deco.seal] ?? SEALS[0]).wax;
+  const base = look.wax[deco.seal];
+  /* the wax's own shades, unless its colour has been changed */
+  const colors =
+    base && base.toLowerCase() !== WAXES[wax].base.toLowerCase()
+      ? { base, light: mixHex(base, "#ffffff", 0.3), dark: mixHex(base, "#000000", 0.42) }
+      : undefined;
   return (
     <Seal
-      wax={(SEALS[deco.seal] ?? SEALS[0]).wax}
+      wax={wax}
+      colors={colors}
       motif={SEAL_MOTIFS[deco.motif] ?? "holly"}
       initial=""
       pour={0.85}
@@ -69,7 +89,7 @@ export function EnvelopeFront({ deco, name, look = LOOK_DEFAULT }: { deco: Deco;
   return (
     <>
       <Doodle svg={strokesSvg(frontDoodle(deco, look), look)} />
-      <Postmark className={styles.postmark} ink={paperOf(deco).dark ? "#f4ecdc" : "#2a2522"} />
+      <Postmark className={styles.postmark} ink={paperOf(deco).dark ? look.postmarkDark : look.postmarkLight} />
       <div className={styles.envTo}>
         <span className={styles.envToWord}>To</span>
         <span className={styles.envName}>{name || "someone dear"}</span>
@@ -112,7 +132,7 @@ export function EnvelopePreview({
           />
           <g dangerouslySetInnerHTML={{ __html: strokesSvg(back.flap, look) }} />
         </svg>
-        <WaxSeal deco={deco} broken={broken} className={styles.previewSeal} />
+        <WaxSeal deco={deco} broken={broken} className={styles.previewSeal} look={look} />
       </div>
       <div className={`${styles.previewFace} ${styles.previewFront} ${isAirmail(deco) ? styles.airmail : ""}`}>
         <EnvelopeFront deco={deco} name={name} look={look} />
@@ -139,7 +159,7 @@ export function StitchBorder({ thread, sew = true, delay = 0 }: { thread: Thread
   for (let k = 0; k < ny; k++) pts.push([ox + nx * pitch - pitch, oy + k * pitch]);
   for (let k = nx - 1; k >= 0; k--) pts.push([ox + k * pitch, oy + ny * pitch - pitch]);
   for (let k = ny - 1; k >= 0; k--) pts.push([ox, oy + k * pitch]);
-  const col = THREADS[thread].color;
+  const col = usePalette().threads[thread];
   const r = pitch * 0.36;
   const step = sew ? 1100 / pts.length : 0;
   return (
