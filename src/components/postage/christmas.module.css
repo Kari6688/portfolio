@@ -25,6 +25,46 @@
   height: 100%;
 }
 
+/* A peeled stamp, in the hand or stuck down on the page. */
+.stuck {
+  position: absolute;
+  z-index: 3;
+  aspect-ratio: 300 / 380;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  filter: drop-shadow(0 1px 1px rgba(40, 30, 15, 0.22)) drop-shadow(0 4px 8px rgba(40, 30, 15, 0.14));
+}
+
+.stuck > svg {
+  filter: none;
+}
+
+/* in the hand: up off the page, so its shadow is further away */
+.carried {
+  z-index: 4;
+  cursor: grabbing;
+  filter: drop-shadow(0 14px 22px rgba(40, 30, 15, 0.26)) drop-shadow(0 3px 6px rgba(40, 30, 15, 0.16));
+  animation: lift 160ms ease-out both;
+}
+
+@keyframes lift {
+  from { scale: 2.38; opacity: 0.6; }
+  to { scale: 1; opacity: 1; }
+}
+
+.stuckMark {
+  position: absolute;
+  top: var(--mark-top, 5%);
+  right: var(--mark-right, -6%);
+  width: var(--mark-w, 84%);
+  height: auto;
+  pointer-events: none;
+  transform: rotate(var(--mark-turn, -9deg));
+  transform-origin: 74% 50%;
+}
+
 /* Over the top right corner, lines back across the stamp, at the angle
    a hand brings a postmark down. */
 .postmark {
@@ -111,7 +151,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .postmark {
+  .postmark,
+  .carried {
     animation: none;
   }
 }
