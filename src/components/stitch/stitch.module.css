@@ -326,14 +326,15 @@
   }
 }
 
-/* Wide: the cloth on the left, the workbox to its right. */
+/* Wide: the cloth on the left, the workbox to its right, centred in
+   the room beside the cloth both ways rather than pushed to the edge. */
 @container (min-width: 52rem) {
   .layout {
     grid-template-rows: minmax(0, 1fr);
-    grid-template-columns: minmax(0, 1fr) 19rem;
+    grid-template-columns: minmax(0, 1fr) minmax(19rem, 30%);
     align-items: center;
-    gap: clamp(1.5rem, 4vw, 3.5rem);
-    padding: clamp(4rem, 9vh, 5rem) clamp(1.5rem, 5vw, 4rem) clamp(2rem, 6vh, 3.5rem);
+    gap: clamp(1.5rem, 3vw, 3rem);
+    padding: clamp(4rem, 9vh, 5rem) clamp(1.5rem, 4vw, 3rem) clamp(2rem, 6vh, 3.5rem);
   }
 
   .embedded .layout {
@@ -345,23 +346,14 @@
   }
 
   .controls {
-    justify-items: start;
+    align-self: center;
+    justify-self: center;
     gap: 1rem;
-  }
-
-  .line {
-    text-align: left;
   }
 
   .flosses {
     grid-template-columns: repeat(6, 1.875rem);
-    justify-content: start;
     gap: 0.5rem 0.75rem;
-  }
-
-  .tools,
-  .motifs {
-    justify-content: start;
   }
 }
 
