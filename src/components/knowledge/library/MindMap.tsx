@@ -415,12 +415,18 @@ export default function MindMap({
               onKeyDown={(e) => e.key === "Enter" && open(c.id)}
               aria-label={label(c)}
               className={`group absolute flex w-[120px] -translate-x-1/2 cursor-grab flex-col items-center gap-1.5 transition-opacity duration-300 active:cursor-grabbing ${lit(c.id) ? "" : "opacity-25"}`}
-              style={{ left: node.x, top: node.y - THUMB / 2 }}
+              style={{ left: node.x, top: node.y - (picture(c) ? THUMB / 2 : 20) }}
             >
-              <Thumb card={c} />
-              <span className="line-clamp-2 max-w-full rounded bg-background/80 px-1 text-center text-[11px] leading-tight text-muted-foreground group-hover:text-foreground">
-                {label(c)}
-              </span>
+              {picture(c) ? (
+                <>
+                  <Thumb card={c} />
+                  <span className="line-clamp-2 max-w-full rounded bg-background/80 px-1 text-center text-[11px] leading-tight text-muted-foreground group-hover:text-foreground">
+                    {label(c)}
+                  </span>
+                </>
+              ) : (
+                <Words card={c} />
+              )}
             </button>
           );
         })}
@@ -466,9 +472,27 @@ const label = (c: Card) => {
   }
 };
 
+/** Whether a card has a picture to show: a photo, or a link that came with one (an X post, an article). */
+const picture = (c: Card) => c.kind === "photo" || (c.kind === "link" && !!c.image);
+
+const ringOf = (card: Card) => (isMine(card) ? "ring-2 ring-foreground ring-offset-2 ring-offset-background" : "ring-1 ring-border");
+
+/** A card with no picture is its words on the map: a quote in its reading face, a link by its title. */
+function Words({ card }: { card: Card }) {
+  const quote = card.kind === "quote" || card.kind === "voice";
+  return (
+    <span
+      className={`block max-w-[150px] rounded-xl bg-card px-2.5 py-1.5 text-left shadow-xs transition-transform duration-200 group-hover:scale-105 ${ringOf(card)}`}
+    >
+      {card.kind === "link" && <span className="block truncate text-[10px] text-muted-foreground">{card.site}</span>}
+      <span className={`line-clamp-3 ${quote ? "quote-face text-[13px] leading-[1.2]" : "text-[12px] leading-snug font-medium"}`}>{label(card)}</span>
+    </span>
+  );
+}
+
 /** The little picture a card is on the mind map. Mine have a dark ring. */
 function Thumb({ card }: { card: Card }) {
-  const ring = isMine(card) ? "ring-2 ring-foreground ring-offset-2 ring-offset-background" : "ring-1 ring-border";
+  const ring = ringOf(card);
   const base = `relative flex shrink-0 items-center justify-center overflow-hidden rounded-xl bg-card shadow-sm transition-transform duration-200 group-hover:scale-105 ${ring}`;
   const style = { width: THUMB, height: THUMB };
   if (card.kind === "photo") return <PhotoThumb card={card} className={base} style={style} />;

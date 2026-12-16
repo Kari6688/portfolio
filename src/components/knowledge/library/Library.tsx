@@ -49,7 +49,7 @@ const TABS: { id: Filter; label: string }[] = [
   { id: "voice", label: "Voice" },
 ];
 
-type Draft = { text: string; source: string; title: string; url: string; tags?: string };
+type Draft = { text: string; source: string; title: string; url: string; tags?: string; /** Shared on its own: save it straight away. */ auto?: boolean };
 const EMPTY: Draft = { text: "", source: "", title: "", url: "" };
 
 const day = (t: number) =>
@@ -144,7 +144,10 @@ function Shelf({ go, mind }: { go: (v: View) => void; mind: boolean }) {
     // "Words. — Someone": who said it goes in its own field, where it can be fixed.
     const by = !source && words.match(/^([\s\S]+?)\s+[—–-]{1,2}\s*([^—–\n]{2,80})$/);
     if (by) [words, source] = [by[1].trim(), by[2].trim()];
-    setDraft({ text: words, url: url.trim() || (tail ? tail[1] : ""), title: p.get("title") ?? "", source });
+    // A link shared on its own (an X post, an article) has nothing to fix
+    // first, so it is saved straight away; words open in the composer.
+    const auto = !!asUrl(words) && !source;
+    setDraft({ text: words, url: url.trim() || (tail ? tail[1] : ""), title: p.get("title") ?? "", source, auto });
     ["text", "url", "title", "source"].forEach((k) => p.delete(k));
     const rest = p.toString();
     history.replaceState(null, "", `${location.pathname}${rest ? `?${rest}` : ""}`);
@@ -203,6 +206,12 @@ function Shelf({ go, mind }: { go: (v: View) => void; mind: boolean }) {
     setQuery("");
     setSaved(made.id);
   };
+
+  /* a shared link, saved as soon as the board is loaded */
+  useEffect(() => {
+    if (ready && draft?.auto) save({ ...draft, auto: false });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ready, draft]);
 
   useEffect(() => {
     if (!saved) return;
@@ -388,7 +397,7 @@ function Shelf({ go, mind }: { go: (v: View) => void; mind: boolean }) {
           />
         </Layer>
       )}
-      {draft && (
+      {draft && !draft.auto && (
         <Layer label="Save something" close={() => setDraft(null)}>
           <Composer draft={draft} close={() => setDraft(null)} save={save} />
         </Layer>
@@ -460,7 +469,7 @@ function Tile({ card }: { card: Card }) {
       );
     case "link":
       return (
-        <div className="pb-3">
+        <div className={card.image ? "pb-3" : "pt-1 pb-3"}>
           <Thumb card={card} />
           <div className="px-4 pt-3">
           <p className="text-[12px] text-muted-foreground">{card.site}</p>
@@ -500,9 +509,8 @@ function Tile({ card }: { card: Card }) {
 }
 
 /**
- * A link's thumbnail: the page's own preview picture when it has one,
- * otherwise the site's first letter on a quiet block, so every link in
- * the grid still has a picture to find it by.
+ * A link's thumbnail: the page's own preview picture (an X post's photo,
+ * an article's image) when it has one, and nothing when it hasn't.
  */
 function Thumb({ card }: { card: LinkCard }) {
   const [broken, setBroken] = useState(false);
@@ -521,11 +529,7 @@ function Thumb({ card }: { card: LinkCard }) {
         />
       </div>
     );
-  return (
-    <div aria-hidden="true" className="flex aspect-[3/1] w-full items-center justify-center border-b border-border bg-muted">
-      <span className="quote-face text-[40px] leading-none text-foreground/25">{card.site.replace(/^en\./, "").charAt(0).toUpperCase()}</span>
-    </div>
-  );
+  return null;
 }
 
 function Photo({ card, large = false }: { card: PhotoCard; large?: boolean }) {
@@ -766,7 +770,7 @@ function SaveFromPhone({ close }: { close: () => void }) {
   const [copied, setCopied] = useState(false);
 
   const steps: ReactNode[] = [
-    <>Open the <b className="font-medium">Shortcuts</b> app and make a new shortcut. Call it <b className="font-medium">Save quote</b>.</>,
+    <>Open the <b className="font-medium">Shortcuts</b> app and make a new shortcut. Call it <b className="font-medium">Save to Kept</b>.</>,
     <>Tap the <b className="font-medium">ⓘ</b> and turn on <b className="font-medium">Show in Share Sheet</b>. Let it receive Text and URLs.</>,
     <>Add <b className="font-medium">URL Encode</b>, and set it to encode the Shortcut Input.</>,
     <>
@@ -786,7 +790,10 @@ function SaveFromPhone({ close }: { close: () => void }) {
         </Button>
       </span>
     </>,
-    <>Now select words anywhere (Safari, Books, Kindle, Notes), tap <b className="font-medium">Share</b>, then <b className="font-medium">Save quote</b>. This page opens with it filled in.</>,
+    <>
+      Now tap <b className="font-medium">Share</b> on anything, then <b className="font-medium">Save to Kept</b>. A post in the X app, a page in Safari or a link is saved
+      straight away, with its picture. Selected words (in Safari, Books, Kindle or Notes) open here first, so you can add who said them.
+    </>,
   ];
 
   return (

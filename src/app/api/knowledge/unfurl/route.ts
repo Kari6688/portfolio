@@ -98,6 +98,58 @@ async function readCapped(res: Response): Promise<string> {
   return new TextDecoder("utf-8", { fatal: false }).decode(buf);
 }
 
+/**
+ * An X (Twitter) post. x.com builds its pages in the browser, so the page
+ * itself has nothing to read; the post comes from FxEmbed's public API
+ * (text, author, first photo or video still), and from X's own oEmbed
+ * for the words if that is down. Both are fixed public hosts.
+ */
+const X_HOSTS = new Set(["x.com", "www.x.com", "twitter.com", "www.twitter.com", "mobile.twitter.com", "mobile.x.com"]);
+
+type Unfurled = { title?: string; description?: string; image?: string };
+
+async function readPost(url: URL, signal: AbortSignal): Promise<Unfurled | null> {
+  if (!X_HOSTS.has(url.hostname.toLowerCase())) return null;
+  const id = url.pathname.match(/\/status(?:es)?\/(\d{5,25})/)?.[1];
+  if (!id) return null;
+  try {
+    const res = await fetch(`https://api.fxtwitter.com/status/${id}`, { signal, headers: { accept: "application/json" } });
+    if (res.ok) {
+      const data = (await res.json()) as {
+        tweet?: {
+          text?: string;
+          author?: { name?: string; screen_name?: string };
+          media?: { photos?: { url?: string }[]; videos?: { thumbnail_url?: string }[] };
+        };
+      };
+      const t = data.tweet;
+      if (t) {
+        const image = t.media?.photos?.[0]?.url ?? t.media?.videos?.[0]?.thumbnail_url;
+        return {
+          title: t.author?.name ? `${t.author.name}${t.author.screen_name ? ` (@${t.author.screen_name})` : ""}` : undefined,
+          description: t.text?.replace(/\s*https:\/\/t\.co\/\S+/g, "").trim() || undefined,
+          image: image && /^https:\/\//.test(image) ? image : undefined,
+        };
+      }
+    }
+  } catch {
+    /* fall through to oEmbed */
+  }
+  try {
+    const res = await fetch(`https://publish.twitter.com/oembed?omit_script=1&url=${encodeURIComponent(url.href)}`, { signal });
+    if (!res.ok) return {};
+    const data = (await res.json()) as { author_name?: string; author_url?: string; html?: string };
+    const words = data.html?.match(/<p[^>]*>([\s\S]*?)<\/p>/i)?.[1];
+    const handle = data.author_url?.match(/\/([^/]+)\/?$/)?.[1];
+    return {
+      title: data.author_name ? `${data.author_name}${handle ? ` (@${handle})` : ""}` : undefined,
+      description: words ? decode(words.replace(/<br\s*\/?>/gi, " ").replace(/<[^>]+>/g, "")).replace(/\s*(?:pic\.twitter\.com|https:\/\/t\.co)\/\S+/g, "").trim() || undefined : undefined,
+    };
+  } catch {
+    return {};
+  }
+}
+
 export async function GET(req: NextRequest) {
   const raw = req.nextUrl.searchParams.get("url");
   let url: URL;
@@ -110,6 +162,12 @@ export async function GET(req: NextRequest) {
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), TIMEOUT);
   try {
+    const post = await readPost(url, ctrl.signal);
+    if (post)
+      return NextResponse.json(
+        { title: post.title?.slice(0, 200), description: post.description?.slice(0, 600), image: post.image?.slice(0, 1000) },
+        { headers: { "cache-control": "public, s-maxage=86400, stale-while-revalidate=604800" } },
+      );
     let res: Response | null = null;
     for (let hop = 0; hop <= MAX_HOPS; hop++) {
       if (!(await safe(url))) return NextResponse.json({ error: "refused" }, { status: 400 });
