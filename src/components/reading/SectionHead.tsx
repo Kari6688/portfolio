@@ -1,12 +1,13 @@
 import Link from "next/link";
 import BackLink from "@/components/shell/BackLink";
+import { KEPT_URL } from "@/lib/kept";
 
 export type SectionId = "notes" | "writing" | "kept";
 
 const TABS: { id: SectionId; label: string; href: string }[] = [
   { id: "notes", label: "Notes", href: "/notes" },
   { id: "writing", label: "Writing", href: "/writing" },
-  { id: "kept", label: "Kept", href: "/knowledge" },
+  { id: "kept", label: "Kept", href: KEPT_URL },
 ];
 
 /**

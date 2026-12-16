@@ -1,5 +1,6 @@
 import type { NextConfig } from "next";
 import createMDX from "@next/mdx";
+import { KEPT_URL } from "./src/lib/kept";
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
@@ -13,6 +14,8 @@ const nextConfig: NextConfig = {
       { source: "/25/:day", destination: "/31/:day", permanent: true },
       /* day 14 moved from /gifts; the images stay under /gifts/ */
       { source: "/gifts", destination: "/objects", permanent: false },
+      /* Kept moved to its own app; a save link's ?text=… rides along. */
+      { source: "/knowledge", destination: `${KEPT_URL}/`, permanent: false },
     ];
   },
 };
