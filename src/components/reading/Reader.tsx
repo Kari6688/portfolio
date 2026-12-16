@@ -2,11 +2,12 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
-import { ArrowLeft, BookmarkPlus, Check, Copy, Link as LinkIcon } from "lucide-react";
+import { BookmarkPlus, Check, Copy, Link as LinkIcon } from "lucide-react";
 import { appendToBoard, readBoard } from "@/components/knowledge/store";
 import { Button } from "@/components/playground/ui/button";
 import { SECTION_LABEL, type Section } from "@/content";
 import styles from "./reading.module.css";
+import Ticks from "./Ticks";
 
 type Bar = { x: number; y: number; below: boolean; text: string };
 
@@ -145,27 +146,41 @@ export default function Reader({ title, section, children }: { title: string; se
   };
 
   return (
-    <article className="mx-auto max-w-2xl px-5 pt-[calc(env(safe-area-inset-top)+1.25rem)] pb-32 lg:mx-0 lg:ml-[clamp(2rem,6vw,6rem)] lg:pt-6">
-      <div className="flex items-center justify-between gap-3 lg:justify-end">
-        <Button asChild variant="ghost" size="sm" className="-ml-3 rounded-full text-muted-foreground lg:hidden">
-          <Link href={`/${section}`}>
-            <ArrowLeft /> {SECTION_LABEL[section]}
-          </Link>
-        </Button>
+    <article className="mx-auto max-w-2xl px-5 pt-[env(safe-area-inset-top)] pb-32 lg:mx-0 lg:ml-[clamp(2rem,6vw,6rem)] lg:pt-6">
+      {/* a phone keeps where it is in view: the section, then the piece */}
+      <div className="sticky top-0 z-20 -mx-5 flex items-center gap-3 bg-background/85 px-5 py-2 backdrop-blur lg:static lg:mx-0 lg:justify-end lg:bg-transparent lg:p-0 lg:backdrop-blur-none">
+        <nav aria-label="Breadcrumb" className="min-w-0 flex-1 lg:hidden">
+          <ol className="flex min-w-0 items-center gap-1.5 text-[13px]">
+            <li className="shrink-0">
+              <Link href={`/${section}`} className="text-muted-foreground transition-colors hover:text-foreground">
+                {SECTION_LABEL[section]}
+              </Link>
+            </li>
+            <li aria-hidden="true" className="shrink-0 text-muted-foreground/50">
+              /
+            </li>
+            <li aria-current="page" className="truncate">
+              {title}
+            </li>
+          </ol>
+        </nav>
         <Button
           type="button"
           variant="ghost"
           size="sm"
-          className="-mr-3 cursor-pointer rounded-full text-muted-foreground"
+          className="-mr-3 shrink-0 cursor-pointer rounded-full text-muted-foreground"
           onClick={() => void navigator.clipboard?.writeText(location.href.split("#")[0]).then(() => setLinked(true))}
+          aria-label="Copy link"
         >
-          {linked ? <Check /> : <LinkIcon />} {linked ? "Link copied" : "Copy link"}
+          {linked ? <Check /> : <LinkIcon />} <span className="hidden sm:inline">{linked ? "Link copied" : "Copy link"}</span>
         </Button>
       </div>
 
-      <div ref={body} className={styles.body}>
+      <div ref={body} className={`${styles.body} pr-5 lg:pr-0`}>
         {children}
       </div>
+
+      <Ticks root={body} />
 
       {bar && (
         <div
