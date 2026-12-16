@@ -34,21 +34,21 @@ export const LOOK_DEFAULT = {
   grid: "#705c3c",
   shadow: "#46301a",
   /* cloth */
-  weave: 0.32,
-  weaveSize: 0.62,
-  holeAlpha: 0.3,
+  weave: 0.21,
+  weaveSize: 0.65,
+  holeAlpha: 0.31,
   holeSize: 0.15,
-  gridAlpha: 0.08,
+  gridAlpha: 0.09,
   /* thread */
-  edge: 0.32,
+  edge: 0.42,
   core: 0.7,
-  twist: 0.6,
-  groove: 0.55,
-  sheen: 0.34,
-  shine: 0.85,
-  castShadow: 0.16,
-  pinch: 0.28,
-  wobble: 0.07,
+  twist: 0.94,
+  groove: 0.41,
+  sheen: 0.41,
+  shine: 0.67,
+  castShadow: 0.19,
+  pinch: 0.27,
+  wobble: 0.055,
 };
 export type Look = typeof LOOK_DEFAULT;
 let look: Look = { ...LOOK_DEFAULT };
