@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { Analytics } from "@vercel/analytics/next";
 import { CommandMenuProvider } from "@/components/cmdk/CommandMenu";
 import DialKitRoot from "@/components/dev/DialKitRoot";
 import { site } from "@/data/site";
@@ -108,6 +109,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         <CommandMenuProvider>{children}</CommandMenuProvider>
         <DialKitRoot />
+        <Analytics />
       </body>
     </html>
   );
