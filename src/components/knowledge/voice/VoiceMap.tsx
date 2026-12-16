@@ -8,7 +8,7 @@ import type { Card, VoiceCard } from "../types";
 import { dropClipsExcept, keepClip, stopClip } from "./clips";
 import { bars } from "./context";
 import VoiceReader from "./VoiceReader";
-import VoiceSheet, { type Said } from "./VoiceSheet";
+import RecordPill, { type Said } from "./RecordPill";
 import styles from "./voice.module.css";
 
 /**
@@ -24,9 +24,7 @@ import styles from "./voice.module.css";
  */
 export default function VoiceMap(props: Omit<KnowledgeMapProps, "composerActions" | "onOpenCard" | "onFiles">) {
   const api = useRef<ComposerApi | null>(null);
-  const [recording, setRecording] = useState(false);
   const [reading, setReading] = useState<VoiceCard | null>(null);
-  const micBtn = useRef<HTMLButtonElement>(null);
 
   /* Sound kept for cards that have since been taken off the board. */
   useEffect(() => {
@@ -44,10 +42,6 @@ export default function VoiceMap(props: Omit<KnowledgeMapProps, "composerActions
     return () => window.clearTimeout(t);
   }, [props.still]);
 
-  const closeSheet = useCallback(() => {
-    setRecording(false);
-    micBtn.current?.focus({ preventScroll: true });
-  }, []);
   const closeReader = useCallback(() => {
     stopClip();
     setReading(null);
@@ -62,7 +56,6 @@ export default function VoiceMap(props: Omit<KnowledgeMapProps, "composerActions
       { kind: "voice", transcript, duration: Math.round(take.duration * 10) / 10, levels: bars(take.levels) },
       h,
     );
-    setRecording(false);
     if (await keepClip(made.id, take.samples, take.rate)) a.patch(made.id, { audio: true });
   };
 
@@ -73,24 +66,9 @@ export default function VoiceMap(props: Omit<KnowledgeMapProps, "composerActions
         onOpenCard={(c: Card) => c.kind === "voice" && setReading(c)}
         moreActions={(a) => {
           api.current = a;
-          return (
-            <button
-              ref={micBtn}
-              type="button"
-              className={styles.mic}
-              onClick={() => setRecording(true)}
-              aria-label="Record a voice note"
-              title="Record a voice note"
-            >
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <rect x="9" y="3" width="6" height="11" rx="3" />
-                <path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" />
-              </svg>
-            </button>
-          );
+          return <RecordPill onSave={(said) => void save(said)} />;
         }}
       />
-      {recording && <VoiceSheet onClose={closeSheet} onSave={(s) => void save(s)} />}
       {reading && (
         <VoiceReader
           key={reading.id}

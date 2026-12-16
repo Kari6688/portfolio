@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import ks from "../knowledge.module.css";
 import styles from "./voice.module.css";
 
@@ -24,9 +25,12 @@ export default function VoiceTile() {
           <span className={styles.play}>
             <i />
           </span>
-          <span className={styles.wave}>
-            {LEVELS.map((v, i) => (
-              <span key={i} data-heard={i < 12 || undefined} style={{ height: `${Math.max(8, v * 100)}%` }} />
+          <span
+            className={`${styles.bars} ${styles.playerBars}`}
+            style={{ "--progress": 0.4, "--count": LEVELS.length } as CSSProperties}
+          >
+            {LEVELS.slice(0, 18).map((v, i) => (
+              <i key={i} style={{ height: `max(5px, ${Math.min(1, v * 1.2) * 100}%)`, "--i": i * (LEVELS.length / 18) } as CSSProperties} />
             ))}
           </span>
           <span className={`${styles.time} bit`}>0:12</span>
