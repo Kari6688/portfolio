@@ -160,8 +160,9 @@ export default function ChristmasStampMaker({
         stamp: c.stamp,
         w: c.w,
         rot: c.rot,
-        fx: Math.min(1, Math.max(0, cx / r.width)),
-        fy: Math.min(1, Math.max(0, cy / r.height)),
+        /* kept wholly on the page, so none ends up half off a phone */
+        fx: Math.min(r.width - c.w / 2 - 4, Math.max(c.w / 2 + 4, cx)) / r.width,
+        fy: Math.min(r.height - h / 2 - 4, Math.max(h / 2 + 4, cy)) / r.height,
       };
       setStuck((all) => [...all, placed].slice(-MAX_STUCK));
       /* a fresh print in the gap on the sheet */
