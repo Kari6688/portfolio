@@ -28,7 +28,7 @@ export const PICTURES: Picture[] = [
 /** Whether a picture can be shown as dots: a photo can, a printed card cannot. */
 export const canDither = (p: Picture) => !!p.src;
 
-/** Day 19's Christmas stamps, a few of them ready to put on. */
+/** Day 18's Christmas stamps, a few of them ready to put on. */
 const xmas = (name: string, m: number, k: number, b: number, seed: number) => ({
   name,
   stamp: { m, k, b, seed, words: null, mark: false } satisfies XmasStamp,

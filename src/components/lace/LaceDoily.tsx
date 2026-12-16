@@ -7,7 +7,8 @@ import { SAMPLE } from "./sample";
 import styles from "./lace.module.css";
 
 /**
- * Day 18 — lace you draw.
+ * Lace you draw. It was day 18; it came off the wall and is not
+ * being made, but it is still here at /lace.
  *
  * A round pricking, the card of pinholes bobbin lace is worked over,
  * and a finger or a mouse instead of bobbins. Wherever you draw, the
@@ -156,7 +157,7 @@ export default function LaceDoily({
       data-embedded={embedded || undefined}
       data-still={still || undefined}
     >
-      {!embedded && !still && <BackLink className={styles.back} href="/31/18" />}
+      {!embedded && !still && <BackLink className={styles.back} href="/31" />}
       <canvas ref={prickRef} className={styles.canvas} aria-hidden="true" />
       <div className={styles.lace}>
         <canvas ref={netRef} className={styles.canvas} aria-hidden="true" />

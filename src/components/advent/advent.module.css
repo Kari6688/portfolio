@@ -1486,7 +1486,7 @@
   background: #ffffff;
 }
 
-/* Day 21 in the panel: a canvas wants room, so the panel is wide on a
+/* Day 20 in the panel: a canvas wants room, so the panel is wide on a
    desktop and as tall as it can be on a phone. */
 .lamp:has(.knowledgeDoor) .lampBody {
   width: min(100%, 72rem);
@@ -1614,7 +1614,7 @@
   overflow: hidden;
 }
 
-/* Day 19 on the wall: a Christmas stamp, postmarked. Its door wears
+/* Day 18 on the wall: a Christmas stamp, postmarked. Its door wears
    the stamp maker's panel (.postageDoor), and its tile that one's
    ground (.postageTile). */
 .xmasTileHolder {
@@ -1640,7 +1640,7 @@
   transform: rotate(-9deg);
 }
 
-/* Day 20 in the panel: a wide card, the postcard on the left and the
+/* Day 19 in the panel: a wide card, the postcard on the left and the
    choices on the right; on a phone it takes the panel's full height
    and they stack. */
 .lamp:has(.postcardDoor) .lampScroll {

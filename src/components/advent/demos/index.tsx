@@ -17,8 +17,6 @@ import GravityDoor from "./GravityDoor";
 import GravityTile from "./GravityTile";
 import HeroDoor from "./HeroDoor";
 import HeroTile from "./HeroTile";
-import LaceDoor from "./LaceDoor";
-import LaceTile from "./LaceTile";
 import LetteringDoor from "./LetteringDoor";
 import LetteringTile from "./LetteringTile";
 import KnowledgeDoor from "./KnowledgeDoor";
@@ -127,35 +125,34 @@ export const demos: Partial<Record<number, () => ReactNode>> = {
      ./MemoryDoor.tsx and at /memory, and so does "A file drop that
      catches". */
   17: StitchDoor,
-  /* 18 is lace you draw, also at /lace. "A prompt you shape by hand",
-     which was day 18, waits for a day of its own, in ./ShapeDoor.tsx
-     and at /shape. */
-  18: LaceDoor,
-  /* 19 is a Christmas stamp of your own, also at /christmas-stamps.
-     "A carousel you can throw", which was day 19, waits for a day of
-     its own. */
-  19: XmasStampDoor,
-  /* 20 is the Christmas postcard, also at /postcard. "A checkbox that
+  /* 18 is a Christmas stamp of your own, also at /christmas-stamps.
+     It was day 19 until lace you draw came off the wall; the lace is
+     still at /lace, in ./LaceDoor.tsx, but it is not being made. "A
+     prompt you shape by hand", which was day 18 before the lace, is
+     at /shape and dated 30. "A carousel you can throw", which was
+     day 19, waits for a day of its own. */
+  18: XmasStampDoor,
+  /* 19 is the Christmas postcard, also at /postcard. "A checkbox that
      signs its name", which was day 20, waits for a day of its own. */
-  20: PostcardDoor,
-  /* 21 is the knowledge map, also at /knowledge. Days 22 to 25 grow
+  19: PostcardDoor,
+  /* 20 is the knowledge map, also at /knowledge. Days 21 to 24 grow
      the same map. "A field that waits to judge", which was day 21,
      waits for a day of its own. */
-  21: KnowledgeDoor,
-  22: KnowledgePhotoDoor,
-  /* 23 is the recorder you can see listening, also at /recorder. Days
-     21 to 25 are one knowledge map built a day at a time, and day 24
+  20: KnowledgeDoor,
+  21: KnowledgePhotoDoor,
+  /* 22 is the recorder you can see listening, also at /recorder. Days
+     20 to 24 are one knowledge map built a day at a time, and day 23
      saves voice notes to it with this recorder. "A scrubber with a
      preview", which was day 23, waits for a day of its own. */
-  23: RecorderDoor,
-  /* 24 saves voice notes to the knowledge map, with day 23's recorder;
+  22: RecorderDoor,
+  /* 23 saves voice notes to the knowledge map, with day 22's recorder;
      also at /knowledge. "A notification you can live with", which was
      day 24, waits for a day of its own. */
-  24: VoiceMapDoor,
-  /* 25 is the knowledge map's cards, joined by hand, also at /connect.
+  23: VoiceMapDoor,
+  /* 24 is the knowledge map's cards, joined by hand, also at /connect.
      "A thank-you that takes a bow", which was day 25, waits for a day
-     of its own. */
-  25: ConnectDoor,
+     of its own. 25 is free: nothing is built for it yet. */
+  24: ConnectDoor,
 };
 
 /**
@@ -184,14 +181,13 @@ export const previews: Partial<Record<number, () => ReactNode>> = {
   15: WishlistTile,
   16: LetteringTile,
   17: StitchTile,
-  18: LaceTile,
-  19: XmasStampTile,
-  20: PostcardTile,
-  21: KnowledgeTile,
-  22: KnowledgePhotoTile,
-  23: RecorderTile,
-  24: VoiceMapTile,
-  25: ConnectTile,
+  18: XmasStampTile,
+  19: PostcardTile,
+  20: KnowledgeTile,
+  21: KnowledgePhotoTile,
+  22: RecorderTile,
+  23: VoiceMapTile,
+  24: ConnectTile,
 };
 
 /**

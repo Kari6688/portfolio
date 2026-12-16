@@ -4,7 +4,7 @@
  * Like the letter, there is no server: the whole card rides after the
  * `#` of the link, which a browser never sends anywhere, so nothing is
  * stored and nothing is logged. Everything travels as settings — which
- * picture, the stamp's code from day 19, where it sits, the message,
+ * picture, the stamp's code from day 18, where it sits, the message,
  * the name, the greeting on the front and its thread, and the cloth as
  * one character a square. A link made before the greeting has none.
  * Then how the back is stitched (a patch, a border or both, and the

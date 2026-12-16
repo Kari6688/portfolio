@@ -4,7 +4,7 @@ import VoiceMap from "@/components/knowledge/voice/VoiceMap";
 import styles from "../advent.module.css";
 
 /**
- * Day 25 — feel two ideas connect.
+ * Day 24 — feel two ideas connect.
  *
  * The knowledge map as it stands on the last of its five days: links,
  * quotes, photos and voice notes, and now a dot on every card to pull a

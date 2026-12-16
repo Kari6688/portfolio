@@ -1,5 +1,5 @@
 /**
- * Day 19 — Christmas pictures, Christmas inks, and a stamp as settings.
+ * Day 18 — Christmas pictures, Christmas inks, and a stamp as settings.
  *
  * Drawn the same way as the pictures in ./art.ts, by hand in a 200 × 200
  * box and in two colours only: `f` where the plate carries ink and `c`
@@ -8,7 +8,7 @@
  * from the one drawing.
  *
  * The stamp is kept as settings rather than a picture, the same way the
- * day 15 stamp is, so the postcard (day 20) can carry one in a link and
+ * day 15 stamp is, so the postcard (day 19) can carry one in a link and
  * print it again on the other end: see `encodeXmas` and `decodeXmas`.
  */
 

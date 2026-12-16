@@ -172,7 +172,7 @@ export const SEED: Card[] = [
     y: 300,
     createdAt: t0 + 6,
   },
-  /* Day 22: two things noticed out in the world, each placed near the
+  /* Day 21: two things noticed out in the world, each placed near the
      saved idea it turned out to be about. */
   {
     id: "seed-photo-archive",
