@@ -31,6 +31,14 @@ type Base = {
   createdAt: number;
   /** Optional, the person's own name for it. */
   title?: string;
+  /**
+   * The person's own tags. Absent means none chosen yet, and the card
+   * shows the ones read from its words (see tags.ts); an empty list
+   * means they took them all off.
+   */
+  tags?: string[];
+  /** Whether it is the person's own thought, not someone else's idea. Absent: guessed from the kind. */
+  mine?: boolean;
 };
 
 export type LinkCard = Base & {
@@ -42,6 +50,8 @@ export type LinkCard = Base & {
   description?: string;
   /** The page's own title, read after saving; `title` wins over it. */
   pageTitle?: string;
+  /** The page's own preview picture (og:image), for the thumbnail. */
+  image?: string;
 };
 
 export type QuoteCard = Base & {
