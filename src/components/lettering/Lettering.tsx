@@ -1,10 +1,25 @@
 "use client";
 
+import { useDialKit } from "dialkit";
 import { useCallback, useEffect, useRef, useState, type PointerEvent as RPointerEvent } from "react";
 import BackLink from "@/components/shell/BackLink";
 import { base, height, lay, normalise, styled, unstyle, type Font, type Laid, type Style } from "./font";
 import { serif } from "./serif";
-import { cloth, cross, needle, pixel, screen, threads, tip, type Shape, type Stitch, type ThreadId } from "./draw";
+import {
+  cloth,
+  cross,
+  LOOK_DEFAULT,
+  needle,
+  pixel,
+  screen,
+  setLook,
+  threads,
+  tip,
+  type Look,
+  type Shape,
+  type Stitch,
+  type ThreadId,
+} from "./draw";
 import styles from "./lettering.module.css";
 
 /**
@@ -104,11 +119,77 @@ export default function Lettering({ embedded = false }: { embedded?: boolean }) 
   const [style, setStyle] = useState<Style>({ italic: false, bold: false });
   const [shape, setShape] = useState<Shape>("square");
   const [weight, setWeight] = useState(0.6);
-  const [focus, setFocus] = useState<string | null>(null);
   const [ready, setReady] = useState(false);
 
+  /* Colours and textures on dials, shown in development or with ?dials. */
+  const col = (v: string) => ({ type: "color" as const, default: v });
+  const L = LOOK_DEFAULT;
+  const dc = useDialKit(
+    "Lettering colours",
+    {
+      threads: Object.fromEntries(threads.map((t) => [t.id, col(t.hex)])),
+      cloth: col(L.cloth),
+      holes: col(L.holes),
+      grid: col(L.grid),
+      shadow: col(L.shadow),
+    },
+    { id: "lettering-colours", persist: true },
+  );
+  const dt = useDialKit(
+    "Lettering textures",
+    {
+      cloth: {
+        weave: [L.weave, 0, 0.8, 0.01],
+        weaveSize: [L.weaveSize, 0.3, 0.95, 0.01],
+        holes: [L.holeAlpha, 0, 0.8, 0.01],
+        holeSize: [L.holeSize, 0.05, 0.35, 0.01],
+        grid: [L.gridAlpha, 0, 0.4, 0.01],
+      },
+      thread: {
+        edge: [L.edge, 0, 0.7, 0.01],
+        core: [L.core, 0.3, 1, 0.01],
+        twist: [L.twist, 0.3, 1.6, 0.02],
+        groove: [L.groove, 0, 1, 0.01],
+        sheen: [L.sheen, 0, 0.8, 0.01],
+        shine: [L.shine, 0, 1, 0.01],
+        shadow: [L.castShadow, 0, 0.5, 0.01],
+        pinch: [L.pinch, 0, 0.7, 0.01],
+        wobble: [L.wobble, 0, 0.25, 0.005],
+      },
+    },
+    { id: "lettering-textures", persist: true },
+  );
+  const str = (o: unknown, k: string, fallback: string) => {
+    const v = (o as Record<string, unknown>)?.[k];
+    return typeof v === "string" && v ? v : fallback;
+  };
+  const palette = Object.fromEntries(threads.map((t) => [t.id, str(dc.threads, t.id, t.hex)])) as Record<ThreadId, string>;
+  const look: Look = {
+    cloth: dc.cloth,
+    holes: dc.holes,
+    grid: dc.grid,
+    shadow: dc.shadow,
+    weave: dt.cloth.weave,
+    weaveSize: dt.cloth.weaveSize,
+    holeAlpha: dt.cloth.holes,
+    holeSize: dt.cloth.holeSize,
+    gridAlpha: dt.cloth.grid,
+    edge: dt.thread.edge,
+    core: dt.thread.core,
+    twist: dt.thread.twist,
+    groove: dt.thread.groove,
+    sheen: dt.thread.sheen,
+    shine: dt.thread.shine,
+    castShadow: dt.thread.shadow,
+    pinch: dt.thread.pinch,
+    wobble: dt.thread.wobble,
+  };
+  const lookKey = JSON.stringify(look) + JSON.stringify(palette);
+  const lookRef = useRef(look);
+  lookRef.current = look;
+
   const wrap = useRef<HTMLDivElement>(null);
-  const hintRef = useRef<HTMLParagraphElement>(null);
+  const hintRef = useRef<HTMLDivElement>(null);
   const barRef = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const run = useRef({
@@ -134,8 +215,8 @@ export default function Lettering({ embedded = false }: { embedded?: boolean }) 
      once the page is on the client: the serif is cut on a canvas. */
   const raw = ready ? compose(face, edits).raw : base;
   const font = styled(raw, style);
-  const live = useRef({ text, mode, thread, font, raw, face, style, shape, weight });
-  live.current = { text, mode, thread, font, raw, face, style, shape, weight };
+  const live = useRef({ text, mode, thread, font, raw, face, style, shape, weight, palette, lookKey });
+  live.current = { text, mode, thread, font, raw, face, style, shape, weight, palette, lookKey };
 
   /* What was left last time. */
   useEffect(() => {
@@ -170,8 +251,8 @@ export default function Lettering({ embedded = false }: { embedded?: boolean }) 
     if (!ctx) return;
     const dt = Math.min(0.05, r.last ? (now - r.last) / 1000 : 0.016);
     r.last = now;
-    const { mode, thread: tid, shape, weight } = live.current;
-    const hex = threads.find((t) => t.id === tid)!.hex;
+    const { mode, thread: tid, shape, weight, palette, lookKey } = live.current;
+    const hex = palette[tid];
     const fast = r.still ? 1e6 : 1;
     let moving = false;
 
@@ -222,7 +303,7 @@ export default function Lettering({ embedded = false }: { embedded?: boolean }) 
     /* ---- draw ---- */
     const { w, h, cell, ox, oy, dpr } = r;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const bgKey = `${w}x${h}@${cell},${ox},${oy},${dpr}`;
+    const bgKey = `${w}x${h}@${cell},${ox},${oy},${dpr}|${lookKey}`;
     if (r.bgFor !== bgKey) {
       r.bg = r.bg ?? document.createElement("canvas");
       r.bg.width = Math.round(w * dpr);
@@ -443,6 +524,14 @@ export default function Lettering({ embedded = false }: { embedded?: boolean }) 
     kick();
   }, [thread, kick]);
 
+  /* The dials: set the look the drawing reads, and draw again. Put back
+     to the defaults on the way out, for the postcard and the tile. */
+  useEffect(() => {
+    setLook(lookRef.current);
+    kick();
+  }, [lookKey, kick]);
+  useEffect(() => () => setLook({}), []);
+
   useEffect(() => {
     const r = run.current;
     return () => {
@@ -497,7 +586,6 @@ export default function Lettering({ embedded = false }: { embedded?: boolean }) 
     const hit = at(e);
     if (!hit) return;
     run.current.hover = hit.ch;
-    setFocus(hit.ch);
     kick();
     if (!hit.inside) return;
     e.currentTarget.setPointerCapture(e.pointerId);
@@ -512,7 +600,6 @@ export default function Lettering({ embedded = false }: { embedded?: boolean }) 
     const ch = hit?.ch ?? null;
     if (ch !== r.hover && (e.pointerType === "mouse" || paint.current)) {
       r.hover = ch;
-      if (ch) setFocus(ch);
       kick();
     }
     const pt = paint.current;
@@ -562,17 +649,15 @@ export default function Lettering({ embedded = false }: { embedded?: boolean }) 
   const shown = normalise(text);
 
   return (
-    <div className={styles.stage} data-embedded={embedded || undefined} data-mode={mode}>
+    <div
+      className={styles.stage}
+      data-embedded={embedded || undefined}
+      data-mode={mode}
+      style={{ ["--ground" as string]: look.cloth }}
+    >
       {!embedded && <BackLink className={styles.back} />}
-      <p ref={hintRef} className={styles.hint} aria-live="polite">
-        {focus ? (
-          <>
-            Tap a square to redraw it, again for a half stitch. Every <b>{focus === " " ? "space" : focus}</b> changes with it.
-          </>
-        ) : (
-          <>Tap a square of any letter to redraw it.</>
-        )}
-      </p>
+      {/* Room at the top, clear of the back link. */}
+      <div ref={hintRef} className={styles.hint} aria-hidden="true" />
       <div ref={wrap} className={styles.canvasWrap}>
         <canvas
           ref={canvas}
@@ -628,7 +713,7 @@ export default function Lettering({ embedded = false }: { embedded?: boolean }) 
                 aria-checked={thread === t.id}
                 aria-label={t.name}
                 className={styles.swatch}
-                style={{ ["--c" as string]: t.hex }}
+                style={{ ["--c" as string]: palette[t.id] }}
                 onClick={() => setThread(t.id)}
               />
             ))}
