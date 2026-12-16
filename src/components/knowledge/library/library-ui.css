@@ -32,6 +32,7 @@
 @source "../../playground/ui/separator.tsx";
 @source "../../playground/ui/toggle.tsx";
 @source "../../playground/ui/toggle-group.tsx";
+@source "../../playground/ui/switch.tsx";
 
 @custom-variant dark (@media (prefers-color-scheme: dark));
 

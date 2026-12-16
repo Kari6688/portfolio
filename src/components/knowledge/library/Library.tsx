@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { GeistSans } from "geist/font/sans";
 import { ArrowUpRight, Map as MapIcon, Plus, Search, Share, Trash2, X } from "lucide-react";
+import { Switch } from "@/components/playground/ui/switch";
 import SectionHead from "@/components/reading/SectionHead";
 import { Sheet } from "@/components/gifts/GiftGuide";
 import { Badge } from "@/components/playground/ui/badge";
@@ -15,7 +16,9 @@ import { kindOf, linkTitle } from "../kinds";
 import { usePhotoUrl } from "../photo/usePhotoUrl";
 import ClipPlayer from "../voice/ClipPlayer";
 import { asUrl, cardFromText, freeSpot, readLink, siteOf, useMapStore } from "../store";
-import type { Card, CardKind, PhotoCard } from "../types";
+import { allTags, cleanTag, isMine, ownTags, readTags, tagsOf } from "../tags";
+import MindMap from "./MindMap";
+import type { Card, CardKind, LinkCard, PhotoCard } from "../types";
 import "./library-ui.css";
 
 /**
@@ -34,7 +37,8 @@ import "./library-ui.css";
  * `title` and `source` can ride along.
  */
 
-type View = "library" | "map";
+type View = "library" | "map" | "mind";
+type Whose = "all" | "mine" | "others";
 type Filter = "All" | CardKind;
 
 const TABS: { id: Filter; label: string }[] = [
@@ -45,7 +49,7 @@ const TABS: { id: Filter; label: string }[] = [
   { id: "voice", label: "Voice" },
 ];
 
-type Draft = { text: string; source: string; title: string; url: string };
+type Draft = { text: string; source: string; title: string; url: string; tags?: string };
 const EMPTY: Draft = { text: "", source: "", title: "", url: "" };
 
 const day = (t: number) =>
@@ -57,14 +61,18 @@ const seconds = (s: number) => {
 };
 
 /** Everything a search should find in a card. */
-const words = (c: Card) => `${kindOf(c).text(c)} ${"source" in c ? (c.source ?? "") : ""} ${"site" in c ? c.site : ""}`.toLowerCase();
+const words = (c: Card) =>
+  `${kindOf(c).text(c)} ${"source" in c ? (c.source ?? "") : ""} ${"site" in c ? c.site : ""} ${tagsOf(c).join(" ")}`.toLowerCase();
 
 export default function Library() {
   const [view, setView] = useState<View>("library");
 
   /* The view is in the address, so the back button and a reload keep it. */
   useEffect(() => {
-    const read = () => setView(new URLSearchParams(location.search).get("view") === "map" ? "map" : "library");
+    const read = () => {
+      const v = new URLSearchParams(location.search).get("view");
+      setView(v === "map" || v === "mind" ? v : "library");
+    };
     read();
     window.addEventListener("popstate", read);
     return () => window.removeEventListener("popstate", read);
@@ -72,8 +80,8 @@ export default function Library() {
 
   const go = useCallback((v: View) => {
     const u = new URL(location.href);
-    if (v === "map") u.searchParams.set("view", "map");
-    else u.searchParams.delete("view");
+    if (v === "library") u.searchParams.delete("view");
+    else u.searchParams.set("view", v);
     history.pushState(null, "", u);
     setView(v);
   }, []);
@@ -90,14 +98,14 @@ export default function Library() {
         </div>
       </div>
     );
-  return <Shelf go={go} />;
+  return <Shelf go={go} mind={view === "mind"} />;
 }
 
 function ViewSwitch({ view, go, className = "" }: { view: View; go: (v: View) => void; className?: string }) {
   const base = "flex-1 cursor-pointer rounded-full px-3.5 py-1.5 leading-none transition-colors";
   return (
     <nav aria-label="View" className={`inline-flex shrink-0 items-center rounded-full bg-muted p-0.5 text-[13px] ${GeistSans.variable} ${className}`}>
-      {(["library", "map"] as const).map((v) => (
+      {(["library", "mind", "map"] as const).map((v) => (
         <button
           key={v}
           type="button"
@@ -105,16 +113,18 @@ function ViewSwitch({ view, go, className = "" }: { view: View; go: (v: View) =>
           onClick={() => view !== v && go(v)}
           className={`${base} ${view === v ? "bg-background text-foreground shadow-xs" : "text-muted-foreground hover:text-foreground"}`}
         >
-          {v === "library" ? "Library" : "Map"}
+          {v === "library" ? "Library" : v === "mind" ? "Mind map" : "Canvas"}
         </button>
       ))}
     </nav>
   );
 }
 
-function Shelf({ go }: { go: (v: View) => void }) {
+function Shelf({ go, mind }: { go: (v: View) => void; mind: boolean }) {
   const { state, ready, addCard, patchCard, removeCard } = useMapStore();
   const [filter, setFilter] = useState<Filter>("All");
+  const [tag, setTag] = useState<string | null>(null);
+  const [whose, setWhose] = useState<Whose>("all");
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState<string | null>(null);
   const [draft, setDraft] = useState<Draft | null>(null);
@@ -154,8 +164,16 @@ function Shelf({ go }: { go: (v: View) => void }) {
 
   const shown = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return cards.filter((c) => (filter === "All" || c.kind === filter) && (!q || words(c).includes(q)));
-  }, [cards, filter, query]);
+    return cards.filter(
+      (c) =>
+        (filter === "All" || c.kind === filter) &&
+        (!tag || tagsOf(c).includes(tag)) &&
+        (whose === "all" || isMine(c) === (whose === "mine")) &&
+        (!q || words(c).includes(q)),
+    );
+  }, [cards, filter, query, tag, whose]);
+  const tags = useMemo(() => allTags(cards), [cards]);
+  const mineCount = useMemo(() => cards.filter(isMine).length, [cards]);
 
   const current = open ? (cards.find((c) => c.id === open) ?? null) : null;
 
@@ -172,12 +190,16 @@ function Shelf({ go }: { go: (v: View) => void }) {
   }, [current, draft, help]);
 
   const save = (d: Draft) => {
-    const card = cardFromText(d.text, { title: d.title, source: d.source, url: d.url });
-    if (!card) return;
+    const made0 = cardFromText(d.text, { title: d.title, source: d.source, url: d.url });
+    if (!made0) return;
+    const typed = (d.tags ?? "").split(",").map(cleanTag).filter(Boolean);
+    const card = typed.length ? { ...made0, tags: [...new Set(typed)] } : made0;
     const made = addCard(card, freeSpot(state.cards, new Map(), { x: 0, y: 0 }, card.kind === "link" ? 120 : 160));
     if (made.kind === "link") void readLink(made.url).then((meta) => patchCard(made.id, meta));
     setDraft(null);
     setFilter("All");
+    setTag(null);
+    setWhose("all");
     setQuery("");
     setSaved(made.id);
   };
@@ -222,7 +244,7 @@ function Shelf({ go }: { go: (v: View) => void }) {
         <aside className="px-5 pt-[calc(env(safe-area-inset-top)+1.25rem)] pb-4 lg:h-svh lg:overflow-y-auto lg:border-r lg:border-border lg:px-8 lg:pb-12">
           <SectionHead current="kept" title="kept" blurb="quotes, links, photos and thoughts, in one place" />
           {search("relative mt-6 block")}
-          <ViewSwitch view="library" go={go} className="mt-3 w-full [&>button]:text-center" />
+          <ViewSwitch view={mind ? "mind" : "library"} go={go} className="mt-3 w-full [&>button]:text-center" />
 
           <div
             role="tablist"
@@ -244,6 +266,29 @@ function Shelf({ go }: { go: (v: View) => void }) {
             ))}
           </div>
 
+          {/* whose idea, then what it is about */}
+          <div
+            aria-label="Tags"
+            className="-mx-5 mt-3 flex gap-1.5 overflow-x-auto px-5 pb-1 [scrollbar-width:none] lg:mx-0 lg:mt-6 lg:flex-wrap lg:overflow-visible lg:px-0"
+          >
+            {(
+              [
+                ["mine", "Mine", mineCount],
+                ["others", "Others’", cards.length - mineCount],
+              ] as const
+            ).map(([id, label, n]) => (
+              <Chip key={id} on={whose === id} onClick={() => setWhose(whose === id ? "all" : id)} n={n}>
+                {label}
+              </Chip>
+            ))}
+            <span aria-hidden="true" className="mx-1 w-px shrink-0 self-stretch bg-border" />
+            {tags.map((t) => (
+              <Chip key={t.tag} on={tag === t.tag} onClick={() => setTag(tag === t.tag ? null : t.tag)} n={t.count}>
+                #{t.tag}
+              </Chip>
+            ))}
+          </div>
+
           <div className="mt-6 hidden flex-col gap-2 lg:flex">
             <Button className="cursor-pointer rounded-full" onClick={() => setDraft(EMPTY)}>
               <Plus /> Save
@@ -254,9 +299,11 @@ function Shelf({ go }: { go: (v: View) => void }) {
           </div>
         </aside>
 
-        <section className="@container lg:h-svh lg:overflow-y-auto lg:overscroll-contain">
+        <section className={`@container ${mind ? "relative h-[78svh] border-t border-border lg:h-svh lg:border-t-0" : "lg:h-svh lg:overflow-y-auto lg:overscroll-contain"}`}>
         {/* the things */}
-        {!ready ? null : shown.length ? (
+        {!ready ? null : mind ? (
+          <MindMap cards={shown} connections={state.connections} focus={tag} open={(id) => setOpen(id)} pickTag={(t) => setTag(tag === t ? null : t)} />
+        ) : shown.length ? (
           <ul
             key={filter}
             className="animate-in columns-1 gap-3 px-5 pt-3 pb-32 duration-300 fade-in @md:columns-2 lg:px-8 lg:pt-8 lg:pb-16 @3xl:columns-3 @3xl:gap-4 @6xl:columns-4"
@@ -269,10 +316,16 @@ function Shelf({ go }: { go: (v: View) => void }) {
                   className={`group block w-full cursor-pointer overflow-hidden rounded-xl border border-border bg-card text-left transition-[box-shadow,transform] duration-300 ease-out hover:shadow-md active:scale-[0.99] ${saved === c.id ? "animate-in ring-2 ring-ring/40 duration-500 zoom-in-95 fade-in" : ""}`}
                 >
                   <Tile card={c} />
-                  <div className="flex items-center gap-2 px-4 pb-3 text-[12px] text-muted-foreground">
-                    <span>{kindOf(c).label}</span>
-                    <span aria-hidden="true">·</span>
-                    <span>{day(c.createdAt)}</span>
+                  <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5 px-4 pb-3 text-[12px] text-muted-foreground">
+                    {tagsOf(c).map((t) => (
+                      <span key={t} className="rounded-full bg-muted px-2 py-0.5 text-[11px] text-foreground/70">
+                        {t}
+                      </span>
+                    ))}
+                    <span className="ml-auto flex items-center gap-1.5">
+                      {isMine(c) && <span className="size-1.5 rounded-full bg-foreground" title="Mine" aria-label="Mine" />}
+                      {kindOf(c).label} · {day(c.createdAt)}
+                    </span>
                   </div>
                 </button>
               </li>
@@ -280,9 +333,14 @@ function Shelf({ go }: { go: (v: View) => void }) {
           </ul>
         ) : (
           <div className="flex flex-col items-center gap-3 px-5 py-20 text-center text-sm text-muted-foreground">
-            {cards.length ? "Nothing here with that search." : "Nothing saved yet."}
+            {cards.length ? "Nothing here with that search or tag." : "Nothing saved yet."}
             {cards.length ? (
-              <Button variant="outline" size="sm" className="cursor-pointer rounded-full" onClick={() => (setFilter("All"), setQuery(""))}>
+              <Button
+                variant="outline"
+                size="sm"
+                className="cursor-pointer rounded-full"
+                onClick={() => (setFilter("All"), setQuery(""), setTag(null), setWhose("all"))}
+              >
                 Clear search
               </Button>
             ) : (
@@ -296,7 +354,10 @@ function Shelf({ go }: { go: (v: View) => void }) {
       </div>
 
       {/* on a phone the save button stays under the thumb */}
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 flex justify-center gap-2 pb-[max(env(safe-area-inset-bottom),1.25rem)] lg:hidden" inert={layer || undefined}>
+      <div
+        className={`pointer-events-none absolute inset-x-0 bottom-0 z-10 justify-center gap-2 pb-[max(env(safe-area-inset-bottom),1.25rem)] lg:hidden ${mind ? "hidden" : "flex"}`}
+        inert={layer || undefined}
+      >
         <Button
           variant="secondary"
           className="pointer-events-auto size-11 cursor-pointer rounded-full border border-border shadow-lg"
@@ -318,7 +379,13 @@ function Shelf({ go }: { go: (v: View) => void }) {
 
       {current && (
         <Layer label={kindOf(current).label} close={() => setOpen(null)}>
-          <Opened card={current} close={() => setOpen(null)} remove={() => remove(current)} onMap={() => go("map")} />
+          <Opened
+            card={current}
+            close={() => setOpen(null)}
+            remove={() => remove(current)}
+            onMap={() => go("map")}
+            patch={(p) => patchCard(current.id, p)}
+          />
         </Layer>
       )}
       {draft && (
@@ -332,6 +399,21 @@ function Shelf({ go }: { go: (v: View) => void }) {
         </Layer>
       )}
     </main>
+  );
+}
+
+/** A filter you can turn on and off: whose it is, or a tag. */
+function Chip({ on, onClick, n, children }: { on: boolean; onClick: () => void; n: number; children: ReactNode }) {
+  return (
+    <button
+      type="button"
+      aria-pressed={on}
+      onClick={onClick}
+      className={`flex shrink-0 cursor-pointer items-baseline gap-1.5 rounded-full border px-3 py-1 text-[13px] transition-colors ${on ? "border-foreground bg-foreground text-background" : "border-border text-muted-foreground hover:border-foreground/30 hover:text-foreground"}`}
+    >
+      {children}
+      <span className={`text-[11px] tabular-nums ${on ? "text-background/70" : "text-muted-foreground/70"}`}>{n}</span>
+    </button>
   );
 }
 
@@ -378,10 +460,13 @@ function Tile({ card }: { card: Card }) {
       );
     case "link":
       return (
-        <div className="px-4 pt-4 pb-3">
+        <div className="pb-3">
+          <Thumb card={card} />
+          <div className="px-4 pt-3">
           <p className="text-[12px] text-muted-foreground">{card.site}</p>
           <p className="mt-1 text-[15px] leading-snug font-medium">{linkTitle(card)}</p>
           {card.description && <p className="mt-1.5 line-clamp-3 text-[13px] text-muted-foreground">{card.description}</p>}
+          </div>
         </div>
       );
     case "photo":
@@ -414,6 +499,35 @@ function Tile({ card }: { card: Card }) {
   }
 }
 
+/**
+ * A link's thumbnail: the page's own preview picture when it has one,
+ * otherwise the site's first letter on a quiet block, so every link in
+ * the grid still has a picture to find it by.
+ */
+function Thumb({ card }: { card: LinkCard }) {
+  const [broken, setBroken] = useState(false);
+  if (card.image && !broken)
+    return (
+      <div className="aspect-[1.91/1] w-full overflow-hidden border-b border-border bg-muted">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={card.image}
+          alt=""
+          loading="lazy"
+          draggable={false}
+          referrerPolicy="no-referrer"
+          onError={() => setBroken(true)}
+          className="size-full object-cover"
+        />
+      </div>
+    );
+  return (
+    <div aria-hidden="true" className="flex aspect-[3/1] w-full items-center justify-center border-b border-border bg-muted">
+      <span className="quote-face text-[40px] leading-none text-foreground/25">{card.site.replace(/^en\./, "").charAt(0).toUpperCase()}</span>
+    </div>
+  );
+}
+
 function Photo({ card, large = false }: { card: PhotoCard; large?: boolean }) {
   const stored = usePhotoUrl(card.photoId);
   const src = card.src ?? stored;
@@ -427,7 +541,19 @@ function Photo({ card, large = false }: { card: PhotoCard; large?: boolean }) {
   );
 }
 
-function Opened({ card, close, remove, onMap }: { card: Card; close: () => void; remove: () => void; onMap: () => void }) {
+function Opened({
+  card,
+  close,
+  remove,
+  onMap,
+  patch,
+}: {
+  card: Card;
+  close: () => void;
+  remove: () => void;
+  onMap: () => void;
+  patch: (p: Partial<Card>) => void;
+}) {
   const from = card.kind === "quote" ? card.url : card.kind === "link" ? card.url : undefined;
   return (
     <>
@@ -468,6 +594,8 @@ function Opened({ card, close, remove, onMap }: { card: Card; close: () => void;
           </>
         )}
 
+        <TagEditor card={card} patch={patch} />
+
         <div className="mt-2 flex flex-wrap items-center gap-2">
           {from && (
             <Button asChild size="sm" className="rounded-full">
@@ -477,7 +605,7 @@ function Opened({ card, close, remove, onMap }: { card: Card; close: () => void;
             </Button>
           )}
           <Button variant="outline" size="sm" className="cursor-pointer rounded-full" onClick={onMap}>
-            <MapIcon /> See it on the map
+            <MapIcon /> See it on the canvas
           </Button>
           <Button variant="ghost" size="sm" className="ml-auto cursor-pointer rounded-full text-muted-foreground hover:text-destructive" onClick={remove}>
             <Trash2 /> Delete
@@ -485,6 +613,72 @@ function Opened({ card, close, remove, onMap }: { card: Card; close: () => void;
         </div>
       </div>
     </>
+  );
+}
+
+/** The card's tags, to take off or add to, and whether it is your own. */
+function TagEditor({ card, patch }: { card: Card; patch: (p: Partial<Card>) => void }) {
+  const [typed, setTyped] = useState("");
+  const tags = tagsOf(card);
+  const set = (next: string[]) => patch({ tags: [...new Set(next)] });
+  const add = () => {
+    const t = typed.split(",").map(cleanTag).filter(Boolean);
+    if (t.length) set([...tags, ...t]);
+    setTyped("");
+  };
+  const suggested = ownTags(card) ? readTags(card, 3).filter((t) => !tags.includes(t)) : [];
+  return (
+    <div className="flex flex-col gap-3 border-t border-border pt-4">
+      <div className="flex flex-wrap items-center gap-1.5">
+        {tags.map((t) => (
+          <span key={t} className="flex items-center gap-1 rounded-full bg-muted py-0.5 pr-1 pl-2.5 text-[13px]">
+            {t}
+            <button
+              type="button"
+              aria-label={`Remove ${t}`}
+              onClick={() => set(tags.filter((x) => x !== t))}
+              className="flex size-5 cursor-pointer items-center justify-center rounded-full text-muted-foreground hover:bg-background hover:text-foreground"
+            >
+              <X className="size-3" />
+            </button>
+          </span>
+        ))}
+        {suggested.map((t) => (
+          <button
+            key={t}
+            type="button"
+            onClick={() => set([...tags, t])}
+            className="cursor-pointer rounded-full border border-dashed border-border px-2.5 py-0.5 text-[13px] text-muted-foreground hover:text-foreground"
+          >
+            + {t}
+          </button>
+        ))}
+        <input
+          value={typed}
+          onChange={(e) => setTyped(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" || e.key === ",") {
+              e.preventDefault();
+              add();
+            }
+          }}
+          onBlur={add}
+          placeholder={tags.length ? "Add a tag" : "Add tags"}
+          aria-label="Add a tag"
+          className="h-7 min-w-24 flex-1 bg-transparent px-1 text-base outline-none placeholder:text-muted-foreground md:text-[13px]"
+        />
+      </div>
+      {!ownTags(card) && tags.length > 0 && (
+        <p className="-mt-1 text-[12px] text-muted-foreground">Tagged from its words. Change them and they’re yours.</p>
+      )}
+      <label className="flex cursor-pointer items-center justify-between gap-3 text-[13px]">
+        <span>
+          My own thought
+          <span className="block text-[12px] text-muted-foreground">Off for someone else’s idea</span>
+        </span>
+        <Switch checked={isMine(card)} onCheckedChange={(on) => patch({ mine: on })} />
+      </label>
+    </div>
   );
 }
 
@@ -538,6 +732,13 @@ function Composer({ draft, close, save }: { draft: Draft; close: () => void; sav
           onChange={(e) => setD({ ...d, title: e.target.value })}
           placeholder="Title, if you like"
           aria-label="Title"
+          className="h-10 rounded-xl text-base shadow-none md:text-sm"
+        />
+        <Input
+          value={d.tags ?? ""}
+          onChange={(e) => setD({ ...d, tags: e.target.value })}
+          placeholder="Tags, with commas (or leave it and they’re picked for you)"
+          aria-label="Tags"
           className="h-10 rounded-xl text-base shadow-none md:text-sm"
         />
         <div className="mt-1 flex items-center gap-3">

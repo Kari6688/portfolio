@@ -77,14 +77,15 @@ export function cardFromText(raw: string, opts: { title?: string; source?: strin
 }
 
 /** Asks the site for a saved link's own title and description. */
-export async function readLink(href: string): Promise<{ pageTitle?: string; description?: string }> {
+export async function readLink(href: string): Promise<{ pageTitle?: string; description?: string; image?: string }> {
   try {
     const res = await fetch(`/api/knowledge/unfurl?url=${encodeURIComponent(href)}`);
     if (!res.ok) return {};
-    const meta = (await res.json()) as { title?: string; description?: string };
+    const meta = (await res.json()) as { title?: string; description?: string; image?: string };
     return {
       ...(meta.title ? { pageTitle: meta.title } : {}),
       ...(meta.description ? { description: meta.description } : {}),
+      ...(meta.image ? { image: meta.image } : {}),
     };
   } catch {
     /* Offline, or the page would not say: the card keeps its link. */

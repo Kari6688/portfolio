@@ -134,10 +134,23 @@ export async function GET(req: NextRequest) {
       meta(html, ["og:title", "twitter:title"]) ??
       (html.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1] ? decode(html.match(/<title[^>]*>([\s\S]*?)<\/title>/i)![1]) : undefined);
     const description = meta(html, ["og:description", "description", "twitter:description"]);
+    // The page's preview picture, made absolute; only http(s), so a
+    // card never points at a data: or javascript: address.
+    let image: string | undefined;
+    const rawImage = meta(html, ["og:image", "og:image:url", "og:image:secure_url", "twitter:image", "twitter:image:src"]);
+    if (rawImage) {
+      try {
+        const abs = new URL(rawImage, url);
+        if (abs.protocol === "https:" || abs.protocol === "http:") image = abs.href.slice(0, 1000);
+      } catch {
+        /* not an address */
+      }
+    }
     return NextResponse.json(
       {
         title: title?.slice(0, 200),
         description: description?.slice(0, 400),
+        image,
       },
       { headers: { "cache-control": "public, s-maxage=86400, stale-while-revalidate=604800" } },
     );
