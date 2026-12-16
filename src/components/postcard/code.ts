@@ -29,6 +29,8 @@ export type Postcard = {
   /** Index into PICTURES. */
   pic: number;
   stamp: XmasStamp;
+  /** False when the stamp was put back on the sheet: a card with none. */
+  stamped: boolean;
   /** Where the stamp sits, in percent of the card. */
   at: { x: number; y: number };
   message: string;
@@ -80,6 +82,7 @@ export async function encode(p: Postcard): Promise<string> {
     t: p.to.slice(0, LIMITS.to),
     g: p.greeting.slice(0, LIMITS.greeting),
     h: CODE[p.greetThread],
+    n: p.stamped ? undefined : 1,
     q: [Math.round(p.greetAt.x * 10) / 10, Math.round(p.greetAt.y * 10) / 10],
     c: p.stitchMode === "border" ? "" : cloth.replace(/\.+$/, ""),
     x: MODE_CODE[p.stitchMode],
@@ -125,6 +128,7 @@ export async function decode(code: string): Promise<Postcard | null> {
       to: clip(o.t, LIMITS.to),
       greeting: clip(o.g, LIMITS.greeting),
       greetThread: (typeof o.h === "string" && THREAD[o.h]) || "red",
+      stamped: o.n !== 1,
       greetAt: {
         x: num(Array.isArray(o.q) ? o.q[0] : undefined, 0, 100, GREET_AT.x),
         y: num(Array.isArray(o.q) ? o.q[1] : undefined, 0, 100, GREET_AT.y),
