@@ -1,12 +1,13 @@
 "use client";
 
+import { useDialKit } from "dialkit";
 import { useCallback, useEffect, useRef, useState } from "react";
 import BackLink from "@/components/shell/BackLink";
 import {
   blank, bounds, decode, echoes, encode, flosses, motifs, N, STITCHES_PER_SKEIN, tally,
   type Grid, type Symmetry,
 } from "./patterns";
-import { CLOTH, paintChart, paintCloth, paintStitch, PAPER, type Frame } from "./draw";
+import { hexOf, LOOK_DEFAULT, paintChart, paintCloth, paintStitch, PAPER, setLook, type Frame, type Look } from "./draw";
 import s from "./stitch.module.css";
 
 const KEY = "kari-stitch-17";
@@ -65,6 +66,82 @@ export default function StitchPattern({ embedded = false }: { embedded?: boolean
   const [size, setSize] = useState(0);
 
   const bump = useCallback(() => setVersion((v) => v + 1), []);
+
+  /* ---------------------------------------------------------- dials */
+  /* Every thread's colour, and how cloth and thread are drawn. Shown in
+     development, and on a deployed build with ?dials. */
+  const L = LOOK_DEFAULT;
+  const col = (v: string) => ({ type: "color" as const, default: v });
+  const dc = useDialKit(
+    "Stitch threads",
+    {
+      ...Object.fromEntries(flosses.map((f) => [`${f.name} ${f.dmc}`, col(f.hex)])),
+      cloth: col(L.cloth),
+    },
+    { id: "stitch-threads", persist: true },
+  );
+  const dt = useDialKit(
+    "Stitch thread look",
+    {
+      stitch: {
+        width: [L.width, 0.15, 0.55, 0.01],
+        inset: [L.inset, 0, 0.25, 0.01],
+        wobble: [L.wobble, 0, 0.2, 0.005],
+      },
+      strand: {
+        apart: [L.strands, 0.2, 0.8, 0.01],
+        edge: [L.edge, 0, 0.8, 0.01],
+        sheen: [L.sheen, 0, 0.8, 0.01],
+        pinch: [L.pinch, 0, 0.9, 0.01],
+        shadow: [L.shadow, 0, 0.6, 0.01],
+      },
+      twist: {
+        spacing: [L.twist, 0.25, 1.6, 0.01],
+        slant: [L.slant, 0, 1.6, 0.01],
+        groove: [L.groove, 0, 0.9, 0.01],
+        grooveWidth: [L.grooveWidth, 0.03, 0.45, 0.01],
+        crown: [L.crown, 0, 0.8, 0.01],
+      },
+      cloth: {
+        blocks: [L.blocks, 0, 0.8, 0.01],
+        weave: [L.weave, 0, 0.2, 0.005],
+        holes: [L.holes, 0, 0.7, 0.01],
+        holeSize: [L.holeSize, 0.03, 0.25, 0.005],
+      },
+    },
+    { id: "stitch-look", persist: true },
+  );
+  const str = (k: string, fallback: string) => {
+    const v = (dc as Record<string, unknown>)[k];
+    return typeof v === "string" && v ? v : fallback;
+  };
+  const colours = flosses.map((f) => str(`${f.name} ${f.dmc}`, f.hex));
+  const look: Look = {
+    cloth: str("cloth", L.cloth),
+    width: dt.stitch.width,
+    inset: dt.stitch.inset,
+    wobble: dt.stitch.wobble,
+    strands: dt.strand.apart,
+    edge: dt.strand.edge,
+    sheen: dt.strand.sheen,
+    pinch: dt.strand.pinch,
+    shadow: dt.strand.shadow,
+    twist: dt.twist.spacing,
+    slant: dt.twist.slant,
+    groove: dt.twist.groove,
+    grooveWidth: dt.twist.grooveWidth,
+    crown: dt.twist.crown,
+    blocks: dt.cloth.blocks,
+    weave: dt.cloth.weave,
+    holes: dt.cloth.holes,
+    holeSize: dt.cloth.holeSize,
+  };
+  const lookKey = JSON.stringify(look) + colours.join();
+  const appliedKey = useRef("");
+  if (appliedKey.current !== lookKey) {
+    appliedKey.current = lookKey;
+    setLook(look, colours);
+  }
 
   /* ----------------------------------------------------------- draw */
   const draw = useCallback(() => {
@@ -169,7 +246,7 @@ export default function StitchPattern({ embedded = false }: { embedded?: boolean
     cancelAnimationFrame(raf.current);
     raf.current = 0;
     kick();
-  }, [size, kick]);
+  }, [size, kick, lookKey]);
 
   /* ---------------------------------------------------- persistence */
   const save = useCallback(() => {
@@ -387,7 +464,7 @@ export default function StitchPattern({ embedded = false }: { embedded?: boolean
     for (const r of rows) {
       ctx.fillStyle = "#fff";
       ctx.fillRect(pad, y - 14, 28, 28);
-      ctx.fillStyle = r.f.hex;
+      ctx.fillStyle = hexOf(r.i);
       ctx.fillRect(pad, y - 14, 28, 28);
       ctx.strokeStyle = "rgba(0,0,0,0.25)";
       ctx.strokeRect(pad + 0.5, y - 13.5, 27, 27);
@@ -427,7 +504,7 @@ export default function StitchPattern({ embedded = false }: { embedded?: boolean
         <canvas
           ref={canvasRef}
           className={s.cloth}
-          style={{ width: size, height: size, background: view === "chart" ? PAPER : CLOTH }}
+          style={{ width: size, height: size, background: view === "chart" ? PAPER : look.cloth }}
           tabIndex={0}
           role="img"
           aria-label={`A ${N} by ${N} square of Aida, ${total} cross stitches in ${rows.length} colours. Arrow keys move, space stitches or unpicks with ${fl.name}.`}
@@ -463,8 +540,8 @@ export default function StitchPattern({ embedded = false }: { embedded?: boolean
             {flosses.map((f, i) => (
               <label key={f.dmc} className={s.flossChip} title={`DMC ${f.dmc} ${f.name}`}>
                 <input type="radio" name="floss" className={s.radio} checked={floss === i} onChange={() => setFloss(i)} />
-                <span className={s.skein} style={{ ["--c" as string]: f.hex }} aria-hidden="true">
-                  {view === "chart" && <span className={s.sym} style={{ color: lum(f.hex) > 0.62 ? "#3a352c" : "#fff" }}>{f.sym}</span>}
+                <span className={s.skein} style={{ ["--c" as string]: colours[i] }} aria-hidden="true">
+                  {view === "chart" && <span className={s.sym} style={{ color: lum(colours[i]) > 0.62 ? "#3a352c" : "#fff" }}>{f.sym}</span>}
                 </span>
                 {view === "chart" && <span className={s.count} aria-hidden="true">{counts.get(i) ?? ""}</span>}
                 <span className={s.sr}>DMC {f.dmc} {f.name}{counts.get(i) ? `, ${counts.get(i)} stitches` : ""}</span>
@@ -575,7 +652,7 @@ function MotifIcon({ grid }: { grid: Grid }) {
   for (let y = b.y0; y <= b.y1; y++)
     for (let x = b.x0; x <= b.x1; x++) {
       const v = grid[y * N + x];
-      if (v >= 0) cells.push(<rect key={y * N + x} x={x - ox} y={y - oy} width="1.02" height="1.02" fill={flosses[v].hex} />);
+      if (v >= 0) cells.push(<rect key={y * N + x} x={x - ox} y={y - oy} width="1.02" height="1.02" fill={hexOf(v)} />);
     }
   return (
     <svg viewBox={`0 0 ${side} ${side}`} className={s.motifIcon} aria-hidden="true" shapeRendering="crispEdges">
