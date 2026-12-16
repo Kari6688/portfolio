@@ -1,7 +1,7 @@
 import RecorderStudy from "./RecorderStudy";
 
 /**
- * Day 23 on the wall: the recorder mid-take, hearing someone. Drawn
+ * Day 22 on the wall: the recorder mid-take, hearing someone. Drawn
  * once from a made-up take; nothing listens.
  */
 export default function RecorderTile() {

@@ -35,10 +35,10 @@ const reduced = () =>
   typeof matchMedia !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /**
- * Day 20 — a Christmas postcard you make yourself.
+ * Day 19 — a Christmas postcard you make yourself.
  *
  * The front is a picture and a stamp: pick one of a few, or your own
- * photo, and pick one of day 19's Christmas stamps, which lands with a
+ * photo, and pick one of day 18's Christmas stamps, which lands with a
  * press and can be dragged where you want it. Across the bottom, a few
  * words of greeting are cross-stitched in day 16's letters as you type. Turn the card over and
  * the back is a message and a patch of aida to cross-stitch on, by
@@ -83,7 +83,7 @@ export default function PostcardDesk({ embedded = false }: { embedded?: boolean 
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
 
-  /* A stamp made on day 19 comes along in its link, as ?s=, and is the
+  /* A stamp made on day 18 comes along in its link, as ?s=, and is the
      one on the card to start with. */
   useEffect(() => {
     const mine = decodeXmas(new URLSearchParams(window.location.search).get("s"));

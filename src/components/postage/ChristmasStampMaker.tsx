@@ -37,7 +37,7 @@ type Carried = {
 type Stuck = { id: number; stamp: XmasStamp; w: number; rot: number; fx: number; fy: number };
 
 /**
- * Day 19 — a Christmas stamp of your own.
+ * Day 18 — a Christmas stamp of your own.
  *
  * The press from day 15, with a drawer of Christmas pictures and inks,
  * and two things a stamp of your own should have: your own words along

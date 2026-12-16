@@ -1,5 +1,5 @@
 /**
- * Day 19's presets, at Karima's settings.
+ * Day 18's presets, at Karima's settings.
  *
  * Every picture, ink and border, the press and the postmark has its own
  * numbers here. /christmas-stamps puts the ones for whatever is picked

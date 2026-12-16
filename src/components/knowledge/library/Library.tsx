@@ -19,7 +19,7 @@ import type { Card, CardKind, PhotoCard } from "../types";
 import "./library-ui.css";
 
 /**
- * Day 21, grown into an app: everything saved to the knowledge map, as
+ * Day 20, grown into an app: everything saved to the knowledge map, as
  * a library you can search, with the map one tap away.
  *
  * Set in the wishlist's kit (days 14 and 15): a quiet top bar, one line

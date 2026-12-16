@@ -8,7 +8,7 @@ import PostageStamp from "./PostageStamp";
 
 /**
  * A Christmas stamp from its settings: the one thing another page needs
- * to put one down. The postcard (day 20) decodes a stamp from its link
+ * to put one down. The postcard (day 19) decodes a stamp from its link
  * with `decodeXmas` and draws it with this; the same settings are the
  * same print, pinholes and all.
  *
