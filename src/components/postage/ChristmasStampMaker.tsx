@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useId, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState, type CSSProperties } from "react";
 import { borders, card, perforated } from "./art";
 import ChristmasStamp from "./ChristmasStamp";
 import { christmasInks, christmasMotifs, WORDS_MAX, XMAS_DEFAULT, type XmasStamp } from "./christmas";
 import { XMAS_TUNE, type XmasTune } from "./christmasTune";
+import PeelSheet from "./PeelSheet";
 import Postmark from "./Postmark";
 import styles from "./postage.module.css";
 import xmas from "./christmas.module.css";
@@ -12,6 +13,28 @@ import xmas from "./christmas.module.css";
 /* The chips' own paper, which is what a picture's cut lines are drawn
    in on its little icon. Kept in step with --chip in the CSS. */
 const CHIP = "#f1eee6";
+
+/* The gummed back of a stamp, seen when a corner is turned over. */
+const BACK = "#f6f2e9";
+/** A peeled stamp, as a share of the big print on the sheet. */
+const STUCK_SIZE = 0.42;
+const MAX_STUCK = 8;
+
+type Carried = {
+  stamp: XmasStamp;
+  w: number;
+  /* where in it the pointer has hold of it */
+  gx: number;
+  gy: number;
+  x: number;
+  y: number;
+  rot: number;
+  pointerId: number;
+  id: number;
+};
+/* Stuck down, by its centre as a share of the maker, so it keeps its
+   place when the window changes size. */
+type Stuck = { id: number; stamp: XmasStamp; w: number; rot: number; fx: number; fy: number };
 
 /**
  * Day 19 — a Christmas stamp of your own.
@@ -21,6 +44,11 @@ const CHIP = "#f1eee6";
  * the bottom, and a postmark. A picture, an ink or a border is a new
  * press; the words are set into the plate as you type and printed when
  * you are done with them. Tap the stamp for another print of the same.
+ *
+ * And it is a sticker: pull a corner and it peels up off its sheet,
+ * pull far enough and it comes away in your hand, and wherever you let
+ * go it sticks. A fresh one is printed in the gap. Stuck ones can be
+ * picked up and moved again; the oldest go once there are too many.
  *
  * Everything it makes is settings (see ./christmas.ts), handed out
  * through `onChange`, so the postcard can take the stamp with it.
@@ -41,11 +69,105 @@ export default function ChristmasStampMaker({
   const [stamp, setStamp] = useState<XmasStamp>(initial ?? XMAS_DEFAULT);
   /* The postmark lands once per time it is put on, not on every print. */
   const [markKey, setMarkKey] = useState(0);
+  const stampRef = useRef(stamp);
+  stampRef.current = stamp;
 
   useEffect(() => {
     onChange?.(stamp);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [stamp]);
+
+  const root = useRef<HTMLDivElement>(null);
+  const sheetRef = useRef<HTMLDivElement>(null);
+  const [gone, setGone] = useState(false);
+  const [carry, setCarry] = useState<Carried | null>(null);
+  const [stuck, setStuck] = useState<Stuck[]>([]);
+  const nextId = useRef(1);
+
+  /* Peeled clean off: the stamp is in the hand, a little smaller than
+     the big print on the sheet, held where it was grabbed. */
+  const onPeelOff = useCallback(
+    (e: { clientX: number; clientY: number; pointerId: number; grab: { x: number; y: number } }) => {
+      const r = root.current?.getBoundingClientRect();
+      const sr = sheetRef.current?.getBoundingClientRect();
+      if (!r || !sr) return;
+      const w = sr.width * STUCK_SIZE;
+      const k = w / sr.width;
+      setGone(true);
+      setCarry({
+        stamp: { ...stampRef.current },
+        w,
+        gx: e.grab.x * k,
+        gy: e.grab.y * k,
+        x: e.clientX - r.left,
+        y: e.clientY - r.top,
+        rot: (Math.random() - 0.5) * 14,
+        pointerId: e.pointerId,
+        id: 0,
+      });
+    },
+    [],
+  );
+
+  /* Picking up one that is already stuck down. */
+  const pickUp = (s: Stuck, e: React.PointerEvent) => {
+    const r = root.current?.getBoundingClientRect();
+    if (!r || e.button !== 0) return;
+    e.preventDefault();
+    const x = e.clientX - r.left;
+    const y = e.clientY - r.top;
+    const left = s.fx * r.width - s.w / 2;
+    const top = s.fy * r.height - (s.w * 380) / 300 / 2;
+    setStuck((all) => all.filter((o) => o.id !== s.id));
+    setCarry({ stamp: s.stamp, w: s.w, gx: x - left, gy: y - top, x, y, rot: s.rot, pointerId: e.pointerId, id: s.id });
+  };
+
+  /* Carrying: follow the pointer anywhere on the page, and stick down
+     where it is let go. */
+  useEffect(() => {
+    if (!carry) return;
+    const move = (e: PointerEvent) => {
+      if (e.pointerId !== carry.pointerId) return;
+      const r = root.current?.getBoundingClientRect();
+      if (!r) return;
+      setCarry((c) => (c ? { ...c, x: e.clientX - r.left, y: e.clientY - r.top } : c));
+    };
+    const up = (e: PointerEvent) => {
+      if (e.pointerId !== carry.pointerId) return;
+      const r = root.current?.getBoundingClientRect();
+      setCarry((c) => {
+        if (!c || !r) return null;
+        const h = (c.w * 380) / 300;
+        const cx = c.x - c.gx + c.w / 2;
+        const cy = c.y - c.gy + h / 2;
+        const placed: Stuck = {
+          id: c.id || nextId.current++,
+          stamp: c.stamp,
+          w: c.w,
+          rot: c.rot,
+          fx: Math.min(1, Math.max(0, cx / r.width)),
+          fy: Math.min(1, Math.max(0, cy / r.height)),
+        };
+        setStuck((all) => [...all, placed].slice(-MAX_STUCK));
+        return null;
+      });
+      /* a fresh print in the gap on the sheet */
+      if (gone) {
+        window.setTimeout(() => {
+          setGone(false);
+          setStamp((s) => ({ ...s, seed: s.seed + 1 }));
+        }, 380);
+      }
+    };
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", up);
+    window.addEventListener("pointercancel", up);
+    return () => {
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", up);
+      window.removeEventListener("pointercancel", up);
+    };
+  }, [carry, gone]);
 
   const set = (patch: Partial<XmasStamp>, print = true) =>
     setStamp((s) => ({ ...s, ...patch, seed: print ? s.seed + 1 : s.seed }));
@@ -53,39 +175,70 @@ export default function ChristmasStampMaker({
 
   const motif = christmasMotifs[stamp.m];
   const words = stamp.words ?? motif.caption;
+  const outline = borders[stamp.b]?.perforated ? perforated(tune.press.hole, tune.press.pitch) : card(7);
+  const markStyle: CSSProperties = {
+    ["--mark-w" as string]: `${tune.mark.width}%`,
+    ["--mark-right" as string]: `${tune.mark.right}%`,
+    ["--mark-top" as string]: `${tune.mark.top}%`,
+    ["--mark-turn" as string]: `${tune.mark.angle}deg`,
+  };
 
   return (
-    <div className={`${styles.maker} ${embedded ? styles.embedded : xmas.page}`}>
+    <div ref={root} className={`${styles.maker} ${embedded ? styles.embedded : xmas.page}`}>
       <div className={styles.stage}>
-        <div className={xmas.holder}>
-          <button
-            type="button"
-            key={`print${stamp.seed}`}
-            className={`${styles.sheet} ${xmas.sheet}`}
-            onClick={pressAgain}
-            aria-label="Print another"
-            title="Print another"
-          >
-            <ChristmasStamp stamp={stamp} tune={tune} className={styles.stamp} printClass={styles.print} />
-          </button>
-          {stamp.mark && (
-            <Postmark
-              key={`mark${markKey}`}
-              seed={markKey + 1}
-              town={tune.mark.town}
-              line={tune.mark.line}
-              ink={tune.mark.ink}
-              className={xmas.postmark}
-              style={{
-                ["--mark-w" as string]: `${tune.mark.width}%`,
-                ["--mark-right" as string]: `${tune.mark.right}%`,
-                ["--mark-top" as string]: `${tune.mark.top}%`,
-                ["--mark-turn" as string]: `${tune.mark.angle}deg`,
-              }}
-            />
-          )}
+        <div ref={sheetRef} className={xmas.holder}>
+          <PeelSheet outline={outline} back={BACK} gone={gone} onPeelOff={onPeelOff}>
+            <button
+              type="button"
+              key={`print${stamp.seed}`}
+              className={`${styles.sheet} ${xmas.sheet}`}
+              onClick={pressAgain}
+              aria-label="Print another"
+              title="Print another, or pull a corner to peel it off"
+            >
+              <ChristmasStamp stamp={stamp} tune={tune} className={styles.stamp} printClass={styles.print} />
+            </button>
+            {stamp.mark && (
+              <Postmark
+                key={`mark${markKey}`}
+                seed={markKey + 1}
+                town={tune.mark.town}
+                line={tune.mark.line}
+                ink={tune.mark.ink}
+                className={xmas.postmark}
+                style={markStyle}
+              />
+            )}
+          </PeelSheet>
         </div>
       </div>
+
+      {stuck.map((s) => (
+        <div
+          key={s.id}
+          className={xmas.stuck}
+          style={{
+            width: s.w,
+            left: `calc(${s.fx * 100}% - ${s.w / 2}px)`,
+            top: `calc(${s.fy * 100}% - ${(s.w * 380) / 300 / 2}px)`,
+            transform: `rotate(${s.rot}deg)`,
+          }}
+          onPointerDown={(e) => pickUp(s, e)}
+        >
+          <ChristmasStamp stamp={s.stamp} tune={tune} className={styles.stamp} />
+          {s.stamp.mark && <Postmark seed={s.id} town={tune.mark.town} line={tune.mark.line} ink={tune.mark.ink} className={xmas.stuckMark} style={markStyle} />}
+        </div>
+      ))}
+
+      {carry && (
+        <div
+          className={`${xmas.stuck} ${xmas.carried}`}
+          style={{ width: carry.w, left: carry.x - carry.gx, top: carry.y - carry.gy, transform: `rotate(${carry.rot}deg)`, transformOrigin: `${carry.gx}px ${carry.gy}px` }}
+        >
+          <ChristmasStamp stamp={carry.stamp} tune={tune} className={styles.stamp} />
+          {carry.stamp.mark && <Postmark seed={carry.id || 99} town={tune.mark.town} line={tune.mark.line} ink={tune.mark.ink} className={xmas.stuckMark} style={markStyle} />}
+        </div>
+      )}
 
       <div className={styles.controls}>
         <Choice label="Picture" name={`${name}m`} value={stamp.m} onPick={(m) => set({ m })}>

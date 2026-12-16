@@ -1,0 +1,49 @@
+/* A stamp on a sticker sheet that peels: see ./PeelSheet.tsx. */
+
+.sheet {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  /* the page does not scroll from under a finger that is peeling */
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* The sheet's liner: a waxy, faintly glossy patch where the stamp was. */
+.liner {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: rgba(60, 50, 35, 0.06);
+  stroke: rgba(60, 50, 35, 0.12);
+  stroke-width: 1.2;
+  vector-effect: non-scaling-stroke;
+}
+
+.front {
+  position: absolute;
+  inset: 0;
+}
+
+/* The shadow of the lifted part, on a wrapper so its clip does not cut
+   the shadow off. It deepens the further the corner is pulled. */
+.flapShade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  filter:
+    drop-shadow(0 calc(2px + 6px * var(--lift, 0)) calc(3px + 10px * var(--lift, 0)) rgba(40, 30, 15, 0.28))
+    drop-shadow(0 0.5px 1px rgba(40, 30, 15, 0.18));
+}
+
+.flap {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  transform-origin: 0 0;
+}
