@@ -29,20 +29,27 @@ export default function SectionHead({
   return (
     <>
       <BackLink className="leading-none text-foreground!" />
-      <nav aria-label="Sections" className="mt-8 flex w-full items-center rounded-full bg-muted p-0.5 text-[13px]">
-        {TABS.map((t) => (
-          <Link
-            key={t.id}
-            href={t.href}
-            aria-current={t.id === current ? "page" : undefined}
-            className={`flex-1 rounded-full px-3.5 py-1.5 text-center leading-none transition-colors ${t.id === current ? "bg-background text-foreground shadow-xs" : "text-muted-foreground hover:text-foreground"}`}
-          >
-            {t.label}
-          </Link>
-        ))}
-      </nav>
+      <SectionTabs current={current} className="mt-8 w-full" />
       <H className="mt-8 text-2xl leading-tight font-medium tracking-tight">{title}</H>
       <p className="mt-1.5 text-sm text-muted-foreground">{blurb}</p>
     </>
+  );
+}
+
+/** Notes | Writing | Kept, as one pill switch. */
+export function SectionTabs({ current, className = "" }: { current: SectionId; className?: string }) {
+  return (
+    <nav aria-label="Sections" className={`flex items-center rounded-full bg-muted p-0.5 text-[13px] ${className}`}>
+      {TABS.map((t) => (
+        <Link
+          key={t.id}
+          href={t.href}
+          aria-current={t.id === current ? "page" : undefined}
+          className={`flex-1 rounded-full px-3.5 py-1.5 text-center leading-none transition-colors ${t.id === current ? "bg-background text-foreground shadow-xs" : "text-muted-foreground hover:text-foreground"}`}
+        >
+          {t.label}
+        </Link>
+      ))}
+    </nav>
   );
 }

@@ -10,6 +10,7 @@ import { Button } from "@/components/playground/ui/button";
 import { Input } from "@/components/playground/ui/input";
 import { Textarea } from "@/components/playground/ui/textarea";
 import VoiceMap from "../voice/VoiceMap";
+import { SectionTabs } from "@/components/reading/SectionHead";
 import { kindOf, linkTitle } from "../kinds";
 import { usePhotoUrl } from "../photo/usePhotoUrl";
 import ClipPlayer from "../voice/ClipPlayer";
@@ -80,12 +81,13 @@ export default function Library() {
   if (view === "map")
     return (
       <div className="kx kx-light relative h-svh w-full overflow-hidden">
-        <VoiceMap connect />
-        <ViewSwitch
-          view="map"
-          go={go}
-          className="absolute top-[max(env(safe-area-inset-top),0.75rem)] right-3 z-30 shadow-sm"
-        />
+        <VoiceMap connect noBack />
+        <div
+          className={`absolute top-[max(env(safe-area-inset-top),0.75rem)] left-3 z-30 flex items-center gap-2 lg:top-5 lg:left-5 ${GeistSans.variable}`}
+        >
+          <SectionTabs current="kept" className="hidden shadow-sm sm:flex" />
+          <ViewSwitch view="map" go={go} className="shadow-sm" />
+        </div>
       </div>
     );
   return <Shelf go={go} />;

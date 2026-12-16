@@ -83,6 +83,8 @@ export type ComposerApi = {
 export type KnowledgeMapProps = {
   /** In the wall's panel: no back link, the panel's height. */
   embedded?: boolean;
+  /** The page draws its own way out (Kept's map view), so no back link. */
+  noBack?: boolean;
   /** A still for the wall's tile: the starting board, nothing moves. */
   still?: boolean;
   /** Extra buttons beside Save in the composer (a photo, a recording). */
@@ -120,6 +122,7 @@ function edgePoint(cx: number, cy: number, hw: number, hh: number, tx: number, t
 
 export default function KnowledgeMap({
   embedded = false,
+  noBack = false,
   still = false,
   composerActions,
   cardExtras,
@@ -600,7 +603,7 @@ export default function KnowledgeMap({
         backgroundPosition: `${view.x}px ${view.y}px`,
       }}
     >
-      {!embedded && !still && <BackLink className={styles.back} />}
+      {!embedded && !still && !noBack && <BackLink className={styles.back} />}
 
       <div
         className={styles.world}
