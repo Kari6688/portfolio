@@ -22,6 +22,44 @@ export type Shape = "square" | "dot" | "blob";
 
 export const CLOTH = "#efe8d9";
 
+/**
+ * How the cloth, the screen and the thread look: on dials on the
+ * lettering page, and these defaults everywhere else. Set with setLook;
+ * the drawing below reads it on every call.
+ */
+export const LOOK_DEFAULT = {
+  /* colours */
+  cloth: CLOTH,
+  holes: "#705c3c",
+  grid: "#705c3c",
+  shadow: "#46301a",
+  /* cloth */
+  weave: 0.32,
+  weaveSize: 0.62,
+  holeAlpha: 0.3,
+  holeSize: 0.15,
+  gridAlpha: 0.08,
+  /* thread */
+  edge: 0.32,
+  core: 0.7,
+  twist: 0.6,
+  groove: 0.55,
+  sheen: 0.34,
+  shine: 0.85,
+  castShadow: 0.16,
+  pinch: 0.28,
+  wobble: 0.07,
+};
+export type Look = typeof LOOK_DEFAULT;
+let look: Look = { ...LOOK_DEFAULT };
+export const setLook = (l: Partial<Look>) => void (look = { ...LOOK_DEFAULT, ...l });
+
+/** A hex colour at some opacity. */
+export function rgba(hex: string, a: number) {
+  const n = parseInt(hex.slice(1), 16);
+  return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`;
+}
+
 /** Mix a hex colour toward white (t > 0) or black (t < 0). */
 export function tint(hex: string, t: number) {
   const n = parseInt(hex.slice(1), 16);
@@ -53,19 +91,19 @@ export function cloth(
   ox: number,
   oy: number,
 ) {
-  ctx.fillStyle = CLOTH;
+  ctx.fillStyle = look.cloth;
   ctx.fillRect(0, 0, w, h);
   const x0 = (ox % cell) - cell;
   const y0 = (oy % cell) - cell;
   /* The weave: each square a slightly raised block of threads. */
-  ctx.fillStyle = "rgba(255,255,255,0.32)";
-  const b = cell * 0.62;
+  ctx.fillStyle = `rgba(255,255,255,${look.weave})`;
+  const b = cell * look.weaveSize;
   for (let y = y0; y < h + cell; y += cell)
     for (let x = x0; x < w + cell; x += cell)
       ctx.fillRect(x + (cell - b) / 2, y + (cell - b) / 2, b, b);
   /* And the holes between them. */
-  ctx.fillStyle = "rgba(112,92,60,0.3)";
-  const d = Math.max(1.2, cell * 0.15);
+  ctx.fillStyle = rgba(look.holes, look.holeAlpha);
+  const d = Math.max(1.2, cell * look.holeSize);
   for (let y = y0; y < h + cell; y += cell)
     for (let x = x0; x < w + cell; x += cell) ctx.fillRect(x - d / 2, y - d / 2, d, d);
 }
@@ -81,10 +119,10 @@ export function screen(
 ) {
   /* The same off-white as the cloth, so switching material changes the
      letters and not the page they are on. */
-  ctx.fillStyle = CLOTH;
+  ctx.fillStyle = look.cloth;
   ctx.fillRect(0, 0, w, h);
   if (cell < 5) return;
-  ctx.fillStyle = "rgba(112,92,60,0.08)";
+  ctx.fillStyle = rgba(look.grid, look.gridAlpha);
   const x0 = (ox % cell) - cell;
   const y0 = (oy % cell) - cell;
   for (let x = x0; x < w + cell; x += cell) ctx.fillRect(Math.round(x), 0, 1, h);
@@ -163,7 +201,7 @@ type Leg = { ax: number; ay: number; bx: number; by: number };
 /** The two legs of a cross, a little off true, the way a hand sews. */
 export function legs(x: number, y: number, cell: number, key: string): [Leg, Leg] {
   const i = cell * 0.1;
-  const j = (n: number) => (hash(key + n) - 0.5) * cell * 0.07;
+  const j = (n: number) => (hash(key + n) - 0.5) * cell * look.wobble;
   return [
     /* Under: bottom left to top right. */
     { ax: x + i + j(1), ay: y + cell - i + j(2), bx: x + cell - i + j(3), by: y + i + j(4) },
@@ -197,7 +235,7 @@ function strand(
   const shade = (hash(key) - 0.5) * 0.1;
 
   /* The shadow it casts on the cloth, soft and a little down. */
-  ctx.strokeStyle = "rgba(70,48,20,0.16)";
+  ctx.strokeStyle = rgba(look.shadow, look.castShadow);
   ctx.lineWidth = w * 1.15;
   ctx.beginPath();
   ctx.moveTo(leg.ax + cell * 0.04, leg.ay + cell * 0.07);
@@ -207,7 +245,7 @@ function strand(
   /* The thread is round, so it is darker at its edges than along its
      middle: the whole width in the shadow colour, a narrower band of
      its own colour on top. */
-  ctx.strokeStyle = tint(hex, -0.32 + shade);
+  ctx.strokeStyle = tint(hex, -look.edge + shade);
   ctx.lineWidth = w;
   ctx.beginPath();
   ctx.moveTo(leg.ax, leg.ay);
@@ -215,7 +253,7 @@ function strand(
   ctx.stroke();
   if (cell < 7) return;
   ctx.strokeStyle = tint(hex, shade);
-  ctx.lineWidth = w * 0.7;
+  ctx.lineWidth = w * look.core;
   ctx.beginPath();
   ctx.moveTo(leg.ax, leg.ay);
   ctx.lineTo(ex, ey);
@@ -225,7 +263,7 @@ function strand(
      is what makes it read as thread: a run of slanted plies along it,
      each catching the light on its crown with a dark groove after it.
      They all lean the same way, as a real twist does. */
-  const step = Math.max(2.2, w * 0.6);
+  const step = Math.max(2.2, w * look.twist);
   const lean = w * 0.32;
   const half = w * 0.4;
   const start = step * (0.3 + hash(key + "p") * 0.7);
@@ -240,21 +278,21 @@ function strand(
     const y2 = cy + uy * lean - ny * half;
     /* The groove. */
     ctx.strokeStyle = tint(hex, -0.45 + shade);
-    ctx.globalAlpha = 0.55;
+    ctx.globalAlpha = look.groove;
     ctx.lineWidth = Math.max(0.5, w * 0.1);
     ctx.beginPath();
     ctx.moveTo(x1 + ux * step * 0.42, y1 + uy * step * 0.42);
     ctx.lineTo(x2 + ux * step * 0.42, y2 + uy * step * 0.42);
     ctx.stroke();
     /* The ply, lit along its crown, brightest toward the light. */
-    ctx.strokeStyle = tint(hex, 0.34 + shade);
-    ctx.globalAlpha = 0.85;
+    ctx.strokeStyle = tint(hex, look.sheen + shade);
+    ctx.globalAlpha = look.shine;
     ctx.lineWidth = Math.max(0.7, w * 0.2);
     ctx.beginPath();
     ctx.moveTo(x1 + nx * -w * 0.06, y1 + ny * -w * 0.06);
     ctx.lineTo(cx, cy);
     ctx.stroke();
-    ctx.globalAlpha = 0.45;
+    ctx.globalAlpha = look.shine * 0.53;
     ctx.beginPath();
     ctx.moveTo(cx, cy);
     ctx.lineTo(x2, y2);
@@ -263,7 +301,7 @@ function strand(
   ctx.globalAlpha = 1;
 
   /* Where it goes down through the cloth, it pinches into the hole. */
-  ctx.fillStyle = "rgba(50,30,16,0.28)";
+  ctx.fillStyle = rgba(look.shadow, look.pinch);
   ctx.beginPath();
   ctx.arc(leg.ax, leg.ay, w * 0.24, 0, Math.PI * 2);
   if (k >= 1) {
