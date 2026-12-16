@@ -10,6 +10,52 @@ import { flosses, N, type Grid } from "./patterns";
 
 export type Frame = { cell: number; ox: number; oy: number };
 
+/**
+ * How the cloth and the thread are made to look. These are the
+ * defaults everywhere; the dials on /stitch (?dials on a deployed
+ * build) set them with setLook while they are being tuned.
+ */
+export const LOOK_DEFAULT = {
+  cloth: "#ece3cf",
+  /* the woven blocks, the threads in them and the holes between */
+  blocks: 0.3,
+  weave: 0.035,
+  holes: 0.28,
+  holeSize: 0.11,
+  /* one leg of a stitch: how thick, how far in from the holes, and how
+     unevenly a hand lays it */
+  width: 0.34,
+  inset: 0.06,
+  wobble: 0.06,
+  /* two strands side by side, and how far apart */
+  strands: 0.44,
+  /* round in section: dark at the edges, lit along the top */
+  edge: 0.45,
+  sheen: 0.28,
+  /* the plies twisting round each strand */
+  twist: 0.62,
+  slant: 0.75,
+  groove: 0.45,
+  grooveWidth: 0.16,
+  crown: 0.32,
+  /* pinched where it goes down a hole, and its shadow on the cloth */
+  pinch: 0.55,
+  shadow: 0.22,
+};
+export type Look = typeof LOOK_DEFAULT;
+let look: Look = { ...LOOK_DEFAULT };
+let palette: string[] = flosses.map((f) => f.hex);
+let lookKey = "";
+
+export function setLook(l: Partial<Look>, colours?: string[]) {
+  look = { ...LOOK_DEFAULT, ...l };
+  palette = flosses.map((f, i) => colours?.[i] || f.hex);
+  lookKey = JSON.stringify(look) + palette.join();
+}
+
+/** A thread's colour as it is being drawn now. */
+export const hexOf = (floss: number) => palette[floss] ?? flosses[floss].hex;
+
 /* a small repeatable random, so a stitch is the same stitch every draw */
 export const rnd = (i: number, k: number) => {
   const s = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453;
@@ -36,7 +82,7 @@ const luma = (h: string) => {
 
 /* ------------------------------------------------------------ cloth */
 
-export const CLOTH = "#ece3cf";
+export const CLOTH = LOOK_DEFAULT.cloth;
 
 /**
  * Aida: a woven square for every stitch, a hole at every corner where
@@ -44,29 +90,29 @@ export const CLOTH = "#ece3cf";
  */
 export function paintCloth(ctx: CanvasRenderingContext2D, w: number, h: number, f: Frame) {
   const { cell: c, ox, oy } = f;
-  ctx.fillStyle = CLOTH;
+  ctx.fillStyle = look.cloth;
   ctx.fillRect(0, 0, w, h);
   const x0 = Math.floor(-ox / c) - 1;
   const y0 = Math.floor(-oy / c) - 1;
   const x1 = Math.ceil((w - ox) / c) + 1;
   const y1 = Math.ceil((h - oy) / c) + 1;
-  const r = c * 0.11;
+  const r = c * look.holeSize;
   for (let y = y0; y < y1; y++) {
     for (let x = x0; x < x1; x++) {
       const px = ox + x * c;
       const py = oy + y * c;
       const k = (x * 131 + y * 71) | 0;
       /* the block of threads, a shade lighter than the gaps round it */
-      ctx.fillStyle = `rgba(255,252,243,${0.3 + rnd(k, 1) * 0.16})`;
+      ctx.fillStyle = `rgba(255,252,243,${look.blocks * (1 + rnd(k, 1) * 0.55)})`;
       ctx.fillRect(px + r, py + r, c - 2 * r, c - 2 * r);
       /* its weave: two threads each way */
-      ctx.fillStyle = "rgba(150,125,85,0.035)";
+      ctx.fillStyle = `rgba(150,125,85,${look.weave})`;
       ctx.fillRect(px + r, py + c * 0.5 - c * 0.03, c - 2 * r, c * 0.06);
       ctx.fillRect(px + c * 0.5 - c * 0.03, py + r, c * 0.06, c - 2 * r);
     }
   }
   /* the holes */
-  ctx.fillStyle = "rgba(122,100,66,0.28)";
+  ctx.fillStyle = `rgba(122,100,66,${look.holes})`;
   for (let y = y0; y <= y1; y++) {
     for (let x = x0; x <= x1; x++) {
       ctx.beginPath();
@@ -88,41 +134,44 @@ function strand(ctx: CanvasRenderingContext2D, len: number, sw: number, hex: str
   const h = sw / 2;
   const p = Math.min(sw * 0.9, len / 2);
   ctx.beginPath();
-  ctx.moveTo(0, -h * 0.45);
+  const e = h * (1 - look.pinch);
+  ctx.moveTo(0, -e);
   ctx.quadraticCurveTo(p * 0.35, -h, p, -h);
   ctx.lineTo(len - p, -h);
-  ctx.quadraticCurveTo(len - p * 0.35, -h, len, -h * 0.45);
-  ctx.lineTo(len, h * 0.45);
+  ctx.quadraticCurveTo(len - p * 0.35, -h, len, -e);
+  ctx.lineTo(len, e);
   ctx.quadraticCurveTo(len - p * 0.35, h, len - p, h);
   ctx.lineTo(p, h);
-  ctx.quadraticCurveTo(p * 0.35, h, 0, h * 0.45);
+  ctx.quadraticCurveTo(p * 0.35, h, 0, e);
   ctx.closePath();
   const pale = luma(hex) > 0.85;
   const g = ctx.createLinearGradient(0, -h, 0, h);
-  g.addColorStop(0, shade(hex, pale ? -0.22 : -0.38));
-  g.addColorStop(0.3 - light * 0.08, shade(hex, pale ? 0.5 : 0.28 + light * 0.1));
+  const ed = look.edge;
+  g.addColorStop(0, shade(hex, -(pale ? ed * 0.5 : ed * 0.85)));
+  g.addColorStop(0.3 - light * 0.08, shade(hex, Math.min(0.95, pale ? look.sheen * 1.8 : look.sheen + light * 0.1)));
   g.addColorStop(0.55, hex);
-  g.addColorStop(1, shade(hex, pale ? -0.3 : -0.5));
+  g.addColorStop(1, shade(hex, -(pale ? ed * 0.66 : ed * 1.1)));
   ctx.fillStyle = g;
   ctx.fill();
 
   ctx.save();
   ctx.clip();
   /* the twist: plies wound round the strand, as bands at a slant */
-  const step = sw * 0.62;
+  const step = sw * look.twist;
   ctx.lineCap = "butt";
   for (let x = -sw * 1.5 + ((phase * step) % step); x < len + sw; x += step) {
-    ctx.strokeStyle = shade(hex, pale ? -0.28 : -0.45);
-    ctx.lineWidth = sw * 0.16;
+    const sl = sw * look.slant;
+    ctx.strokeStyle = shade(hex, -(pale ? look.groove * 0.62 : look.groove));
+    ctx.lineWidth = sw * look.grooveWidth;
     ctx.beginPath();
     ctx.moveTo(x, h);
-    ctx.lineTo(x + sw * 0.75, -h);
+    ctx.lineTo(x + sl, -h);
     ctx.stroke();
-    ctx.strokeStyle = "rgba(255,255,255,0.32)";
-    ctx.lineWidth = sw * 0.1;
+    ctx.strokeStyle = `rgba(255,255,255,${look.crown})`;
+    ctx.lineWidth = sw * look.grooveWidth * 0.62;
     ctx.beginPath();
-    ctx.moveTo(x + sw * 0.2, h * 0.2);
-    ctx.lineTo(x + sw * 0.45, -h * 0.75);
+    ctx.moveTo(x + sl * 0.27, h * 0.2);
+    ctx.lineTo(x + sl * 0.6, -h * 0.75);
     ctx.stroke();
   }
   ctx.restore();
@@ -143,7 +192,7 @@ function leg(
   /* its shadow on the cloth, soft and down to the right */
   ctx.save();
   ctx.translate(w * 0.08, w * 0.16);
-  ctx.strokeStyle = "rgba(70,48,20,0.22)";
+  ctx.strokeStyle = `rgba(70,48,20,${look.shadow})`;
   ctx.lineCap = "round";
   ctx.lineWidth = w * 1.15;
   ctx.beginPath();
@@ -156,7 +205,7 @@ function leg(
   const sw = w * 0.56;
   for (const k of [-1, 1]) {
     ctx.save();
-    ctx.translate(0, k * sw * 0.44 + (rnd(seed, k + 3) - 0.5) * w * 0.06);
+    ctx.translate(0, k * sw * look.strands + (rnd(seed, k + 3) - 0.5) * w * look.wobble);
     strand(ctx, len, sw, hex, rnd(seed, k + 7), k < 0 ? 1 : 0);
     ctx.restore();
   }
@@ -169,17 +218,17 @@ const sprites = new Map<string, HTMLCanvasElement>();
 const VARIANTS = 6;
 
 function geometry(c: number, seed: number) {
-  const j = (k: number) => (rnd(seed, k) - 0.5) * c * 0.06;
-  const inset = c * 0.06;
+  const j = (k: number) => (rnd(seed, k) - 0.5) * c * look.wobble;
+  const inset = c * look.inset;
   return {
-    w: c * 0.34,
+    w: c * look.width,
     under: [inset + j(1), c - inset + j(2), c - inset + j(3), inset + j(4)],
     over: [inset + j(5), inset + j(6), c - inset + j(7), c - inset + j(8)],
   };
 }
 
 function sprite(floss: number, c: number, v: number) {
-  const key = `${floss}|${c.toFixed(2)}|${v}`;
+  const key = `${floss}|${c.toFixed(2)}|${v}|${lookKey}`;
   let s = sprites.get(key);
   if (s) return s;
   const pad = Math.ceil(c * 0.3);
@@ -188,10 +237,10 @@ function sprite(floss: number, c: number, v: number) {
   const ctx = s.getContext("2d")!;
   ctx.translate(pad, pad);
   const gm = geometry(c, v + 1);
-  const hex = flosses[floss].hex;
+  const hex = hexOf(floss);
   leg(ctx, gm.under[0], gm.under[1], gm.under[2], gm.under[3], 1, hex, gm.w, 1, v * 2 + 1);
   leg(ctx, gm.over[0], gm.over[1], gm.over[2], gm.over[3], 1, hex, gm.w, 1, v * 2 + 2);
-  if (sprites.size > 400) sprites.clear();
+  if (sprites.size > 300) sprites.clear();
   sprites.set(key, s);
   return s;
 }
@@ -219,7 +268,7 @@ export function paintStitch(
     return;
   }
   const gm = geometry(c, v + 1);
-  const hex = flosses[floss].hex;
+  const hex = hexOf(floss);
   const u = gm.under;
   const o = gm.over;
   leg(ctx, px + u[0], py + u[1], px + u[2], py + u[3], Math.min(1, t * 2), hex, gm.w, alpha, v * 2 + 1);
@@ -262,7 +311,7 @@ export function paintChart(
     for (let x = area.x0; x <= area.x1; x++) {
       const v = g[y * N + x];
       if (v < 0) continue;
-      const fl = flosses[v];
+      const fl = { ...flosses[v], hex: hexOf(v) };
       const px = ox + x * c;
       const py = oy + y * c;
       ctx.fillStyle = luma(fl.hex) > 0.9 ? "#f1f0ea" : shade(fl.hex, 0.45);
