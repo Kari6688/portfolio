@@ -83,6 +83,10 @@ export default function ChristmasStampMaker({
   const [carry, setCarry] = useState<Carried | null>(null);
   const [stuck, setStuck] = useState<Stuck[]>([]);
   const nextId = useRef(1);
+  const refill = useRef(0);
+  /* Counts stamps put back on the sheet, so one lands again even when it
+     is the very print that was there. */
+  const [putBack, setPutBack] = useState(0);
 
   /* Peeled clean off: the stamp is in the hand, a little smaller than
      the big print on the sheet, held where it was grabbed. */
@@ -135,25 +139,34 @@ export default function ChristmasStampMaker({
     const up = (e: PointerEvent) => {
       if (e.pointerId !== carry.pointerId) return;
       const r = root.current?.getBoundingClientRect();
-      setCarry((c) => {
-        if (!c || !r) return null;
-        const h = (c.w * 380) / 300;
-        const cx = c.x - c.gx + c.w / 2;
-        const cy = c.y - c.gy + h / 2;
-        const placed: Stuck = {
-          id: c.id || nextId.current++,
-          stamp: c.stamp,
-          w: c.w,
-          rot: c.rot,
-          fx: Math.min(1, Math.max(0, cx / r.width)),
-          fy: Math.min(1, Math.max(0, cy / r.height)),
-        };
-        setStuck((all) => [...all, placed].slice(-MAX_STUCK));
-        return null;
-      });
+      const sr = sheetRef.current?.getBoundingClientRect();
+      const c = carry;
+      setCarry(null);
+      if (!r) return;
+      const h = (c.w * 380) / 300;
+      const cx = c.x - c.gx + c.w / 2;
+      const cy = c.y - c.gy + h / 2;
+      /* Dropped back over the sheet: it goes back into its place there,
+         rather than sticking down on top of the big print. */
+      if (sr && cx + r.left > sr.left && cx + r.left < sr.right && cy + r.top > sr.top && cy + r.top < sr.bottom) {
+        window.clearTimeout(refill.current);
+        setGone(false);
+        setPutBack((n) => n + 1);
+        setStamp(c.stamp);
+        return;
+      }
+      const placed: Stuck = {
+        id: c.id || nextId.current++,
+        stamp: c.stamp,
+        w: c.w,
+        rot: c.rot,
+        fx: Math.min(1, Math.max(0, cx / r.width)),
+        fy: Math.min(1, Math.max(0, cy / r.height)),
+      };
+      setStuck((all) => [...all, placed].slice(-MAX_STUCK));
       /* a fresh print in the gap on the sheet */
       if (gone) {
-        window.setTimeout(() => {
+        refill.current = window.setTimeout(() => {
           setGone(false);
           setStamp((s) => ({ ...s, seed: s.seed + 1 }));
         }, 380);
@@ -190,7 +203,7 @@ export default function ChristmasStampMaker({
           <PeelSheet outline={outline} back={BACK} gone={gone} onPeelOff={onPeelOff}>
             <button
               type="button"
-              key={`print${stamp.seed}`}
+              key={`print${stamp.seed}-${putBack}`}
               className={`${styles.sheet} ${xmas.sheet}`}
               onClick={pressAgain}
               aria-label="Print another"
