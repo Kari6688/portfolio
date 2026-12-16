@@ -97,6 +97,15 @@ export type Look = {
   bow: number;
   papers: string[];
   pens: string[][];
+  /** Holly berries. */
+  berry: string;
+  /** The wax, one colour for each of SEALS. */
+  wax: string[];
+  /** The name and postmark, on a light paper and on a dark one. */
+  textLight: string;
+  textDark: string;
+  postmarkLight: string;
+  postmarkDark: string;
 };
 
 export const LOOK_DEFAULT: Look = {
@@ -115,6 +124,12 @@ export const LOOK_DEFAULT: Look = {
   bow: 1,
   papers: PAPERS.map((p) => p.paper),
   pens: PENS.map((p) => [...p.colors]),
+  berry: "#b3262f",
+  wax: ["#9a1d2b", "#1f5038", "#b1832c", "#25335e"],
+  textLight: "#2b2520",
+  textDark: "#f4ecdc",
+  postmarkLight: "#2a2522",
+  postmarkDark: "#f4ecdc",
 };
 
 type Pt = [number, number];
@@ -216,8 +231,8 @@ function holly(L: Look, x: number, y: number, rot: number, pen: number, size = 1
     { d: g(leaf(), 75), color: nth(L, pen, 1), width: 0.9 },
     {
       d: `<g transform="translate(${f(x)} ${f(y)}) rotate(${rot})"><circle cx="${f(3 * s)}" cy="${f(3 * s)}" r="${f(1.5 * s)}"/><circle cx="${f(5.4 * s)}" cy="${f(1.4 * s)}" r="${f(1.5 * s)}"/></g>`,
-      color: "#b3262f",
-      fill: "#b3262f",
+      color: L.berry,
+      fill: L.berry,
       width: 0.4,
     },
   ];

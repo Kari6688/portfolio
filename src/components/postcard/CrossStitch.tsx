@@ -2,7 +2,8 @@
 
 import { useId, useRef } from "react";
 import { stitchAlong } from "@/components/letter/Stitch";
-import { CLOTH, THREADS, type Thread } from "./kit";
+import { CLOTH, type Thread } from "./kit";
+import { usePalette } from "./palette";
 import styles from "./postcard.module.css";
 
 /* One cell of cloth, in the SVG's own units. */
@@ -32,6 +33,7 @@ export default function CrossStitch({
   disabled?: boolean;
 }) {
   const ref = useRef<SVGSVGElement>(null);
+  const pal = usePalette();
   const holes = `pc-holes${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
   const drag = useRef<{ mode: "sew" | "unpick"; last: number | null; next: Stitches } | null>(null);
 
@@ -127,9 +129,9 @@ export default function CrossStitch({
           <circle cx={U} cy={U} r="1.05" fill="rgba(110,90,60,.30)" />
         </pattern>
       </defs>
-      <rect width={SIZE} height={SIZE} rx="1.5" fill="#f7f1e4" />
+      <rect width={SIZE} height={SIZE} rx="1.5" fill={pal.aida} />
       <rect width={SIZE} height={SIZE} fill={`url(#${holes})`} />
-      <path d={tack} fill="none" stroke="#b3262f" strokeWidth="0.9" strokeLinecap="round" opacity="0.85" />
+      <path d={tack} fill="none" stroke={pal.tack} strokeWidth="0.9" strokeLinecap="round" opacity="0.85" />
 
       {[...stitches].map(([at, { t, delay }]) => {
         const x = PAD + (at % CLOTH) * U;
@@ -137,7 +139,7 @@ export default function CrossStitch({
         const i = 1.6;
         const under = `M${x + i} ${y + U - i}L${x + U - i} ${y + i}`;
         const over = `M${x + i} ${y + i}L${x + U - i} ${y + U - i}`;
-        const col = THREADS[t].color;
+        const col = pal.threads[t];
         return (
           <g key={`${at}${t}`} className={styles.cross} style={{ ["--d" as string]: `${delay}ms` }}>
             {[under, over].map((d, leg) => (

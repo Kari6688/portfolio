@@ -121,6 +121,8 @@ type Props = {
   seed: number;
   /** Whether the stamp has come down on it yet. */
   pressed: boolean;
+  /** Its colours, instead of the wax's own. */
+  colors?: { base: string; light: string; dark: string };
   /** Broken open, the two halves apart. */
   broken?: boolean;
   className?: string;
@@ -133,9 +135,9 @@ type Props = {
  * the shape itself in a deeper wax — which is how a deboss catches a
  * light from the top left.
  */
-export default function Seal({ wax, motif, initial, pour, seed, pressed, broken, className }: Props) {
+export default function Seal({ wax, motif, initial, pour, seed, pressed, broken, colors, className }: Props) {
   const id = useId().replace(/:/g, "");
-  const w = WAXES[wax];
+  const w = colors ?? WAXES[wax];
   const r = 18 + 30 * pour;
   const edge = blob(r, seed);
   const line = crack(r, seed);
