@@ -689,21 +689,39 @@ export default function Lettering({ embedded = false }: { embedded?: boolean }) 
           }}
         />
         <div className={styles.row}>
-          <div className={styles.seg} role="radiogroup" aria-label="Material" data-on={mode}>
-            <span className={styles.thumb} aria-hidden="true" />
+          <Group label="Material">
             {(["pixel", "stitch"] as const).map((m) => (
-              <button
-                key={m}
-                type="button"
-                role="radio"
-                aria-checked={mode === m}
-                className={styles.segItem}
-                onClick={() => setMode(m)}
-              >
-                {m === "pixel" ? "Pixel" : "Stitch"}
-              </button>
+              <Opt key={m} on={mode === m} radio onClick={() => setMode(m)}>
+                {m}
+              </Opt>
             ))}
-          </div>
+          </Group>
+          <Group label="Face">
+            {(["sampler", "serif"] as const).map((f) => (
+              <Opt key={f} on={face === f} radio onClick={() => setFace(f)}>
+                {f}
+              </Opt>
+            ))}
+          </Group>
+          <Group label="Style">
+            <Opt on={style.italic} onClick={() => setStyle((st) => ({ ...st, italic: !st.italic }))}>
+              italic
+            </Opt>
+            <Opt on={style.bold} onClick={() => setStyle((st) => ({ ...st, bold: !st.bold }))}>
+              bold
+            </Opt>
+          </Group>
+          {mode === "pixel" && (
+            <Group label="Pixel shape">
+              {(["square", "dot", "blob"] as const).map((sh) => (
+                <Opt key={sh} on={shape === sh} radio onClick={() => setShape(sh)}>
+                  {sh}
+                </Opt>
+              ))}
+            </Group>
+          )}
+        </div>
+        <div className={styles.row}>
           <div className={styles.swatches} role="radiogroup" aria-label={mode === "stitch" ? "Thread" : "Colour"}>
             {threads.map((t) => (
               <button
@@ -718,68 +736,8 @@ export default function Lettering({ embedded = false }: { embedded?: boolean }) 
               />
             ))}
           </div>
-          {edited && (
-            <button type="button" className={styles.reset} onClick={reset}>
-              Reset letters
-            </button>
-          )}
-        </div>
-        <div className={styles.row}>
-          <div className={styles.seg} role="radiogroup" aria-label="Face" data-on={face === "serif" ? "stitch" : "pixel"}>
-            <span className={styles.thumb} aria-hidden="true" />
-            {(["sampler", "serif"] as const).map((f) => (
-              <button
-                key={f}
-                type="button"
-                role="radio"
-                aria-checked={face === f}
-                className={styles.segItem}
-                data-face={f}
-                onClick={() => setFace(f)}
-              >
-                {f === "sampler" ? "Sampler" : "Serif"}
-              </button>
-            ))}
-          </div>
-          <div className={styles.toggles}>
-            <button
-              type="button"
-              aria-pressed={style.italic}
-              aria-label="Italic"
-              className={styles.toggle}
-              onClick={() => setStyle((st) => ({ ...st, italic: !st.italic }))}
-            >
-              <i>I</i>
-            </button>
-            <button
-              type="button"
-              aria-pressed={style.bold}
-              aria-label="Bold"
-              className={styles.toggle}
-              onClick={() => setStyle((st) => ({ ...st, bold: !st.bold }))}
-            >
-              <b>B</b>
-            </button>
-          </div>
-          {mode === "pixel" && (
-            <div className={styles.toggles} role="radiogroup" aria-label="Pixel shape">
-              {(["square", "dot", "blob"] as const).map((sh) => (
-                <button
-                  key={sh}
-                  type="button"
-                  role="radio"
-                  aria-checked={shape === sh}
-                  aria-label={sh === "square" ? "Squares" : sh === "dot" ? "Dots" : "Blobs"}
-                  className={styles.toggle}
-                  onClick={() => setShape(sh)}
-                >
-                  <span className={styles.shape} data-shape={sh} aria-hidden="true" />
-                </button>
-              ))}
-            </div>
-          )}
           <label className={styles.weight}>
-            <span>{mode === "stitch" ? "Strands" : "Weight"}</span>
+            <span className="bit">{mode === "stitch" ? "Strands" : "Weight"}</span>
             <input
               type="range"
               min={0}
@@ -789,8 +747,47 @@ export default function Lettering({ embedded = false }: { embedded?: boolean }) 
               onChange={(e) => setWeight(Number(e.target.value))}
             />
           </label>
+          {edited && (
+            <Opt on={false} onClick={reset}>
+              reset
+            </Opt>
+          )}
         </div>
       </div>
     </div>
+  );
+}
+
+/* The controls are set like the site's own menu: small caps words, the
+   one that is on wearing the hand-drawn underline. */
+function Group({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div className={styles.group} role="group" aria-label={label}>
+      {children}
+    </div>
+  );
+}
+
+function Opt({
+  on,
+  radio,
+  onClick,
+  children,
+}: {
+  on: boolean;
+  radio?: boolean;
+  onClick: () => void;
+  children: React.ReactNode;
+}) {
+  return (
+    <button
+      type="button"
+      className={`${styles.opt} bit`}
+      {...(radio ? { role: "radio", "aria-checked": on } : { "aria-pressed": on })}
+      data-on={on || undefined}
+      onClick={onClick}
+    >
+      {children}
+    </button>
   );
 }
