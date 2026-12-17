@@ -3,8 +3,11 @@
  *
  * The grid is square and fixed: a pattern is a count of stitches, and
  * a chart is only worth printing if the count does not move under it.
+ * The count is odd so there is a middle square, with as many squares
+ * to its left as to its right: a mirrored or centred piece then sits
+ * exactly in the middle of the cloth.
  */
-export const N = 28;
+export const N = 29;
 
 export type Floss = {
   /** The DMC number, which is what a chart's key is read for. */
@@ -150,7 +153,7 @@ const robin = fromRows(
    about one middle square so every arm is one stitch wide. */
 function flake(): Grid {
   const g = blank();
-  const c = N / 2 - 1;
+  const c = (N - 1) / 2;
   const put = (dx: number, dy: number, f: number) => {
     for (const [a, b] of [[dx, dy], [dy, dx]])
       for (const sx of [1, -1])
@@ -209,11 +212,15 @@ export const encode = (g: Grid) =>
   Array.from(g, (v) => (v < 0 ? "." : String.fromCharCode(97 + v))).join("");
 
 export function decode(s: string | null): Grid | null {
-  if (!s || s.length !== N * N) return null;
+  if (!s) return null;
+  /* a piece saved on the 28-square cloth, before it had a middle
+     square, is read onto this one square for square */
+  const side = Math.round(Math.sqrt(s.length));
+  if (side * side !== s.length || side > N) return null;
   const g = blank();
   for (let i = 0; i < s.length; i++) {
     const c = s.charCodeAt(i) - 97;
-    g[i] = c >= 0 && c < flosses.length ? c : -1;
+    g[((i / side) | 0) * N + (i % side)] = c >= 0 && c < flosses.length ? c : -1;
   }
   return g;
 }

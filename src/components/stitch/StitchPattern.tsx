@@ -53,7 +53,7 @@ export default function StitchPattern({ embedded = false }: { embedded?: boolean
   const frame = useRef<Frame & { size: number; dpr: number }>({ cell: 10, ox: 0, oy: 0, size: 0, dpr: 1 });
   const raf = useRef(0);
   const hover = useRef<number | null>(null);
-  const cursor = useRef(Math.floor(N / 2) * N + Math.floor(N / 2) - 1);
+  const cursor = useRef(Math.floor(N / 2) * N + Math.floor(N / 2));
   const focused = useRef(false);
   /* with less motion asked for, a stitch is simply there */
   const still = useRef(false);
