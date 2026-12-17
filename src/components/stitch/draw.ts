@@ -321,7 +321,9 @@ export function paintChart(
     }
   }
 
-  const mid = N / 2;
+  /* the heavy lines count in tens from the edge of the middle square;
+     the arrows point at the middle of it */
+  const mid = Math.floor(N / 2);
   const line = (x0: number, y0: number, x1: number, y1: number) => {
     ctx.beginPath();
     ctx.moveTo(x0, y0);
@@ -348,8 +350,8 @@ export function paintChart(
 
   if (!arrows) return;
   /* the middle, marked from every side */
-  const cx = ox + mid * c;
-  const cy = oy + mid * c;
+  const cx = ox + (N / 2) * c;
+  const cy = oy + (N / 2) * c;
   const a = c * 0.42;
   const gap = c * 0.25;
   ctx.fillStyle = "#3a352c";
