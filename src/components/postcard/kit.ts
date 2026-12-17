@@ -13,19 +13,39 @@ export type Picture = {
   src?: string;
   /** Where the photo is cut, as object-position. */
   at?: string;
-  /** A printed card instead of a photo: drawn in the component. */
-  printed?: "fawns" | "bauble";
+  /** A small copy for the picker. */
+  thumb?: string;
 };
 
+const pic = (id: string, name: string, at = "50% 50%"): Picture => ({
+  id,
+  name,
+  src: `/postcard/pics/${id}.webp`,
+  thumb: `/postcard/pics/thumb/${id}.webp`,
+  at,
+});
+
 export const PICTURES: Picture[] = [
-  { id: "street", name: "Snowy street", src: "/frost/nyc.webp", at: "50% 40%" },
-  { id: "fawns", name: "Fawns", printed: "fawns" },
-  { id: "window", name: "Window", src: "/frost/window-snow.webp", at: "50% 45%" },
-  { id: "bauble", name: "Bauble", printed: "bauble" },
-  { id: "evening", name: "Evening in", src: "/lamps/room-living.webp", at: "78% 50%" },
+  pic("cottages", "Cottages", "58% 50%"),
+  pic("sky-car", "Santa’s car"),
+  pic("windows", "Lit windows", "50% 40%"),
+  pic("big-window", "Big window", "32% 50%"),
+  pic("forest-star", "Forest star"),
+  pic("mountain", "Mountain town", "50% 55%"),
+  pic("rink", "Skating rink", "50% 55%"),
+  pic("night-train", "Night train"),
+  pic("sleeper", "Sleeper car"),
+  pic("bridge", "Park bridge"),
+  pic("flatiron", "Flatiron", "50% 45%"),
+  pic("cabin", "Cabin", "45% 50%"),
+  pic("red-train", "Red train"),
+  pic("viaduct", "Viaduct", "55% 50%"),
+  pic("ducks", "Ducks", "45% 50%"),
+  pic("sleigh", "Sleigh", "40% 45%"),
+  pic("hare", "Hare", "45% 50%"),
 ];
 
-/** Whether a picture can be shown as dots: a photo can, a printed card cannot. */
+/** Whether a picture can be shown as dots: any with a photo. */
 export const canDither = (p: Picture) => !!p.src;
 
 /** Day 18's Christmas stamps, a few of them ready to put on. */
