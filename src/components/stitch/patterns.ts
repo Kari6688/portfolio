@@ -107,6 +107,7 @@ const tree = fromRows(
     ".......BB",
     ".....RRRR",
     ".....RRRR",
+    ".....RRRR",
   ]),
   { Y: "725", G: "699", L: "704", R: "321", B: "801" },
 );
@@ -117,6 +118,7 @@ const heart = fromRows(
     ".RRRRR.RRRRR.",
     "RRPPRRRRRRRRR",
     "RPPRRRRRRRRRR",
+    "RRRRRRRRRRRRR",
     "RRRRRRRRRRRRR",
     "RRRRRRRRRRRRG",
     ".RRRRRRRRRRG.",
@@ -144,9 +146,10 @@ const robin = fromRows(
     ".....WWWWWWBB....",
     "........K..K.....",
     "........K..K.....",
-    ".GGGGGGGGGGGGGGG.",
+    "GGGGGGGGGGGGGGGGG",
+    "..L...L...L...L..",
   ],
-  { B: "801", K: "310", Y: "725", R: "321", W: "B5200", G: "699" },
+  { B: "801", K: "310", Y: "725", R: "321", W: "B5200", G: "699", L: "704" },
 );
 
 /* Eight arms and a V on each, drawn rather than typed, and turned
@@ -220,11 +223,18 @@ export function decode(s: string | null): Grid | null {
     const c = s.charCodeAt(i) - 97;
     g[((i / side) | 0) * N + (i % side)] = c >= 0 && c < flosses.length ? c : -1;
   }
-  if (side === N) return g;
-  /* a piece saved on the old 28-square cloth, which had no middle
-     square, is moved so it sits in the middle of this one */
+  return g;
+}
+
+/**
+ * The same piece moved so the cloth left bare round it is the same on
+ * the left as on the right, and at the top as at the bottom. A piece an
+ * odd number of squares wide comes out exact; an even one cannot, on a
+ * cloth with a middle square, and keeps the odd square on the right.
+ */
+export function centre(g: Grid): Grid {
   const b = bounds(g);
-  if (!b) return g;
+  if (!b) return new Int8Array(g);
   const dx = Math.floor((N - b.w) / 2) - b.x0;
   const dy = Math.floor((N - b.h) / 2) - b.y0;
   const out = blank();

@@ -4,13 +4,17 @@ import { useDialKit } from "dialkit";
 import { useCallback, useEffect, useRef, useState } from "react";
 import BackLink from "@/components/shell/BackLink";
 import {
-  blank, bounds, decode, echoes, encode, flosses, motifs, N, STITCHES_PER_SKEIN, tally,
+  blank, bounds, centre, decode, echoes, encode, flosses, motifs, N, STITCHES_PER_SKEIN, tally,
   type Grid, type Symmetry,
 } from "./patterns";
 import { hexOf, LOOK_DEFAULT, paintChart, paintCloth, paintStitch, paintStitches, PAPER, setLook, type Frame, type Look } from "./draw";
 import s from "./stitch.module.css";
 
-const KEY = "kari-stitch-17";
+/* v2: the 29-square cloth. A piece kept under the old key was saved on
+   28 squares, or on 29 in the wrong place for a few minutes while the
+   cloth changed, so it is read once from there and centred. */
+const KEY = "kari-stitch-17-v2";
+const OLD_KEY = "kari-stitch-17";
 /* how long a stitch takes to make, both legs */
 const MAKE = 170;
 const UNPICK = 120;
@@ -281,6 +285,14 @@ export default function StitchPattern({ embedded = false }: { embedded?: boolean
     let g: Grid | null = null;
     try {
       g = decode(localStorage.getItem(KEY));
+      if (!g) {
+        const old = decode(localStorage.getItem(OLD_KEY));
+        if (old) {
+          g = centre(old);
+          localStorage.setItem(KEY, encode(g));
+          localStorage.removeItem(OLD_KEY);
+        }
+      }
     } catch {}
     /* a first visit opens on the tree, half the fun is seeing it made */
     startFrom(g ?? new Int8Array(motifs[1].grid), 5);
@@ -587,6 +599,10 @@ export default function StitchPattern({ embedded = false }: { embedded?: boolean
             ))}
           </fieldset>
 
+          <button type="button" className={s.btn} onClick={() => load(centre(grid.current))} disabled={!b} title="Centre the piece">
+            <svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><rect x="6.5" y="6.5" width="7" height="7" rx="0.5" /><path d="M10 1.5v3M10 15.5v3M1.5 10h3M15.5 10h3" /></svg>
+            <span className={s.sr}>Centre the piece</span>
+          </button>
           <button type="button" className={s.btn} onClick={undo} disabled={!canUndo} title="Undo">
             <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 5 3.5 9l4 4M4 9h7.5a5 5 0 0 1 0 10H9" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" transform="translate(0 -2)" /></svg>
             <span className={s.sr}>Undo</span>
