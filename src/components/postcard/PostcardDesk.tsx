@@ -115,7 +115,7 @@ export default function PostcardDesk({ embedded = false }: { embedded?: boolean 
 
   const picture: Picture = pic === -1 ? { id: "own", name: "Your photo", src: own ?? undefined, at: "50% 50%" } : PICTURES[pic];
   const s: XmasStamp = { ...stamps[stamp].stamp, seed };
-  /* a photo shows as dots if asked; a printed card never */
+  /* a photo shows as dots if asked */
   const dither = canDither(picture) && dots;
 
   const later = (ms: number, f: () => void) => timers.current.push(window.setTimeout(f, ms));
@@ -590,7 +590,7 @@ export default function PostcardDesk({ embedded = false }: { embedded?: boolean 
             <div className={styles.mover}>
               <div ref={cardRef} className={styles.card} data-side={side}>
                 <div className={`${styles.face} ${styles.front}`} aria-hidden={side !== "front"} inert={side !== "front" || busy}>
-                  <PictureView picture={picture} plain={!!greeting.trim()} dither={dither} />
+                  <PictureView picture={picture} dither={dither} />
                   <Greeting text={greeting} color={palette.threads[greetThread]} at={greetAt} move={greetMove} />
                   {stamped && (
                     <button
@@ -1024,17 +1024,13 @@ function Row({ label, children }: { label: string; children: React.ReactNode }) 
 export function PictureView({
   picture,
   small,
-  plain,
   dither,
 }: {
   picture: Picture;
   small?: boolean;
-  plain?: boolean;
   /** Shown as dots that move under a finger. */
   dither?: boolean;
 }) {
-  /* A stitched greeting takes the place of the printed one. */
-  const words = !small && !plain;
   if (dither && picture.src) {
     return (
       <div className={`${styles.pic} ${styles.dots}`}>
@@ -1042,35 +1038,11 @@ export function PictureView({
       </div>
     );
   }
-  if (picture.printed === "fawns") {
-    return (
-      <div className={`${styles.pic} ${styles.fawns}`}>
-        {words && (
-          <span className={`${styles.greet} ${styles.greetLeft}`}>
-            Merry
-            <br />
-            Christmas
-          </span>
-        )}
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/globe/fawns.webp" alt="" className={styles.fawnsArt} draggable={false} />
-        <span className={styles.drift} />
-      </div>
-    );
-  }
-  if (picture.printed === "bauble") {
-    return (
-      <div className={`${styles.pic} ${styles.bauble}`}>
-        <span className={styles.baubleArt} />
-        {words && <span className={`${styles.greet} ${styles.greetLow}`}>Season&rsquo;s greetings</span>}
-      </div>
-    );
-  }
   return (
     <div className={styles.pic}>
       {picture.src && (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={picture.src} alt="" className={styles.photo} style={{ objectPosition: picture.at }} draggable={false} />
+        <img src={small ? (picture.thumb ?? picture.src) : picture.src} alt="" className={styles.photo} style={{ objectPosition: picture.at }} draggable={false} />
       )}
     </div>
   );
