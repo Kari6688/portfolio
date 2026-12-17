@@ -65,7 +65,7 @@
   text-decoration-color: var(--foreground);
 }
 
-/* A quote reads as a quote, the same as on a Kept card. */
+/* A quote reads as a quote, the same as on an Echoes card. */
 .prose blockquote {
   margin: 2em 0;
   padding: 1.25rem 1.5rem;

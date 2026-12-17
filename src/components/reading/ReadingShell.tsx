@@ -12,7 +12,7 @@ import SectionHead from "./SectionHead";
  * Notes and writing: a list that opens into a reader.
  *
  * Set in the favourite-objects kit (Geist, the neutral tokens, the
- * pill switch), like Kept. Wide, the list stays on the left and the
+ * pill switch), like Echoes. Wide, the list stays on the left and the
  * piece reads beside it; on a phone the list is the page, and a piece
  * opens over it with a way back.
  */

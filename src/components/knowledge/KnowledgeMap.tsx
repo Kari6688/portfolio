@@ -83,7 +83,7 @@ export type ComposerApi = {
 export type KnowledgeMapProps = {
   /** In the wall's panel: no back link, the panel's height. */
   embedded?: boolean;
-  /** The page draws its own way out (Kept's map view), so no back link. */
+  /** The page draws its own way out (Echoes' map view), so no back link. */
   noBack?: boolean;
   /** A still for the wall's tile: the starting board, nothing moves. */
   still?: boolean;
