@@ -14,9 +14,12 @@ import {
   ImageIcon,
   LayoutGrid,
   List,
+  Plus,
   Search,
   X,
 } from "lucide-react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import BackLink from "@/components/shell/BackLink";
 import { Badge } from "@/components/playground/ui/badge";
 import { Button } from "@/components/playground/ui/button";
@@ -91,11 +94,21 @@ export const favourites: Collection = {
 export default function GiftGuide({
   embedded = false,
   collection = favourites,
+  added = [],
+  canAdd = false,
 }: {
   embedded?: boolean;
   collection?: Collection;
+  /** things added from the app (src/lib/objects/store.ts), newest first */
+  added?: Gift[];
+  /** signed in on this device: show Add, and Remove on added things */
+  canAdd?: boolean;
 }) {
-  const { items } = collection;
+  const router = useRouter();
+  const items = useMemo(
+    () => [...added, ...collection.items],
+    [added, collection.items],
+  );
   /* the price range only earns its place once something has a price */
   const priced = items.some((g) => g.price !== null);
   const [filter, setFilter] = useState<Filter>("All");
@@ -174,6 +187,14 @@ export default function GiftGuide({
           {!embedded && <BackLink className="shrink-0 leading-none" />}
           {search(
             "absolute top-1/2 left-1/2 hidden w-[min(24rem,40%)] -translate-x-1/2 -translate-y-1/2 @2xl:block",
+          )}
+          {canAdd && !embedded && (
+            <Link
+              href={`/objects/add?list=${collection.id}`}
+              className="ml-auto inline-flex shrink-0 items-center gap-1 rounded-full bg-foreground px-3 py-1.5 text-[13px] leading-none text-background transition-opacity hover:opacity-85"
+            >
+              <Plus className="size-3.5" /> Add
+            </Link>
           )}
         </nav>
 
@@ -417,6 +438,26 @@ export default function GiftGuide({
                       {price(current)}
                     </span>
                   )}
+                  {canAdd && current.id.startsWith("a-") && (
+                    <button
+                      type="button"
+                      className="-mt-1 cursor-pointer self-start text-xs text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+                      onClick={async () => {
+                        if (
+                          !window.confirm(`Take ${current.name} off the list?`)
+                        )
+                          return;
+                        await fetch(
+                          `/api/objects/items?id=${encodeURIComponent(current.id)}`,
+                          { method: "DELETE" },
+                        );
+                        setOpen(null);
+                        router.refresh();
+                      }}
+                    >
+                      Remove
+                    </button>
+                  )}
                 </div>
               )}
             </div>
@@ -536,7 +577,7 @@ export function Picture({
             alt={gift.name}
             draggable={false}
             loading="lazy"
-            className={`size-full ${gift.fit === "cover" ? "object-cover" : thumb ? "object-contain p-[10%]" : "object-contain p-[16%]"}`}
+            className={`size-full ${gift.fit === "cover" ? "object-cover" : gift.fit === "photo" ? `object-contain mix-blend-multiply ${thumb ? "p-[4%]" : "p-[8%]"}` : thumb ? "object-contain p-[10%]" : "object-contain p-[16%]"}`}
           />
         ) : (
           <div

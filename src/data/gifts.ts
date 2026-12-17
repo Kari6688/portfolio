@@ -31,8 +31,12 @@ export type Gift = {
   href?: string;
   /** A photo in /public/gifts. Cut-outs on transparent are the default. */
   image?: string;
-  /** "contain" (default) for a cut-out, "cover" for a photo that fills the frame. */
-  fit?: "contain" | "cover";
+  /**
+   * "contain" (default) for a cut-out, "cover" for a photo that fills the
+   * frame, "photo" for a shop's picture on white, which is blended into
+   * the tile so its white drops away.
+   */
+  fit?: "contain" | "cover" | "photo";
 };
 
 export const gifts: Gift[] = [
