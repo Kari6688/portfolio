@@ -1,6 +1,6 @@
 /**
  * Echoes, the quote, link, photo and voice library, lives in its own app
- * now (the Kari6688/deeper repo). It grew out of advent days 21 to 25,
+ * now (the Kari6688/echoes repo). It grew out of advent days 21 to 25,
  * which stay here as they were.
  *
  * Change the address here and everything that points at it follows:
