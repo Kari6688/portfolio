@@ -21,7 +21,7 @@
 
 import { decodeXmas, encodeXmas, type XmasStamp } from "@/components/postage/christmas";
 import type { Stitches } from "./CrossStitch";
-import { GREET_AT } from "./Greeting";
+import { GREET_AT, GREET_ROT } from "./Greeting";
 import { cleanDeco, type Deco, packDeco } from "./envelope";
 import { CLOTH, PICTURES, threadIds, type StitchMode, type Thread } from "./kit";
 
@@ -33,6 +33,9 @@ export type Postcard = {
   stamped: boolean;
   /** Where the stamp sits, in percent of the card. */
   at: { x: number; y: number };
+  /** How big it is against its usual size, and how it is turned, in degrees. */
+  stampScale: number;
+  stampRot: number;
   message: string;
   to: string;
   /** Stitched across the front, in day 16's letters; may be empty. */
@@ -40,6 +43,8 @@ export type Postcard = {
   greetThread: Thread;
   /** Where the greeting sits, in percent of the card; moved by hand. */
   greetAt: { x: number; y: number };
+  greetScale: number;
+  greetRot: number;
   stitches: Stitches;
   stitchMode: StitchMode;
   borderThread: Thread;
@@ -68,6 +73,11 @@ const fromB64 = (s: string) => {
 const pipe = async (bytes: Uint8Array, stream: CompressionStream | DecompressionStream) =>
   new Uint8Array(await new Response(new Blob([bytes as BlobPart]).stream().pipeThrough(stream)).arrayBuffer());
 
+/** How a stamp leans when no one has turned it. */
+export const STAMP_ROT = 2.5;
+const r1 = (n: number) => Math.round(n * 10) / 10;
+const r2 = (n: number) => Math.round(n * 100) / 100;
+
 export async function encode(p: Postcard): Promise<string> {
   let cloth = "";
   for (let i = 0; i < CLOTH * CLOTH; i++) {
@@ -84,6 +94,10 @@ export async function encode(p: Postcard): Promise<string> {
     h: CODE[p.greetThread],
     n: p.stamped ? undefined : 1,
     q: [Math.round(p.greetAt.x * 10) / 10, Math.round(p.greetAt.y * 10) / 10],
+    ss: p.stampScale === 1 ? undefined : r2(p.stampScale),
+    sr: p.stampRot === STAMP_ROT ? undefined : r1(p.stampRot),
+    gs: p.greetScale === 1 ? undefined : r2(p.greetScale),
+    gr: p.greetRot === GREET_ROT ? undefined : r1(p.greetRot),
     c: p.stitchMode === "border" ? "" : cloth.replace(/\.+$/, ""),
     x: MODE_CODE[p.stitchMode],
     d: p.dither ? 1 : undefined,
@@ -123,7 +137,11 @@ export async function decode(code: string): Promise<Postcard | null> {
     return {
       pic: pic >= 0 && pic < PICTURES.length ? pic : 0,
       stamp,
-      at: { x: num(a[0], 0, 76, 70), y: num(a[1], 0, 78, 4) },
+      at: { x: num(a[0], -20, 96, 70), y: num(a[1], -20, 96, 4) },
+      stampScale: num(o.ss, 0.5, 2, 1),
+      stampRot: num(o.sr, -180, 180, STAMP_ROT),
+      greetScale: num(o.gs, 0.5, 2, 1),
+      greetRot: num(o.gr, -180, 180, GREET_ROT),
       message: clip(o.m, LIMITS.message),
       to: clip(o.t, LIMITS.to),
       greeting: clip(o.g, LIMITS.greeting),

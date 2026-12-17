@@ -7,14 +7,16 @@ import { borders, card as cardOutline, perforated } from "@/components/postage/a
 import ChristmasStamp from "@/components/postage/ChristmasStamp";
 import { XMAS_TUNE } from "@/components/postage/christmasTune";
 import PeelSheet from "@/components/postage/PeelSheet";
-import { LIMITS, linkFor } from "./code";
+import { LIMITS, linkFor, STAMP_ROT } from "./code";
 import CrossStitch, { type Stitches } from "./CrossStitch";
 import { Doodle, EnvelopeFront, EnvelopePreview, envVars, isAirmail, StitchBorder, WaxSeal } from "./EnvelopeArt";
 import { backDoodle, type Deco, DECO_DEFAULT, type Look, LOOK_DEFAULT, DOODLES, EH, EW, PAPERS, PENS, SEAL_MOTIFS, SEALS, strokesSvg, TIP } from "./envelope";
 import Dither from "./Dither";
-import Greeting, { GREET_AT } from "./Greeting";
+import { inter } from "./font";
+import Greeting, { GREET_AT, GREET_ROT } from "./Greeting";
+import Guides, { transformKey } from "./Guides";
 import { type Palette, PALETTE_DEFAULT, PaletteContext } from "./palette";
-import { canDither, CHARTS, PICTURES, STAMPS, stitchesOf, THREADS, threadIds, type Picture, type StitchMode, type Thread } from "./kit";
+import { canDither, CHART_CODE, CHARTS, CLOTH, PICTURES, STAMPS, stitchesOf, THREADS, threadIds, type Picture, type StitchMode, type Thread } from "./kit";
 import styles from "./postcard.module.css";
 
 type Side = "front" | "back";
@@ -69,6 +71,15 @@ export default function PostcardDesk({ embedded = false }: { embedded?: boolean 
   const [dots, setDots] = useState(false);
   const [greetThread, setGreetThread] = useState<Thread>("red");
   const [greetAt, setGreetAt] = useState(GREET_AT);
+  /* The greeting can be taken off the front altogether, and kept for later. */
+  const [greetOn, setGreetOn] = useState(true);
+  /* How big the stamp and the greeting are, and how they are turned. */
+  const [stampScale, setStampScale] = useState(1);
+  const [stampRot, setStampRot] = useState(STAMP_ROT);
+  const [greetScale, setGreetScale] = useState(1);
+  const [greetRot, setGreetRot] = useState(GREET_ROT);
+  /* Which of them is picked up, with its guides round it. */
+  const [sel, setSel] = useState<"stamp" | "greet" | null>(null);
 
   const [message, setMessage] = useState("");
   const [to, setTo] = useState("");
@@ -348,6 +359,7 @@ export default function PostcardDesk({ embedded = false }: { embedded?: boolean 
 
   const pickTab = (t: Tab) => {
     setTab(t);
+    setSel(null);
     if (t !== "envelope") setSide(t);
   };
 
@@ -370,6 +382,7 @@ export default function PostcardDesk({ embedded = false }: { embedded?: boolean 
       return;
     }
     (document.activeElement as HTMLElement | null)?.blur?.();
+    setSel(null);
     if (reduced()) {
       pickTab("front");
       setPhase("sent");
@@ -386,7 +399,20 @@ export default function PostcardDesk({ embedded = false }: { embedded?: boolean 
   const [copied, setCopied] = useState<"" | "yes" | "show">("");
   const [link, setLink] = useState("");
   const copyLink = async () => {
-    const url = await linkFor({ pic: Math.max(0, pic), stamp: s, at, message, to, greeting, greetThread, greetAt, stamped, stitches, stitchMode, borderThread, deco, dither: dither && pic !== -1 });
+    const url = await linkFor({
+      pic: Math.max(0, pic),
+      stamp: s,
+      at,
+      stampScale,
+      stampRot,
+      message,
+      to,
+      greeting: greetOn ? greeting : "",
+      greetThread,
+      greetAt,
+      greetScale,
+      greetRot,
+      stamped, stitches, stitchMode, borderThread, deco, dither: dither && pic !== -1 });
     setLink(url);
     try {
       await navigator.clipboard.writeText(url);
@@ -430,10 +456,25 @@ export default function PostcardDesk({ embedded = false }: { embedded?: boolean 
      same way: carried, put somewhere else on the card, or put back. */
   const deskRef = useRef<HTMLDivElement>(null);
   const sheetRef = useRef<HTMLDivElement>(null);
-  type Carried = { i: number; seed: number; w: number; gx: number; gy: number; x: number; y: number; rot: number; pointerId: number; from: "sheet" | "card" };
+  type Carried = { i: number; seed: number; w: number; k: number; gx: number; gy: number; x: number; y: number; rot: number; pointerId: number; from: "sheet" | "card" };
   const [carry, setCarry] = useState<Carried | null>(null);
   const [peeled, setPeeled] = useState<number | null>(null);
   const refill = useRef(0);
+  const press = useRef<{ i: number; id: number; grab: { x: number; y: number } } | null>(null);
+
+  /* Where the stamp goes for its middle at (x, y) px on the card, moved
+     in as far as it takes for all of it, at its size and turned as it
+     is, to be on the card. As the top left of it unturned, in percent. */
+  const stampAt = (x: number, y: number, k: number, rot: number, cr: { width: number; height: number }) => {
+    const w = cr.width * 0.24;
+    const h = (w * 380) / 300;
+    const a = (rot * Math.PI) / 180;
+    const ex = (k * (Math.abs(w * Math.cos(a)) + Math.abs(h * Math.sin(a)))) / 2;
+    const ey = (k * (Math.abs(w * Math.sin(a)) + Math.abs(h * Math.cos(a)))) / 2;
+    const cx = Math.min(cr.width - ex, Math.max(ex, x));
+    const cy = Math.min(cr.height - ey, Math.max(ey, y));
+    return { x: ((cx - w / 2) / cr.width) * 100, y: ((cy - h / 2) / cr.height) * 100 };
+  };
 
   /* how wide a stamp is on the card, in px */
   const stampW = () => (cardRef.current?.getBoundingClientRect().width ?? 300) * 0.24;
@@ -449,16 +490,18 @@ export default function PostcardDesk({ embedded = false }: { embedded?: boolean 
     const p = local(e.clientX, e.clientY);
     window.clearTimeout(refill.current);
     setPeeled(i);
-    setCarry({ i, seed: seed + 1, w, gx: e.grab.x * k, gy: e.grab.y * k, x: p.x, y: p.y, rot: (Math.random() - 0.5) * 12, pointerId: e.pointerId, from: "sheet" });
+    setSel(null);
+    setCarry({ i, seed: seed + 1, w, k: 1, gx: e.grab.x * k, gy: e.grab.y * k, x: p.x, y: p.y, rot: STAMP_ROT + (Math.random() - 0.5) * 12, pointerId: e.pointerId, from: "sheet" });
   };
 
   /* The one on the card: a press and a pull picks it up; a press alone
      prints another of the same. */
-  const drag = useRef<{ x: number; y: number; moved: boolean } | null>(null);
+  const drag = useRef<{ x: number; y: number; moved: boolean; was: boolean } | null>(null);
   const stampDown = (e: React.PointerEvent) => {
     if (phase !== "edit" || e.button !== 0) return;
     e.preventDefault();
-    drag.current = { x: e.clientX, y: e.clientY, moved: false };
+    drag.current = { x: e.clientX, y: e.clientY, moved: false, was: sel === "stamp" };
+    setSel("stamp");
     e.currentTarget.setPointerCapture(e.pointerId);
   };
   const stampMove = (e: React.PointerEvent) => {
@@ -466,17 +509,19 @@ export default function PostcardDesk({ embedded = false }: { embedded?: boolean 
     if (!d || d.moved || Math.hypot(e.clientX - d.x, e.clientY - d.y) < 4) return;
     d.moved = true;
     const r = e.currentTarget.getBoundingClientRect();
-    const w = stampW();
+    const w = stampW() * stampScale;
     const p = local(e.clientX, e.clientY);
     /* held where it was grabbed, as a share of its size */
     const gx = ((d.x - r.left) / r.width) * w;
     const gy = ((d.y - r.top) / r.height) * w * (380 / 300);
     e.currentTarget.releasePointerCapture?.(e.pointerId);
     setStamped(false);
-    setCarry({ i: stamp, seed, w, gx, gy, x: p.x, y: p.y, rot: 2.5, pointerId: e.pointerId, from: "card" });
+    setSel(null);
+    setCarry({ i: stamp, seed, w, k: stampScale, gx, gy, x: p.x, y: p.y, rot: stampRot, pointerId: e.pointerId, from: "card" });
   };
   const stampUp = () => {
-    if (drag.current && !drag.current.moved) setSeed((n) => n + 1);
+    /* a tap on the one already picked up prints another of it */
+    if (drag.current && !drag.current.moved && drag.current.was) setSeed((n) => n + 1);
     drag.current = null;
   };
 
@@ -506,14 +551,15 @@ export default function PostcardDesk({ embedded = false }: { embedded?: boolean 
         return;
       }
       if (!cr) return;
-      /* stuck down on the card, wholly on it */
+      /* stuck down on the card, wholly on it: its middle kept far enough
+         in for all of it, at its size */
       setStamp(c.i);
       setSeed(c.seed);
-      setAt({
-        x: Math.min(76, Math.max(0, ((mx - c.w / 2 - cr.left) / cr.width) * 100)),
-        y: Math.min(78, Math.max(0, ((my - h / 2 - cr.top) / cr.height) * 100)),
-      });
+      setAt(stampAt(mx - cr.left, my - cr.top, c.k, c.rot, cr));
+      setStampScale(c.k);
+      setStampRot(c.rot);
       setStamped(true);
+      setSel("stamp");
       refill.current = window.setTimeout(() => setPeeled(null), 380);
     };
     window.addEventListener("pointermove", move);
@@ -526,6 +572,37 @@ export default function PostcardDesk({ embedded = false }: { embedded?: boolean 
     };
   }, [carry]);
   useEffect(() => () => window.clearTimeout(refill.current), []);
+
+  /* Made bigger, each is moved in as far as it takes to stay whole on the card. */
+  const setStampTransform = (k: number, r: number) => {
+    setStampScale(k);
+    setStampRot(r);
+    const cr = cardRef.current?.getBoundingClientRect();
+    if (!cr) return;
+    const w = cr.width * 0.24;
+    const h = (w * 380) / 300;
+    setAt((a) => stampAt((a.x / 100) * cr.width + w / 2, (a.y / 100) * cr.height + h / 2, k, r, cr));
+  };
+  const setGreetTransform = (k: number, r: number) => {
+    setGreetScale(k);
+    setGreetRot(r);
+    requestAnimationFrame(() => {
+      const el = cardRef.current?.querySelector<HTMLElement>(`.${styles.greeting}`);
+      if (el) setGreetAt((g) => keepOn(el, g.x, g.y));
+    });
+  };
+
+  /* A press anywhere but on the one picked up puts it down. */
+  useEffect(() => {
+    if (!sel) return;
+    const off = (e: PointerEvent) => {
+      const t = e.target as Element | null;
+      if (t?.closest?.(`.${styles.stamp}, .${styles.greeting}`)) return;
+      setSel(null);
+    };
+    document.addEventListener("pointerdown", off);
+    return () => document.removeEventListener("pointerdown", off);
+  }, [sel]);
 
   /* The greeting moves the same way, kept whole on the card. */
   const gdrag = useRef<{ x: number; y: number; ax: number; ay: number } | null>(null);
@@ -544,6 +621,7 @@ export default function PostcardDesk({ embedded = false }: { embedded?: boolean 
       e.preventDefault();
       e.stopPropagation();
       e.currentTarget.setPointerCapture(e.pointerId);
+      setSel("greet");
       gdrag.current = { x: e.clientX, y: e.clientY, ax: greetAt.x, ay: greetAt.y };
     },
     onPointerMove: (e) => {
@@ -555,7 +633,9 @@ export default function PostcardDesk({ embedded = false }: { embedded?: boolean 
     },
     onPointerUp: () => (gdrag.current = null),
     onPointerCancel: () => (gdrag.current = null),
+    onFocus: () => setSel("greet"),
     onKeyDown: (e) => {
+      if (transformKey(e, greetScale, greetRot, setGreetTransform)) return;
       const step = e.shiftKey ? 6 : 2;
       const k: Record<string, [number, number]> = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] };
       const m = k[e.key];
@@ -574,7 +654,7 @@ export default function PostcardDesk({ embedded = false }: { embedded?: boolean 
 
   return (
     <PaletteContext.Provider value={palette}>
-    <div ref={deskRef} className={`${styles.desk} ${embedded ? styles.embedded : ""}`} style={colourVars}>
+    <div ref={deskRef} className={`${styles.desk} ${inter.variable} ${embedded ? styles.embedded : ""}`} style={colourVars}>
       <div className={styles.layout}>
       <div
         ref={stageRef}
@@ -591,20 +671,30 @@ export default function PostcardDesk({ embedded = false }: { embedded?: boolean 
               <div ref={cardRef} className={styles.card} data-side={side}>
                 <div className={`${styles.face} ${styles.front}`} aria-hidden={side !== "front"} inert={side !== "front" || busy}>
                   <PictureView picture={picture} dither={dither} />
-                  <Greeting text={greeting} color={palette.threads[greetThread]} at={greetAt} move={greetMove} />
+                  {greetOn && (
+                    <Greeting text={greeting} color={palette.threads[greetThread]} at={greetAt} rot={greetRot} scale={greetScale} move={greetMove}>
+                      {sel === "greet" && !busy && <Guides scale={greetScale} rot={greetRot} onChange={setGreetTransform} below={greetAt.y < 18} />}
+                    </Greeting>
+                  )}
                   {stamped && (
                     <button
                       type="button"
                       className={styles.stamp}
-                      style={{ left: `${at.x}%`, top: `${at.y}%` }}
+                      style={{ left: `${at.x}%`, top: `${at.y}%`, transform: `rotate(${stampRot}deg) scale(${stampScale})` }}
+                      data-picked={sel === "stamp" || undefined}
                       onPointerDown={stampDown}
                       onPointerMove={stampMove}
                       onPointerUp={stampUp}
                       onPointerCancel={() => (drag.current = null)}
-                      onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && setSeed((n) => n + 1)}
-                      aria-label="The stamp. Drag to move it or put it back on the sheet, tap to print another."
+                      onFocus={() => setSel("stamp")}
+                      onKeyDown={(e) => {
+                        if (transformKey(e, stampScale, stampRot, setStampTransform)) return;
+                        if (e.key === "Enter" || e.key === " ") setSeed((n) => n + 1);
+                      }}
+                      aria-label="The stamp. Drag to move it or put it back in the pack; drag a corner to size it and the top handle to turn it. Tap it again to print another."
                     >
                       {mounted && <ChristmasStamp key={`${stamp}-${seed}`} stamp={s} className={styles.stampArt} />}
+                      {sel === "stamp" && !busy && <Guides scale={stampScale} rot={stampRot} onChange={setStampTransform} below={at.y < 12} />}
                     </button>
                   )}
                 </div>
@@ -636,7 +726,7 @@ export default function PostcardDesk({ embedded = false }: { embedded?: boolean 
                           value={to}
                           onChange={(e) => setTo(e.target.value)}
                           maxLength={28}
-                          placeholder="who it's for"
+                          placeholder="name"
                         />
                       </label>
                       <span className={styles.rule} />
@@ -671,6 +761,66 @@ export default function PostcardDesk({ embedded = false }: { embedded?: boolean 
               aria-hidden={phase !== "sent"}
             >
               <EnvelopeFront deco={deco} name={name} look={look} />
+            </div>
+
+
+            {/* the stamp pack, beside the card: pull a corner of one */}
+            <div
+              ref={sheetRef}
+              className={styles.pack}
+              inert={tab !== "front" || busy}
+              aria-hidden={tab !== "front" || busy}
+              role="group"
+              aria-label="A pack of stamps"
+            >
+              <span className={styles.packLabel} aria-hidden="true">
+                Stamps
+              </span>
+              <div className={styles.packSheet}>
+                    {stamps.map((o, i) => (
+                      <div
+                        key={o.name}
+                        className={styles.stampChipWrap}
+                        onPointerDown={(e) => {
+                          const r = e.currentTarget.getBoundingClientRect();
+                          press.current = { i, id: e.pointerId, grab: { x: e.clientX - r.left, y: e.clientY - r.top } };
+                        }}
+                        onPointerUp={() => (press.current = null)}
+                        onPointerLeave={(e) => {
+                          /* a quick pull that leaves the stamp before the
+                             sheet has caught it still peels it off */
+                          const pr = press.current;
+                          press.current = null;
+                          if (!pr || pr.id !== e.pointerId || pr.i !== i || e.buttons !== 1 || carry) return;
+                          peelOff(i, { clientX: e.clientX, clientY: e.clientY, pointerId: e.pointerId, grab: pr.grab }, e.currentTarget.getBoundingClientRect().width);
+                        }}
+                      >
+                        <PeelSheet
+                          outline={borders[o.stamp.b]?.perforated ? perforated(XMAS_TUNE.press.hole, XMAS_TUNE.press.pitch) : cardOutline(7)}
+                          back="#f6f2e9"
+                          gone={peeled === i}
+                          onPeelOff={(e) => peelOff(i, e, sheetRef.current?.querySelector("button")?.getBoundingClientRect().width ?? 42)}
+                        >
+                          <button
+                            type="button"
+                            className={styles.stampChip}
+                            aria-pressed={stamped && stamp === i}
+                            aria-label={`${o.name} stamp. Tap to put it on the card, or peel it off and drop it where you like.`}
+                            title={`${o.name}: tap, or pull a corner to peel it off`}
+                            onClick={() => {
+                              setStamp(i);
+                              setSeed((n) => n + 1);
+                              setStamped(true);
+                              setSel("stamp");
+                            }}
+                            disabled={busy}
+                          >
+                            {mounted && <ChristmasStamp stamp={o.stamp} className={styles.stampChipArt} />}
+                          </button>
+                        </PeelSheet>
+                      </div>
+                    ))}
+              </div>
             </div>
 
             <button
@@ -836,36 +986,6 @@ export default function PostcardDesk({ embedded = false }: { embedded?: boolean 
                     />
                   </label>
                 </Row>
-                <Row label="Stamp">
-                  <div ref={sheetRef} className={styles.stampSheet}>
-                    {stamps.map((o, i) => (
-                      <div key={o.name} className={styles.stampChipWrap}>
-                        <PeelSheet
-                          outline={borders[o.stamp.b]?.perforated ? perforated(XMAS_TUNE.press.hole, XMAS_TUNE.press.pitch) : cardOutline(7)}
-                          back="#f6f2e9"
-                          gone={peeled === i}
-                          onPeelOff={(e) => peelOff(i, e, sheetRef.current?.querySelector("button")?.getBoundingClientRect().width ?? 42)}
-                        >
-                          <button
-                            type="button"
-                            className={styles.stampChip}
-                            aria-pressed={stamped && stamp === i}
-                            aria-label={`${o.name} stamp. Tap to put it on the card, or peel it off and drop it where you like.`}
-                            title={`${o.name}: tap, or pull a corner to peel it off`}
-                            onClick={() => {
-                              setStamp(i);
-                              setSeed((n) => n + 1);
-                              setStamped(true);
-                            }}
-                            disabled={busy}
-                          >
-                            {mounted && <ChristmasStamp stamp={o.stamp} className={styles.stampChipArt} />}
-                          </button>
-                        </PeelSheet>
-                      </div>
-                    ))}
-                  </div>
-                </Row>
                 <Row label="Dots">
                   {(["Off", "On"] as const).map((k) => (
                     <button
@@ -882,6 +1002,25 @@ export default function PostcardDesk({ embedded = false }: { embedded?: boolean 
                   ))}
                 </Row>
                 <Row label="Greeting">
+                  {(["On", "Off"] as const).map((k) => (
+                    <button
+                      key={k}
+                      type="button"
+                      className={styles.chip}
+                      aria-pressed={k === "On" ? greetOn : !greetOn}
+                      aria-label={k === "On" ? "Show the greeting on the front" : "Hide the greeting"}
+                      onClick={() => {
+                        setGreetOn(k === "On");
+                        if (k === "Off") setSel((v) => (v === "greet" ? null : v));
+                      }}
+                      disabled={busy}
+                    >
+                      {k}
+                    </button>
+                  ))}
+                </Row>
+                {greetOn && (
+                <Row label="Words">
                   <input
                     className={styles.greetInput}
                     value={greeting}
@@ -905,15 +1044,15 @@ export default function PostcardDesk({ embedded = false }: { embedded?: boolean 
                     />
                   ))}
                 </Row>
+                )}
                 <p className={styles.hint}>
-                  {dither
-                    ? "Run a finger through the dots. Peel a stamp off the sheet onto the card; drag the greeting to move it."
-                    : "Peel a stamp off the sheet and stick it on the card, or drop it back. Drag the greeting to move it."}
+                  {dither ? "Run a finger through the dots. " : ""}
+                  Peel a stamp out of the pack onto the card. Tap the stamp or the words to size, turn and move them.
                 </p>
               </>
             ) : (
               <>
-                <Row label="Cross stitch">
+                <Row label="Stitch">
                   {(["patch", "border", "both"] as const).map((m) => (
                     <button
                       key={m}
@@ -927,8 +1066,73 @@ export default function PostcardDesk({ embedded = false }: { embedded?: boolean 
                     </button>
                   ))}
                 </Row>
+                {patch && (
+                  <>
+                    <Row label="Pattern">
+                      <div className={styles.charts}>
+                        {CHARTS.map((c) => (
+                          <button
+                            key={c.id}
+                            type="button"
+                            className={styles.chartTile}
+                            onClick={() => sewChart(c.rows)}
+                            disabled={busy}
+                            aria-label={`Sew a ${c.name.toLowerCase()}`}
+                            title={c.name}
+                          >
+                            <svg viewBox={`0 0 ${CLOTH} ${CLOTH}`} aria-hidden="true">
+                              {c.rows.flatMap((row, y) =>
+                                [...row].map((ch, x) =>
+                                  ch === "." ? null : (
+                                    <rect
+                                      key={`${x}-${y}`}
+                                      x={x + 0.08}
+                                      y={y + 0.08}
+                                      width={0.84}
+                                      height={0.84}
+                                      rx={0.18}
+                                      fill={palette.threads[ch === "x" ? thread : CHART_CODE[ch]]}
+                                    />
+                                  ),
+                                ),
+                              )}
+                            </svg>
+                            <span>{c.name}</span>
+                          </button>
+                        ))}
+                        <button
+                          type="button"
+                          className={`${styles.chartTile} ${styles.chartClear}`}
+                          onClick={() => setStitches(new Map())}
+                          disabled={busy || stitches.size === 0}
+                          aria-label="Unpick every stitch"
+                        >
+                          <svg viewBox={`0 0 ${CLOTH} ${CLOTH}`} aria-hidden="true">
+                            <path d="M3 3 L8 8 M8 3 L3 8" />
+                          </svg>
+                          <span>Clear</span>
+                        </button>
+                      </div>
+                    </Row>
+                    <Row label="Thread">
+                      {threadIds.map((t) => (
+                        <button
+                          key={t}
+                          type="button"
+                          className={`${styles.swatch} ${styles.swatchSmall}`}
+                          aria-pressed={thread === t}
+                          aria-label={`${THREADS[t].name} thread for the patch`}
+                          title={THREADS[t].name}
+                          style={{ ["--thread" as string]: palette.threads[t] }}
+                          onClick={() => setThread(t)}
+                          disabled={busy}
+                        />
+                      ))}
+                    </Row>
+                  </>
+                )}
                 {border && (
-                  <Row label="Border thread">
+                  <Row label="Border">
                     {threadIds.map((t) => (
                       <button
                         key={t}
@@ -944,41 +1148,7 @@ export default function PostcardDesk({ embedded = false }: { embedded?: boolean 
                     ))}
                   </Row>
                 )}
-                {patch && (
-                <>
-                <Row label="Thread">
-                  {threadIds.map((t) => (
-                    <button
-                      key={t}
-                      type="button"
-                      className={styles.swatch}
-                      aria-pressed={thread === t}
-                      aria-label={`${THREADS[t].name} thread`}
-                      title={THREADS[t].name}
-                      style={{ ["--thread" as string]: palette.threads[t] }}
-                      onClick={() => setThread(t)}
-                      disabled={busy}
-                    />
-                  ))}
-                </Row>
-                <Row label="Chart">
-                  {CHARTS.map((c) => (
-                    <button key={c.id} type="button" className={styles.chip} onClick={() => sewChart(c.rows)} disabled={busy}>
-                      {c.name}
-                    </button>
-                  ))}
-                  <button
-                    type="button"
-                    className={`${styles.chip} ${styles.chipQuiet}`}
-                    onClick={() => setStitches(new Map())}
-                    disabled={busy || stitches.size === 0}
-                  >
-                    Unpick
-                  </button>
-                </Row>
-                </>
-                )}
-                {patch && <p className={styles.hint}>Drag over the cloth to stitch. Start on a stitch to unpick.</p>}
+                {patch && <p className={styles.hint}>Pick a pattern, or drag over the cloth to stitch your own. Start on a stitch to unpick.</p>}
               </>
             )}
 

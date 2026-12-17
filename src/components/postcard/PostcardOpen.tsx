@@ -8,6 +8,7 @@ import { EnvelopePreview, StitchBorder } from "./EnvelopeArt";
 import Greeting from "./Greeting";
 import { PICTURES, THREADS } from "./kit";
 import { PictureView } from "./PostcardDesk";
+import { inter } from "./font";
 import styles from "./postcard.module.css";
 
 /**
@@ -53,11 +54,11 @@ export default function PostcardOpen() {
     }
   };
 
-  if (card === null) return <div className={styles.open} />;
+  if (card === null) return <div className={`${styles.open} ${inter.variable}`} />;
 
   if (card === "none") {
     return (
-      <div className={styles.open}>
+      <div className={`${styles.open} ${inter.variable}`}>
         <div className={styles.lost}>
           <p className={styles.doneLine}>This postcard got lost on the way.</p>
           <p className={styles.hint}>The link may have been cut short when it was copied.</p>
@@ -80,7 +81,7 @@ export default function PostcardOpen() {
       }
     };
     return (
-      <div className={styles.open}>
+      <div className={`${styles.open} ${inter.variable}`}>
         <p className={styles.openFor}>{name ? `For ${name}` : "For you"}</p>
         <div className={styles.openEnv} data-tab="envelope" data-env={env}>
           <button
@@ -101,7 +102,7 @@ export default function PostcardOpen() {
   }
 
   return (
-    <div className={styles.open}>
+    <div className={`${styles.open} ${inter.variable}`}>
       <p className={styles.openFor}>{name ? `For ${name}` : "For you"}</p>
 
       <div
@@ -120,9 +121,12 @@ export default function PostcardOpen() {
         <div className={styles.card} data-side={back ? "back" : "front"}>
           <div className={`${styles.face} ${styles.front}`} aria-hidden={back}>
             <PictureView picture={PICTURES[card.pic]} dither={card.dither} />
-            <Greeting text={card.greeting} color={THREADS[card.greetThread].color} delay={500} at={card.greetAt} />
+            <Greeting text={card.greeting} color={THREADS[card.greetThread].color} delay={500} at={card.greetAt} rot={card.greetRot} scale={card.greetScale} />
             {card.stamped && (
-              <span className={styles.stamp} style={{ left: `${card.at.x}%`, top: `${card.at.y}%` }}>
+              <span
+                className={styles.stamp}
+                style={{ left: `${card.at.x}%`, top: `${card.at.y}%`, transform: `rotate(${card.stampRot}deg) scale(${card.stampScale})` }}
+              >
                 <ChristmasStamp stamp={card.stamp} className={`${styles.stampArt} ${styles.stampStill}`} />
               </span>
             )}
