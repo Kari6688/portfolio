@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { BookmarkPlus, Check, Copy, Link as LinkIcon } from "lucide-react";
 import { readBoard } from "@/components/knowledge/store";
-import { keptSaveLink } from "@/lib/kept";
+import { echoesSaveLink } from "@/lib/echoes";
 import { Button } from "@/components/playground/ui/button";
 import { SECTION_LABEL, type Section } from "@/content";
 import styles from "./reading.module.css";
@@ -41,7 +41,7 @@ function linkTo(text: string) {
 /**
  * The reading pane around a note: the way back, a copy-link button, and
  * select-to-keep. Select a passage and a small bar offers Copy or Keep;
- * Keep opens Kept (its own app now) with the passage filled in, as a
+ * Keep opens Echoes (its own app now) with the passage filled in, as a
  * quote that links back to this exact line. Lines kept here before the
  * move, in this browser, stay marked.
  */
@@ -142,8 +142,8 @@ export default function Reader({ title, section, children }: { title: string; se
   };
   const keep = () => {
     if (!bar) return;
-    window.open(keptSaveLink({ text: bar.text, source: title, url: linkTo(bar.text) }), "_blank", "noopener");
-    setSaid("Kept");
+    window.open(echoesSaveLink({ text: bar.text, source: title, url: linkTo(bar.text) }), "_blank", "noopener");
+    setSaid("Saved to Echoes");
   };
 
   return (

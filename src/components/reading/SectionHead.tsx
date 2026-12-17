@@ -1,17 +1,17 @@
 import Link from "next/link";
 import BackLink from "@/components/shell/BackLink";
-import { KEPT_URL } from "@/lib/kept";
+import { ECHOES_URL } from "@/lib/echoes";
 
-export type SectionId = "notes" | "writing" | "kept";
+export type SectionId = "notes" | "writing" | "echoes";
 
 const TABS: { id: SectionId; label: string; href: string }[] = [
   { id: "notes", label: "Notes", href: "/notes" },
   { id: "writing", label: "Writing", href: "/writing" },
-  { id: "kept", label: "Kept", href: KEPT_URL },
+  { id: "echoes", label: "Echoes", href: ECHOES_URL },
 ];
 
 /**
- * The top of the sidebar on Notes, Writing and Kept: the way back, the
+ * The top of the sidebar on Notes, Writing and Echoes: the way back, the
  * switch between the three, and the section's own title. One component,
  * so the three pages line up exactly. Renders inside a `.kx` wrapper.
  */
@@ -37,7 +37,7 @@ export default function SectionHead({
   );
 }
 
-/** Notes | Writing | Kept, as one pill switch. */
+/** Notes | Writing | Echoes, as one pill switch. */
 export function SectionTabs({ current, className = "" }: { current: SectionId; className?: string }) {
   return (
     <nav aria-label="Sections" className={`flex items-center rounded-full bg-muted p-0.5 text-[13px] ${className}`}>
