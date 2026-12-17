@@ -298,3 +298,9 @@
   width: 100%;
   height: 100%;
 }
+
+/* In the panel on the wall, which is full screen: the controls sit clear
+   of the before/after pill at the foot of the window. */
+.stage[data-embedded] .bar {
+  padding-bottom: calc(clamp(1rem, 3vh, 2rem) + 3.25rem);
+}
