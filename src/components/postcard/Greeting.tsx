@@ -45,14 +45,24 @@ function fit(text: string, w: number, maxH: number): { cell: number; laid: Laid 
 
 /** Where a greeting sits when no one has moved it: its middle, in percent of the card. */
 export const GREET_AT = { x: 50, y: 86 };
+/** And how it leans. */
+export const GREET_ROT = -1.2;
 
 export default function Greeting({
   text,
   color,
   delay = 0,
   at = GREET_AT,
+  rot = GREET_ROT,
+  scale = 1,
   move,
+  children,
 }: {
+  /** Turned this many degrees, and made this much bigger, about its middle. */
+  rot?: number;
+  scale?: number;
+  /** Drawn over it and turned with it: the guides, when it is picked up. */
+  children?: React.ReactNode;
   /** Where its middle sits, in percent of the card. */
   at?: { x: number; y: number };
   /** Given, the greeting can be picked up and moved: these go on it. */
@@ -154,13 +164,14 @@ export default function Greeting({
       ref={wrapRef}
       className={`${styles.greeting} ${move ? styles.greetingMove : ""}`}
       hidden={!words}
-      style={{ left: `${at.x}%`, top: `${at.y}%` }}
-      aria-label={words ? (move ? `${text.trim()}. Drag to move it, or use the arrow keys.` : text.trim()) : undefined}
+      style={{ left: `${at.x}%`, top: `${at.y}%`, transform: `translate(-50%, -50%) rotate(${rot}deg) scale(${scale})` }}
+      aria-label={words ? (move ? `${text.trim()}. Drag to move it, or use the arrow keys; plus and minus size it, brackets turn it.` : text.trim()) : undefined}
       role={words ? (move ? "button" : "img") : undefined}
       tabIndex={move && words ? 0 : undefined}
       {...move}
     >
       <canvas ref={canvasRef} className={styles.greetingCloth} />
+      {children}
     </div>
   );
 }

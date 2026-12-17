@@ -156,9 +156,60 @@ export const CHARTS: { id: string; name: string; rows: string[] }[] = [
       ".....x.....",
     ]),
   },
+  {
+    id: "gift",
+    name: "Gift",
+    rows: chart([
+      "...........",
+      "...yy.yy...",
+      "....yyy....",
+      ".rrrryrrrr.",
+      ".rrrryrrrr.",
+      ".yyyyyyyyy.",
+      ".rrrryrrrr.",
+      ".rrrryrrrr.",
+      ".rrrryrrrr.",
+      ".rrrryrrrr.",
+      "...........",
+    ]),
+  },
+  {
+    id: "bell",
+    name: "Bell",
+    rows: chart([
+      "...ggrgg...",
+      ".....y.....",
+      "....yyy....",
+      "...yyyyy...",
+      "...yyyyy...",
+      "...yyyyy...",
+      "..yyyyyyy..",
+      "..yyyyyyy..",
+      ".yyyyyyyyy.",
+      "yyyyyyyyyyy",
+      ".....r.....",
+    ]),
+  },
+  {
+    id: "mitten",
+    name: "Mitten",
+    rows: chart([
+      "...........",
+      "...xxxx....",
+      "..xxxxxx...",
+      "..xxxxxx.x.",
+      "..xxxxxxxxx",
+      "..xxxxxxxx.",
+      "..xxxxxxx..",
+      "..xxxxxx...",
+      "..yyyyyy...",
+      "..yyyyyy...",
+      "...........",
+    ]),
+  },
 ];
 
-const CODE: Record<string, Thread> = { r: "red", g: "green", y: "gold", b: "blue" };
+export const CHART_CODE: Record<string, Thread> = { r: "red", g: "green", y: "gold", b: "blue" };
 
 /** A chart as stitches, in the order a hand would sew them: row by row. */
 export function stitchesOf(rows: string[], current: Thread): [number, Thread][] {
@@ -166,7 +217,7 @@ export function stitchesOf(rows: string[], current: Thread): [number, Thread][] 
   rows.forEach((row, r) =>
     [...row].forEach((ch, c) => {
       if (ch === ".") return;
-      out.push([r * CLOTH + c, ch === "x" ? current : CODE[ch]]);
+      out.push([r * CLOTH + c, ch === "x" ? current : CHART_CODE[ch]]);
     }),
   );
   return out;
