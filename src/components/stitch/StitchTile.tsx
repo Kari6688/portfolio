@@ -23,9 +23,9 @@ export default function StitchTile() {
       cv.height = H;
       const ctx = cv.getContext("2d");
       if (!ctx) return;
-      /* the tree is 17 wide and 20 tall, from row 4; fit it with a margin */
-      const cell = Math.min(W / 21, H / 24);
-      const f = { cell, ox: W / 2 - (N / 2) * cell, oy: H / 2 - (4 + 10) * cell };
+      /* the tree is 13 wide and 21 tall, centred; fit it with a margin */
+      const cell = Math.min(W / 19, H / 25);
+      const f = { cell, ox: W / 2 - (N / 2) * cell, oy: H / 2 - (N / 2) * cell };
       paintCloth(ctx, W, H, f);
       paintStitches(ctx, f, motifs[1].grid);
     };
