@@ -20,27 +20,27 @@ export const LOOK_DEFAULT = {
   /* the woven blocks, the threads in them and the holes between */
   blocks: 0.3,
   weave: 0.035,
-  holes: 0.28,
+  holes: 0.27,
   holeSize: 0.11,
   /* one leg of a stitch: how thick, how far in from the holes, and how
      unevenly a hand lays it */
-  width: 0.34,
-  inset: 0.06,
-  wobble: 0.06,
+  width: 0.32,
+  inset: 0.07,
+  wobble: 0.05,
   /* two strands side by side, and how far apart */
   strands: 0.44,
   /* round in section: dark at the edges, lit along the top */
   edge: 0.45,
-  sheen: 0.28,
+  sheen: 0.25,
   /* the plies twisting round each strand */
-  twist: 0.62,
-  slant: 0.75,
-  groove: 0.45,
+  twist: 0.78,
+  slant: 0.78,
+  groove: 0.24,
   grooveWidth: 0.16,
-  crown: 0.32,
+  crown: 0.43,
   /* pinched where it goes down a hole, and its shadow on the cloth */
   pinch: 0.55,
-  shadow: 0.22,
+  shadow: 0.12,
 };
 export type Look = typeof LOOK_DEFAULT;
 let look: Look = { ...LOOK_DEFAULT };
