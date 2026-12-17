@@ -7,7 +7,7 @@ import {
   blank, bounds, decode, echoes, encode, flosses, motifs, N, STITCHES_PER_SKEIN, tally,
   type Grid, type Symmetry,
 } from "./patterns";
-import { hexOf, LOOK_DEFAULT, paintChart, paintCloth, paintStitch, PAPER, setLook, type Frame, type Look } from "./draw";
+import { hexOf, LOOK_DEFAULT, paintChart, paintCloth, paintStitch, paintStitches, PAPER, setLook, type Frame, type Look } from "./draw";
 import s from "./stitch.module.css";
 
 const KEY = "kari-stitch-17";
@@ -478,14 +478,27 @@ export default function StitchPattern({ embedded = false }: { embedded?: boolean
       ctx.textAlign = "left";
       y += 40;
     }
-    cv.toBlob((blob) => {
-      if (!blob) return;
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = "cross-stitch-chart.png";
-      a.click();
-      setTimeout(() => URL.revokeObjectURL(a.href), 2000);
-    }, "image/png");
+    savePng(cv, "cross-stitch-chart.png");
+  };
+
+  /* The piece as stitched: the cloth close round it, a few squares of
+     bare Aida on every side, drawn large enough to print or post. */
+  const saveImage = () => {
+    const g = grid.current;
+    const b = bounds(g) ?? { x0: 0, y0: 0, x1: N - 1, y1: N - 1, w: N, h: N };
+    const margin = 3;
+    const cols = b.w + margin * 2;
+    const rows = b.h + margin * 2;
+    const cell = Math.max(24, Math.round(1600 / Math.max(cols, rows)));
+    const cv = document.createElement("canvas");
+    cv.width = cols * cell;
+    cv.height = rows * cell;
+    const ctx = cv.getContext("2d");
+    if (!ctx) return;
+    const f = { cell, ox: (margin - b.x0) * cell, oy: (margin - b.y0) * cell };
+    paintCloth(ctx, cv.width, cv.height, f);
+    paintStitches(ctx, f, g);
+    savePng(cv, "cross-stitch.png");
   };
 
   /* ---------------------------------------------------------- render */
@@ -578,12 +591,16 @@ export default function StitchPattern({ embedded = false }: { embedded?: boolean
             <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 5 3.5 9l4 4M4 9h7.5a5 5 0 0 1 0 10H9" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" transform="translate(0 -2)" /></svg>
             <span className={s.sr}>Undo</span>
           </button>
-          {view === "chart" && (
-            <button type="button" className={s.btn} onClick={download} disabled={!b} title="Download the chart">
-              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v10m-4-4 4 4 4-4M4 16.5h12" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" /></svg>
-              <span className={s.sr}>Download the chart</span>
-            </button>
-          )}
+          <button
+            type="button"
+            className={s.btn}
+            onClick={view === "chart" ? download : saveImage}
+            disabled={!b}
+            title={view === "chart" ? "Download the chart" : "Save the image"}
+          >
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v10m-4-4 4 4 4-4M4 16.5h12" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" /></svg>
+            <span className={s.sr}>{view === "chart" ? "Download the chart" : "Save the image"}</span>
+          </button>
         </div>
 
         <fieldset className={s.row}>
@@ -601,6 +618,17 @@ export default function StitchPattern({ embedded = false }: { embedded?: boolean
       </div>
     </div>
   );
+}
+
+function savePng(cv: HTMLCanvasElement, name: string) {
+  cv.toBlob((blob) => {
+    if (!blob) return;
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  }, "image/png");
 }
 
 function lum(h: string) {
