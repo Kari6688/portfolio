@@ -213,8 +213,6 @@ export const encode = (g: Grid) =>
 
 export function decode(s: string | null): Grid | null {
   if (!s) return null;
-  /* a piece saved on the 28-square cloth, before it had a middle
-     square, is read onto this one square for square */
   const side = Math.round(Math.sqrt(s.length));
   if (side * side !== s.length || side > N) return null;
   const g = blank();
@@ -222,5 +220,15 @@ export function decode(s: string | null): Grid | null {
     const c = s.charCodeAt(i) - 97;
     g[((i / side) | 0) * N + (i % side)] = c >= 0 && c < flosses.length ? c : -1;
   }
-  return g;
+  if (side === N) return g;
+  /* a piece saved on the old 28-square cloth, which had no middle
+     square, is moved so it sits in the middle of this one */
+  const b = bounds(g);
+  if (!b) return g;
+  const dx = Math.floor((N - b.w) / 2) - b.x0;
+  const dy = Math.floor((N - b.h) / 2) - b.y0;
+  const out = blank();
+  for (let y = b.y0; y <= b.y1; y++)
+    for (let x = b.x0; x <= b.x1; x++) out[(y + dy) * N + x + dx] = g[y * N + x];
+  return out;
 }
