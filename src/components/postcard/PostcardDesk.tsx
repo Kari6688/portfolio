@@ -1,7 +1,7 @@
 "use client";
 
 import { useDialKit } from "dialkit";
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { decodeXmas, type XmasStamp } from "@/components/postage/christmas";
 import { perforated } from "@/components/postage/art";
 import ChristmasStamp from "@/components/postage/ChristmasStamp";
@@ -121,9 +121,7 @@ export default function PostcardDesk({ embedded = false }: { embedded?: boolean 
     if (!el) return;
     const ro = new ResizeObserver(([e]) => {
       const { width, height } = e.contentRect;
-      /* and, on a narrow screen, room either side for the stamp pack */
-      const room = width < 640 ? width - 2 * 88 : width * 0.9;
-      setSize({ cw: Math.max(160, Math.min(room, (height * 0.92) / 1.4, 420)), sh: height });
+      setSize({ cw: Math.max(160, Math.min(width * 0.9, (height * 0.92) / 1.4, 420)), sh: height });
     });
     ro.observe(el);
     return () => ro.disconnect();
@@ -365,10 +363,10 @@ export default function PostcardDesk({ embedded = false }: { embedded?: boolean 
     later(t, () => setPhase("sent"));
   };
 
-  /* A workshop drop-down opens: the card turns to whichever side the tab works on. */
-  const openShop = (k: ShopTab | null) => {
+  /* Into the workshop: the card turns to whichever side the tab works on. */
+  const openShop = (k: ShopTab) => {
     setShop(k);
-    if (k) pickTab(k === "stitch" ? "back" : "front");
+    pickTab(k === "stitch" ? "back" : "front");
   };
   /* The stamp on the card, changed in the workshop: it is the one in its
      place in the pack too, and a fresh print of it is pressed on. */
@@ -884,6 +882,38 @@ export default function PostcardDesk({ embedded = false }: { embedded?: boolean 
           </div>
         ) : (
           <>
+            {shop ? (
+              <Workshop
+                tab={shop}
+                onTab={openShop}
+                onClose={() => setShop(null)}
+                busy={busy}
+                palette={palette}
+                greeting={greeting}
+                onGreeting={setGreeting}
+                greetOn={greetOn}
+                onGreetOn={setGreetOn}
+                greetThread={greetThread}
+                onGreetThread={setGreetThread}
+                look={greetLook}
+                onLook={setGreetLook}
+                greetMax={LIMITS.greeting}
+                stitches={stitches}
+                onStitches={setStitches}
+                thread={thread}
+                onThread={setThread}
+                mirror={mirror}
+                onMirror={setMirror}
+                stitchMode={stitchMode}
+                onStitchMode={setStitchMode}
+                borderThread={borderThread}
+                onBorderThread={setBorderThread}
+                onChart={sewChart}
+                stamp={s}
+                onStamp={editStamp}
+              />
+            ) : (
+            <>
             <div className={styles.sides} role="tablist" aria-label="What to work on">
               {(["front", "back", "envelope"] as const).map((k) => (
                 <button
@@ -900,38 +930,10 @@ export default function PostcardDesk({ embedded = false }: { embedded?: boolean 
               ))}
               <span className={styles.sidePill} data-side={tab} aria-hidden="true" />
             </div>
-            <Workshop
-              open={shop}
-              onOpen={openShop}
-              busy={busy}
-              palette={palette}
-              greeting={greeting}
-              onGreeting={setGreeting}
-              greetOn={greetOn}
-              onGreetOn={setGreetOn}
-              greetThread={greetThread}
-              onGreetThread={setGreetThread}
-              look={greetLook}
-              onLook={setGreetLook}
-              greetMax={LIMITS.greeting}
-              stitches={stitches}
-              onStitches={setStitches}
-              thread={thread}
-              onThread={setThread}
-              mirror={mirror}
-              onMirror={setMirror}
-              stitchMode={stitchMode}
-              onStitchMode={setStitchMode}
-              borderThread={borderThread}
-              onBorderThread={setBorderThread}
-              onChart={sewChart}
-              stamp={s}
-              onStamp={editStamp}
-            />
 
             {tab === "envelope" ? (
               <>
-                <Row key="Paper" label="Paper" open summary={PAPERS[deco.paper]?.name}>
+                <Row label="Paper">
                   {PAPERS.map((p, i) => (
                     <button
                       key={p.id}
@@ -945,7 +947,7 @@ export default function PostcardDesk({ embedded = false }: { embedded?: boolean 
                     />
                   ))}
                 </Row>
-                <Row key="Doodle" label="Doodle" summary={DOODLES[deco.doodle]?.name}>
+                <Row label="Doodle">
                   {DOODLES.map((o, i) => (
                     <button
                       key={o.id}
@@ -958,7 +960,7 @@ export default function PostcardDesk({ embedded = false }: { embedded?: boolean 
                     </button>
                   ))}
                 </Row>
-                <Row key="Pen" label="Pen" summary={PENS[deco.pen]?.name}>
+                <Row label="Pen">
                   {PENS.map((o, i) => (
                     <button
                       key={o.id}
@@ -978,7 +980,7 @@ export default function PostcardDesk({ embedded = false }: { embedded?: boolean 
                     />
                   ))}
                 </Row>
-                <Row key="Wax" label="Wax" summary={`${SEALS[deco.seal]?.name ?? ""} · ${SEAL_MOTIFS[deco.motif] ?? ""}`}>
+                <Row label="Wax">
                   {SEALS.map((o, i) => (
                     <button
                       key={o.wax}
@@ -1009,7 +1011,7 @@ export default function PostcardDesk({ embedded = false }: { embedded?: boolean 
               </>
             ) : tab === "front" ? (
               <>
-                <Row key="Picture" label="Picture" open summary={picture.name}>
+                <Row label="Picture">
                   {PICTURES.map((p, i) => (
                     <button
                       key={p.id}
@@ -1036,7 +1038,7 @@ export default function PostcardDesk({ embedded = false }: { embedded?: boolean 
                     />
                   </label>
                 </Row>
-                <Row key="Dots" label="Dots" summary={dither ? "On" : "Off"}>
+                <Row label="Dots">
                   {(["Off", "On"] as const).map((k) => (
                     <button
                       key={k}
@@ -1051,7 +1053,7 @@ export default function PostcardDesk({ embedded = false }: { embedded?: boolean 
                     </button>
                   ))}
                 </Row>
-                <Row key="Greeting" label="Greeting" open summary={greetOn ? greeting.trim() || "Empty" : "Off"}>
+                <Row label="Greeting">
                   {(["On", "Off"] as const).map((k) => (
                     <button
                       key={k}
@@ -1068,8 +1070,9 @@ export default function PostcardDesk({ embedded = false }: { embedded?: boolean 
                       {k}
                     </button>
                   ))}
-                  {greetOn && (
-                    <>
+                </Row>
+                {greetOn && (
+                <Row label="Words">
                   <input
                     className={styles.greetInput}
                     value={greeting}
@@ -1092,8 +1095,14 @@ export default function PostcardDesk({ embedded = false }: { embedded?: boolean 
                       disabled={busy}
                     />
                   ))}
-                    </>
-                  )}
+                </Row>
+                )}
+                <Row label="Make your own">
+                  {(["type", "stitch", "stamp"] as const).map((k) => (
+                    <button key={k} type="button" className={`${styles.chip} ${styles.chipDeeper}`} onClick={() => openShop(k)} disabled={busy}>
+                      {k === "type" ? "Type" : k === "stitch" ? "Stitch" : "Stamp"} <span aria-hidden="true">›</span>
+                    </button>
+                  ))}
                 </Row>
                 <p className={styles.hint}>
                   {dither ? "Run a finger through the dots. " : ""}
@@ -1102,7 +1111,7 @@ export default function PostcardDesk({ embedded = false }: { embedded?: boolean 
               </>
             ) : (
               <>
-                <Row key="Stitch" label="Stitch" open summary={stitchMode === "patch" ? "Patch" : stitchMode === "border" ? "Border" : "Both"}>
+                <Row label="Stitch">
                   {(["patch", "border", "both"] as const).map((m) => (
                     <button
                       key={m}
@@ -1118,7 +1127,7 @@ export default function PostcardDesk({ embedded = false }: { embedded?: boolean 
                 </Row>
                 {patch && (
                   <>
-                    <Row key="Pattern" label="Pattern" open summary={stitches.size ? `${stitches.size} stitches` : "Bare"}>
+                    <Row label="Pattern">
                       <ChartTiles
                         thread={thread}
                         palette={palette}
@@ -1128,7 +1137,7 @@ export default function PostcardDesk({ embedded = false }: { embedded?: boolean 
                         onClear={() => setStitches(new Map())}
                       />
                     </Row>
-                    <Row key="Thread" label="Thread" summary={THREADS[thread].name}>
+                    <Row label="Thread">
                       {threadIds.map((t) => (
                         <button
                           key={t}
@@ -1146,7 +1155,7 @@ export default function PostcardDesk({ embedded = false }: { embedded?: boolean 
                   </>
                 )}
                 {border && (
-                  <Row key="Border" label="Border" summary={THREADS[borderThread].name}>
+                  <Row label="Border">
                     {threadIds.map((t) => (
                       <button
                         key={t}
@@ -1162,8 +1171,17 @@ export default function PostcardDesk({ embedded = false }: { embedded?: boolean 
                     ))}
                   </Row>
                 )}
+                <Row label="Make your own">
+                  {(["type", "stitch", "stamp"] as const).map((k) => (
+                    <button key={k} type="button" className={`${styles.chip} ${styles.chipDeeper}`} onClick={() => openShop(k)} disabled={busy}>
+                      {k === "type" ? "Type" : k === "stitch" ? "Stitch" : "Stamp"} <span aria-hidden="true">›</span>
+                    </button>
+                  ))}
+                </Row>
                 {patch && <p className={styles.hint}>Pick a pattern, or drag over the cloth to stitch your own. Start on a stitch to unpick.</p>}
               </>
+            )}
+            </>
             )}
 
             <button type="button" className={styles.primary} onClick={send} disabled={busy}>
@@ -1195,22 +1213,11 @@ export default function PostcardDesk({ embedded = false }: { embedded?: boolean 
   );
 }
 
-/** A set of presets that drops down: its name and what is chosen, then the choices. */
-function Row({ label, summary, open: start = false, children }: { label: string; summary?: string; open?: boolean; children: React.ReactNode }) {
-  const [open, setOpen] = useState(start);
-  const id = useId();
+function Row({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <div className={styles.drop} data-open={open || undefined}>
-      <button type="button" className={styles.dropHead} aria-expanded={open} aria-controls={id} onClick={() => setOpen((o) => !o)}>
-        <span className={styles.label}>{label}</span>
-        <span className={styles.dropValue}>{summary}</span>
-        <span className={styles.dropChevron} aria-hidden="true" />
-      </button>
-      <div id={id} className={styles.dropBody} inert={!open}>
-        <div className={styles.dropInner}>
-          <div className={styles.chips}>{children}</div>
-        </div>
-      </div>
+    <div className={styles.row}>
+      <span className={styles.label}>{label}</span>
+      <div className={styles.chips}>{children}</div>
     </div>
   );
 }

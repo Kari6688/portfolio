@@ -7,11 +7,10 @@ import type { Lettering } from "./Greeting";
 import { allThreads, CHART_CODE, CHARTS, CLOTH, THREADS, type StitchMode, type Thread } from "./kit";
 import type { Palette } from "./palette";
 import styles from "./postcard.module.css";
-import { useId } from "react";
 
 /**
  * The workshop: past the presets, the days the postcard is made of,
- * each in a drop-down of its own. Type is day 16's (the face, its style, sewn
+ * each in a tab of its own. Type is day 16's (the face, its style, sewn
  * or lit, its weight), Stitch is day 17's (a bigger cloth, mirrored two,
  * four or eight ways, in every skein) and Stamp is day 18's (the picture,
  * the ink, the frame and the words). What is made here is what is on the
@@ -40,9 +39,9 @@ const SHAPES: { id: Lettering["shape"]; name: string }[] = [
 ];
 
 export type WorkshopProps = {
-  /** The one that is open, if one is. */
-  open: ShopTab | null;
-  onOpen: (t: ShopTab | null) => void;
+  tab: ShopTab;
+  onTab: (t: ShopTab) => void;
+  onClose: () => void;
   busy: boolean;
   palette: Palette;
   /* type */
@@ -72,61 +71,33 @@ export type WorkshopProps = {
   onStamp: (patch: Partial<XmasStamp>) => void;
 };
 
-/** Type, Stitch and Stamp, each a drop-down that opens its day's tools right there. */
 export default function Workshop(p: WorkshopProps) {
   return (
-    <div className={styles.makes} role="group" aria-label="Make your own">
-      {TABS.map((t) => (
-        <Make key={t.id} name={t.name} summary={summary(t.id, p)} open={p.open === t.id} onToggle={() => p.onOpen(p.open === t.id ? null : t.id)} busy={p.busy}>
-          {t.id === "type" ? <TypeTab {...p} /> : t.id === "stitch" ? <StitchTab {...p} /> : <StampTab {...p} />}
-        </Make>
-      ))}
-    </div>
-  );
-}
+    <div className={styles.shop}>
+      <div className={styles.shopHead}>
+        <button type="button" className={styles.shopBack} onClick={p.onClose}>
+          <span aria-hidden="true">‹</span> Presets
+        </button>
+      </div>
+      <div className={styles.sides} role="tablist" aria-label="Make your own">
+        {TABS.map((t) => (
+          <button
+            key={t.id}
+            type="button"
+            role="tab"
+            aria-selected={p.tab === t.id}
+            className={styles.sideTab}
+            onClick={() => p.onTab(t.id)}
+            disabled={p.busy}
+          >
+            {t.name}
+          </button>
+        ))}
+        <span className={styles.sidePill} data-side={p.tab === "type" ? "front" : p.tab === "stitch" ? "back" : "envelope"} aria-hidden="true" />
+      </div>
 
-function summary(t: ShopTab, p: WorkshopProps): string {
-  if (t === "type") {
-    const l = p.look;
-    return [l.face === "serif" ? "Serif" : "Sampler", l.pixel ? "Pixel" : "Stitch", l.bold && "Bold", l.italic && "Italic"].filter(Boolean).join(" · ");
-  }
-  if (t === "stitch") {
-    const mode = p.stitchMode === "patch" ? "Patch" : p.stitchMode === "border" ? "Border" : "Both";
-    const m = MIRRORS.find((o) => o.id === p.mirror);
-    return p.stitchMode !== "border" && m && m.id !== "off" ? `${mode} · Mirror ${m.name.toLowerCase()}` : mode;
-  }
-  const motif = christmasMotifs[p.stamp.m] ?? christmasMotifs[0];
-  const ink = christmasInks[p.stamp.k];
-  return ink ? `${motif.name} · ${ink.name}` : motif.name;
-}
-
-function Make({
-  name,
-  summary,
-  open,
-  onToggle,
-  busy,
-  children,
-}: {
-  name: string;
-  summary: string;
-  open: boolean;
-  onToggle: () => void;
-  busy: boolean;
-  children: React.ReactNode;
-}) {
-  const id = useId();
-  return (
-    <div className={`${styles.drop} ${styles.make}`} data-open={open || undefined}>
-      <button type="button" className={styles.dropHead} aria-expanded={open} aria-controls={id} onClick={onToggle} disabled={busy}>
-        <span className={styles.makeName}>{name}</span>
-        <span className={styles.dropValue}>{summary}</span>
-        <span className={styles.dropChevron} aria-hidden="true" />
-      </button>
-      <div id={id} className={styles.dropBody} inert={!open}>
-        <div className={styles.dropInner}>
-          <div className={styles.shopBody}>{children}</div>
-        </div>
+      <div className={styles.shopBody}>
+        {p.tab === "type" ? <TypeTab {...p} /> : p.tab === "stitch" ? <StitchTab {...p} /> : <StampTab {...p} />}
       </div>
     </div>
   );
