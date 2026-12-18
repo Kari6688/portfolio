@@ -78,8 +78,8 @@ export const XMAS_TUNE: XmasTune = {
   ),
   mark: { width: 84, right: -6, top: 5, angle: -9, ink: "#2a2522", town: "North Pole", line: "Christmas post" },
   shadow: {
-    held: { y: 14, blur: 22, opacity: 0.26, contact: 0.16 },
-    stuck: { y: 4, blur: 8, opacity: 0.14, contact: 0.22 },
+    held: { y: 9, blur: 14, opacity: 0.3, contact: 0.16 },
+    stuck: { y: 6, blur: 11, opacity: 0.06, contact: 0.28 },
   },
 };
 
