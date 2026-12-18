@@ -365,10 +365,10 @@ export default function PostcardDesk({ embedded = false }: { embedded?: boolean 
     later(t, () => setPhase("sent"));
   };
 
-  /* Into the workshop: the card turns to whichever side the tab works on. */
-  const openShop = (k: ShopTab) => {
+  /* A workshop drop-down opens: the card turns to whichever side the tab works on. */
+  const openShop = (k: ShopTab | null) => {
     setShop(k);
-    pickTab(k === "stitch" ? "back" : "front");
+    if (k) pickTab(k === "stitch" ? "back" : "front");
   };
   /* The stamp on the card, changed in the workshop: it is the one in its
      place in the pack too, and a fresh print of it is pressed on. */
@@ -884,38 +884,6 @@ export default function PostcardDesk({ embedded = false }: { embedded?: boolean 
           </div>
         ) : (
           <>
-            {shop ? (
-              <Workshop
-                tab={shop}
-                onTab={openShop}
-                onClose={() => setShop(null)}
-                busy={busy}
-                palette={palette}
-                greeting={greeting}
-                onGreeting={setGreeting}
-                greetOn={greetOn}
-                onGreetOn={setGreetOn}
-                greetThread={greetThread}
-                onGreetThread={setGreetThread}
-                look={greetLook}
-                onLook={setGreetLook}
-                greetMax={LIMITS.greeting}
-                stitches={stitches}
-                onStitches={setStitches}
-                thread={thread}
-                onThread={setThread}
-                mirror={mirror}
-                onMirror={setMirror}
-                stitchMode={stitchMode}
-                onStitchMode={setStitchMode}
-                borderThread={borderThread}
-                onBorderThread={setBorderThread}
-                onChart={sewChart}
-                stamp={s}
-                onStamp={editStamp}
-              />
-            ) : (
-            <>
             <div className={styles.sides} role="tablist" aria-label="What to work on">
               {(["front", "back", "envelope"] as const).map((k) => (
                 <button
@@ -932,13 +900,34 @@ export default function PostcardDesk({ embedded = false }: { embedded?: boolean 
               ))}
               <span className={styles.sidePill} data-side={tab} aria-hidden="true" />
             </div>
-            <div className={styles.deeper} role="group" aria-label="Make your own">
-              {(["type", "stitch", "stamp"] as const).map((k) => (
-                <button key={k} type="button" className={`${styles.chip} ${styles.chipDeeper}`} onClick={() => openShop(k)} disabled={busy}>
-                  {k === "type" ? "Type" : k === "stitch" ? "Stitch" : "Stamp"} <span aria-hidden="true">›</span>
-                </button>
-              ))}
-            </div>
+            <Workshop
+              open={shop}
+              onOpen={openShop}
+              busy={busy}
+              palette={palette}
+              greeting={greeting}
+              onGreeting={setGreeting}
+              greetOn={greetOn}
+              onGreetOn={setGreetOn}
+              greetThread={greetThread}
+              onGreetThread={setGreetThread}
+              look={greetLook}
+              onLook={setGreetLook}
+              greetMax={LIMITS.greeting}
+              stitches={stitches}
+              onStitches={setStitches}
+              thread={thread}
+              onThread={setThread}
+              mirror={mirror}
+              onMirror={setMirror}
+              stitchMode={stitchMode}
+              onStitchMode={setStitchMode}
+              borderThread={borderThread}
+              onBorderThread={setBorderThread}
+              onChart={sewChart}
+              stamp={s}
+              onStamp={editStamp}
+            />
 
             {tab === "envelope" ? (
               <>
@@ -1175,8 +1164,6 @@ export default function PostcardDesk({ embedded = false }: { embedded?: boolean 
                 )}
                 {patch && <p className={styles.hint}>Pick a pattern, or drag over the cloth to stitch your own. Start on a stitch to unpick.</p>}
               </>
-            )}
-            </>
             )}
 
             <button type="button" className={styles.primary} onClick={send} disabled={busy}>
