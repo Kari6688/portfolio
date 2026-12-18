@@ -18,6 +18,8 @@
   width: 100%;
   min-height: 100svh;
   display: flex;
+  /* the envelope waits out of sight below the card; it must not lengthen the page */
+  overflow: clip;
   background:
     radial-gradient(70% 60% at 38% 45%, var(--pcGlow, #f6f2ea), transparent 75%),
     var(--pcDesk, #ebe6dc);
