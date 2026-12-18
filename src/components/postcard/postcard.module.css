@@ -47,6 +47,16 @@
   padding-top: clamp(3.5rem, 8vh, 5rem);
 }
 
+/* on a wide page the card stays in view while a long drop-down scrolls by */
+@container (min-width: 44.01rem) {
+  .desk:not(.embedded) .stage {
+    position: sticky;
+    top: clamp(3.5rem, 8vh, 5rem);
+    align-self: start;
+    height: calc(100svh - clamp(3.5rem, 8vh, 5rem) - clamp(1.25rem, 4cqw, 2.5rem));
+  }
+}
+
 @container (max-width: 44rem) {
   .layout {
     grid-template-columns: minmax(0, 1fr);
@@ -1754,42 +1764,30 @@
 /* ----------------------------------------------------------- workshop */
 
 /* Past the presets: day 16's type, day 17's stitch and day 18's stamp,
-   in the same pill of tabs, with a way back. */
-.shop {
+   each a drop-down of its own under the tabs. */
+.makes {
   display: flex;
   flex-direction: column;
-  gap: 1.1rem;
   min-width: 0;
-  animation: shopIn 280ms cubic-bezier(0.3, 0.7, 0.3, 1);
 }
 
-@keyframes shopIn {
-  from {
-    opacity: 0;
-    transform: translateX(0.75rem);
-  }
-}
-
-.shopHead {
-  display: flex;
-  align-items: center;
-  margin-bottom: -0.5rem;
-}
-
-.shopBack {
-  padding: 0.2rem 0;
-  border: 0;
-  background: none;
-  font: inherit;
-  font-size: 0.72rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--dim);
-  cursor: pointer;
-}
-
-.shopBack:hover {
+.makeName {
+  flex: none;
+  font-size: 0.92rem;
+  font-weight: 550;
   color: var(--ink);
+}
+
+.make .dropValue {
+  color: var(--dim);
+}
+
+.controls .makes .drop + .drop {
+  margin-top: 0;
+}
+
+.make[data-open] .dropInner {
+  padding-top: 0.5rem;
 }
 
 .shopBody {
@@ -1797,11 +1795,6 @@
   flex-direction: column;
   gap: 1.1rem;
   min-width: 0;
-}
-
-.chipDeeper span {
-  margin-left: 0.15rem;
-  color: var(--dim);
 }
 
 .skeins {
@@ -1875,7 +1868,6 @@
 }
 
 @container (max-width: 44rem) {
-  .shop,
   .shopBody {
     gap: 0.6rem;
   }
@@ -1894,18 +1886,6 @@
 }
 
 /* ------------------------------------------------------ preset drops */
-
-/* Under the tabs, the way past the presets into the workshop. */
-.deeper {
-  display: flex;
-  gap: 0.45rem;
-  margin-top: -0.35rem;
-}
-
-.deeper .chip {
-  flex: 1;
-  padding: 0 0.6rem;
-}
 
 /* Each set of presets drops down: a line with its name and what is
    chosen, and the choices under it when open. */
@@ -2001,9 +1981,6 @@
   }
   .dropHead .label {
     width: auto;
-  }
-  .deeper {
-    margin-top: -0.1rem;
   }
 }
 
