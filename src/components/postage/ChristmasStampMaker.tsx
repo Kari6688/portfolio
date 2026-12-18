@@ -31,7 +31,24 @@ type Carried = {
   rot: number;
   pointerId: number;
   id: number;
+  /* the page's size, for keeping it on the page */
+  rw: number;
+  rh: number;
 };
+/* Where a carried stamp's box sits, kept inside the page while it is
+   carried, so where it is seen in the hand is where it lands. */
+const carriedPos = (c: Carried) => {
+  const { left, top } = carriedBox(c, c.rw, c.rh);
+  return { left, top };
+};
+
+function carriedBox(c: Carried, rw: number, rh: number) {
+  const h = (c.w * 380) / 300;
+  const left = Math.min(rw - c.w - 4, Math.max(4, c.x - c.gx));
+  const top = Math.min(rh - h - 4, Math.max(4, c.y - c.gy));
+  return { left, top, h };
+}
+
 /* Stuck down, by its centre as a share of the maker, so it keeps its
    place when the window changes size. */
 type Stuck = { id: number; stamp: XmasStamp; w: number; rot: number; fx: number; fy: number };
@@ -108,6 +125,8 @@ export default function ChristmasStampMaker({
         rot: (Math.random() - 0.5) * 14,
         pointerId: e.pointerId,
         id: 0,
+        rw: r.width,
+        rh: r.height,
       });
     },
     [],
@@ -123,7 +142,7 @@ export default function ChristmasStampMaker({
     const left = s.fx * r.width - s.w / 2;
     const top = s.fy * r.height - (s.w * 380) / 300 / 2;
     setStuck((all) => all.filter((o) => o.id !== s.id));
-    setCarry({ stamp: s.stamp, w: s.w, gx: x - left, gy: y - top, x, y, rot: s.rot, pointerId: e.pointerId, id: s.id });
+    setCarry({ stamp: s.stamp, w: s.w, gx: x - left, gy: y - top, x, y, rot: s.rot, pointerId: e.pointerId, id: s.id, rw: r.width, rh: r.height });
   };
 
   /* Carrying: follow the pointer anywhere on the page, and stick down
@@ -134,7 +153,7 @@ export default function ChristmasStampMaker({
       if (e.pointerId !== carry.pointerId) return;
       const r = root.current?.getBoundingClientRect();
       if (!r) return;
-      setCarry((c) => (c ? { ...c, x: e.clientX - r.left, y: e.clientY - r.top } : c));
+      setCarry((c) => (c ? { ...c, x: e.clientX - r.left, y: e.clientY - r.top, rw: r.width, rh: r.height } : c));
     };
     const up = (e: PointerEvent) => {
       if (e.pointerId !== carry.pointerId) return;
@@ -143,9 +162,9 @@ export default function ChristmasStampMaker({
       const c = carry;
       setCarry(null);
       if (!r) return;
-      const h = (c.w * 380) / 300;
-      const cx = c.x - c.gx + c.w / 2;
-      const cy = c.y - c.gy + h / 2;
+      const { left, top, h } = carriedBox(c, r.width, r.height);
+      const cx = left + c.w / 2;
+      const cy = top + h / 2;
       /* Dropped back over the sheet: it goes back into its place there,
          rather than sticking down on top of the big print. */
       if (sr && cx + r.left > sr.left && cx + r.left < sr.right && cy + r.top > sr.top && cy + r.top < sr.bottom) {
@@ -160,9 +179,9 @@ export default function ChristmasStampMaker({
         stamp: c.stamp,
         w: c.w,
         rot: c.rot,
-        /* kept wholly on the page, so none ends up half off a phone */
-        fx: Math.min(r.width - c.w / 2 - 4, Math.max(c.w / 2 + 4, cx)) / r.width,
-        fy: Math.min(r.height - h / 2 - 4, Math.max(h / 2 + 4, cy)) / r.height,
+        /* exactly where it was let go: it was kept on the page while carried */
+        fx: cx / r.width,
+        fy: cy / r.height,
       };
       setStuck((all) => [...all, placed].slice(-MAX_STUCK));
       /* a fresh print in the gap on the sheet */
@@ -246,8 +265,14 @@ export default function ChristmasStampMaker({
 
       {carry && (
         <div
-          className={`${xmas.stuck} ${xmas.carried}`}
-          style={{ width: carry.w, left: carry.x - carry.gx, top: carry.y - carry.gy, transform: `rotate(${carry.rot}deg)`, transformOrigin: `${carry.gx}px ${carry.gy}px` }}
+          className={`${xmas.stuck} ${xmas.carried} ${carry.id ? "" : xmas.fresh}`}
+          style={{
+            width: carry.w,
+            ...carriedPos(carry),
+            /* turned about its middle, as it will be once stuck down, so
+               it does not shift as it lands */
+            transform: `rotate(${carry.rot}deg)`,
+          }}
         >
           <ChristmasStamp stamp={carry.stamp} tune={tune} className={styles.stamp} />
           {carry.stamp.mark && <Postmark seed={carry.id || 99} town={tune.mark.town} line={tune.mark.line} ink={tune.mark.ink} className={xmas.stuckMark} style={markStyle} />}

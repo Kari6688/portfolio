@@ -46,6 +46,10 @@
   z-index: 4;
   cursor: grabbing;
   filter: drop-shadow(0 14px 22px rgba(40, 30, 15, 0.26)) drop-shadow(0 3px 6px rgba(40, 30, 15, 0.16));
+}
+
+/* just off the sheet: it shrinks from the big print into the hand */
+.fresh {
   animation: lift 160ms ease-out both;
 }
 
@@ -152,7 +156,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .postmark,
-  .carried {
+  .fresh {
     animation: none;
   }
 }
