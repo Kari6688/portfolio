@@ -1632,6 +1632,33 @@
   filter: drop-shadow(0 1px 1px rgba(40, 30, 15, 0.22)) drop-shadow(0 8px 14px rgba(40, 30, 15, 0.16));
 }
 
+/* Day 18 in the panel: the whole window, like day 3's desk, so a
+   peeled stamp can be carried and stuck down anywhere. After the
+   .postageDoor card sizes so it wins over them, phone included. */
+.lamp:has(.xmasDoor) {
+  padding: 0;
+}
+
+.lamp:has(.xmasDoor) .lampBody,
+.lamp:has(.xmasDoor) .lampArt {
+  width: 100%;
+  height: 100%;
+  border-radius: 0;
+}
+
+.xmasDoor {
+  flex: 1;
+}
+
+/* On a phone the maker stacks, so keep the stamp clear of the close
+   button above and the words clear of the before/after pill below. */
+@media (max-width: 560px) {
+  .lamp .xmasDoor > * {
+    padding-top: max(4rem, env(safe-area-inset-top));
+    padding-bottom: calc(4.75rem + env(safe-area-inset-bottom));
+  }
+}
+
 /* Day 19 in the panel: a wide card, the postcard on the left and the
    choices on the right; on a phone it takes the panel's full height
    and they stack. */
