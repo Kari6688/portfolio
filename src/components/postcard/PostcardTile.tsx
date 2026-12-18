@@ -17,7 +17,7 @@ export default function PostcardTile() {
       <div className={styles.tileCard}>
         <PictureView picture={PICTURES[0]} />
         <div className={styles.tileStamp}>
-          <ChristmasStamp stamp={s.stamp} className={styles.stampArt} />
+          <ChristmasStamp scalloped stamp={s.stamp} className={styles.stampArt} />
         </div>
       </div>
       <div className={styles.tilePocket} />

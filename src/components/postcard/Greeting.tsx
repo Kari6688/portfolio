@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { cross } from "@/components/lettering/draw";
-import { base, lay, normalise, type Laid } from "@/components/lettering/font";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { cross, pixel, type Shape } from "@/components/lettering/draw";
+import { base, lay, normalise, styled, type Font, type Laid } from "@/components/lettering/font";
+import { serif } from "@/components/lettering/serif";
 import styles from "./postcard.module.css";
 
 /**
@@ -28,19 +29,44 @@ const LINES = 2;
 const reduced = () =>
   typeof matchMedia !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+/**
+ * How the greeting is set, as on day 16: in the sampler face or the
+ * serif cut into squares, italic or bold the bitmap way, sewn into the
+ * picture or lit as pixels (square, round or soft), and its weight, which
+ * is how many strands are in the needle, or how much of its square a
+ * pixel takes.
+ */
+export type Lettering = {
+  face: "sampler" | "serif";
+  italic: boolean;
+  bold: boolean;
+  pixel: boolean;
+  shape: Shape;
+  weight: number;
+};
+export const LETTERING_DEFAULT: Lettering = { face: "sampler", italic: false, bold: false, pixel: false, shape: "square", weight: 0.55 };
+
+let serifFont: Font | null = null;
+export function fontFor(l: Lettering): Font {
+  const face = l.face === "serif" ? (serifFont ??= serif(base["\u2665"])) : base;
+  return styled(face, { italic: l.italic, bold: l.bold });
+}
+const leadFor = (l: Lettering) => (l.face === "serif" ? 1 : 2);
+
 /** The biggest squares the words fit in, whole, on no more than two lines. */
-function fit(text: string, w: number, maxH: number): { cell: number; laid: Laid } | null {
-  for (let cell = Math.min(11, w / 26); cell >= 3; cell -= 0.25) {
+function fit(text: string, font: Font, lead: number, w: number, maxH: number): { cell: number; laid: Laid } | null {
+  const rows = (font.A ?? font[" "]).length;
+  for (let cell = Math.min(11, (w / 26) * (7 / rows)); cell >= 1.5; cell -= 0.25) {
     const cols = Math.floor(w / cell) - PAD * 2;
-    const laid = lay(text, base, cols, 2);
+    const laid = lay(text, font, cols, lead);
     if (!laid.glyphs.length) return null;
     const lines = new Set(laid.glyphs.map((g) => g.y)).size;
     if (laid.broke || lines > LINES) continue;
     if ((laid.rows + PAD * 2) * cell > maxH) continue;
     return { cell, laid };
   }
-  const cell = 3;
-  return { cell, laid: lay(text, base, Math.floor(w / cell) - PAD * 2, 2) };
+  const cell = 1.5;
+  return { cell, laid: lay(text, font, Math.floor(w / cell) - PAD * 2, lead) };
 }
 
 /** Where a greeting sits when no one has moved it: its middle, in percent of the card. */
@@ -55,12 +81,14 @@ export default function Greeting({
   at = GREET_AT,
   rot = GREET_ROT,
   scale = 1,
+  look = LETTERING_DEFAULT,
   move,
   children,
 }: {
   /** Turned this many degrees, and made this much bigger, about its middle. */
   rot?: number;
   scale?: number;
+  look?: Lettering;
   /** Drawn over it and turned with it: the guides, when it is picked up. */
   children?: React.ReactNode;
   /** Where its middle sits, in percent of the card. */
@@ -91,7 +119,10 @@ export default function Greeting({
 
   const words = normalise(text.trim());
   const stripW = box.w * 0.86;
-  const fitted = stripW > 0 && words ? fit(words, stripW, box.h * 0.22) : null;
+  const lookKey = `${look.face}${+look.italic}${+look.bold}`;
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const font = useMemo(() => fontFor(look), [lookKey]);
+  const fitted = stripW > 0 && words ? fit(words, font, leadFor(look), stripW, box.h * 0.22) : null;
 
   useEffect(() => {
     const c = canvasRef.current;
@@ -113,7 +144,8 @@ export default function Greeting({
     const ox = Math.floor((cols - laid.cols) / 2);
     const cells: Cell[] = [];
     for (const g of laid.glyphs) {
-      const rowsOf = base[g.ch];
+      const rowsOf = font[g.ch];
+      if (!rowsOf) continue;
       rowsOf.forEach((row, y) =>
         [...row].forEach((v, x) => {
           if (v === ".") return;
@@ -146,7 +178,8 @@ export default function Greeting({
         const at = started.current.get(cl.key) ?? 0;
         const s = Math.max(0, Math.min(2, ((t - at) / STITCH) * 2));
         if (s < 2) busy = true;
-        cross(ctx, cl.gx * cell, cl.gy * cell, cell, s, color, cl.key, cl.kind, 0.55);
+        if (look.pixel) pixel(ctx, cl.gx * cell, cl.gy * cell, cell, Math.min(1, s / 2), color, cl.kind, look.shape, look.weight);
+        else cross(ctx, cl.gx * cell, cl.gy * cell, cell, s, color, cl.key, cl.kind, look.weight);
       });
       raf.current = busy ? requestAnimationFrame(draw) : 0;
     };
@@ -157,7 +190,7 @@ export default function Greeting({
       raf.current = 0;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [words, color, fitted?.cell, stripW]);
+  }, [words, color, fitted?.cell, stripW, font, look.pixel, look.shape, look.weight]);
 
   return (
     <div
