@@ -1,6 +1,7 @@
 "use client";
 
 import ChristmasStamp from "@/components/postage/ChristmasStamp";
+import { XMAS_WORDS } from "@/components/postage/christmas";
 import styles from "../advent.module.css";
 
 /**
@@ -12,7 +13,7 @@ export default function XmasStampTile() {
     <div className={styles.postageTile}>
       <div className={styles.xmasTileHolder}>
         <ChristmasStamp
-          stamp={{ m: 0, k: 0, b: 0, seed: 4, words: null, mark: false }}
+          stamp={{ m: 0, k: 0, b: 0, seed: 4, words: XMAS_WORDS, mark: false }}
           className={styles.xmasTileStamp}
         />
       </div>

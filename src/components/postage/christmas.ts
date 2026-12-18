@@ -367,7 +367,10 @@ export type XmasStamp = {
   mark: boolean;
 };
 
-export const XMAS_DEFAULT: XmasStamp = { m: 0, k: 0, b: 0, seed: 1, words: null, mark: false };
+/** The words a new stamp starts with, whatever the picture. */
+export const XMAS_WORDS = "Merry Christmas";
+
+export const XMAS_DEFAULT: XmasStamp = { m: 0, k: 0, b: 0, seed: 1, words: XMAS_WORDS, mark: false };
 
 /** The words that will be printed, cleaned up. */
 export const wordsFor = (s: XmasStamp) =>

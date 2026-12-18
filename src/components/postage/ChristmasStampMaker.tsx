@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { borders, card, perforated } from "./art";
 import ChristmasStamp from "./ChristmasStamp";
-import { christmasInks, christmasMotifs, WORDS_MAX, XMAS_DEFAULT, type XmasStamp } from "./christmas";
+import { christmasInks, christmasMotifs, WORDS_MAX, XMAS_DEFAULT, XMAS_WORDS, type XmasStamp } from "./christmas";
 import { XMAS_TUNE, type XmasTune } from "./christmasTune";
 import PeelSheet from "./PeelSheet";
 import styles from "./postage.module.css";
@@ -321,12 +321,12 @@ export default function ChristmasStampMaker({
               spellCheck={false}
               autoComplete="off"
               enterKeyHint="done"
-              placeholder={motif.caption}
+              placeholder={XMAS_WORDS}
               onChange={(e) => set({ words: e.target.value }, false)}
               onBlur={() => {
-                /* Done with the words: an empty line goes back to the
-                   picture's own, and the plate is printed again. */
-                set({ words: stamp.words !== null && stamp.words.trim() === "" ? null : stamp.words });
+                /* Done with the words: an empty line goes back to
+                   "Merry Christmas", and the plate is printed again. */
+                set({ words: stamp.words !== null && stamp.words.trim() === "" ? XMAS_WORDS : stamp.words });
               }}
               onKeyDown={(e) => {
                 if (e.key === "Enter") e.currentTarget.blur();
