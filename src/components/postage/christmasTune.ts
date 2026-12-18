@@ -40,12 +40,19 @@ export type MarkTune = {
   line: string;
 };
 
+/** A shadow: how far down it falls, how soft it is, how dark, and a
+ *  tight contact shadow right under the edge. */
+export type ShadowTune = { y: number; blur: number; opacity: number; contact: number };
+/** The shadow of a peeled stamp: in the hand, and once stuck down. */
+export type PeeledShadowTune = { held: ShadowTune; stuck: ShadowTune };
+
 export type XmasTune = {
   press: Press;
   motifs: Record<string, MotifTune>;
   inks: Record<string, InkTune>;
   borders: Record<string, BorderTune>;
   mark: MarkTune;
+  shadow: PeeledShadowTune;
 };
 
 const MOTIF: MotifTune = { x: 0, y: 0, scale: 1 };
@@ -70,6 +77,10 @@ export const XMAS_TUNE: XmasTune = {
     ]),
   ),
   mark: { width: 84, right: -6, top: 5, angle: -9, ink: "#2a2522", town: "North Pole", line: "Christmas post" },
+  shadow: {
+    held: { y: 9, blur: 14, opacity: 0.3, contact: 0.16 },
+    stuck: { y: 6, blur: 11, opacity: 0.06, contact: 0.28 },
+  },
 };
 
 /* ------------------------------------------- presets with their tune */

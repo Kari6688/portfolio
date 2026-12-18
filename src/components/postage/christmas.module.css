@@ -8,8 +8,7 @@
   min-height: 32rem;
 }
 
-/* The stamp and the postmark over its corner. Sized by the stage like
-   the sheet was, so the postmark can hang off it in percentages. */
+/* The stamp on its sheet, sized by the stage like the sheet was. */
 .holder {
   position: relative;
   flex: 0 1 auto;
@@ -34,7 +33,10 @@
   touch-action: none;
   user-select: none;
   -webkit-user-select: none;
-  filter: drop-shadow(0 1px 1px rgba(40, 30, 15, 0.22)) drop-shadow(0 4px 8px rgba(40, 30, 15, 0.14));
+  /* set from the dials (christmasTune.ts, shadow.stuck) */
+  filter:
+    drop-shadow(0 1px 1px rgba(40, 30, 15, var(--stuck-contact, 0.22)))
+    drop-shadow(0 var(--stuck-y, 4px) var(--stuck-blur, 8px) rgba(40, 30, 15, var(--stuck-opacity, 0.14)));
 }
 
 .stuck > svg {
@@ -45,7 +47,10 @@
 .carried {
   z-index: 4;
   cursor: grabbing;
-  filter: drop-shadow(0 14px 22px rgba(40, 30, 15, 0.26)) drop-shadow(0 3px 6px rgba(40, 30, 15, 0.16));
+  /* set from the dials (christmasTune.ts, shadow.held) */
+  filter:
+    drop-shadow(0 var(--held-y, 14px) var(--held-blur, 22px) rgba(40, 30, 15, var(--held-opacity, 0.26)))
+    drop-shadow(0 3px 6px rgba(40, 30, 15, var(--held-contact, 0.16)));
 }
 
 /* just off the sheet: it shrinks from the big print into the hand */
@@ -58,49 +63,14 @@
   to { scale: 1; opacity: 1; }
 }
 
-.stuckMark {
-  position: absolute;
-  top: var(--mark-top, 5%);
-  right: var(--mark-right, -6%);
-  width: var(--mark-w, 84%);
-  height: auto;
-  pointer-events: none;
-  transform: rotate(var(--mark-turn, -9deg));
-  transform-origin: 74% 50%;
-}
-
-/* Over the top right corner, lines back across the stamp, at the angle
-   a hand brings a postmark down. */
-.postmark {
-  position: absolute;
-  top: var(--mark-top, 5%);
-  right: var(--mark-right, -6%);
-  width: var(--mark-w, 84%);
-  height: auto;
-  pointer-events: none;
-  transform: rotate(var(--mark-turn, -9deg));
-  transform-origin: 74% 50%;
-  animation: frank 300ms cubic-bezier(0.2, 0.8, 0.3, 1) both;
-}
-
-/* down hard, then the ink is just there */
-@keyframes frank {
-  0% { opacity: 0; transform: rotate(var(--mark-turn, -9deg)) scale(1.22); }
-  55% { opacity: 1; transform: rotate(var(--mark-turn, -9deg)) scale(0.98); }
-  100% { opacity: 1; transform: rotate(var(--mark-turn, -9deg)) scale(1); }
-}
 
 .icon {
   width: 1.5rem;
   height: 1.5rem;
 }
 
-.markIcon {
-  width: 1.45rem;
-  height: 1.45rem;
-}
 
-/* The words and the postmark, on one line. */
+/* The words on the stamp. */
 .line {
   display: flex;
   align-items: center;
@@ -155,7 +125,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .postmark,
   .fresh {
     animation: none;
   }

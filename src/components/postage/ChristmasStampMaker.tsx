@@ -1,12 +1,11 @@
 "use client";
 
-import { useCallback, useEffect, useId, useRef, useState, type CSSProperties } from "react";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { borders, card, perforated } from "./art";
 import ChristmasStamp from "./ChristmasStamp";
 import { christmasInks, christmasMotifs, WORDS_MAX, XMAS_DEFAULT, type XmasStamp } from "./christmas";
 import { XMAS_TUNE, type XmasTune } from "./christmasTune";
 import PeelSheet from "./PeelSheet";
-import Postmark from "./Postmark";
 import styles from "./postage.module.css";
 import xmas from "./christmas.module.css";
 
@@ -57,8 +56,7 @@ type Stuck = { id: number; stamp: XmasStamp; w: number; rot: number; fx: number;
  * Day 18 — a Christmas stamp of your own.
  *
  * The press from day 15, with a drawer of Christmas pictures and inks,
- * and two things a stamp of your own should have: your own words along
- * the bottom, and a postmark. A picture, an ink or a border is a new
+ * and your own words along the bottom. A picture, an ink or a border is a new
  * press; the words are set into the plate as you type and printed when
  * you are done with them. Tap the stamp for another print of the same.
  *
@@ -84,8 +82,6 @@ export default function ChristmasStampMaker({
 }) {
   const name = useId();
   const [stamp, setStamp] = useState<XmasStamp>(initial ?? XMAS_DEFAULT);
-  /* The postmark lands once per time it is put on, not on every print. */
-  const [markKey, setMarkKey] = useState(0);
   const stampRef = useRef(stamp);
   stampRef.current = stamp;
 
@@ -209,15 +205,22 @@ export default function ChristmasStampMaker({
   const motif = christmasMotifs[stamp.m];
   const words = stamp.words ?? motif.caption;
   const outline = borders[stamp.b]?.perforated ? perforated(tune.press.hole, tune.press.pitch) : card(7);
-  const markStyle: CSSProperties = {
-    ["--mark-w" as string]: `${tune.mark.width}%`,
-    ["--mark-right" as string]: `${tune.mark.right}%`,
-    ["--mark-top" as string]: `${tune.mark.top}%`,
-    ["--mark-turn" as string]: `${tune.mark.angle}deg`,
-  };
 
   return (
-    <div ref={root} className={`${styles.maker} ${embedded ? styles.embedded : xmas.page}`}>
+    <div
+      ref={root}
+      className={`${styles.maker} ${embedded ? styles.embedded : xmas.page}`}
+      style={{
+        ["--held-y" as string]: `${tune.shadow.held.y}px`,
+        ["--held-blur" as string]: `${tune.shadow.held.blur}px`,
+        ["--held-opacity" as string]: tune.shadow.held.opacity,
+        ["--held-contact" as string]: tune.shadow.held.contact,
+        ["--stuck-y" as string]: `${tune.shadow.stuck.y}px`,
+        ["--stuck-blur" as string]: `${tune.shadow.stuck.blur}px`,
+        ["--stuck-opacity" as string]: tune.shadow.stuck.opacity,
+        ["--stuck-contact" as string]: tune.shadow.stuck.contact,
+      }}
+    >
       <div className={styles.stage}>
         <div ref={sheetRef} className={xmas.holder}>
           <PeelSheet outline={outline} back={BACK} gone={gone} onPeelOff={onPeelOff}>
@@ -231,17 +234,6 @@ export default function ChristmasStampMaker({
             >
               <ChristmasStamp stamp={stamp} tune={tune} className={styles.stamp} printClass={styles.print} />
             </button>
-            {stamp.mark && (
-              <Postmark
-                key={`mark${markKey}`}
-                seed={markKey + 1}
-                town={tune.mark.town}
-                line={tune.mark.line}
-                ink={tune.mark.ink}
-                className={xmas.postmark}
-                style={markStyle}
-              />
-            )}
           </PeelSheet>
         </div>
       </div>
@@ -259,7 +251,6 @@ export default function ChristmasStampMaker({
           onPointerDown={(e) => pickUp(s, e)}
         >
           <ChristmasStamp stamp={s.stamp} tune={tune} className={styles.stamp} />
-          {s.stamp.mark && <Postmark seed={s.id} town={tune.mark.town} line={tune.mark.line} ink={tune.mark.ink} className={xmas.stuckMark} style={markStyle} />}
         </div>
       ))}
 
@@ -275,7 +266,6 @@ export default function ChristmasStampMaker({
           }}
         >
           <ChristmasStamp stamp={carry.stamp} tune={tune} className={styles.stamp} />
-          {carry.stamp.mark && <Postmark seed={carry.id || 99} town={tune.mark.town} line={tune.mark.line} ink={tune.mark.ink} className={xmas.stuckMark} style={markStyle} />}
         </div>
       )}
 
@@ -342,24 +332,6 @@ export default function ChristmasStampMaker({
                 if (e.key === "Enter") e.currentTarget.blur();
               }}
             />
-          </label>
-          <label className={styles.chip} title="Postmark">
-            <input
-              type="checkbox"
-              checked={stamp.mark}
-              onChange={(e) => {
-                setMarkKey((n) => n + 1);
-                set({ mark: e.target.checked }, false);
-              }}
-              className={styles.radio}
-            />
-            <span className={`${styles.chipBody} ${xmas.chip}`}>
-              <svg viewBox="0 0 40 40" className={xmas.markIcon} aria-hidden="true">
-                <circle cx="25" cy="20" r="11" fill="none" stroke="currentColor" strokeWidth="2.4" />
-                <path d="M2 14 q3 -3 6 0 t6 0 M2 20 q3 -3 6 0 t6 0 M2 26 q3 -3 6 0 t6 0" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
-              </svg>
-              <span className={styles.chipName}>Postmark</span>
-            </span>
           </label>
         </div>
       </div>
