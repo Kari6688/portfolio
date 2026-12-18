@@ -1,7 +1,7 @@
 "use client";
 
 import { useDialKit } from "dialkit";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { decodeXmas, type XmasStamp } from "@/components/postage/christmas";
 import { perforated } from "@/components/postage/art";
 import ChristmasStamp from "@/components/postage/ChristmasStamp";
@@ -121,7 +121,9 @@ export default function PostcardDesk({ embedded = false }: { embedded?: boolean 
     if (!el) return;
     const ro = new ResizeObserver(([e]) => {
       const { width, height } = e.contentRect;
-      setSize({ cw: Math.max(160, Math.min(width * 0.9, (height * 0.92) / 1.4, 420)), sh: height });
+      /* and, on a narrow screen, room either side for the stamp pack */
+      const room = width < 640 ? width - 2 * 88 : width * 0.9;
+      setSize({ cw: Math.max(160, Math.min(room, (height * 0.92) / 1.4, 420)), sh: height });
     });
     ro.observe(el);
     return () => ro.disconnect();
@@ -930,10 +932,17 @@ export default function PostcardDesk({ embedded = false }: { embedded?: boolean 
               ))}
               <span className={styles.sidePill} data-side={tab} aria-hidden="true" />
             </div>
+            <div className={styles.deeper} role="group" aria-label="Make your own">
+              {(["type", "stitch", "stamp"] as const).map((k) => (
+                <button key={k} type="button" className={`${styles.chip} ${styles.chipDeeper}`} onClick={() => openShop(k)} disabled={busy}>
+                  {k === "type" ? "Type" : k === "stitch" ? "Stitch" : "Stamp"} <span aria-hidden="true">›</span>
+                </button>
+              ))}
+            </div>
 
             {tab === "envelope" ? (
               <>
-                <Row label="Paper">
+                <Row key="Paper" label="Paper" open summary={PAPERS[deco.paper]?.name}>
                   {PAPERS.map((p, i) => (
                     <button
                       key={p.id}
@@ -947,7 +956,7 @@ export default function PostcardDesk({ embedded = false }: { embedded?: boolean 
                     />
                   ))}
                 </Row>
-                <Row label="Doodle">
+                <Row key="Doodle" label="Doodle" summary={DOODLES[deco.doodle]?.name}>
                   {DOODLES.map((o, i) => (
                     <button
                       key={o.id}
@@ -960,7 +969,7 @@ export default function PostcardDesk({ embedded = false }: { embedded?: boolean 
                     </button>
                   ))}
                 </Row>
-                <Row label="Pen">
+                <Row key="Pen" label="Pen" summary={PENS[deco.pen]?.name}>
                   {PENS.map((o, i) => (
                     <button
                       key={o.id}
@@ -980,7 +989,7 @@ export default function PostcardDesk({ embedded = false }: { embedded?: boolean 
                     />
                   ))}
                 </Row>
-                <Row label="Wax">
+                <Row key="Wax" label="Wax" summary={`${SEALS[deco.seal]?.name ?? ""} · ${SEAL_MOTIFS[deco.motif] ?? ""}`}>
                   {SEALS.map((o, i) => (
                     <button
                       key={o.wax}
@@ -1011,7 +1020,7 @@ export default function PostcardDesk({ embedded = false }: { embedded?: boolean 
               </>
             ) : tab === "front" ? (
               <>
-                <Row label="Picture">
+                <Row key="Picture" label="Picture" open summary={picture.name}>
                   {PICTURES.map((p, i) => (
                     <button
                       key={p.id}
@@ -1038,7 +1047,7 @@ export default function PostcardDesk({ embedded = false }: { embedded?: boolean 
                     />
                   </label>
                 </Row>
-                <Row label="Dots">
+                <Row key="Dots" label="Dots" summary={dither ? "On" : "Off"}>
                   {(["Off", "On"] as const).map((k) => (
                     <button
                       key={k}
@@ -1053,7 +1062,7 @@ export default function PostcardDesk({ embedded = false }: { embedded?: boolean 
                     </button>
                   ))}
                 </Row>
-                <Row label="Greeting">
+                <Row key="Greeting" label="Greeting" open summary={greetOn ? greeting.trim() || "Empty" : "Off"}>
                   {(["On", "Off"] as const).map((k) => (
                     <button
                       key={k}
@@ -1070,9 +1079,8 @@ export default function PostcardDesk({ embedded = false }: { embedded?: boolean 
                       {k}
                     </button>
                   ))}
-                </Row>
-                {greetOn && (
-                <Row label="Words">
+                  {greetOn && (
+                    <>
                   <input
                     className={styles.greetInput}
                     value={greeting}
@@ -1095,14 +1103,8 @@ export default function PostcardDesk({ embedded = false }: { embedded?: boolean 
                       disabled={busy}
                     />
                   ))}
-                </Row>
-                )}
-                <Row label="Make your own">
-                  {(["type", "stitch", "stamp"] as const).map((k) => (
-                    <button key={k} type="button" className={`${styles.chip} ${styles.chipDeeper}`} onClick={() => openShop(k)} disabled={busy}>
-                      {k === "type" ? "Type" : k === "stitch" ? "Stitch" : "Stamp"} <span aria-hidden="true">›</span>
-                    </button>
-                  ))}
+                    </>
+                  )}
                 </Row>
                 <p className={styles.hint}>
                   {dither ? "Run a finger through the dots. " : ""}
@@ -1111,7 +1113,7 @@ export default function PostcardDesk({ embedded = false }: { embedded?: boolean 
               </>
             ) : (
               <>
-                <Row label="Stitch">
+                <Row key="Stitch" label="Stitch" open summary={stitchMode === "patch" ? "Patch" : stitchMode === "border" ? "Border" : "Both"}>
                   {(["patch", "border", "both"] as const).map((m) => (
                     <button
                       key={m}
@@ -1127,7 +1129,7 @@ export default function PostcardDesk({ embedded = false }: { embedded?: boolean 
                 </Row>
                 {patch && (
                   <>
-                    <Row label="Pattern">
+                    <Row key="Pattern" label="Pattern" open summary={stitches.size ? `${stitches.size} stitches` : "Bare"}>
                       <ChartTiles
                         thread={thread}
                         palette={palette}
@@ -1137,7 +1139,7 @@ export default function PostcardDesk({ embedded = false }: { embedded?: boolean 
                         onClear={() => setStitches(new Map())}
                       />
                     </Row>
-                    <Row label="Thread">
+                    <Row key="Thread" label="Thread" summary={THREADS[thread].name}>
                       {threadIds.map((t) => (
                         <button
                           key={t}
@@ -1155,7 +1157,7 @@ export default function PostcardDesk({ embedded = false }: { embedded?: boolean 
                   </>
                 )}
                 {border && (
-                  <Row label="Border">
+                  <Row key="Border" label="Border" summary={THREADS[borderThread].name}>
                     {threadIds.map((t) => (
                       <button
                         key={t}
@@ -1171,13 +1173,6 @@ export default function PostcardDesk({ embedded = false }: { embedded?: boolean 
                     ))}
                   </Row>
                 )}
-                <Row label="Make your own">
-                  {(["type", "stitch", "stamp"] as const).map((k) => (
-                    <button key={k} type="button" className={`${styles.chip} ${styles.chipDeeper}`} onClick={() => openShop(k)} disabled={busy}>
-                      {k === "type" ? "Type" : k === "stitch" ? "Stitch" : "Stamp"} <span aria-hidden="true">›</span>
-                    </button>
-                  ))}
-                </Row>
                 {patch && <p className={styles.hint}>Pick a pattern, or drag over the cloth to stitch your own. Start on a stitch to unpick.</p>}
               </>
             )}
@@ -1213,11 +1208,22 @@ export default function PostcardDesk({ embedded = false }: { embedded?: boolean 
   );
 }
 
-function Row({ label, children }: { label: string; children: React.ReactNode }) {
+/** A set of presets that drops down: its name and what is chosen, then the choices. */
+function Row({ label, summary, open: start = false, children }: { label: string; summary?: string; open?: boolean; children: React.ReactNode }) {
+  const [open, setOpen] = useState(start);
+  const id = useId();
   return (
-    <div className={styles.row}>
-      <span className={styles.label}>{label}</span>
-      <div className={styles.chips}>{children}</div>
+    <div className={styles.drop} data-open={open || undefined}>
+      <button type="button" className={styles.dropHead} aria-expanded={open} aria-controls={id} onClick={() => setOpen((o) => !o)}>
+        <span className={styles.label}>{label}</span>
+        <span className={styles.dropValue}>{summary}</span>
+        <span className={styles.dropChevron} aria-hidden="true" />
+      </button>
+      <div id={id} className={styles.dropBody} inert={!open}>
+        <div className={styles.dropInner}>
+          <div className={styles.chips}>{children}</div>
+        </div>
+      </div>
     </div>
   );
 }
