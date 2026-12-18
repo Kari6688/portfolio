@@ -5,7 +5,7 @@ import { useCallback, useEffect, useState } from "react";
 import BackLink from "@/components/shell/BackLink";
 import { borders } from "./art";
 import { christmasInks, christmasMotifs, decodeXmas, encodeXmas, XMAS_DEFAULT, type XmasStamp } from "./christmas";
-import { XMAS_TUNE, type BorderTune, type InkTune, type MarkTune, type MotifTune, type XmasTune } from "./christmasTune";
+import { XMAS_TUNE, type PeeledShadowTune, type BorderTune, type InkTune, type MotifTune, type XmasTune } from "./christmasTune";
 import ChristmasStampMaker from "./ChristmasStampMaker";
 import type { Press } from "./defaults";
 import styles from "./postage.module.css";
@@ -15,7 +15,7 @@ import styles from "./postage.module.css";
  * address (?s=…), so a link to the page is a link to the stamp.
  *
  * And the dials (in development, or ?dials on a deployed build): the
- * press and the postmark have a panel each, and so does whichever
+ * press has a panel, and so does whichever
  * picture, ink and border is picked. Pick another and its own panel
  * comes up; what was set on the last one is kept while the page is
  * open. "Copy parameters" gives the numbers for ./christmasTune.ts.
@@ -39,7 +39,7 @@ export default function ChristmasStage() {
   }, []);
 
   const onPress = useCallback((press: Press) => setTune((t) => ({ ...t, press })), []);
-  const onMark = useCallback((mark: MarkTune) => setTune((t) => ({ ...t, mark })), []);
+  const onShadow = useCallback((shadow: PeeledShadowTune) => setTune((t) => ({ ...t, shadow })), []);
   const onMotif = useCallback(
     (id: string, v: MotifTune) => setTune((t) => ({ ...t, motifs: { ...t.motifs, [id]: v } })),
     [],
@@ -58,10 +58,10 @@ export default function ChristmasStage() {
     <>
       <BackLink className={styles.back} />
       <PressDials onChange={onPress} />
+      <ShadowDials onChange={onShadow} />
       <MotifDials key={`m${motif.id}`} id={motif.id} name={motif.name} start={tune.motifs[motif.id]} onChange={onMotif} />
       <InkDials key={`k${ink.id}`} id={ink.id} name={ink.name} start={tune.inks[ink.id]} onChange={onInk} />
       <BorderDials key={`b${border.id}`} id={border.id} name={border.name} start={tune.borders[border.id]} onChange={onBorder} />
-      <MarkDials onChange={onMark} />
       {initial !== undefined && <ChristmasStampMaker initial={initial ?? undefined} tune={tune} onChange={keep} />}
     </>
   );
@@ -196,20 +196,29 @@ function BorderDials({
   return null;
 }
 
-function MarkDials({ onChange }: { onChange: (t: MarkTune) => void }) {
-  const M = XMAS_TUNE.mark;
-  const d = useDialKit("Postmark", {
-    /* size and corner, in % of the stamp; the angle a hand brings it down at */
-    width: [M.width, 40, 140, 1],
-    right: [M.right, -60, 40, 1],
-    top: [M.top, -30, 60, 1],
-    angle: [M.angle, -45, 45, 1],
-    ink: { type: "color", default: M.ink },
-    town: { type: "text", default: M.town },
-    line: { type: "text", default: M.line },
+/* The shadow under a peeled stamp: up off the page in the hand, and
+   close to it once stuck down. */
+function ShadowDials({ onChange }: { onChange: (t: PeeledShadowTune) => void }) {
+  const S = XMAS_TUNE.shadow;
+  const d = useDialKit("Peeled shadow", {
+    held: {
+      y: [S.held.y, 0, 60, 1],
+      blur: [S.held.blur, 0, 60, 1],
+      opacity: [S.held.opacity, 0, 0.8, 0.01],
+      contact: [S.held.contact, 0, 0.6, 0.01],
+    },
+    stuck: {
+      y: [S.stuck.y, 0, 30, 0.5],
+      blur: [S.stuck.blur, 0, 40, 0.5],
+      opacity: [S.stuck.opacity, 0, 0.8, 0.01],
+      contact: [S.stuck.contact, 0, 0.6, 0.01],
+    },
   });
-  useReport<MarkTune>(
-    { width: d.width, right: d.right, top: d.top, angle: d.angle, ink: d.ink, town: d.town, line: d.line },
+  useReport<PeeledShadowTune>(
+    {
+      held: { y: d.held.y, blur: d.held.blur, opacity: d.held.opacity, contact: d.held.contact },
+      stuck: { y: d.stuck.y, blur: d.stuck.blur, opacity: d.stuck.opacity, contact: d.stuck.contact },
+    },
     onChange,
   );
   return null;
