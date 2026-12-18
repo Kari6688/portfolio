@@ -21,7 +21,10 @@ export default function ChristmasStamp({
   press = tune.press,
   className,
   printClass,
+  scalloped,
 }: {
+  /** Every stamp with a perforated edge, whatever its frame: the postcard's. */
+  scalloped?: boolean;
   stamp: XmasStamp;
   /** The presets' numbers; Karima's settings unless the dials say otherwise. */
   tune?: XmasTune;
@@ -29,7 +32,8 @@ export default function ChristmasStamp({
   className?: string;
   printClass?: string;
 }) {
-  const border = borders[stamp.b] ?? borders[0];
+  const b0 = borders[stamp.b] ?? borders[0];
+  const border = scalloped && !b0.perforated ? { ...b0, perforated: true } : b0;
   const motif = christmasMotifs[stamp.m] ?? christmasMotifs[0];
   const ink = christmasInks[stamp.k] ?? christmasInks[0];
   return (

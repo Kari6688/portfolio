@@ -1,5 +1,5 @@
 import { createContext, useContext } from "react";
-import { THREADS, type Thread } from "./kit";
+import { allThreads, THREADS, type Thread } from "./kit";
 
 /**
  * The colours of the things on the card that are not the envelope's:
@@ -13,7 +13,7 @@ export type Palette = {
 };
 
 export const PALETTE_DEFAULT: Palette = {
-  threads: { red: THREADS.red.color, green: THREADS.green.color, gold: THREADS.gold.color, blue: THREADS.blue.color },
+  threads: Object.fromEntries(allThreads.map((t) => [t, THREADS[t].color])) as Record<Thread, string>,
   aida: "#f7f1e4",
   tack: "#b3262f",
 };

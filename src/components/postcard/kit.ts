@@ -74,11 +74,22 @@ export const THREADS = {
   green: { name: "Green", color: floss("699") },
   gold: { name: "Gold", color: floss("725") },
   blue: { name: "Blue", color: floss("312") },
+  /* and the rest of day 17's skeins, in the workshop */
+  garnet: { name: "Garnet", color: floss("815") },
+  rose: { name: "Light rose", color: floss("3326") },
+  chartreuse: { name: "Chartreuse", color: floss("704") },
+  sky: { name: "Sky blue", color: floss("3761") },
+  brown: { name: "Coffee brown", color: floss("801") },
+  black: { name: "Black", color: floss("310") },
+  white: { name: "Snow white", color: floss("B5200") },
 } as const;
 export type Thread = keyof typeof THREADS;
 /** Where the back is cross-stitched: a patch of aida, a border round the edge, or both. */
 export type StitchMode = "patch" | "border" | "both";
-export const threadIds = Object.keys(THREADS) as Thread[];
+/** The four on the front of the panel, and on the colour dials. */
+export const threadIds: Thread[] = ["red", "green", "gold", "blue"];
+/** Every skein, in the order of day 17's box. */
+export const allThreads: Thread[] = ["red", "garnet", "rose", "gold", "green", "chartreuse", "blue", "sky", "brown", "black", "white"];
 
 /** The cloth: a square of aida, this many holes across. */
 export const CLOTH = 11;

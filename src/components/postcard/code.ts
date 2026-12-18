@@ -21,9 +21,9 @@
 
 import { decodeXmas, encodeXmas, type XmasStamp } from "@/components/postage/christmas";
 import type { Stitches } from "./CrossStitch";
-import { GREET_AT, GREET_ROT } from "./Greeting";
+import { GREET_AT, GREET_ROT, LETTERING_DEFAULT, type Lettering } from "./Greeting";
 import { cleanDeco, type Deco, packDeco } from "./envelope";
-import { CLOTH, PICTURES, threadIds, type StitchMode, type Thread } from "./kit";
+import { CLOTH, PICTURES, type StitchMode, type Thread } from "./kit";
 
 export type Postcard = {
   /** Index into PICTURES. */
@@ -45,6 +45,8 @@ export type Postcard = {
   greetAt: { x: number; y: number };
   greetScale: number;
   greetRot: number;
+  /** How the greeting is set: day 16's face, style, material and weight. */
+  greetLook: Lettering;
   stitches: Stitches;
   stitchMode: StitchMode;
   borderThread: Thread;
@@ -56,8 +58,21 @@ export type Postcard = {
 
 export const LIMITS = { message: 180, to: 28, greeting: 24 };
 
-const CODE: Record<Thread, string> = { red: "r", green: "g", gold: "y", blue: "b" };
-const THREAD: Record<string, Thread> = { r: "red", g: "green", y: "gold", b: "blue" };
+/* One character a thread; the first four are as they always were. */
+const CODE: Record<Thread, string> = {
+  red: "r",
+  green: "g",
+  gold: "y",
+  blue: "b",
+  garnet: "n",
+  rose: "o",
+  chartreuse: "c",
+  sky: "s",
+  brown: "u",
+  black: "k",
+  white: "w",
+};
+const THREAD: Record<string, Thread> = Object.fromEntries(Object.entries(CODE).map(([t, c]) => [c, t as Thread]));
 const MODE: Record<string, StitchMode> = { p: "patch", b: "border", 2: "both" };
 const MODE_CODE: Record<StitchMode, string> = { patch: "p", border: "b", both: "2" };
 
@@ -77,6 +92,26 @@ const pipe = async (bytes: Uint8Array, stream: CompressionStream | Decompression
 export const STAMP_ROT = 2.5;
 const r1 = (n: number) => Math.round(n * 10) / 10;
 const r2 = (n: number) => Math.round(n * 100) / 100;
+
+const SHAPES = ["square", "dot", "blob"] as const;
+/* face, italic, bold, pixel, shape, weight in hundredths; none at the default */
+const packLookRaw = (l: Lettering) => [l.face === "serif" ? 1 : 0, +l.italic, +l.bold, +l.pixel, SHAPES.indexOf(l.shape), Math.round(l.weight * 100)];
+const packLook = (l: Lettering) => {
+  const a = packLookRaw(l);
+  const d = packLookRaw(LETTERING_DEFAULT);
+  return a.every((v, i) => v === d[i]) ? undefined : a;
+};
+const unpackLook = (v: unknown): Lettering => {
+  if (!Array.isArray(v)) return LETTERING_DEFAULT;
+  return {
+    face: v[0] === 1 ? "serif" : "sampler",
+    italic: v[1] === 1,
+    bold: v[2] === 1,
+    pixel: v[3] === 1,
+    shape: SHAPES[Number(v[4])] ?? "square",
+    weight: Math.min(1, Math.max(0.1, Number(v[5]) / 100 || LETTERING_DEFAULT.weight)),
+  };
+};
 
 export async function encode(p: Postcard): Promise<string> {
   let cloth = "";
@@ -98,6 +133,7 @@ export async function encode(p: Postcard): Promise<string> {
     sr: p.stampRot === STAMP_ROT ? undefined : r1(p.stampRot),
     gs: p.greetScale === 1 ? undefined : r2(p.greetScale),
     gr: p.greetRot === GREET_ROT ? undefined : r1(p.greetRot),
+    l: packLook(p.greetLook),
     c: p.stitchMode === "border" ? "" : cloth.replace(/\.+$/, ""),
     x: MODE_CODE[p.stitchMode],
     d: p.dither ? 1 : undefined,
@@ -131,7 +167,7 @@ export async function decode(code: string): Promise<Postcard | null> {
     const cloth = clip(o.c, CLOTH * CLOTH);
     [...cloth].forEach((ch, i) => {
       const t = THREAD[ch];
-      if (t && threadIds.includes(t)) stitches.set(i, { t, delay: 0 });
+      if (t) stitches.set(i, { t, delay: 0 });
     });
     const pic = Math.floor(Number(o.p));
     return {
@@ -142,6 +178,7 @@ export async function decode(code: string): Promise<Postcard | null> {
       stampRot: num(o.sr, -180, 180, STAMP_ROT),
       greetScale: num(o.gs, 0.5, 2, 1),
       greetRot: num(o.gr, -180, 180, GREET_ROT),
+      greetLook: unpackLook(o.l),
       message: clip(o.m, LIMITS.message),
       to: clip(o.t, LIMITS.to),
       greeting: clip(o.g, LIMITS.greeting),

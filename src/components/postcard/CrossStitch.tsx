@@ -13,6 +13,26 @@ const SIZE = CLOTH * U + PAD * 2;
 
 export type Stitches = Map<number, { t: Thread; delay: number }>;
 
+/** As on day 17: each stitch also lands mirrored, two, four or eight ways. */
+export type Mirror = "off" | "mirror" | "four" | "eight";
+
+/* Every cell a stitch at (c, r) also lands in, itself first. */
+function echoes(c: number, r: number, m: Mirror): [number, number][] {
+  const e = CLOTH - 1;
+  const out: [number, number][] = [[c, r]];
+  const add = (a: number, b: number) => {
+    if (!out.some(([p, q]) => p === a && q === b)) out.push([a, b]);
+  };
+  if (m === "off") return out;
+  add(e - c, r);
+  if (m === "mirror") return out;
+  add(c, e - r);
+  add(e - c, e - r);
+  if (m === "four") return out;
+  for (const [a, b] of [...out]) add(b, a);
+  return out;
+}
+
 /**
  * A patch of aida tacked on to the back of the card.
  *
@@ -26,7 +46,14 @@ export default function CrossStitch({
   thread,
   onChange,
   disabled,
+  mirror = "off",
+  className,
+  label,
 }: {
+  mirror?: Mirror;
+  className?: string;
+  /** Names the cloth for a screen reader, where there is more than one. */
+  label?: string;
   stitches: Stitches;
   thread: Thread;
   onChange: (next: Stitches) => void;
@@ -56,17 +83,19 @@ export default function CrossStitch({
     const n = Math.max(Math.abs(cell.c - from.c), Math.abs(cell.r - from.r), 1);
     let changed = false;
     for (let i = 1; i <= n; i++) {
-      const c = Math.round(from.c + ((cell.c - from.c) * i) / n);
-      const r = Math.round(from.r + ((cell.r - from.r) * i) / n);
-      const at = r * CLOTH + c;
-      if (d.mode === "sew") {
-        const had = d.next.get(at);
-        if (had?.t === thread) continue;
-        d.next.set(at, { t: thread, delay: 0 });
-      } else if (d.next.has(at)) {
-        d.next.delete(at);
-      } else continue;
-      changed = true;
+      const c0 = Math.round(from.c + ((cell.c - from.c) * i) / n);
+      const r0 = Math.round(from.r + ((cell.r - from.r) * i) / n);
+      for (const [c, r] of echoes(c0, r0, mirror)) {
+        const at = r * CLOTH + c;
+        if (d.mode === "sew") {
+          const had = d.next.get(at);
+          if (had?.t === thread) continue;
+          d.next.set(at, { t: thread, delay: 0 });
+        } else if (d.next.has(at)) {
+          d.next.delete(at);
+        } else continue;
+        changed = true;
+      }
     }
     d.last = cell.r * CLOTH + cell.c;
     if (changed) onChange(new Map(d.next));
@@ -111,14 +140,14 @@ export default function CrossStitch({
   return (
     <svg
       ref={ref}
-      className={styles.cloth}
+      className={`${styles.cloth} ${className ?? ""}`}
       viewBox={`0 0 ${SIZE} ${SIZE}`}
       onPointerDown={down}
       onPointerMove={move}
       onPointerUp={up}
       onPointerCancel={up}
       role="img"
-      aria-label={`A patch of cross stitch, ${stitches.size} stitches`}
+      aria-label={`${label ?? "A patch of cross stitch"}, ${stitches.size} stitches`}
     >
       <defs>
         <pattern id={holes} x={PAD} y={PAD} width={U} height={U} patternUnits="userSpaceOnUse">
