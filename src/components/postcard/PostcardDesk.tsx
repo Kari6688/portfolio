@@ -121,7 +121,9 @@ export default function PostcardDesk({ embedded = false }: { embedded?: boolean 
     if (!el) return;
     const ro = new ResizeObserver(([e]) => {
       const { width, height } = e.contentRect;
-      setSize({ cw: Math.max(160, Math.min(width * 0.9, (height * 0.92) / 1.4, 420)), sh: height });
+      /* room is kept either side for the stamp pack */
+      const room = Math.min(width * 0.9, width - 2 * (width < 420 ? 76 : 110));
+      setSize({ cw: Math.max(140, Math.min(room, (height * 0.92) / 1.4, 420)), sh: height });
     });
     ro.observe(el);
     return () => ro.disconnect();
