@@ -171,7 +171,7 @@ export const doors: Door[] = [
     kind: "Controls",
     title: "A Christmas postcard",
     premise:
-      "What if a card were made rather than picked? Choose the picture on the front, or use a photo of your own, and press a stamp on it that you can push into whichever corner you like. Turn it over to write the message and cross-stitch a little patch of aida beside it, square by square under your finger, or sew out a heart, a tree or a star. Then send it: it turns on its side, drops into an envelope, the flap folds over and it turns round to show who it is for.",
+      "What if a card were made rather than picked? Choose the picture on the front, or use a photo of your own, then peel a stamp out of the pack and press it on wherever you like, sized and turned by hand. The greeting is sewn or lit in pixels, and the stamp and the cross stitch on the back can be remade from scratch. Then send it: it drops into an envelope, the flap folds over and it turns round to show who it is for.",
   },
   {
     day: 20,
