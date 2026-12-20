@@ -10,7 +10,7 @@ import { between, inside, reverse, toPoint, type Pt, type Rect } from "./geometr
 import styles from "./connect.module.css";
 
 /**
- * Day 24 — what if you could feel two ideas connect?
+ * Day 25 — what if you could feel two ideas connect?
  *
  * Cards on a board, each with a dot on its edge. Pull a thread out of
  * the dot and it follows your finger; bring it over another card and

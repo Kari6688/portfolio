@@ -12,11 +12,11 @@ import RecordPill, { type Said } from "./RecordPill";
 import styles from "./voice.module.css";
 
 /**
- * Day 23 — the knowledge map, with a voice.
+ * Day 24 — the knowledge map, with a voice.
  *
  * What if a thought said out loud could become a card to build on? The
- * composer gets a microphone beside day 21's camera. Record a short
- * thought with day 22's recorder, watch the words come up, fix them,
+ * composer gets a microphone beside day 22's camera. Record a short
+ * thought with day 23's recorder, watch the words come up, fix them,
  * and save: the card leads with the first line, and opens to the rest
  * and to the voice itself. Its words take part in the map like any
  * other card's, so a thought said in the kitchen finds the quote it was

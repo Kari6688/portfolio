@@ -129,30 +129,34 @@ export const demos: Partial<Record<number, () => ReactNode>> = {
      It was day 19 until lace you draw came off the wall; the lace is
      still at /lace, in ./LaceDoor.tsx, but it is not being made. "A
      prompt you shape by hand", which was day 18 before the lace, is
-     at /shape and dated 30. "A carousel you can throw", which was
+     at /shape. "A carousel you can throw", which was
      day 19, waits for a day of its own. */
   18: XmasStampDoor,
   /* 19 is the Christmas postcard, also at /postcard. "A checkbox that
      signs its name", which was day 20, waits for a day of its own. */
   19: PostcardDoor,
-  /* 20 is the knowledge map, also at /knowledge. Days 21 to 24 grow
+  /* 20 is the knowledge map, also at /knowledge. Days 22 to 25 grow
      the same map. "A field that waits to judge", which was day 21,
      waits for a day of its own. */
   20: EchoesDoor,
-  21: KnowledgePhotoDoor,
-  /* 22 is the recorder you can see listening, also at /recorder. Days
-     20 to 24 are one knowledge map built a day at a time, and day 23
-     saves voice notes to it with this recorder. "A scrubber with a
-     preview", which was day 23, waits for a day of its own. */
-  22: RecorderDoor,
-  /* 23 saves voice notes to the knowledge map, with day 22's recorder;
-     also at /knowledge. "A notification you can live with", which was
-     day 24, waits for a day of its own. */
-  23: VoiceMapDoor,
-  /* 24 is the knowledge map's cards, joined by hand, also at /connect.
-     "A thank-you that takes a bow", which was day 25, waits for a day
-     of its own. 25 is free: nothing is built for it yet. */
-  24: ConnectDoor,
+  /* 21 is Echoes kept in step between phone and laptop. Nothing is
+     registered for it until sync is built, so it says Coming soon.
+     The map's later days each moved down one for it. */
+  /* 22 is photos on the map, which was day 21. */
+  22: KnowledgePhotoDoor,
+  /* 23 is the recorder you can see listening, also at /recorder. Day 24
+     saves voice notes to the map with this recorder. "A scrubber with a
+     preview" waits for a day of its own. */
+  23: RecorderDoor,
+  /* 24 saves voice notes to the knowledge map, with day 23's recorder.
+     "A notification you can live with" waits for a day of its own. */
+  24: VoiceMapDoor,
+  /* 25 is the knowledge map's cards, joined by hand, also at /connect.
+     "A thank-you that takes a bow" waits for a day of its own. "A
+     prompt you shape by hand", which was day 30, is at /shape and
+     waits for a day of its own too: the planned days 25 to 29 moved to
+     26 to 30 for phone sync. */
+  25: ConnectDoor,
 };
 
 /**
@@ -184,10 +188,10 @@ export const previews: Partial<Record<number, () => ReactNode>> = {
   18: XmasStampTile,
   19: PostcardTile,
   20: EchoesTile,
-  21: KnowledgePhotoTile,
-  22: RecorderTile,
-  23: VoiceMapTile,
-  24: ConnectTile,
+  22: KnowledgePhotoTile,
+  23: RecorderTile,
+  24: VoiceMapTile,
+  25: ConnectTile,
 };
 
 /**

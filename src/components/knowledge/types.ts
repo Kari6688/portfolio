@@ -1,7 +1,7 @@
 /**
  * The knowledge map: what a card is, and what the map keeps.
  *
- * Day 20 is the foundation; days 21 to 24 build on it. To add a kind of
+ * Day 20 is the foundation; days 22 to 25 build on it. To add a kind of
  * card (a photo on 22, a voice note on 24):
  *
  *   1. add its type to the `Card` union below,
@@ -12,12 +12,12 @@
  *
  * Each day's page shows the map as it was that day by passing `kinds`
  * to KnowledgeMap: day 20 draws links and quotes only, so a photo saved
- * on day 21 is kept but not shown there.
+ * on day 22 is kept but not shown there.
  *
  * Everything else — dragging, panning, the reveal as cards come close,
  * keeping it in this browser — already works for any kind.
  *
- * `connections` is for day 24 (drawing a thread from one card to
+ * `connections` is for day 25 (drawing a thread from one card to
  * another). The map already keeps and draws them; nothing makes them yet.
  */
 
@@ -64,7 +64,7 @@ export type QuoteCard = Base & {
 };
 
 /**
- * Day 21: something noticed in the world. A photo the person took or
+ * Day 22: something noticed in the world. A photo the person took or
  * picked is kept in IndexedDB under `photoId` (see photo/photoStore.ts);
  * the cards the map starts with point at a file on the site with `src`.
  * `w` and `h` are the image's own size, so the card keeps its shape
@@ -80,7 +80,7 @@ export type PhotoCard = Base & {
 };
 
 /**
- * Day 23: a thought said out loud. The words are the card; the sound
+ * Day 24: a thought said out loud. The words are the card; the sound
  * it came from is kept beside the board (see voice/clips.ts), keyed by
  * the card's id, because a minute of audio would not fit where the
  * board is kept.

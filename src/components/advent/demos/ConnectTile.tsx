@@ -3,7 +3,7 @@
 import ConnectBoard from "@/components/connect/ConnectBoard";
 
 /**
- * Day 24 on the wall: the four cards and their lines, firing on their
+ * Day 25 on the wall: the four cards and their lines, firing on their
  * own every few seconds. Nothing to hold.
  *
  * Drawn at 1.7 times the tile and shrunk to fit, so the
