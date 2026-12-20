@@ -36,8 +36,13 @@
 /* In the advent panel: the card fills the height it has, and a long set
    of choices scrolls beside it instead of being cut off. */
 .embedded .layout {
+  width: 100%;
+  max-width: 76rem;
   height: 100%;
+  margin: 0 auto;
   grid-template-rows: minmax(0, 1fr);
+  /* clear of the wall's before / after pill, which floats over the foot */
+  padding-bottom: clamp(4rem, 10vh, 5.5rem);
 }
 
 .embedded .controls {
@@ -75,8 +80,10 @@
     overflow-y: auto;
     overscroll-behavior: contain;
     grid-template-rows: minmax(min(46svh, 26rem), 1fr) auto;
+    padding-bottom: 5.5rem;
   }
   .embedded .controls {
+    min-height: auto;
     overflow: visible;
     margin: 0;
     padding: 0;
@@ -158,7 +165,7 @@
   transform: rotateY(180deg);
   display: flex;
   flex-direction: column;
-  padding: 6cqw 6.5cqw 6.5cqw;
+  padding: 7cqw 11cqw 7cqw;
   /* a little tooth to the card */
   background:
     radial-gradient(120% 90% at 30% 20%, rgba(255, 255, 255, 0.6), transparent 60%),
@@ -304,8 +311,8 @@
       color-mix(in srgb, var(--pcCardRule, #503c23) 16%, transparent) 1.5em
     );
   background-attachment: local;
-  font-family: var(--font-display);
-  font-size: max(16px, 5.4cqw);
+  font-family: var(--font-serif, Georgia, serif);
+  font-size: max(16px, 4.86cqw);
   line-height: 1.5em;
   color: var(--pcCardText, #2b2520);
   overflow: auto;
@@ -334,8 +341,8 @@
 
 .lower {
   display: grid;
-  grid-template-columns: 46cqw minmax(0, 1fr);
-  gap: 5cqw;
+  grid-template-columns: 34cqw minmax(0, 1fr);
+  gap: 6cqw;
   align-items: end;
   padding-top: 4.5cqw;
   margin-top: 3cqw;
@@ -397,8 +404,8 @@
   outline: none;
   background: none;
   padding: 0;
-  font-family: var(--font-display);
-  font-size: max(16px, 4.4cqw);
+  font-family: var(--font-serif, Georgia, serif);
+  font-size: max(16px, 3.96cqw);
   letter-spacing: 0;
   text-transform: none;
   color: var(--pcCardText, #2b2520);
@@ -870,7 +877,7 @@
 /* A little pack of stamps beside the card, on the desk: a card backing
    in a glassine sleeve, two to a row. Each one peels off as on day 18. */
 .pack {
-  --packW: clamp(3.8rem, calc((100% - var(--cw)) / 2 - 1.75rem), 8.5rem);
+  --packW: clamp(4.4rem, calc((100% - var(--cw)) / 2 - 1.75rem), 11.5rem);
   position: absolute;
   z-index: 3;
   top: 50%;
@@ -1737,7 +1744,7 @@
 
 /* with a stitched border, the writing keeps clear of it */
 .back:has(.stitchBorder) {
-  padding: 8.5cqw 9cqw 9cqw;
+  padding: 9cqw 13cqw 9cqw;
 }
 
 /* ------------------------------------------------------------ dots */

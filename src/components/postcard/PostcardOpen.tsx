@@ -8,7 +8,7 @@ import { EnvelopePreview, StitchBorder } from "./EnvelopeArt";
 import Greeting from "./Greeting";
 import { PICTURES, THREADS } from "./kit";
 import { PictureView } from "./PostcardDesk";
-import { inter } from "./font";
+import { inter, serif } from "./font";
 import styles from "./postcard.module.css";
 
 /**
@@ -54,11 +54,11 @@ export default function PostcardOpen() {
     }
   };
 
-  if (card === null) return <div className={`${styles.open} ${inter.variable}`} />;
+  if (card === null) return <div className={`${styles.open} ${inter.variable} ${serif.variable}`} />;
 
   if (card === "none") {
     return (
-      <div className={`${styles.open} ${inter.variable}`}>
+      <div className={`${styles.open} ${inter.variable} ${serif.variable}`}>
         <div className={styles.lost}>
           <p className={styles.doneLine}>This postcard got lost on the way.</p>
           <p className={styles.hint}>The link may have been cut short when it was copied.</p>
@@ -81,7 +81,7 @@ export default function PostcardOpen() {
       }
     };
     return (
-      <div className={`${styles.open} ${inter.variable}`}>
+      <div className={`${styles.open} ${inter.variable} ${serif.variable}`}>
         <p className={styles.openFor}>{name ? `For ${name}` : "For you"}</p>
         <div className={styles.openEnv} data-tab="envelope" data-env={env}>
           <button
@@ -102,7 +102,7 @@ export default function PostcardOpen() {
   }
 
   return (
-    <div className={`${styles.open} ${inter.variable}`}>
+    <div className={`${styles.open} ${inter.variable} ${serif.variable}`}>
       <p className={styles.openFor}>{name ? `For ${name}` : "For you"}</p>
 
       <div
@@ -134,7 +134,6 @@ export default function PostcardOpen() {
 
           <div className={`${styles.face} ${styles.back}`} aria-hidden={!back}>
             {card.stitchMode !== "patch" && sewn && <StitchBorder thread={card.borderThread} delay={480} />}
-            <div className={styles.postcardWord}>Post card</div>
             <p className={`${styles.message} ${styles.messageRead}`}>{card.message}</p>
             <div className={styles.lower}>
               {card.stitchMode !== "border" ? (

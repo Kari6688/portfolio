@@ -45,6 +45,12 @@ export const PICTURES: Picture[] = [
   pic("hare", "Hare", "45% 50%"),
 ];
 
+/* The pictures the desk offers for the front, in this order. The rest
+   stay in PICTURES so that a link made with one still opens on it. */
+export const PICKED = ["mountain", "hare", "ducks", "viaduct", "red-train", "bridge", "sleeper"]
+  .map((id) => PICTURES.findIndex((p) => p.id === id))
+  .filter((i) => i >= 0);
+
 /** Whether a picture can be shown as dots: any with a photo. */
 export const canDither = (p: Picture) => !!p.src;
 

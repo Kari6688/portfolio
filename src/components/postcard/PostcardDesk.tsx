@@ -12,12 +12,12 @@ import CrossStitch, { type Mirror, type Stitches } from "./CrossStitch";
 import { Doodle, EnvelopeFront, EnvelopePreview, envVars, isAirmail, StitchBorder, WaxSeal } from "./EnvelopeArt";
 import { backDoodle, type Deco, DECO_DEFAULT, type Look, LOOK_DEFAULT, DOODLES, EH, EW, PAPERS, PENS, SEAL_MOTIFS, SEALS, strokesSvg, TIP } from "./envelope";
 import Dither from "./Dither";
-import { inter } from "./font";
+import { inter, serif } from "./font";
 import Greeting, { GREET_AT, GREET_ROT, LETTERING_DEFAULT, type Lettering } from "./Greeting";
 import Workshop, { ChartTiles, type ShopTab } from "./Workshop";
 import Guides, { transformKey } from "./Guides";
 import { type Palette, PALETTE_DEFAULT, PaletteContext } from "./palette";
-import { canDither, PICTURES, STAMPS, stitchesOf, THREADS, threadIds, type Picture, type StitchMode, type Thread } from "./kit";
+import { PICKED, PICTURES, STAMPS, stitchesOf, THREADS, threadIds, type Picture, type StitchMode, type Thread } from "./kit";
 import styles from "./postcard.module.css";
 
 type Side = "front" | "back";
@@ -60,7 +60,7 @@ export default function PostcardDesk({ embedded = false }: { embedded?: boolean 
   const [envTurned, setEnvTurned] = useState(false);
   const [phase, setPhase] = useState<Phase>("edit");
 
-  const [pic, setPic] = useState(0);
+  const [pic, setPic] = useState(PICKED[0] ?? 0);
   const [own, setOwn] = useState<string | null>(null);
   const [stamps, setStamps] = useState(STAMPS);
   const [stamp, setStamp] = useState(0);
@@ -69,7 +69,6 @@ export default function PostcardDesk({ embedded = false }: { embedded?: boolean 
   const [seed, setSeed] = useState(STAMPS[0].stamp.seed);
   const [at, setAt] = useState({ x: 70, y: 4 });
   const [greeting, setGreeting] = useState("Merry & bright");
-  const [dots, setDots] = useState(false);
   const [greetThread, setGreetThread] = useState<Thread>("red");
   const [greetAt, setGreetAt] = useState(GREET_AT);
   /* The greeting can be taken off the front altogether, and kept for later. */
@@ -122,7 +121,7 @@ export default function PostcardDesk({ embedded = false }: { embedded?: boolean 
     const ro = new ResizeObserver(([e]) => {
       const { width, height } = e.contentRect;
       /* room is kept either side for the stamp pack */
-      const room = Math.min(width * 0.9, width - 2 * (width < 420 ? 76 : 110));
+      const room = Math.min(width * 0.9, width - 2 * (width < 420 ? 84 : 150));
       setSize({ cw: Math.max(140, Math.min(room, (height * 0.92) / 1.4, 420)), sh: height });
     });
     ro.observe(el);
@@ -134,8 +133,8 @@ export default function PostcardDesk({ embedded = false }: { embedded?: boolean 
 
   const picture: Picture = pic === -1 ? { id: "own", name: "Your photo", src: own ?? undefined, at: "50% 50%" } : PICTURES[pic];
   const s: XmasStamp = { ...stamps[stamp].stamp, seed };
-  /* a photo shows as dots if asked */
-  const dither = canDither(picture) && dots;
+  /* the front is always the picture as it is; dots are no longer offered */
+  const dither = false;
 
   const later = (ms: number, f: () => void) => timers.current.push(window.setTimeout(f, ms));
 
@@ -676,7 +675,7 @@ export default function PostcardDesk({ embedded = false }: { embedded?: boolean 
 
   return (
     <PaletteContext.Provider value={palette}>
-    <div ref={deskRef} className={`${styles.desk} ${inter.variable} ${embedded ? styles.embedded : ""}`} style={colourVars}>
+    <div ref={deskRef} className={`${styles.desk} ${inter.variable} ${serif.variable} ${embedded ? styles.embedded : ""}`} style={colourVars}>
       <div className={styles.layout}>
       <div
         ref={stageRef}
@@ -723,7 +722,6 @@ export default function PostcardDesk({ embedded = false }: { embedded?: boolean 
 
                 <div className={`${styles.face} ${styles.back}`} aria-hidden={side !== "back"} inert={side !== "back" || busy}>
                   {border && <StitchBorder key={`${stitchMode}-${borderThread}`} thread={borderThread} />}
-                  <div className={styles.postcardWord}>Post card</div>
                   <textarea
                     key={nudge}
                     ref={textRef}
@@ -1014,15 +1012,15 @@ export default function PostcardDesk({ embedded = false }: { embedded?: boolean 
             ) : tab === "front" ? (
               <>
                 <Row label="Picture">
-                  {PICTURES.map((p, i) => (
+                  {PICKED.map((i) => PICTURES[i]).map((p, k) => (
                     <button
                       key={p.id}
                       type="button"
                       className={styles.thumb}
-                      aria-pressed={pic === i}
+                      aria-pressed={pic === PICKED[k]}
                       aria-label={p.name}
                       title={p.name}
-                      onClick={() => setPic(i)}
+                      onClick={() => setPic(PICKED[k])}
                       disabled={busy}
                     >
                       <PictureView picture={p} small />
@@ -1040,45 +1038,14 @@ export default function PostcardDesk({ embedded = false }: { embedded?: boolean 
                     />
                   </label>
                 </Row>
-                <Row label="Dots">
-                  {(["Off", "On"] as const).map((k) => (
-                    <button
-                      key={k}
-                      type="button"
-                      className={styles.chip}
-                      aria-pressed={k === "On" ? dither : !dither}
-                      aria-label={k === "On" ? "Show the picture as dots" : "Show the picture as it is"}
-                      onClick={() => setDots(k === "On")}
-                      disabled={busy || !canDither(picture)}
-                    >
-                      {k}
-                    </button>
-                  ))}
-                </Row>
-                <Row label="Greeting">
-                  {(["On", "Off"] as const).map((k) => (
-                    <button
-                      key={k}
-                      type="button"
-                      className={styles.chip}
-                      aria-pressed={k === "On" ? greetOn : !greetOn}
-                      aria-label={k === "On" ? "Show the greeting on the front" : "Hide the greeting"}
-                      onClick={() => {
-                        setGreetOn(k === "On");
-                        if (k === "Off") setSel((v) => (v === "greet" ? null : v));
-                      }}
-                      disabled={busy}
-                    >
-                      {k}
-                    </button>
-                  ))}
-                </Row>
-                {greetOn && (
                 <Row label="Words">
                   <input
                     className={styles.greetInput}
                     value={greeting}
-                    onChange={(e) => setGreeting(e.target.value)}
+                    onChange={(e) => {
+                      setGreeting(e.target.value);
+                      if (!greetOn) setGreetOn(true);
+                    }}
                     maxLength={LIMITS.greeting}
                     placeholder="A few words to stitch"
                     aria-label="Greeting, stitched on the front"
@@ -1098,7 +1065,6 @@ export default function PostcardDesk({ embedded = false }: { embedded?: boolean 
                     />
                   ))}
                 </Row>
-                )}
                 <Row label="Make your own">
                   {(["type", "stitch", "stamp"] as const).map((k) => (
                     <button key={k} type="button" className={`${styles.chip} ${styles.chipDeeper}`} onClick={() => openShop(k)} disabled={busy}>
