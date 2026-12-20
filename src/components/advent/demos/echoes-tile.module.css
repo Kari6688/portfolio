@@ -1,0 +1,93 @@
+/* Day 20 on the wall: Echoes, drawn small. Sizes are in cqw so the
+   same tile reads on a 160px phone tile and a 300px desktop one. */
+.tile {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4cqw;
+  padding: 8cqw;
+  background: #ffffff;
+  color: #111111;
+  container-type: size;
+}
+
+.head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.name {
+  font-size: 9cqw;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+.count {
+  color: #8a8a8a;
+  font-size: 4.2cqw;
+}
+
+.search {
+  flex: none;
+  height: 8cqw;
+  border-radius: 999px;
+  background: #f2f1ef;
+}
+
+.grid {
+  display: grid;
+  flex: 1;
+  grid-template-columns: 1fr 1fr;
+  gap: 3.5cqw;
+  min-height: 0;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  border: 1px solid #e8e6e3;
+  border-radius: 3cqw;
+}
+
+.thumb {
+  display: grid;
+  flex: 1;
+  min-height: 0;
+  place-items: center;
+  padding: 0 2cqw;
+  color: #8a8a8a;
+  font-size: 3.4cqw;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.body {
+  padding: 2cqw 3cqw 2.5cqw;
+  line-height: 1;
+}
+
+.title {
+  overflow: hidden;
+  font-size: 4.4cqw;
+  font-weight: 500;
+  line-height: 1.2;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.tag {
+  display: inline-block;
+  margin-top: 1.5cqw;
+  padding: 0.4cqw 2cqw;
+  border-radius: 999px;
+  background: #f2f1ef;
+  color: #555555;
+  font-size: 3.2cqw;
+}

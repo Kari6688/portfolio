@@ -20,9 +20,9 @@ import HeroTile from "./HeroTile";
 import LetteringDoor from "./LetteringDoor";
 import LetteringTile from "./LetteringTile";
 import EchoesDoor from "./EchoesDoor";
+import EchoesTile from "./EchoesTile";
 import KnowledgePhotoDoor from "./KnowledgePhotoDoor";
 import KnowledgePhotoTile from "./KnowledgePhotoTile";
-import KnowledgeTile from "./KnowledgeTile";
 import LibraryShelf from "./LibraryShelf";
 import LampDoor from "./LampDoor";
 import LampTile from "./LampTile";
@@ -183,7 +183,7 @@ export const previews: Partial<Record<number, () => ReactNode>> = {
   17: StitchTile,
   18: XmasStampTile,
   19: PostcardTile,
-  20: KnowledgeTile,
+  20: EchoesTile,
   21: KnowledgePhotoTile,
   22: RecorderTile,
   23: VoiceMapTile,
