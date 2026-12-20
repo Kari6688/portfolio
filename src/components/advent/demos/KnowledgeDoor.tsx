@@ -8,12 +8,13 @@ import styles from "../advent.module.css";
  *
  * The canvas live in the panel. It is the same board as at /knowledge:
  * both read and write the one map kept in this browser. It shows the
- * map as it was on day 20, links and quotes; later kinds are kept, not drawn.
+ * map as it was on day 20: links only. Quotes and later kinds are kept,
+ * not drawn.
  */
 export default function KnowledgeDoor() {
   return (
     <div className={styles.knowledgeDoor}>
-      <KnowledgeMap embedded kinds={["link", "quote"]} />
+      <KnowledgeMap embedded kinds={["link"]} />
     </div>
   );
 }
