@@ -122,6 +122,16 @@ export default function PostcardOpen() {
           <div className={`${styles.face} ${styles.front}`} aria-hidden={back}>
             <PictureView picture={PICTURES[card.pic]} dither={card.dither} />
             <Greeting text={card.greeting} color={THREADS[card.greetThread].color} delay={500} at={card.greetAt} rot={card.greetRot} scale={card.greetScale} look={card.greetLook} />
+            {card.more.map((o, k) => (
+              <div
+                key={k}
+                className={styles.stamp}
+                style={{ left: `${o.at.x}%`, top: `${o.at.y}%`, transform: `rotate(${o.rot}deg) scale(${o.scale})` }}
+                aria-hidden="true"
+              >
+                <ChristmasStamp scalloped stamp={o.stamp} className={`${styles.stampArt} ${styles.stampStill}`} />
+              </div>
+            ))}
             {card.stamped && (
               <span
                 className={styles.stamp}
