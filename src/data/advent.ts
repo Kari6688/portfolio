@@ -176,9 +176,9 @@ export const doors: Door[] = [
   {
     day: 20,
     kind: "Layout",
-    title: "A map for what you save",
+    title: "A place for the links you save",
     premise:
-      "What if the links and quotes you save had one place to land? Paste a link or a quote, give it a title if you like, and it becomes a card on a canvas you can drag anywhere and open from. Bring two cards close and what they share surfaces between them: a thread drawn from each side, the idea they have in common written on it, and the words lit in both. Things saved months apart, about pottery and note-taking and attention, turn out to be talking about the same thing.",
+      "What if every link I meant to come back to had one place to land? Paste a link and it becomes a card that reads the page for you: its own title, a line about it, and the site it came from, on a canvas you can drag it round and open it from. On a phone it works from the share sheet: share a post from Substack or Safari to Echoes and it is saved without typing a thing.",
   },
   {
     day: 21,

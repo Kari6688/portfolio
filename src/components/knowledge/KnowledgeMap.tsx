@@ -483,7 +483,9 @@ export default function KnowledgeMap({
   /* ---- adding ----------------------------------------------------- */
 
   const url = asUrl(text);
-  const canSave = text.trim().length > 0;
+  /** A day that shows only links takes only links: a quote would land out of sight. */
+  const linksOnly = !!kinds && !kinds.includes("quote");
+  const canSave = linksOnly ? !!url : text.trim().length > 0;
 
   /** Lands a new card near the middle of what is in view. */
   const place = useCallback(
@@ -500,7 +502,7 @@ export default function KnowledgeMap({
 
   const save = () => {
     const card = cardFromText(text, { title });
-    if (!card) return;
+    if (!card || (linksOnly && card.kind !== "link")) return;
     const r = stageRef.current!.getBoundingClientRect();
     const centre = toWorld(r.left + box.w / 2, r.top + (box.h - bottomRoom) / 2);
     const made = addCard(card, freeSpot(cards, sizes, centre, card.kind === "link" ? 120 : 140));
@@ -751,7 +753,9 @@ export default function KnowledgeMap({
       </div>
 
       {ready && !cards.length && !still && (
-        <p className={styles.empty}>Paste a link or a quote below. It lands here as a card.</p>
+        <p className={styles.empty}>
+          {linksOnly ? "Paste a link below. It lands here as a card." : "Paste a link or a quote below. It lands here as a card."}
+        </p>
       )}
 
       {!still && (
@@ -774,7 +778,7 @@ export default function KnowledgeMap({
           <form
             className={styles.composer}
             data-composer
-            data-open={canSave || undefined}
+            data-open={canSave || (linksOnly && text.trim().length > 0) || undefined}
             onSubmit={(e) => {
               e.preventDefault();
               save();
@@ -786,8 +790,8 @@ export default function KnowledgeMap({
                 className={styles.input}
                 rows={1}
                 value={text}
-                placeholder="Paste a link or a quote"
-                aria-label="A link or a quote"
+                placeholder={linksOnly ? "Paste a link" : "Paste a link or a quote"}
+                aria-label={linksOnly ? "A link" : "A link or a quote"}
                 onChange={(e) => setText(e.target.value)}
                 onKeyDown={(e) => {
                   if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
@@ -804,7 +808,7 @@ export default function KnowledgeMap({
             <div className={styles.composerMore} aria-hidden={!canSave}>
               <div className={styles.composerRow}>
                 <span className={`${styles.chip} bit`} data-kind={url ? "link" : "quote"}>
-                  {url ? `Link · ${siteOf(url)}` : "Quote"}
+                  {url ? `Link · ${siteOf(url)}` : linksOnly ? "Not a link yet" : "Quote"}
                 </span>
                 <input
                   className={styles.titleInput}
