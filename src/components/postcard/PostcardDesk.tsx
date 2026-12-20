@@ -72,7 +72,8 @@ export default function PostcardDesk({ embedded = false }: { embedded?: boolean 
   const [greetThread, setGreetThread] = useState<Thread>("red");
   const [greetAt, setGreetAt] = useState(GREET_AT);
   /* The greeting can be taken off the front altogether, and kept for later. */
-  const [greetOn, setGreetOn] = useState(true);
+  /* the front carries no words now: the picture and the stamp only */
+  const [greetOn, setGreetOn] = useState(false);
   /* How big the stamp and the greeting are, and how they are turned. */
   const [stampScale, setStampScale] = useState(1);
   const [stampRot, setStampRot] = useState(STAMP_ROT);
@@ -1038,37 +1039,10 @@ export default function PostcardDesk({ embedded = false }: { embedded?: boolean 
                     />
                   </label>
                 </Row>
-                <Row label="Words">
-                  <input
-                    className={styles.greetInput}
-                    value={greeting}
-                    onChange={(e) => {
-                      setGreeting(e.target.value);
-                      if (!greetOn) setGreetOn(true);
-                    }}
-                    maxLength={LIMITS.greeting}
-                    placeholder="A few words to stitch"
-                    aria-label="Greeting, stitched on the front"
-                    disabled={busy}
-                  />
-                  {threadIds.map((t) => (
-                    <button
-                      key={t}
-                      type="button"
-                      className={`${styles.swatch} ${styles.swatchSmall}`}
-                      aria-pressed={greetThread === t}
-                      aria-label={`${THREADS[t].name} thread for the greeting`}
-                      title={THREADS[t].name}
-                      style={{ ["--thread" as string]: palette.threads[t] }}
-                      onClick={() => setGreetThread(t)}
-                      disabled={busy}
-                    />
-                  ))}
-                </Row>
                 <Row label="Make your own">
-                  {(["type", "stitch", "stamp"] as const).map((k) => (
+                  {(["stitch", "stamp"] as const).map((k) => (
                     <button key={k} type="button" className={`${styles.chip} ${styles.chipDeeper}`} onClick={() => openShop(k)} disabled={busy}>
-                      {k === "type" ? "Type" : k === "stitch" ? "Stitch" : "Stamp"} <span aria-hidden="true">›</span>
+                      {k === "stitch" ? "Stitch" : "Stamp"} <span aria-hidden="true">›</span>
                     </button>
                   ))}
                 </Row>
@@ -1140,9 +1114,9 @@ export default function PostcardDesk({ embedded = false }: { embedded?: boolean 
                   </Row>
                 )}
                 <Row label="Make your own">
-                  {(["type", "stitch", "stamp"] as const).map((k) => (
+                  {(["stitch", "stamp"] as const).map((k) => (
                     <button key={k} type="button" className={`${styles.chip} ${styles.chipDeeper}`} onClick={() => openShop(k)} disabled={busy}>
-                      {k === "type" ? "Type" : k === "stitch" ? "Stitch" : "Stamp"} <span aria-hidden="true">›</span>
+                      {k === "stitch" ? "Stitch" : "Stamp"} <span aria-hidden="true">›</span>
                     </button>
                   ))}
                 </Row>

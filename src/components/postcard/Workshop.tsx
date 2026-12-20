@@ -20,7 +20,6 @@ import styles from "./postcard.module.css";
 export type ShopTab = "type" | "stitch" | "stamp";
 
 const TABS: { id: ShopTab; name: string }[] = [
-  { id: "type", name: "Type" },
   { id: "stitch", name: "Stitch" },
   { id: "stamp", name: "Stamp" },
 ];
@@ -79,7 +78,7 @@ export default function Workshop(p: WorkshopProps) {
           <span aria-hidden="true">‹</span> Presets
         </button>
       </div>
-      <div className={styles.sides} role="tablist" aria-label="Make your own">
+      <div className={`${styles.sides} ${styles.sidesTwo}`} role="tablist" aria-label="Make your own">
         {TABS.map((t) => (
           <button
             key={t.id}
@@ -93,7 +92,7 @@ export default function Workshop(p: WorkshopProps) {
             {t.name}
           </button>
         ))}
-        <span className={styles.sidePill} data-side={p.tab === "type" ? "front" : p.tab === "stitch" ? "back" : "envelope"} aria-hidden="true" />
+        <span className={styles.sidePill} data-side={p.tab === "stamp" ? "back" : "front"} aria-hidden="true" />
       </div>
 
       <div className={styles.shopBody}>
