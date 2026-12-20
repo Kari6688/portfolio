@@ -54,7 +54,15 @@ export type Postcard = {
   dither: boolean;
   /** Null for a link made before envelopes were decorated. */
   deco: Deco | null;
+  /** More stamps stuck down beside the first, under it; may be empty. */
+  more: PlacedStamp[];
 };
+
+/** A stamp on the card past the first: its design, where it is, its size and turn. */
+export type PlacedStamp = { stamp: XmasStamp; at: { x: number; y: number }; scale: number; rot: number };
+
+/** How many stamps a card can carry, the first one included. */
+export const STAMPS_MAX = 8;
 
 export const LIMITS = { message: 180, to: 28, greeting: 24 };
 
@@ -139,6 +147,15 @@ export async function encode(p: Postcard): Promise<string> {
     d: p.dither ? 1 : undefined,
     k: CODE[p.borderThread],
     e: p.deco ? packDeco(p.deco) : undefined,
+    xs: p.more.length
+      ? p.more.slice(0, STAMPS_MAX - 1).map((o) => [
+          encodeXmas({ ...o.stamp, mark: false }),
+          Math.round(o.at.x * 10) / 10,
+          Math.round(o.at.y * 10) / 10,
+          r2(o.scale),
+          r1(o.rot),
+        ])
+      : undefined,
   });
   const raw = new TextEncoder().encode(json);
   if (typeof CompressionStream === "undefined") return "3" + toB64(raw);
@@ -193,6 +210,14 @@ export async function decode(code: string): Promise<Postcard | null> {
       dither: o.d === 1,
       borderThread: (typeof o.k === "string" && THREAD[o.k]) || "green",
       deco: Array.isArray(o.e) ? cleanDeco(o.e) : null,
+      more: Array.isArray(o.xs)
+        ? o.xs.slice(0, STAMPS_MAX - 1).flatMap((x: unknown) => {
+            if (!Array.isArray(x)) return [];
+            const st = decodeXmas(typeof x[0] === "string" ? x[0] : null);
+            if (!st) return [];
+            return [{ stamp: st, at: { x: num(x[1], -20, 96, 70), y: num(x[2], -20, 96, 4) }, scale: num(x[3], 0.5, 2, 1), rot: num(x[4], -180, 180, STAMP_ROT) }];
+          })
+        : [],
     };
   } catch {
     return null;

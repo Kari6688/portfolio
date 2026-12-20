@@ -7,7 +7,7 @@ import { perforated } from "@/components/postage/art";
 import ChristmasStamp from "@/components/postage/ChristmasStamp";
 import { XMAS_TUNE } from "@/components/postage/christmasTune";
 import PeelSheet from "@/components/postage/PeelSheet";
-import { LIMITS, linkFor, STAMP_ROT } from "./code";
+import { LIMITS, linkFor, STAMP_ROT, STAMPS_MAX } from "./code";
 import CrossStitch, { type Mirror, type Stitches } from "./CrossStitch";
 import { Doodle, EnvelopeFront, EnvelopePreview, envVars, isAirmail, StitchBorder, WaxSeal } from "./EnvelopeArt";
 import { backDoodle, type Deco, DECO_DEFAULT, type Look, LOOK_DEFAULT, DOODLES, EH, EW, PAPERS, PENS, SEAL_MOTIFS, SEALS, strokesSvg, TIP } from "./envelope";
@@ -77,6 +77,11 @@ export default function PostcardDesk({ embedded = false }: { embedded?: boolean 
   /* How big the stamp and the greeting are, and how they are turned. */
   const [stampScale, setStampScale] = useState(1);
   const [stampRot, setStampRot] = useState(STAMP_ROT);
+  /* Stamps stuck down before the one in hand, under it. Each is a stamp
+     from the pack (by its place there), its print, where it is, its size
+     and its turn. Press one to pick it up again. */
+  type Placed = { i: number; seed: number; at: { x: number; y: number }; k: number; rot: number };
+  const [others, setOthers] = useState<Placed[]>([]);
   const [greetScale, setGreetScale] = useState(1);
   const [greetRot, setGreetRot] = useState(GREET_ROT);
   /* How the greeting is set (day 16), the patch's mirror (day 17), and
@@ -122,7 +127,7 @@ export default function PostcardDesk({ embedded = false }: { embedded?: boolean 
     const ro = new ResizeObserver(([e]) => {
       const { width, height } = e.contentRect;
       /* room is kept either side for the stamp pack */
-      const room = Math.min(width * 0.9, width - 2 * (width < 420 ? 84 : 150));
+      const room = Math.min(width * 0.9, width - 2 * (width < 420 ? 88 : Math.min(190, width * 0.21)));
       setSize({ cw: Math.max(140, Math.min(room, (height * 0.92) / 1.4, 420)), sh: height });
     });
     ro.observe(el);
@@ -420,12 +425,16 @@ export default function PostcardDesk({ embedded = false }: { embedded?: boolean 
   const [copied, setCopied] = useState<"" | "yes" | "show">("");
   const [link, setLink] = useState("");
   const copyLink = async () => {
+    /* with none in hand, the last one stuck down goes first */
+    const top: Placed | null = stamped ? { i: stamp, seed, at, k: stampScale, rot: stampRot } : (others[others.length - 1] ?? null);
+    const rest = stamped ? others : others.slice(0, -1);
     const url = await linkFor({
       pic: Math.max(0, pic),
-      stamp: s,
-      at,
-      stampScale,
-      stampRot,
+      stamp: top ? { ...stamps[top.i].stamp, seed: top.seed } : s,
+      at: top?.at ?? at,
+      stampScale: top?.k ?? stampScale,
+      stampRot: top?.rot ?? stampRot,
+      more: rest.map((o) => ({ stamp: { ...stamps[o.i].stamp, seed: o.seed }, at: o.at, scale: o.k, rot: o.rot })),
       message,
       to,
       greeting: greetOn ? greeting : "",
@@ -434,7 +443,7 @@ export default function PostcardDesk({ embedded = false }: { embedded?: boolean 
       greetScale,
       greetRot,
       greetLook,
-      stamped, stitches, stitchMode, borderThread, deco, dither: dither && pic !== -1 });
+      stamped: !!top, stitches, stitchMode, borderThread, deco, dither: dither && pic !== -1 });
     setLink(url);
     try {
       await navigator.clipboard.writeText(url);
@@ -456,6 +465,7 @@ export default function PostcardDesk({ embedded = false }: { embedded?: boolean 
     setMessage("");
     setTo("");
     setStitches(new Map());
+    setOthers([]);
   };
 
   const sewChart = (rows: string[]) => {
@@ -479,6 +489,11 @@ export default function PostcardDesk({ embedded = false }: { embedded?: boolean 
   const deskRef = useRef<HTMLDivElement>(null);
   const sheetRef = useRef<HTMLDivElement>(null);
   type Carried = { i: number; seed: number; w: number; k: number; gx: number; gy: number; x: number; y: number; rot: number; pointerId: number; from: "sheet" | "card" };
+  /* the one in hand, for the drop to read as it is now */
+  const hand = useRef<Placed | null>(null);
+  hand.current = stamped ? { i: stamp, seed, at, k: stampScale, rot: stampRot } : null;
+  /* how many are on the card, the one in hand included */
+  const onCard = others.length + (stamped ? 1 : 0);
   const [carry, setCarry] = useState<Carried | null>(null);
   const [peeled, setPeeled] = useState<number | null>(null);
   const refill = useRef(0);
@@ -506,7 +521,7 @@ export default function PostcardDesk({ embedded = false }: { embedded?: boolean 
   };
 
   const peelOff = (i: number, e: { clientX: number; clientY: number; pointerId: number; grab: { x: number; y: number } }, chipW: number) => {
-    if (phase !== "edit") return;
+    if (phase !== "edit" || onCard >= STAMPS_MAX) return;
     const w = stampW();
     const k = w / chipW;
     const p = local(e.clientX, e.clientY);
@@ -547,6 +562,53 @@ export default function PostcardDesk({ embedded = false }: { embedded?: boolean 
     drag.current = null;
   };
 
+  /* One stuck down before: a tap takes it in hand (the one in hand is
+     stuck down where it is); a pull picks it up to move or put back. */
+  const odrag = useRef<{ x: number; y: number; n: number; moved: boolean } | null>(null);
+  const takeUp = (n: number) => {
+    const o = others[n];
+    if (!o) return;
+    setOthers((list) => {
+      const next = list.filter((_, j) => j !== n);
+      return stamped ? [...next, { i: stamp, seed, at, k: stampScale, rot: stampRot }] : next;
+    });
+    setStamp(o.i);
+    setSeed(o.seed);
+    setAt(o.at);
+    setStampScale(o.k);
+    setStampRot(o.rot);
+    setStamped(true);
+    setSel("stamp");
+  };
+  const otherDown = (n: number) => (e: React.PointerEvent) => {
+    if (phase !== "edit" || e.button !== 0) return;
+    e.preventDefault();
+    e.stopPropagation();
+    odrag.current = { x: e.clientX, y: e.clientY, n, moved: false };
+    e.currentTarget.setPointerCapture(e.pointerId);
+  };
+  const otherMove = (e: React.PointerEvent) => {
+    const d = odrag.current;
+    if (!d || d.moved || Math.hypot(e.clientX - d.x, e.clientY - d.y) < 4) return;
+    d.moved = true;
+    const o = others[d.n];
+    if (!o) return;
+    const r = e.currentTarget.getBoundingClientRect();
+    const w = stampW() * o.k;
+    const p = local(e.clientX, e.clientY);
+    const gx = ((d.x - r.left) / r.width) * w;
+    const gy = ((d.y - r.top) / r.height) * w * (380 / 300);
+    e.currentTarget.releasePointerCapture?.(e.pointerId);
+    setOthers((list) => list.filter((_, j) => j !== d.n));
+    setSel(null);
+    setCarry({ i: o.i, seed: o.seed, w, k: o.k, gx, gy, x: p.x, y: p.y, rot: o.rot, pointerId: e.pointerId, from: "card" });
+  };
+  const otherUp = () => {
+    const d = odrag.current;
+    odrag.current = null;
+    if (d && !d.moved) takeUp(d.n);
+  };
+
   useEffect(() => {
     if (!carry) return;
     const move = (e: PointerEvent) => {
@@ -568,11 +630,14 @@ export default function PostcardDesk({ embedded = false }: { embedded?: boolean 
       const my = (dr?.top ?? 0) + c.y - c.gy + h / 2;
       if (sr && mx > sr.left && mx < sr.right && my > sr.top && my < sr.bottom) {
         /* back on the sheet, in its place */
+        /* (one picked up off the card already left it when it was lifted) */
         setPeeled(null);
-        if (c.from === "card") setStamped(false);
         return;
       }
       if (!cr) return;
+      /* the one in hand stays where it is, under this one */
+      const held = hand.current;
+      if (held) setOthers((o) => [...o, held].slice(-(STAMPS_MAX - 1)));
       /* stuck down on the card, wholly on it: its middle kept far enough
          in for all of it, at its size */
       setStamp(c.i);
@@ -698,6 +763,27 @@ export default function PostcardDesk({ embedded = false }: { embedded?: boolean 
                       {sel === "greet" && !busy && <Guides scale={greetScale} rot={greetRot} onChange={setGreetTransform} below={greetAt.y < 18} />}
                     </Greeting>
                   )}
+                  {others.map((o, n) => (
+                    <button
+                      key={`${n}-${o.i}-${o.seed}`}
+                      type="button"
+                      className={styles.stamp}
+                      style={{ left: `${o.at.x}%`, top: `${o.at.y}%`, transform: `rotate(${o.rot}deg) scale(${o.k})` }}
+                      onPointerDown={otherDown(n)}
+                      onPointerMove={otherMove}
+                      onPointerUp={otherUp}
+                      onPointerCancel={() => (odrag.current = null)}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter" || e.key === " ") {
+                          e.preventDefault();
+                          takeUp(n);
+                        }
+                      }}
+                      aria-label={`${stamps[o.i]?.name ?? "A"} stamp. Tap to pick it up, or drag it to move it or put it back in the pack.`}
+                    >
+                      {mounted && <ChristmasStamp scalloped stamp={{ ...stamps[o.i].stamp, seed: o.seed }} className={`${styles.stampArt} ${styles.stampStill}`} />}
+                    </button>
+                  ))}
                   {stamped && (
                     <button
                       type="button"
@@ -1048,7 +1134,7 @@ export default function PostcardDesk({ embedded = false }: { embedded?: boolean 
                 </Row>
                 <p className={styles.hint}>
                   {dither ? "Run a finger through the dots. " : ""}
-                  Peel a stamp out of the pack onto the card. Tap the stamp or the words to size, turn and move them.
+                  Peel stamps out of the pack onto the card, as many as you like. Tap one to size, turn and move it.
                 </p>
               </>
             ) : (
