@@ -10,7 +10,7 @@ import { resizeImage, type Resized } from "./resizeImage";
 import styles from "../knowledge.module.css";
 
 /**
- * Day 21 — the knowledge map, with photos.
+ * Day 22 — the knowledge map, with photos.
  *
  * Something noticed out in the world goes on the same canvas as the
  * links and quotes: take a photo or pick one, give it a few words, and
@@ -30,7 +30,7 @@ export default function PhotoMap({
   onOpenCard,
   ...props
 }: Omit<KnowledgeMapProps, "composerActions" | "onOpenCard" | "onFiles"> & {
-  /** Buttons a later day adds beside the photo one (day 23's microphone). */
+  /** Buttons a later day adds beside the photo one (day 24's microphone). */
   moreActions?: (api: ComposerApi) => ReactNode;
   /** Opening a card that is not a photo. */
   onOpenCard?: (card: Card) => void;

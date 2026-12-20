@@ -103,7 +103,7 @@ export async function readLink(href: string): Promise<{ pageTitle?: string; desc
  */
 export const SEED: Card[] = [
   ...INSPO,
-  /* Day 21: two things noticed out in the world, each placed near the
+  /* Day 22: two things noticed out in the world, each placed near the
      saved idea it turned out to be about. */
   {
     id: "seed-photo-archive",

@@ -1,4 +1,4 @@
-/* Day 23: voice notes on the knowledge map. The card's line and its
+/* Day 24: voice notes on the knowledge map. The card's line and its
    player, the microphone in the composer, and the two sheets: one to
    record into, one to read a card in. Same paper, ink and blue as the
    map itself. */
@@ -341,7 +341,7 @@
   outline-offset: 2px;
 }
 
-/* Day 22's recorder sizes itself off its container's height: this gives
+/* Day 23's recorder sizes itself off its container's height: this gives
    it one, so the tape is a good strip and not the whole sheet. */
 .recorder {
   height: 15.5rem;

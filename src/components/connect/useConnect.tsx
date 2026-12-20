@@ -8,7 +8,7 @@ import { between, inside, reverse, toPoint, type Pt, type Rect } from "./geometr
 import styles from "./connect.module.css";
 
 /**
- * Day 24 on the knowledge map: joining cards by hand.
+ * Day 25 on the knowledge map: joining cards by hand.
  *
  * The same gestures as the study at /connect, in the map's own world
  * coordinates so they pan and zoom with it. Every card gets a dot on

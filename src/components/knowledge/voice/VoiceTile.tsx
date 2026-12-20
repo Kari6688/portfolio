@@ -9,7 +9,7 @@ const LEVELS = [
 ];
 
 /**
- * Day 23 on the wall: a thought said out loud, landed as a card — its
+ * Day 24 on the wall: a thought said out loud, landed as a card — its
  * first line, its waveform, and the microphone it came from. Nothing
  * moves.
  */

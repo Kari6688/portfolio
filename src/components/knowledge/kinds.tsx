@@ -26,7 +26,7 @@ type Kind<C extends Card> = {
   label: string;
   /** Everything the concept reveal should read. */
   text: (card: C) => string;
-  /** `open` is there when the map can show a card bigger (day 21). */
+  /** `open` is there when the map can show a card bigger (day 22). */
   Body: (props: { card: C; lit: Lit; open?: () => void }) => ReactNode;
   /** Anything kept outside the board that goes with the card. */
   onRemove?: (card: C) => void;
@@ -115,7 +115,7 @@ const photo: Kind<PhotoCard> = {
 };
 
 /**
- * Day 23: a thought said out loud. The card leads with its first line;
+ * Day 24: a thought said out loud. The card leads with its first line;
  * the rest, and the voice it came from, are a tap away.
  */
 function VoiceBody({ card, lit, open }: { card: VoiceCard; lit: Lit; open?: () => void }) {
