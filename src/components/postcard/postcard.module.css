@@ -885,7 +885,7 @@
 /* A little pack of stamps beside the card, on the desk: a card backing
    in a glassine sleeve, two to a row. Each one peels off as on day 18. */
 .pack {
-  --packW: clamp(4.6rem, calc((100% - var(--cw)) / 2 - 1.5rem), 14rem);
+  --packW: clamp(5.8rem, calc((100% - var(--cw)) / 2 - 1.5rem), 19rem);
   position: absolute;
   z-index: 3;
   top: 50%;
