@@ -1939,3 +1939,21 @@
     flex: none;
   }
 }
+
+/* Stamps belong to the front only. Safari draws a filtered child of a
+   backface-hidden face on its own layer and shows it, mirrored, through
+   the back; so each stamp hides its own backface too, and is put out of
+   sight once the card has turned past edge-on (half the turn). */
+.front .stamp {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  transition: visibility 0s linear 340ms;
+}
+
+.card[data-side="back"] .front .stamp {
+  visibility: hidden;
+}
+
+.openCard .front .stamp {
+  transition-delay: 380ms;
+}
