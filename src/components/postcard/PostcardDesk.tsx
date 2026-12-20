@@ -1125,13 +1125,6 @@ export default function PostcardDesk({ embedded = false }: { embedded?: boolean 
                     />
                   </label>
                 </Row>
-                <Row label="Make your own">
-                  {(["stitch", "stamp"] as const).map((k) => (
-                    <button key={k} type="button" className={`${styles.chip} ${styles.chipDeeper}`} onClick={() => openShop(k)} disabled={busy}>
-                      {k === "stitch" ? "Stitch" : "Stamp"} <span aria-hidden="true">›</span>
-                    </button>
-                  ))}
-                </Row>
               </>
             ) : (
               <>
@@ -1195,13 +1188,6 @@ export default function PostcardDesk({ embedded = false }: { embedded?: boolean 
                     ))}
                   </Row>
                 )}
-                <Row label="Make your own">
-                  {(["stitch", "stamp"] as const).map((k) => (
-                    <button key={k} type="button" className={`${styles.chip} ${styles.chipDeeper}`} onClick={() => openShop(k)} disabled={busy}>
-                      {k === "stitch" ? "Stitch" : "Stamp"} <span aria-hidden="true">›</span>
-                    </button>
-                  ))}
-                </Row>
                 {patch && <p className={styles.hint}>Pick a pattern, or drag over the cloth to stitch your own. Start on a stitch to unpick.</p>}
               </>
             )}
