@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { INSPO } from "./inspo";
 import { CARD_W, type Card, type Connection, type MapState } from "./types";
 
 /**
@@ -93,7 +94,6 @@ export async function readLink(href: string): Promise<{ pageTitle?: string; desc
   }
 }
 
-const t0 = Date.UTC(2026, 11, 21);
 
 /**
  * What is on the board the first time, so it is not an empty room: a
@@ -102,77 +102,7 @@ const t0 = Date.UTC(2026, 11, 21);
  * brought together.
  */
 export const SEED: Card[] = [
-  {
-    id: "seed-kintsugi",
-    kind: "link",
-    url: "https://en.wikipedia.org/wiki/Kintsugi",
-    site: "en.wikipedia.org",
-    title: "Kintsugi",
-    description:
-      "The Japanese art of repairing broken pottery with gold, so the crack becomes part of the object's history instead of something to hide.",
-    x: -300,
-    y: -190,
-    createdAt: t0,
-  },
-  {
-    id: "seed-wabi",
-    kind: "link",
-    url: "https://en.wikipedia.org/wiki/Wabi-sabi",
-    site: "en.wikipedia.org",
-    title: "Wabi-sabi",
-    description: "A way of seeing beauty in what is imperfect, impermanent and incomplete.",
-    x: 20,
-    y: -150,
-    createdAt: t0 + 1,
-  },
-  {
-    id: "seed-eames",
-    kind: "quote",
-    text: "The details are not the details. They make the design.",
-    source: "Charles Eames",
-    x: 330,
-    y: -230,
-    createdAt: t0 + 2,
-  },
-  {
-    id: "seed-oliver",
-    kind: "quote",
-    text: "Attention is the beginning of devotion.",
-    source: "Mary Oliver, Upstream",
-    x: -560,
-    y: 110,
-    createdAt: t0 + 3,
-  },
-  {
-    id: "seed-zettel",
-    kind: "link",
-    url: "https://en.wikipedia.org/wiki/Zettelkasten",
-    site: "en.wikipedia.org",
-    title: "Zettelkasten",
-    description:
-      "A way of keeping notes as small cards that link to one another, so ideas connect and grow over time.",
-    x: -160,
-    y: 150,
-    createdAt: t0 + 4,
-  },
-  {
-    id: "seed-jobs",
-    kind: "quote",
-    text: "Creativity is just connecting things.",
-    source: "Steve Jobs, Wired, 1996",
-    x: 420,
-    y: 70,
-    createdAt: t0 + 5,
-  },
-  {
-    id: "seed-culkin",
-    kind: "quote",
-    text: "We shape our tools and thereafter our tools shape us.",
-    source: "John M. Culkin",
-    x: 130,
-    y: 300,
-    createdAt: t0 + 6,
-  },
+  ...INSPO,
   /* Day 21: two things noticed out in the world, each placed near the
      saved idea it turned out to be about. */
   {
@@ -182,8 +112,8 @@ export const SEED: Card[] = [
     w: 675,
     h: 900,
     caption: "A gallery of notes laid out on tables, an archive you can walk around.",
-    x: -190,
-    y: 400,
+    x: 1900,
+    y: -320,
     createdAt: Date.UTC(2026, 11, 22),
   },
   {
@@ -193,13 +123,33 @@ export const SEED: Card[] = [
     w: 675,
     h: 900,
     caption: "Building a speaker by hand, with clamps and borrowed tools.",
-    x: 450,
-    y: 330,
+    x: 1900,
+    y: 300,
     createdAt: Date.UTC(2026, 11, 22) + 1,
   },
 ];
 
-export const seedState = (): MapState => ({ version: 1, cards: SEED.map((c) => ({ ...c })), connections: [] });
+export const seedState = (): MapState => ({ version: 1, seeds: SEEDS_VERSION, cards: SEED.map((c) => ({ ...c })), connections: [] });
+
+/**
+ * The links and quotes the map used to start with, before it started
+ * with the inspiration shelf (day 8). They come off a board kept from
+ * before and do not come back.
+ */
+const RETIRED = new Set(["seed-kintsugi", "seed-wabi", "seed-eames", "seed-oliver", "seed-zettel", "seed-jobs", "seed-culkin"]);
+/** The starting set a board has been given, kept on the board, so a deleted starter stays deleted. */
+const SEEDS_VERSION = "inspo-1";
+
+/** An older board brought up to date: the retired starters off and, once, the new ones on. */
+function upgrade(s: MapState): MapState {
+  const cards = s.cards.filter((c) => !RETIRED.has(c.id));
+  const connections = s.connections.filter((k) => !RETIRED.has(k.from) && !RETIRED.has(k.to));
+  if (s.seeds === SEEDS_VERSION && cards.length === s.cards.length) return s;
+  if (s.seeds === SEEDS_VERSION) return { ...s, cards, connections };
+  const have = new Set(cards.map((c) => c.id));
+  const fresh = SEED.filter((c) => !have.has(c.id)).map((c) => ({ ...c }));
+  return { ...s, seeds: SEEDS_VERSION, cards: [...cards, ...fresh], connections };
+}
 
 function read(): MapState {
   try {
@@ -207,12 +157,12 @@ function read(): MapState {
     if (!raw) return seedState();
     const parsed = JSON.parse(raw) as Partial<MapState> & Record<string, unknown>;
     if (!parsed || parsed.version !== 1 || !Array.isArray(parsed.cards)) return seedState();
-    return {
+    return upgrade({
       ...parsed,
       version: 1,
       cards: parsed.cards.filter((c): c is Card => !!c && typeof c.id === "string"),
       connections: Array.isArray(parsed.connections) ? (parsed.connections as Connection[]) : [],
-    };
+    });
   } catch {
     return seedState();
   }
