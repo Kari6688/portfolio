@@ -44,7 +44,7 @@ const REACH = 150;
 const MIN_SCALE = 0.3;
 const MAX_SCALE = 1.8;
 /** What the tile on the wall is framed on. */
-const STILL_FOCUS = ["seed-kintsugi", "seed-wabi", "seed-zettel"];
+const STILL_FOCUS = ["seed-inspo-yihui-hu", "seed-inspo-maria-wisa", "seed-inspo-thuan-phung"];
 const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
 
 type Pair = { a: Card; b: Card; strength: number; sh: Shared };
@@ -223,7 +223,7 @@ export default function KnowledgeMap({
   const bottomRoom = still ? 0 : 96;
 
   const fit = useCallback(
-    (animate = true) => {
+    (animate = true, opening = false) => {
       if (!box.w || !box.h) return;
       const el = stageRef.current;
       if (animate && el) {
@@ -254,7 +254,15 @@ export default function KnowledgeMap({
       // On a phone the whole board would be too small to read, so it
       // stops at a size where the words still are, and you pan for the rest.
       const floor = still ? 0.05 : box.w < 640 ? 0.62 : MIN_SCALE;
-      const scale = clamp(Math.min(availW / (x1 - x0), availH / (y1 - y0)), floor, 1);
+      const whole = Math.min(availW / (x1 - x0), availH / (y1 - y0));
+      // A big board opens on its first cards at a size you can read, top
+      // left first, rather than all of it too small to; Fit shows it all.
+      const readable = box.w < 640 ? 0.62 : 0.8;
+      if (opening && !still && whole < readable) {
+        setView({ scale: readable, x: Math.max(pad, (box.w - (x1 - x0) * readable) / 2) - x0 * readable, y: top + pad - y0 * readable });
+        return;
+      }
+      const scale = clamp(whole, floor, 1);
       setView({
         scale,
         x: box.w / 2 - ((x0 + x1) / 2) * scale,
@@ -269,7 +277,7 @@ export default function KnowledgeMap({
   useEffect(() => {
     if (fitted.current || !ready || !box.w || !allMeasured) return;
     fitted.current = true;
-    fit(false);
+    fit(false, true);
     setShown(true);
   }, [ready, box.w, allMeasured, fit]);
 

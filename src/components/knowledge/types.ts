@@ -113,6 +113,8 @@ export type MapState = {
   version: 1;
   cards: Card[];
   connections: Connection[];
+  /** Which set of starting cards this board has been given (store.ts). */
+  seeds?: string;
 };
 
 /** Every card is this wide in the world; only its height follows its words. */

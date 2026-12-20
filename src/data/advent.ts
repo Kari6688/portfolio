@@ -178,7 +178,7 @@ export const doors: Door[] = [
     kind: "Layout",
     title: "A place for the links you save",
     premise:
-      "What if every link I meant to come back to had one place to land? Paste a link and it becomes a card that reads the page for you: its own title, a line about it, and the site it came from, on a canvas you can drag it round and open it from. On a phone it works from the share sheet: share a post from Substack or Safari to Echoes and it is saved without typing a thing.",
+      "What if every link I meant to come back to had one place to land? It grew into an app of its own, Echoes. Paste a link and it becomes a card that reads the page for you: its picture, a line about it and the site it came from. It starts with the ninety-five sites on my inspiration shelf, tagged by what they are, and a search that finds them by name or by tag.",
   },
   {
     day: 21,
