@@ -7,7 +7,7 @@
  * the /knowledge redirect, the Echoes tab beside Notes and Writing, and
  * the Keep button on a note.
  */
-export const ECHOES_URL = "https://deeper-ashy.vercel.app";
+export const ECHOES_URL = "https://echoes-xyz.vercel.app";
 
 /** The Echoes save link: a link on its own is saved straight away; words open its composer, filled in. */
 export function echoesSaveLink(p: { text: string; url?: string; source?: string; title?: string }): string {
