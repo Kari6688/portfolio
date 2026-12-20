@@ -1,4 +1,4 @@
-import type { XmasStamp } from "@/components/postage/christmas";
+import { XMAS_WORDS, type XmasStamp } from "@/components/postage/christmas";
 import { flosses } from "@/components/stitch/patterns";
 
 /**
@@ -54,10 +54,11 @@ export const PICKED = ["mountain", "hare", "ducks", "viaduct", "red-train", "bri
 /** Whether a picture can be shown as dots: any with a photo. */
 export const canDither = (p: Picture) => !!p.src;
 
-/** Day 18's Christmas stamps, a few of them ready to put on. */
+/** Day 18's Christmas stamps, a few of them ready to put on, each one
+   printed "Merry Christmas" rather than its picture's own caption. */
 const xmas = (name: string, m: number, k: number, b: number, seed: number) => ({
   name,
-  stamp: { m, k, b, seed, words: null, mark: false } satisfies XmasStamp,
+  stamp: { m, k, b, seed, words: XMAS_WORDS, mark: false } satisfies XmasStamp,
 });
 
 export const STAMPS: { name: string; stamp: XmasStamp }[] = [

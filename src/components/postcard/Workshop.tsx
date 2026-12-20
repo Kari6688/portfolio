@@ -1,7 +1,7 @@
 "use client";
 
 import { borders, perforated } from "@/components/postage/art";
-import { christmasInks, christmasMotifs, WORDS_MAX, type XmasStamp } from "@/components/postage/christmas";
+import { christmasInks, christmasMotifs, WORDS_MAX, XMAS_WORDS, type XmasStamp } from "@/components/postage/christmas";
 import CrossStitch, { type Mirror, type Stitches } from "./CrossStitch";
 import type { Lettering } from "./Greeting";
 import { allThreads, CHART_CODE, CHARTS, CLOTH, THREADS, type StitchMode, type Thread } from "./kit";
@@ -240,7 +240,6 @@ const CHIP = "#f1eee6";
 
 function StampTab(p: WorkshopProps) {
   const s = p.stamp;
-  const motif = christmasMotifs[s.m] ?? christmasMotifs[0];
   return (
     <>
       <Row label="Picture">
@@ -307,11 +306,11 @@ function StampTab(p: WorkshopProps) {
           value={s.words ?? ""}
           maxLength={WORDS_MAX}
           spellCheck={false}
-          placeholder={motif.caption}
+          placeholder={XMAS_WORDS}
           onChange={(e) => p.onStamp({ words: e.target.value })}
           onBlur={() => {
-            /* an empty line goes back to the picture's own words */
-            if (s.words !== null && s.words.trim() === "") p.onStamp({ words: null });
+            /* an empty line goes back to "Merry Christmas" */
+            if (s.words === null || s.words.trim() === "") p.onStamp({ words: XMAS_WORDS });
           }}
           aria-label="Words on the stamp"
           disabled={p.busy}
