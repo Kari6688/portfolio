@@ -104,7 +104,7 @@ export default function PostcardDesk({ embedded = false }: { embedded?: boolean 
   const cardRef = useRef<HTMLDivElement>(null);
   const textRef = useRef<HTMLTextAreaElement>(null);
   const timers = useRef<number[]>([]);
-  const [size, setSize] = useState({ cw: 0, sh: 0 });
+  const [size, setSize] = useState({ cw: 0, sh: 0, pw: 0, gap: 0, shift: 0 });
   /* Stamps are drawn after hydration: their slip is a sine of the seed,
      which the server and the browser round a hair differently. */
   const [mounted, setMounted] = useState(false);
@@ -126,9 +126,23 @@ export default function PostcardDesk({ embedded = false }: { embedded?: boolean 
     if (!el) return;
     const ro = new ResizeObserver(([e]) => {
       const { width, height } = e.contentRect;
+      const tall = (height * 0.92) / 1.4;
+      if (width < 560) {
+        /* On a phone there is no room to keep both sides clear, so the
+           pack sits at the left edge and the card takes the rest, moved
+           over to make way while the front is out; on the back and the
+           envelope it comes back to the middle. */
+        const edge = 10;
+        const gap = 10;
+        const pw = Math.round(Math.min(118, Math.max(86, width * 0.25)));
+        const cw = Math.max(140, Math.min(width - 2 * edge - pw - gap, tall, 420));
+        const shift = Math.max(0, edge + pw + gap + cw / 2 - width / 2);
+        setSize({ cw, sh: height, pw, gap, shift });
+        return;
+      }
       /* room is kept either side for the stamp pack */
-      const room = Math.min(width * 0.9, width - 2 * (width < 420 ? 98 : Math.min(265, width * 0.27)));
-      setSize({ cw: Math.max(140, Math.min(room, (height * 0.92) / 1.4, 420)), sh: height });
+      const room = Math.min(width * 0.9, width - 2 * Math.min(265, width * 0.27));
+      setSize({ cw: Math.max(140, Math.min(room, tall, 420)), sh: height, pw: 0, gap: 0, shift: 0 });
     });
     ro.observe(el);
     return () => ro.disconnect();
@@ -748,7 +762,7 @@ export default function PostcardDesk({ embedded = false }: { embedded?: boolean 
         className={styles.stage}
         data-phase={phase}
         data-tab={tab}
-        style={{ ...vars, ...envVars(deco, look), ["--cw" as string]: `${size.cw}px`, ["--sh" as string]: `${size.sh}px` }}
+        style={{ ...vars, ...envVars(deco, look), ["--cw" as string]: `${size.cw}px`, ["--sh" as string]: `${size.sh}px`, ...(size.pw ? { ["--pw" as string]: `${size.pw}px`, ["--pgap" as string]: `${size.gap}px`, ["--shift" as string]: `${size.shift}px` } : {}) }}
       >
         {size.cw > 0 && (
           <>
