@@ -127,7 +127,7 @@ export default function PostcardDesk({ embedded = false }: { embedded?: boolean 
     const ro = new ResizeObserver(([e]) => {
       const { width, height } = e.contentRect;
       /* room is kept either side for the stamp pack */
-      const room = Math.min(width * 0.9, width - 2 * (width < 420 ? 88 : Math.min(190, width * 0.21)));
+      const room = Math.min(width * 0.9, width - 2 * (width < 420 ? 98 : Math.min(265, width * 0.27)));
       setSize({ cw: Math.max(140, Math.min(room, (height * 0.92) / 1.4, 420)), sh: height });
     });
     ro.observe(el);
@@ -1132,10 +1132,6 @@ export default function PostcardDesk({ embedded = false }: { embedded?: boolean 
                     </button>
                   ))}
                 </Row>
-                <p className={styles.hint}>
-                  {dither ? "Run a finger through the dots. " : ""}
-                  Peel stamps out of the pack onto the card, as many as you like. Tap one to size, turn and move it.
-                </p>
               </>
             ) : (
               <>
