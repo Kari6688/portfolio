@@ -373,6 +373,19 @@
   box-shadow: 0 0 0 1px rgba(17, 17, 17, 0.25);
 }
 
+/* The way out to the full app: filled, so it reads as the next step. */
+.toolApp {
+  background: var(--ink);
+  color: var(--card);
+  text-decoration: none;
+  box-shadow: none;
+}
+
+.toolApp:hover {
+  box-shadow: none;
+  opacity: 0.85;
+}
+
 .empty {
   position: absolute;
   top: 45%;

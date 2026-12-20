@@ -109,6 +109,8 @@ export type KnowledgeMapProps = {
    * components/connect/useConnect.
    */
   connect?: boolean;
+  /** Where the full app lives: a way out to it beside Fit (day 20 → Echoes). */
+  appHref?: string;
 };
 
 /** Where the line between two card centres leaves a card's edge. */
@@ -131,6 +133,7 @@ export default function KnowledgeMap({
   onOpenCard,
   onFiles,
   connect = false,
+  appHref,
 }: KnowledgeMapProps) {
   const { state, ready, update, addCard, patchCard, moveCard, removeCard: dropCard } = useMapStore({ still });
   const kindKey = kinds?.join(",");
@@ -773,6 +776,11 @@ export default function KnowledgeMap({
             <button type="button" className={`${styles.tool} bit`} onClick={() => fit()}>
               Fit
             </button>
+            {appHref && (
+              <a className={`${styles.tool} ${styles.toolApp} bit`} href={appHref} target="_blank" rel="noreferrer">
+                Open Echoes ↗
+              </a>
+            )}
           </div>
 
           <form
