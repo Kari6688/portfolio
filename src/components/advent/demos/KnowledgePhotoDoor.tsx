@@ -4,7 +4,7 @@ import PhotoMap from "@/components/knowledge/photo/PhotoMap";
 import styles from "../advent.module.css";
 
 /**
- * Day 22 — photos on the knowledge map.
+ * Day 21 — photos on the knowledge map.
  *
  * The same board as day 20 and /knowledge, now with something noticed
  * in the world: take or pick a photo, caption it, place it.

@@ -530,7 +530,7 @@
   -webkit-user-select: text;
 }
 
-/* ---- day 22: photos ------------------------------------------------ */
+/* ---- day 21: photos ------------------------------------------------ */
 
 .photoFrame {
   position: relative;
@@ -762,7 +762,7 @@
   }
 }
 
-/* Day 25: the card a thread is over, ready to be joined. */
+/* Day 24: the card a thread is over, ready to be joined. */
 .card[data-caught] {
   box-shadow:
     0 0 0 1.5px var(--blue, #2600ff),
