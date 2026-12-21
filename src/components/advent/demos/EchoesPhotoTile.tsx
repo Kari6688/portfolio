@@ -12,11 +12,11 @@ export default function EchoesPhotoTile() {
       <img src="/img/echoes/icon-512.png" alt="" className={styles.mark} draggable={false} />
       <div className={`${styles.card} ${styles.back}`}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/img/about/gallery.jpg" alt="" draggable={false} />
+        <img src="/img/echoes/flower.jpg" alt="" draggable={false} />
       </div>
       <div className={`${styles.card} ${styles.front}`}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/img/about/speaker.jpg" alt="" draggable={false} />
+        <img src="/img/echoes/ing.jpg" alt="" draggable={false} />
         <span className={styles.caption}>Saved from my phone</span>
       </div>
     </div>
