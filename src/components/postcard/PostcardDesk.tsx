@@ -14,6 +14,7 @@ import { backDoodle, type Deco, DECO_DEFAULT, type Look, LOOK_DEFAULT, DOODLES, 
 import Dither from "./Dither";
 import { inter, serif } from "./font";
 import Greeting, { GREET_AT, GREET_ROT, LETTERING_DEFAULT, type Lettering } from "./Greeting";
+import { postcardPicture, sharePicture } from "./picture";
 import Workshop, { ChartTiles, type ShopTab } from "./Workshop";
 import Guides, { transformKey } from "./Guides";
 import { type Palette, PALETTE_DEFAULT, PaletteContext } from "./palette";
@@ -435,6 +436,40 @@ export default function PostcardDesk({ embedded = false }: { embedded?: boolean 
     run(wait);
   };
 
+  /* Sent: the card as a picture too, front and back, to share without a
+     link. It is drawn as soon as the card is sealed, so that a tap can
+     hand it straight to the share sheet (a phone won't open one for a tap
+     that has had to wait). */
+  const [shot, setShot] = useState<Blob | null>(null);
+  const [saving, setSaving] = useState(false);
+  const facesOf = () => {
+    const [front, back] = Array.from(cardRef.current?.children ?? []) as HTMLElement[];
+    return front && back ? { front, back } : null;
+  };
+  useEffect(() => {
+    if (phase !== "sent") return;
+    const f = facesOf();
+    if (!f) return;
+    let live = true;
+    postcardPicture(f.front, f.back)
+      .then((b) => live && setShot(b))
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, [phase]);
+  const savePicture = async () => {
+    if (saving) return;
+    const f = facesOf();
+    let blob = shot;
+    if (!blob && f) {
+      setSaving(true);
+      blob = await postcardPicture(f.front, f.back).catch(() => null);
+      setSaving(false);
+    }
+    if (blob) await sharePicture(blob, to.trim() ? `Postcard for ${to.trim()}` : "Postcard");
+  };
+
   /* Sent: the card as a link, for whoever it is for. */
   const [copied, setCopied] = useState<"" | "yes" | "show">("");
   const [link, setLink] = useState("");
@@ -471,6 +506,7 @@ export default function PostcardDesk({ embedded = false }: { embedded?: boolean 
 
   const again = () => {
     setCopied("");
+    setShot(null);
     setLink("");
     timers.current.forEach(clearTimeout);
     timers.current = [];
@@ -782,6 +818,7 @@ export default function PostcardDesk({ embedded = false }: { embedded?: boolean 
                       key={`${n}-${o.i}-${o.seed}`}
                       type="button"
                       className={styles.stamp}
+                      data-stamp
                       style={{ left: `${o.at.x}%`, top: `${o.at.y}%`, transform: `rotate(${o.rot}deg) scale(${o.k})` }}
                       onPointerDown={otherDown(n)}
                       onPointerMove={otherMove}
@@ -802,6 +839,7 @@ export default function PostcardDesk({ embedded = false }: { embedded?: boolean 
                     <button
                       type="button"
                       className={styles.stamp}
+                      data-stamp
                       style={{ left: `${at.x}%`, top: `${at.y}%`, transform: `rotate(${stampRot}deg) scale(${stampScale})` }}
                       data-picked={sel === "stamp" || undefined}
                       onPointerDown={stampDown}
@@ -827,31 +865,33 @@ export default function PostcardDesk({ embedded = false }: { embedded?: boolean 
                     key={nudge}
                     ref={textRef}
                     className={`${styles.message} ${nudge ? styles.nudge : ""}`}
+                    data-message
                     value={message}
                     onChange={(e) => setMessage(e.target.value)}
                     maxLength={180}
                     placeholder="Write something warm…"
                     aria-label="Your message"
                   />
-                  <div className={styles.lower}>
+                  <div className={styles.lower} data-lower>
                     {patch ? (
                       <CrossStitch stitches={stitches} thread={thread} onChange={setStitches} disabled={busy} />
                     ) : (
                       <span />
                     )}
                     <div className={styles.address}>
-                      <label className={styles.toLabel}>
+                      <label className={styles.toLabel} data-to-label>
                         To
                         <input
                           className={styles.to}
+                          data-to
                           value={to}
                           onChange={(e) => setTo(e.target.value)}
                           maxLength={28}
                           placeholder="name"
                         />
                       </label>
-                      <span className={styles.rule} />
-                      <span className={styles.rule} />
+                      <span className={styles.rule} data-rule />
+                      <span className={styles.rule} data-rule />
                     </div>
                   </div>
                 </div>
@@ -977,6 +1017,9 @@ export default function PostcardDesk({ embedded = false }: { embedded?: boolean 
             {pic === -1 && (
               <p className={styles.hint}>Your own photo stays with you, so the link carries the snowy street instead.</p>
             )}
+            <button type="button" className={styles.secondary} onClick={savePicture} disabled={saving}>
+              {saving ? "Making the picture…" : "Save as a picture"}
+            </button>
             <button type="button" className={styles.secondary} onClick={again}>
               Write another
             </button>

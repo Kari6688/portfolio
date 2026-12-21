@@ -163,7 +163,7 @@ export function StitchBorder({ thread, sew = true, delay = 0 }: { thread: Thread
   const r = pitch * 0.36;
   const step = sew ? 1100 / pts.length : 0;
   return (
-    <svg className={styles.stitchBorder} viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" aria-hidden="true">
+    <svg className={styles.stitchBorder} data-border viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" aria-hidden="true">
       {pts.map(([x, y], k) => {
         const cx = x + pitch / 2;
         const cy = y + pitch / 2;
