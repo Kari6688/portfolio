@@ -32,7 +32,7 @@ import styles from "./knowledge.module.css";
  * Drag the empty canvas to move around; pinch, or ctrl/⌘ and scroll, to
  * zoom. Everything is kept in this browser.
  *
- * Days 22 to 25 build on this. Kinds of card live in kinds.tsx; the
+ * Days 21 to 24 build on this. Kinds of card live in kinds.tsx; the
  * composer takes extra buttons through `composerActions` (a function of
  * `ComposerApi` when the button makes a card); each card
  * takes extra children through `cardExtras`; the SVG under the cards
@@ -74,7 +74,7 @@ type Pan = {
 export type ComposerApi = {
   /** Places a card near the middle of the view, where nothing is, and lands it. */
   add: (card: NewCard, height: number) => Card;
-  /** Changes a card already on the board (day 24: its words, edited when opened). */
+  /** Changes a card already on the board (day 23: its words, edited when opened). */
   patch: (id: string, patch: Partial<Card>) => void;
   /** Takes a card off the board, and whatever its kind keeps beside it. */
   remove: (id: string) => void;
@@ -104,7 +104,7 @@ export type KnowledgeMapProps = {
   /** Extra children drawn inside each card (a connection dot). */
   cardExtras?: (card: Card) => ReactNode;
   /**
-   * Day 25: cards can be joined by hand. Each gets a dot to drag a line
+   * Day 24: cards can be joined by hand. Each gets a dot to drag a line
    * from, or tap to fire; a line takes a tap to cut. See
    * components/connect/useConnect.
    */

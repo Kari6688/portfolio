@@ -10,8 +10,8 @@ import styles from "./recorder.module.css";
  * The recorder, with a face on it.
  *
  * Reusable: give it a face and, if the take should go somewhere, an
- * `onKeep`. Day 24 saves voice notes to the canvas with it. Pass `rec`
- * to share one recorder between several faces, as the day 23 study does.
+ * `onKeep`. Day 23 saves voice notes to the canvas with it. Pass `rec`
+ * to share one recorder between several faces, as the day 22 study does.
  *
  * Three things are always on it, whatever the face: a status line that
  * says in words what the face says in shape, the time, and the buttons.

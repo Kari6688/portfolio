@@ -182,73 +182,73 @@ export const doors: Door[] = [
   },
   {
     day: 21,
-    kind: "Feedback",
-    title: "Saved on my phone, there on my laptop",
-    premise:
-      "What if something I saved on my phone was already waiting on my laptop? Share a link or a quote to Echoes from anywhere on an iPhone, and it lands in the same library I open at my desk, tags and all. No export, no emailing myself, no copy-paste: one library, kept in step on every device I sign in on.",
-  },
-  {
-    day: 22,
     kind: "Layout",
     title: "A photo on the map",
     premise:
       "What if I could save something I noticed in the real world? Take a photo or pick one, give it a few words, and it lands on the same canvas as the links and quotes. A book cover can say “read this next”; a shop sign can sit beside an article about lettering. Tap the picture and it grows out of its card to full size, then goes back into it.",
   },
   {
-    day: 23,
+    day: 22,
     kind: "Feedback",
     title: "A recorder you can see listening",
     premise:
       "What if I could tell at a glance that the app was picking up my voice? One recorder with four faces, all live at once: tape, the wave itself, a ring round the button, and a single dot for a corner of a toolbar. Each keeps silence flat and grey, so the moment your voice comes through it turns red, and says so in words beside the clock. Pause and everything goes still and the time blinks; stop and the take turns blue, ready to play back and scrub through.",
   },
   {
-    day: 24,
+    day: 23,
     kind: "Feedback",
     title: "Thoughts you say out loud",
     premise:
       "What if a thought I say out loud could become a card I can build on? The map from day 20 gets a microphone. Record a short thought with yesterday's recorder and the words come up as you speak; stop, fix whatever it misheard, and save. The card leads with the first line, and opens to the rest and to your own voice saying it. Its words join the map like any other card's, so an idea said in passing finds the quote it was half-remembering.",
   },
   {
-    day: 25,
+    day: 24,
     kind: "Feedback",
     title: "Feel two ideas connect",
     premise:
       "What if you could feel two ideas connect? A photo of a book, a line from it, a thought said out loud on the way home. Pull a thread from one card's dot to another and a pulse runs down the line, with a soft knock as you let go and a firm one as it lands. Tap a card and it fires down every line it has, and on from each card it reaches, fainter each ring out, like a neuron passing a signal along. Every gesture has its own buzz.",
   },
   {
-    day: 26,
+    day: 25,
     kind: "Layout",
     title: "A table that keeps its bearings",
     premise:
       "Scroll a wide table and the first thing you lose is which column you are in, then which row. The header and the first column stay where they are, and the cell under the pointer says both out loud — so a number in the middle of a big grid is never a number without a name.",
   },
   {
-    day: 27,
+    day: 26,
     kind: "Gesture",
     title: "Swipe to delete, with a way back",
     premise:
       "A row that vanishes under the thumb is a mistake waiting to happen on a bus. The swipe uncovers the action rather than performing it, the second press is the one that counts, and what goes stays recoverable for as long as the row is still warm.",
   },
   {
-    day: 28,
+    day: 27,
     kind: "Controls",
     title: "A filter that shows its work",
     premise:
       "Four dropdowns and a search box can hold a state nobody can read back. What is applied comes out as chips you can take off one at a time, and the line beside them says how much of the list you are actually looking at.",
   },
   {
-    day: 29,
+    day: 28,
     kind: "Feedback",
     title: "A save that already happened",
     premise:
       "Waiting on a round trip to colour a star is making someone watch your network. The change lands at once and reconciles quietly; if the server disagrees it comes back, says so, and leaves the retry where the click was.",
   },
   {
-    day: 30,
+    day: 29,
     kind: "Layout",
     title: "A way back that lands where you left",
     premise:
       "Returning to a long list and arriving at the top loses your place twice: once for the scroll and once for the thing you had just read. The position is kept, the row you came from is marked for a moment, and neither is announced.",
+  },
+  {
+    day: 30,
+    kind: "Gesture",
+    title: "A prompt you shape by hand",
+    premise:
+      "What if prompting were a gesture? One line asks for a Saturday in Montreal, and from then on the asking is done on the answer. Stretch a paragraph and it says more; squeeze it and it says less, down to a single word. Drag an idea up and the day is re-planned around it, each moved idea's first sentence rewritten for its new place. And push sideways while a paragraph is still writing, and the sentence under the cursor turns, practical one way and dreamy the other.",
   },
   {
     day: 31,

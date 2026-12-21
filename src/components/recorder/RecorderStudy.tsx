@@ -9,7 +9,7 @@ import { useRecorder } from "./useRecorder";
 import styles from "./recorder.module.css";
 
 /**
- * Day 23 — a recorder you can see listening.
+ * Day 22 — a recorder you can see listening.
  *
  * One recorder, four faces on it, all live at once: the big one is the
  * face you picked, and the four underneath are the same voice drawn the
