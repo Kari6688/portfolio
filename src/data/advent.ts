@@ -183,9 +183,9 @@ export const doors: Door[] = [
   {
     day: 21,
     kind: "Layout",
-    title: "A photo on the map",
+    title: "Images in Echoes",
     premise:
-      "What if I could save something I noticed in the real world? Take a photo or pick one, give it a few words, and it lands on the same canvas as the links and quotes. A book cover can say “read this next”; a shop sign can sit beside an article about lettering. Tap the picture and it grows out of its card to full size, then goes back into it.",
+      "What if the things I notice in the real world could sit beside the links I save? Echoes learns to keep images. Take a photo or pick one on your phone, or paste or drag one in on a laptop, give it a few words, and it joins the library as a card of its own, with its own tab. A book cover can say “read this next”; a shop sign can sit beside an article about lettering.",
   },
   {
     day: 22,

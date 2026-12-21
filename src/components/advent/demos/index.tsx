@@ -21,8 +21,7 @@ import LetteringDoor from "./LetteringDoor";
 import LetteringTile from "./LetteringTile";
 import EchoesDoor from "./EchoesDoor";
 import EchoesTile from "./EchoesTile";
-import KnowledgePhotoDoor from "./KnowledgePhotoDoor";
-import KnowledgePhotoTile from "./KnowledgePhotoTile";
+import EchoesPhotoTile from "./EchoesPhotoTile";
 import LibraryShelf from "./LibraryShelf";
 import LampDoor from "./LampDoor";
 import LampTile from "./LampTile";
@@ -139,7 +138,7 @@ export const demos: Partial<Record<number, () => ReactNode>> = {
      the same map. "A field that waits to judge", which was day 21,
      waits for a day of its own. */
   20: EchoesDoor,
-  21: KnowledgePhotoDoor,
+  21: EchoesDoor,
   /* 22 is the recorder you can see listening, also at /recorder. Days
      20 to 24 are one knowledge map built a day at a time, and day 23
      saves voice notes to it with this recorder. "A scrubber with a
@@ -184,7 +183,7 @@ export const previews: Partial<Record<number, () => ReactNode>> = {
   18: XmasStampTile,
   19: PostcardTile,
   20: EchoesTile,
-  21: KnowledgePhotoTile,
+  21: EchoesPhotoTile,
   22: RecorderTile,
   23: VoiceMapTile,
   24: ConnectTile,
@@ -198,7 +197,7 @@ export const previews: Partial<Record<number, () => ReactNode>> = {
  * hand, however finished the demo above looks. Nothing opens on its own.
  */
 export const released: ReadonlySet<number> = new Set([
-  1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20,
+  1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21,
 ]);
 
 export const isReleased = (day: number) => released.has(day) && !!demos[day];
