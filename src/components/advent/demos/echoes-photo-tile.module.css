@@ -1,0 +1,58 @@
+/* Day 21 on the wall: two photo cards on Echoes' paper. Sizes in cqw so
+   the 160px phone tile and the 330px desktop one read the same. */
+.tile {
+  position: absolute;
+  inset: 0;
+  container-type: size;
+  background: rgb(246 244 239);
+  overflow: hidden;
+}
+
+.mark {
+  position: absolute;
+  top: 4cqw;
+  left: 4cqw;
+  width: 22cqw;
+  height: 22cqw;
+  user-select: none;
+}
+
+.card {
+  position: absolute;
+  width: 52cqw;
+  padding: 2.4cqw 2.4cqw 0;
+  background: #ffffff;
+  border: 1px solid rgb(0 0 0 / 0.08);
+  border-radius: 3.5cqw;
+  box-shadow: 0 1.5cqw 5cqw rgb(0 0 0 / 0.1);
+}
+
+.card img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  border-radius: 2cqw;
+  user-select: none;
+}
+
+.back {
+  top: 22cqh;
+  left: 10cqw;
+  transform: rotate(-5deg);
+  padding-bottom: 2.4cqw;
+}
+
+.front {
+  top: 36cqh;
+  right: 8cqw;
+  transform: rotate(4deg);
+}
+
+.caption {
+  display: block;
+  padding: 2.4cqw 0.5cqw 3cqw;
+  font-size: 4.6cqw;
+  line-height: 1.2;
+  color: #6b6b6b;
+}
