@@ -213,14 +213,14 @@ export default function Recorder({
               type="button"
               className={`${styles.main} ${styles.stop}`}
               hidden={ringy}
-              onClick={rec.stop}
+              onClick={() => rec.stop()}
               aria-label="Stop and review"
             >
               <i />
             </button>
             <span className={styles.side}>
               {ringy ? (
-                <button type="button" className={styles.text} onClick={rec.stop}>
+                <button type="button" className={styles.text} onClick={() => rec.stop()}>
                   Done
                 </button>
               ) : st === "recording" ? (

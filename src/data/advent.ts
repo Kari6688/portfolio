@@ -190,9 +190,9 @@ export const doors: Door[] = [
   {
     day: 22,
     kind: "Feedback",
-    title: "A recorder you can see listening",
+    title: "Ways to record",
     premise:
-      "What if I could tell at a glance that the app was picking up my voice? One recorder with four faces, all live at once: tape, the wave itself, a ring round the button, and a single dot for a corner of a toolbar. Each keeps silence flat and grey, so the moment your voice comes through it turns red, and says so in words beside the clock. Pause and everything goes still and the time blinks; stop and the take turns blue, ready to play back and scrub through.",
+      "What if I could tell at a glance that the app was picking up my voice? Part of it is the screen and part of it is the hand. Five ways to work one recorder: tap, with four ways of showing it hears you; hold, like a walkie-talkie, dragging away to throw it out; hold and slide up onto a lock to go hands-free; just talk, which starts when you speak and stops itself when you have finished; and a tape deck, whose keys latch and whose needle swings with your voice.",
   },
   {
     day: 23,
