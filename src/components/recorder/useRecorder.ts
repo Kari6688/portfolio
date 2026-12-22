@@ -59,6 +59,9 @@ export type Live = {
   bins: Uint8Array;
   /** Seconds kept so far. */
   elapsed: number;
+  /** Seconds into the take of the first and the latest voiced frame; -1 before any. */
+  voiceFrom: number;
+  voiceTo: number;
   /** Seconds into the take, while reviewing. */
   playhead: number;
   playing: boolean;
@@ -78,6 +81,8 @@ const fresh = (): Live => ({
   wave: new Float32Array(1024),
   bins: new Uint8Array(1024),
   elapsed: 0,
+  voiceFrom: -1,
+  voiceTo: -1,
   playhead: 0,
   playing: false,
   duration: 0,
@@ -161,6 +166,10 @@ export function useRecorder({ onTake }: { onTake?: (t: Take) => void } = {}) {
 
     if (L.phase === "recording") {
       L.elapsed = s.count / s.rate;
+      if (L.voiced) {
+        if (L.voiceFrom < 0) L.voiceFrom = L.elapsed;
+        L.voiceTo = L.elapsed;
+      }
       s.stepMax = Math.max(s.stepMax, L.level);
       s.stepVoiced ||= L.voiced;
       /* Stepped by what has been kept, not by the clock, so a paused
@@ -297,6 +306,8 @@ export function useRecorder({ onTake }: { onTake?: (t: Take) => void } = {}) {
     L.history = [];
     L.voicedHistory = [];
     L.elapsed = 0;
+    L.voiceFrom = -1;
+    L.voiceTo = -1;
     L.playhead = 0;
     L.duration = 0;
     L.lastVoice = 0;
@@ -359,11 +370,16 @@ export function useRecorder({ onTake }: { onTake?: (t: Take) => void } = {}) {
     setPhase("recording");
   }, [setPhase, startSampleVoice]);
 
-  const stop = useCallback(() => {
+  /**
+   * Finish the take. `keep`, in seconds, cuts it down to just that
+   * stretch: how the voice-activated recorder drops the wait before you
+   * spoke and the silence it waited through after.
+   */
+  const stop = useCallback((keep?: [number, number]) => {
     const s = g.current;
     const L = live.current;
     if (L.phase !== "recording" && L.phase !== "paused") return;
-    const samples = new Float32Array(s.count);
+    let samples = new Float32Array(s.count);
     let o = 0;
     for (const c of s.chunks) {
       samples.set(c, o);
@@ -371,6 +387,15 @@ export function useRecorder({ onTake }: { onTake?: (t: Take) => void } = {}) {
     }
     s.chunks = [];
     release();
+    if (keep) {
+      const a = Math.max(0, Math.floor(keep[0] * s.rate));
+      const b = Math.min(samples.length, Math.ceil(keep[1] * s.rate));
+      if (b > a) {
+        samples = samples.slice(a, b);
+        L.history = L.history.slice(Math.floor((keep[0] * 1000) / STEP), Math.ceil((keep[1] * 1000) / STEP));
+        L.voicedHistory = L.voicedHistory.slice(Math.floor((keep[0] * 1000) / STEP), Math.ceil((keep[1] * 1000) / STEP));
+      }
+    }
     const t: Take = {
       samples,
       rate: s.rate,

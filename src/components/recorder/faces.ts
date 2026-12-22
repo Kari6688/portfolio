@@ -374,6 +374,8 @@ export function stillFrame(phase: Live["phase"] = "recording"): Frame {
     wave,
     bins,
     elapsed: 7.4,
+    voiceFrom: 0.3,
+    voiceTo: 7.3,
     playhead: 4.1,
     playing: false,
     duration: 7,
