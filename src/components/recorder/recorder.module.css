@@ -6,8 +6,8 @@
   --ink: #111111;
   --paper: #f2f1ee;
   --card: #ffffff;
-  --red: #f0381f;
-  --blue: #2600ff;
+  --red: #111111;
+  --blue: #111111;
   --line: rgba(17, 17, 17, 0.1);
   --mute: #8b8681;
 
@@ -55,8 +55,8 @@
 /* ---- the recorder -------------------------------------------------- */
 
 .recorder {
-  --red: #f0381f;
-  --blue: #2600ff;
+  --red: #111111;
+  --blue: #111111;
   --mute: #8b8681;
 
   display: flex;
@@ -96,9 +96,9 @@
   white-space: nowrap;
 }
 
-/* The light: the smallest version of the whole question. Solid red while
-   it hears you, a red ring while it listens to a quiet room, grey and
-   still when paused, blue for review. */
+/* The light: the smallest version of the whole question. Solid while it
+   hears you, a ring while it listens to a quiet room, grey and still when
+   paused. Black and white throughout. */
 .light {
   flex: none;
   width: 0.6rem;
@@ -116,18 +116,18 @@
 }
 .recorder[data-mood="hearing"] .light {
   background: var(--red);
-  box-shadow: 0 0 0 4px rgba(240, 56, 31, 0.18);
+  box-shadow: 0 0 0 4px rgba(17, 17, 17, 0.14);
 }
 .recorder[data-mood="listening"] .light {
   background: transparent;
   box-shadow: inset 0 0 0 2px var(--red);
 }
 .recorder[data-mood="quiet"] .status {
-  color: #b2381f;
+  color: #111111;
 }
 .recorder[data-mood="quiet"] .light {
   background: transparent;
-  box-shadow: inset 0 0 0 2px #b2381f;
+  box-shadow: inset 0 0 0 2px #111111;
   animation: blink 1.2s steps(2, jump-none) infinite;
 }
 .recorder[data-mood="review"] .light {
@@ -338,7 +338,7 @@
 
 .picker {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: clamp(0.35rem, 1.4cqmin, 0.75rem);
   margin: 0;
   padding: 0;
@@ -480,7 +480,7 @@
   stroke-linejoin: round;
 }
 .holdSide[data-on] {
-  color: #b2381f;
+  color: #111111;
   transform: scale(1.2);
 }
 
@@ -523,6 +523,7 @@
 /* Held, the button grows under the finger, so it is visible round it. */
 .hold[data-held] {
   background: var(--red);
+  box-shadow: 0 0 0 0.5rem rgba(17, 17, 17, 0.1);
   transform: scale(1.3) translateY(calc(var(--pull) * -0.6rem));
 }
 .hold[data-away] {

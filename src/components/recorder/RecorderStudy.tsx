@@ -28,7 +28,7 @@ type Way = (typeof ways)[number]["id"];
  */
 export default function RecorderStudy({ embedded, still }: { embedded?: boolean; still?: boolean }) {
   const rec = useRecorder();
-  const [face, setFace] = useState<Face>("tape");
+  const [face, setFace] = useState<Face>("spark");
   const [way, setWay] = useState<Way>("tap");
 
   const pick = (w: Way) => {
