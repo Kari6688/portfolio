@@ -5,32 +5,28 @@ import type { Live } from "./useRecorder";
  *
  * Each one answers the same three questions differently: is it hearing
  * me, is it keeping what it hears, and how much has it got. The rule all
- * four share is that silence is drawn as silence — a flat line, a still
- * dot — so voice is never confused with the room, and that a frame which
- * was voiced is drawn in the recording colour while one that was only
- * room is drawn grey. Paused is grey all over and still. Review is blue.
+ * four share is that silence is drawn as silence — a row of dots, a
+ * still dot — so voice is never confused with the room, and that a frame
+ * which was voiced is drawn solid while one that was only room is drawn
+ * grey. Paused is grey all over and still. All of it in black and white.
  *
- *   tape  the familiar one: loudness as bars, the newest at a fixed "now"
- *   line  the actual wave, as an oscilloscope would draw it
+ *   tape  the familiar one: loudness as bars, the newest two thirds across
  *   ring  the spectrum around a button, for where the button is the thing
  *   dot   one dot that breathes, for a corner of a toolbar
  *   spark white on black: bars that ease into each other, a dot for
  *         every quiet moment, and sparks thrown off when a voice starts
  */
 
-export type Face = "tape" | "line" | "ring" | "dot" | "spark";
+export type Face = "spark" | "tape" | "ring" | "dot";
 
 export const faces: { id: Face; name: string }[] = [
+  { id: "spark", name: "Spark" },
   { id: "tape", name: "Tape" },
-  { id: "line", name: "Line" },
   { id: "ring", name: "Ring" },
   { id: "dot", name: "Dot" },
-  { id: "spark", name: "Spark" },
 ];
 
 export const INK = "#111111";
-export const RED = "#f0381f";
-export const BLUE = "#2600ff";
 export const GREY = "rgba(17, 17, 17, 0.18)";
 export const FAINT = "rgba(17, 17, 17, 0.09)";
 
@@ -84,14 +80,14 @@ const tape: Draw = (c, w, h, f, d) => {
     const at = f.duration ? f.playhead / f.duration : 0;
     for (let k = 0; k < n; k++) {
       const bh = Math.max(bw, v[k] * tall);
-      c.fillStyle = k / n < at ? BLUE : GREY;
+      c.fillStyle = k / n < at ? INK : GREY;
       pill(c, gap + k * pitch, mid - bh / 2, bw, bh);
     }
     return;
   }
 
   /* Now is two thirds of the way across, so there is room after it for
-     the line to say "this is where the next sound lands". */
+     the dots to say "this is where the next sound lands". */
   const now = Math.round(w * 0.68);
   const paused = f.phase === "paused";
   dots(c, now + pitch, w - 4 * d, mid, pitch, bw / 2, FAINT);
@@ -101,112 +97,16 @@ const tape: Draw = (c, w, h, f, d) => {
     const i = H.length - 1 - k;
     if (i < 0) break;
     const bh = Math.max(bw, H[i] * tall);
-    c.fillStyle = paused || !f.voicedHistory[i] ? GREY : RED;
+    c.fillStyle = paused || !f.voicedHistory[i] ? GREY : INK;
     pill(c, now - (k + 1) * pitch, mid - bh / 2, bw, bh);
   }
   if (H.length < n) dots(c, now - (n - 0.5) * pitch, now - (H.length + 0.5) * pitch, mid, pitch, bw / 2, FAINT);
-  /* The bar being made now, at the line, live. */
+  /* The bar being made now, live. */
   if (f.phase === "recording") {
     const bh = Math.max(bw, f.level * tall);
-    c.fillStyle = f.voiced ? RED : INK;
+    c.fillStyle = f.voiced ? INK : GREY;
     pill(c, now, mid - bh / 2, bw, bh);
   }
-};
-
-/* ---- line ---------------------------------------------------------- */
-
-const ghosts: Float32Array[] = [];
-
-const line: Draw = (c, w, h, f, d) => {
-  const mid = h / 2;
-  const pad = 10 * d;
-  c.lineCap = "round";
-  c.lineJoin = "round";
-
-  if (f.phase === "review") {
-    const n = Math.max(8, Math.floor((w - 2 * pad) / (3 * d)));
-    const v = squeeze(f.history, n);
-    const at = f.duration ? f.playhead / f.duration : 0;
-    const amp = h * 0.38;
-    const path = (sign: number) => {
-      c.beginPath();
-      for (let k = 0; k < n; k++) {
-        const x = pad + (k / (n - 1)) * (w - 2 * pad);
-        const y = mid - sign * Math.max(0.5 * d, v[k] * amp);
-        if (k) c.lineTo(x, y);
-        else c.moveTo(x, y);
-      }
-    };
-    const split = pad + at * (w - 2 * pad);
-    for (const [color, x0, x1] of [
-      [GREY, split, w],
-      [BLUE, 0, split],
-    ] as const) {
-      c.save();
-      c.beginPath();
-      c.rect(x0, 0, x1 - x0, h);
-      c.clip();
-      c.fillStyle = color === BLUE ? "rgba(38, 0, 255, 0.12)" : FAINT;
-      path(1);
-      for (let k = n - 1; k >= 0; k--) {
-        const x = pad + (k / (n - 1)) * (w - 2 * pad);
-        c.lineTo(x, mid + Math.max(0.5 * d, v[k] * amp));
-      }
-      c.closePath();
-      c.fill();
-      c.strokeStyle = color;
-      c.lineWidth = 1.5 * d;
-      path(1);
-      c.stroke();
-      path(-1);
-      c.stroke();
-      c.restore();
-    }
-    c.fillStyle = BLUE;
-    c.fillRect(split - d, mid - h * 0.42, 2 * d, h * 0.84);
-    return;
-  }
-
-  /* The wave as it is, eased through tanh so ordinary speech fills about
-     half the height, a shout reaches the edge without being cut off, and
-     a room is a pixel. Nothing is normalised: if it is flat, it is
-     because nothing came in. */
-  const live = f.phase === "recording";
-  const src = f.wave;
-  const n = 160;
-  const step = src.length / n;
-  const pts = new Float32Array(n);
-  for (let k = 0; k < n; k++) pts[k] = live ? src[Math.floor(k * step)] : 0;
-  if (live && !f.calm) {
-    ghosts.unshift(pts);
-    if (ghosts.length > 4) ghosts.length = 4;
-  } else ghosts.length = 0;
-  const trace = (p: Float32Array) => {
-    c.beginPath();
-    for (let k = 0; k < n; k++) {
-      /* Taper the ends, so the line is pinned at both sides like a string. */
-      const t = k / (n - 1);
-      const taper = Math.sin(Math.PI * t) ** 0.6;
-      const y = mid - h * 0.42 * Math.tanh(p[k] * 8) * taper;
-      const x = pad + t * (w - 2 * pad);
-      if (k) c.lineTo(x, y);
-      else c.moveTo(x, y);
-    }
-    c.stroke();
-  };
-  const color = f.phase === "paused" ? GREY : f.voiced ? RED : f.phase === "recording" ? INK : GREY;
-  for (let i = ghosts.length - 1; i >= 1; i--) {
-    c.globalAlpha = 0.14 * (1 - i / ghosts.length);
-    c.strokeStyle = color;
-    c.lineWidth = 1.5 * d;
-    trace(ghosts[i]);
-  }
-  c.globalAlpha = 1;
-  c.strokeStyle = color;
-  c.lineWidth = (f.phase === "recording" ? 2 : 1.5) * d;
-  if (f.phase === "paused") c.setLineDash([2 * d, 5 * d]);
-  trace(pts);
-  c.setLineDash([]);
 };
 
 /* ---- ring ---------------------------------------------------------- */
@@ -225,14 +125,14 @@ const ring: Draw = (c, w, h, f, d) => {
     for (let k = 0; k < n; k++) {
       const a = -Math.PI / 2 + (k / n) * Math.PI * 2;
       const len = Math.max(1.5 * d, v[k] * reach);
-      c.strokeStyle = k / n < at ? BLUE : GREY;
+      c.strokeStyle = k / n < at ? INK : GREY;
       c.lineWidth = 2 * d;
       c.beginPath();
       c.moveTo(cx + Math.cos(a) * (R + 4 * d), cy + Math.sin(a) * (R + 4 * d));
       c.lineTo(cx + Math.cos(a) * (R + 4 * d + len), cy + Math.sin(a) * (R + 4 * d + len));
       c.stroke();
     }
-    c.strokeStyle = BLUE;
+    c.strokeStyle = INK;
     c.lineWidth = 2 * d;
     c.beginPath();
     c.arc(cx, cy, R, -Math.PI / 2, -Math.PI / 2 + at * Math.PI * 2);
@@ -258,7 +158,7 @@ const ring: Draw = (c, w, h, f, d) => {
     const v = rec ? Math.max(0, (bins[b] - 60) / 170) : 0;
     const len = Math.max(1.5 * d, v * reach);
     const a = -Math.PI / 2 + ((k + 0.5) / n) * Math.PI * 2;
-    c.strokeStyle = rec && f.voiced ? RED : GREY;
+    c.strokeStyle = rec && f.voiced ? INK : GREY;
     c.lineWidth = 2 * d;
     c.beginPath();
     c.moveTo(cx + Math.cos(a) * (R + 4 * d), cy + Math.sin(a) * (R + 4 * d));
@@ -268,7 +168,7 @@ const ring: Draw = (c, w, h, f, d) => {
   /* The disc swells with loudness, a little: enough to see, not so much
      that the button seems to move under a finger. */
   const s = 1 + (rec ? f.level * 0.12 : 0);
-  c.fillStyle = rec ? RED : f.phase === "paused" ? GREY : INK;
+  c.fillStyle = rec ? INK : f.phase === "paused" ? GREY : INK;
   c.beginPath();
   c.arc(cx, cy, R * 0.72 * s, 0, Math.PI * 2);
   c.fill();
@@ -292,7 +192,7 @@ const dot: Draw = (c, w, h, f, d) => {
   const cy = h / 2;
   const r = Math.max(5 * d, Math.min(w, h) * 0.07);
   const rec = f.phase === "recording";
-  const color = f.phase === "review" ? BLUE : rec ? RED : f.phase === "paused" ? GREY : INK;
+  const color = f.phase === "review" ? INK : rec ? INK : f.phase === "paused" ? GREY : INK;
   const lvl = rec || f.playing ? f.level : 0;
 
   /* Ripples while it hears a voice: one every 700ms, out and gone. It is
@@ -332,7 +232,7 @@ const dot: Draw = (c, w, h, f, d) => {
     c.fill();
   }
   if (f.phase === "review" && f.duration) {
-    c.strokeStyle = BLUE;
+    c.strokeStyle = INK;
     c.lineWidth = 2 * d;
     c.beginPath();
     c.arc(cx, cy, r * 2.2, -Math.PI / 2, -Math.PI / 2 + (f.playhead / f.duration) * Math.PI * 2);
@@ -443,7 +343,7 @@ const spark: Draw = (c, w, h, f, d) => {
   c.globalAlpha = 1;
 };
 
-export const draw: Record<Face, Draw> = { tape, line, ring, dot, spark };
+export const draw: Record<Face, Draw> = { spark, tape, ring, dot };
 
 /** A take that never happened, for the still on the wall and the thumbnails before anything is recorded. */
 export function stillFrame(phase: Live["phase"] = "recording"): Frame {
