@@ -5,7 +5,7 @@ import BackLink from "@/components/shell/BackLink";
 import Recorder from "./Recorder";
 import Scope from "./Scope";
 import { faces, type Face } from "./faces";
-import { DeckWay, HoldWay, TalkWay } from "./Ways";
+import { HoldWay, TalkWay } from "./Ways";
 import { useRecorder, type Source } from "./useRecorder";
 import styles from "./recorder.module.css";
 
@@ -14,18 +14,17 @@ const ways = [
   { id: "hold", name: "Hold" },
   { id: "lock", name: "Lock" },
   { id: "talk", name: "Just talk" },
-  { id: "deck", name: "Deck" },
 ] as const;
 type Way = (typeof ways)[number]["id"];
 
 /**
  * Day 22 — ways to record.
  *
- * One recorder under five ways of working it, because what tells you a
+ * One recorder under four ways of working it, because what tells you a
  * recorder is listening is as much what your hand is doing as what the
  * screen is drawing. Tap is the plain one, with its four faces all live
  * at once; hold and lock are the walkie-talkie and its hands-free
- * escape; just talk has nothing to press; the deck is metal keys.
+ * escape; just talk has nothing to press.
  * Switching way throws away whatever was going, so each starts clean.
  */
 export default function RecorderStudy({ embedded, still }: { embedded?: boolean; still?: boolean }) {
@@ -63,7 +62,6 @@ export default function RecorderStudy({ embedded, still }: { embedded?: boolean;
           {way === "hold" && <HoldWay rec={rec} source={source} />}
           {way === "lock" && <HoldWay key="lock" rec={rec} source={source} lock />}
           {way === "talk" && <TalkWay rec={rec} source={source} />}
-          {way === "deck" && <DeckWay rec={rec} source={source} />}
         </div>
         {way === "tap" && (
           <div className={styles.picker} role="group" aria-label="Faces">
