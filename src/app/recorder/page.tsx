@@ -4,7 +4,7 @@ import { share } from "@/lib/meta";
 
 export const metadata: Metadata = share(
   "Ways to record",
-  "One voice recorder, four ways to work it: tap, hold, hold and lock, and just talk. Each shows at a glance whether it is hearing you.",
+  "One voice recorder, three ways to work it: tap, hold, and hold and lock. Each shows at a glance whether it is hearing you.",
 );
 
 export default function RecorderPage() {

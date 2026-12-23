@@ -192,7 +192,7 @@ export const doors: Door[] = [
     kind: "Feedback",
     title: "Ways to record",
     premise:
-      "What if I could tell at a glance that the app was picking up my voice? Part of it is the screen and part of it is the hand. Four ways to work one recorder: tap, with four ways of showing it hears you; hold, like a walkie-talkie, dragging away to throw it out; hold and slide up onto a lock to go hands-free; and just talk, which starts when you speak and stops itself when you have finished.",
+      "What if I could tell at a glance that the app was picking up my voice? Part of it is the screen and part of it is the hand. Three ways to work one recorder: tap, with four ways of showing it hears you; hold, like a walkie-talkie, dragging away to throw it out; and hold, then slide up onto a lock to go hands-free.",
   },
   {
     day: 23,
