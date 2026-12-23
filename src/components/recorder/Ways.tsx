@@ -15,8 +15,6 @@ import styles from "./recorder.module.css";
  *          dragging off the button before you let go throws it away
  *   lock   hold, as above, and slide up onto the lock to go on talking
  *          without a finger on the glass
- *   talk   nothing to press at all: it waits for a voice, keeps from
- *          just before it, and stops itself once you have gone quiet
  *
  * (Tap, the plain one, is the Recorder itself.)
  */
@@ -318,86 +316,6 @@ export function HoldWay({ rec, source, lock }: { rec: Rec; source: Source; lock?
           ? "Hold to talk. Slide up onto the lock to let go and keep talking."
           : "Hold to talk, let go to keep. Drag away before letting go to throw it out."}
       </p>
-    </Card>
-  );
-}
-
-/* ---- just talk ----------------------------------------------------- */
-
-/** How long a silence ends a thought, and how much either side of the voice is kept. */
-const DONE_AFTER = 1.6;
-const BEFORE = 0.35;
-const AFTER = 0.45;
-
-/**
- * Nothing to hold. Switch it on and it waits; it starts keeping when it
- * hears a voice, from a breath before it, and once you have been quiet
- * long enough it stops on its own. The ring round the dot is that
- * patience running out, so you can see it coming and say one more thing.
- */
-export function TalkWay({ rec, source }: { rec: Rec; source: Source }) {
-  const ring = useRef<HTMLSpanElement>(null);
-  const on = rec.phase === "recording" || rec.phase === "asking";
-
-  useEffect(() => {
-    if (rec.phase !== "recording") return;
-    let raf = 0;
-    const loop = () => {
-      const L = rec.live.current;
-      let left = 1;
-      if (L.voiceFrom >= 0) {
-        const quiet = L.elapsed - L.voiceTo;
-        left = Math.max(0, 1 - quiet / DONE_AFTER);
-        if (quiet >= DONE_AFTER) {
-          rec.stop([Math.max(0, L.voiceFrom - BEFORE), Math.min(L.elapsed, L.voiceTo + AFTER)]);
-          return;
-        }
-      }
-      ring.current?.style.setProperty("--left", left.toFixed(3));
-      ring.current?.toggleAttribute("data-started", L.voiceFrom >= 0);
-      raf = requestAnimationFrame(loop);
-    };
-    raf = requestAnimationFrame(loop);
-    return () => cancelAnimationFrame(raf);
-  }, [rec, rec.phase]);
-
-  const say = () => {
-    const L = rec.live.current;
-    if (L.phase !== "recording") return null;
-    if (L.voiceFrom < 0) {
-      const waited = performance.now() - L.startedAt;
-      return L.source === "mic" && waited > 6000 ? "Still waiting. Is the mic muted?" : "Waiting for you to speak";
-    }
-    if (!L.voiced && L.elapsed - L.voiceTo > 0.6) return "Stopping unless you go on…";
-    return null;
-  };
-
-  if (rec.phase === "review")
-    return (
-      <Card rec={rec} way="talk">
-        <Review rec={rec} again={() => void rec.start(source)} label="Listen again" />
-      </Card>
-    );
-
-  return (
-    <Card rec={rec} say={say} way="talk">
-      <div className={styles.stage}>
-        <Scope face="dot" live={rec.live} className={styles.canvas} />
-        <span ref={ring} className={styles.patience} data-on={on ? "" : undefined} aria-hidden="true" />
-      </div>
-      <div className={styles.controls}>
-        <button
-          type="button"
-          className={styles.switch}
-          role="switch"
-          aria-checked={on}
-          onClick={() => (on ? rec.reset() : void rec.start(source))}
-        >
-          <i />
-          <span>{on ? "Listening" : "Off"}</span>
-        </button>
-      </div>
-      <p className={styles.howto}>Switch it on and just talk. It keeps from when you start, and stops itself when you have finished.</p>
     </Card>
   );
 }

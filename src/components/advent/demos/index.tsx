@@ -139,8 +139,8 @@ export const demos: Partial<Record<number, () => ReactNode>> = {
      waits for a day of its own. */
   20: EchoesDoor,
   21: EchoesDoor,
-  /* 22 is ways to record, also at /recorder: tap, hold, lock and just
-     talk on one recorder. Days 20 to 24 are one knowledge map built a day at a time, and day 23
+  /* 22 is ways to record, also at /recorder: tap, hold and lock on
+     one recorder. Days 20 to 24 are one knowledge map built a day at a time, and day 23
      saves voice notes to it with this recorder. "A scrubber with a
      preview", which was day 23, waits for a day of its own. */
   22: RecorderDoor,
