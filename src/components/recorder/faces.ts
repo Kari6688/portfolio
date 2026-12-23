@@ -5,16 +5,16 @@ import type { Live } from "./useRecorder";
  *
  * Each one answers the same three questions differently: is it hearing
  * me, is it keeping what it hears, and how much has it got. The rule all
- * four share is that silence is drawn as silence — a row of dots, a
- * still dot — so voice is never confused with the room, and that a frame
+ * four share is that silence is drawn as silence — nothing, or a still
+ * dot — so voice is never confused with the room, and that a frame
  * which was voiced is drawn solid while one that was only room is drawn
  * grey. Paused is grey all over and still. All of it in black and white.
  *
  *   tape  the familiar one: loudness as bars, the newest two thirds across
  *   ring  the spectrum around a button, for where the button is the thing
  *   dot   one dot that breathes, for a corner of a toolbar
- *   spark white on black: bars that ease into each other, a dot for
- *         every quiet moment, and sparks thrown off when a voice starts
+ *   spark bars that ease into each other and sparks thrown off when a
+ *         voice starts
  */
 
 export type Face = "spark" | "tape" | "ring" | "dot";
@@ -55,16 +55,6 @@ function squeeze(levels: number[], n: number) {
   return out;
 }
 
-/** A row of dots where there is no sound yet: the same pitch as the bars, so a bar grows out of one. */
-const dots = (c: CanvasRenderingContext2D, x0: number, x1: number, y: number, pitch: number, r: number, color: string) => {
-  c.fillStyle = color;
-  for (let x = x0; x <= x1; x += pitch) {
-    c.beginPath();
-    c.arc(x + r, y, r, 0, Math.PI * 2);
-    c.fill();
-  }
-};
-
 /* ---- tape ---------------------------------------------------------- */
 
 const tape: Draw = (c, w, h, f, d) => {
@@ -79,7 +69,9 @@ const tape: Draw = (c, w, h, f, d) => {
     const v = squeeze(f.history, n);
     const at = f.duration ? f.playhead / f.duration : 0;
     for (let k = 0; k < n; k++) {
-      const bh = Math.max(bw, v[k] * tall);
+      /* Silence is left empty, so a pause never reads as a line. */
+      const bh = v[k] * tall;
+      if (bh < bw * 1.5) continue;
       c.fillStyle = k / n < at ? INK : GREY;
       pill(c, gap + k * pitch, mid - bh / 2, bw, bh);
     }
@@ -87,20 +79,19 @@ const tape: Draw = (c, w, h, f, d) => {
   }
 
   /* Now is two thirds of the way across, so there is room after it for
-     the dots to say "this is where the next sound lands". */
+     the next sound to land. */
   const now = Math.round(w * 0.68);
   const paused = f.phase === "paused";
-  dots(c, now + pitch, w - 4 * d, mid, pitch, bw / 2, FAINT);
   const n = Math.floor(now / pitch);
   const H = f.history;
   for (let k = 0; k < n; k++) {
     const i = H.length - 1 - k;
     if (i < 0) break;
-    const bh = Math.max(bw, H[i] * tall);
+    const bh = H[i] * tall;
+    if (bh < bw * 1.5) continue;
     c.fillStyle = paused || !f.voicedHistory[i] ? GREY : INK;
     pill(c, now - (k + 1) * pitch, mid - bh / 2, bw, bh);
   }
-  if (H.length < n) dots(c, now - (n - 0.5) * pitch, now - (H.length + 0.5) * pitch, mid, pitch, bw / 2, FAINT);
   /* The bar being made now, live. */
   if (f.phase === "recording") {
     const bh = Math.max(bw, f.level * tall);
@@ -252,15 +243,11 @@ const spark: Draw = (c, w, h, f, d) => {
   const dt = Math.min(0.05, Math.max(0, (f.now - st.last) / 1000));
   st.last = f.now;
 
-  c.fillStyle = "#000";
-  c.fillRect(0, 0, w, h);
   const mid = h / 2;
   const bw = (w / d > 300 ? 4 : 2.5) * d;
   const pitch = bw * 2;
   const tall = h * 0.72;
   const r = bw / 2;
-  const WHITE = "#fff";
-  const DIM = "rgba(255, 255, 255, 0.32)";
 
   /* Each bar is eased with its neighbours, so loud stretches swell and
      fall away in a curve rather than a picket fence. */
@@ -273,18 +260,15 @@ const spark: Draw = (c, w, h, f, d) => {
   const bar = (x: number, lvl: number, color: string) => {
     c.fillStyle = color;
     const bh = lvl * tall;
-    if (bh <= bw * 1.2) {
-      c.beginPath();
-      c.arc(x + r, mid, r * 0.8, 0, Math.PI * 2);
-      c.fill();
-    } else pill(c, x, mid - bh / 2, bw, bh);
+    /* Too quiet to be a bar is nothing at all: no dotted line. */
+    if (bh > bw * 1.2) pill(c, x, mid - bh / 2, bw, bh);
   };
 
   if (f.phase === "review") {
     const n = Math.floor((w - pitch) / pitch);
     const v = squeeze(f.history, n);
     const at = f.duration ? f.playhead / f.duration : 0;
-    for (let k = 0; k < n; k++) bar(pitch / 2 + k * pitch, soft(v, k), k / n < at ? WHITE : DIM);
+    for (let k = 0; k < n; k++) bar(pitch / 2 + k * pitch, soft(v, k), k / n < at ? INK : GREY);
     st.motes.length = 0;
     return;
   }
@@ -297,12 +281,10 @@ const spark: Draw = (c, w, h, f, d) => {
   for (let k = 0; k < n; k++) {
     const i = H.length - 1 - k;
     const x = now - (k + 1) * pitch;
-    if (i < 0) bar(x, 0, DIM);
-    else bar(x, soft(H, i), paused || !f.voicedHistory[i] ? DIM : WHITE);
+    if (i < 0) break;
+    bar(x, soft(H, i), paused || !f.voicedHistory[i] ? GREY : INK);
   }
-  for (let x = now + pitch; x < w - pitch / 2; x += pitch) bar(x, 0, DIM);
-  if (rec) bar(now, Math.min(1, f.level ** 2 * 1.2), f.voiced ? WHITE : DIM);
-  else bar(now, 0, DIM);
+  if (rec) bar(now, Math.min(1, f.level ** 2 * 1.2), f.voiced ? INK : GREY);
 
   /* Sparks: when the level jumps, a few motes fly off the newest bar,
      up and down and back the way the sound came, and fade. */
@@ -326,7 +308,7 @@ const spark: Draw = (c, w, h, f, d) => {
     }
   }
   st.prev = f.level;
-  c.fillStyle = WHITE;
+  c.fillStyle = INK;
   st.motes = st.motes.filter((m) => {
     m.x += m.vx * dt;
     m.y += m.vy * dt;
