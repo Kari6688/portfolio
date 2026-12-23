@@ -197,9 +197,9 @@ export const doors: Door[] = [
   {
     day: 23,
     kind: "Feedback",
-    title: "Thoughts you say out loud",
+    title: "Voice notes in Echoes",
     premise:
-      "What if a thought I say out loud could become a card I can build on? The map from day 20 gets a microphone. Record a short thought with yesterday's recorder and the words come up as you speak; stop, fix whatever it misheard, and save. The card leads with the first line, and opens to the rest and to your own voice saying it. Its words join the map like any other card's, so an idea said in passing finds the quote it was half-remembering.",
+      "What if I could say a thought out loud and find it later, already sorted? Echoes gets yesterday's recorder. Record a note and the words are written down as you speak; open it later to read what you said, with the main points picked out at the top. Every note goes in a category, Ideas, To do or Journal to start, renamed or added to as you like, and the notes have their own section on the side.",
   },
   {
     day: 24,

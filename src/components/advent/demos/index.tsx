@@ -22,6 +22,7 @@ import LetteringTile from "./LetteringTile";
 import EchoesDoor from "./EchoesDoor";
 import EchoesTile from "./EchoesTile";
 import EchoesPhotoTile from "./EchoesPhotoTile";
+import EchoesVoiceTile from "./EchoesVoiceTile";
 import LibraryShelf from "./LibraryShelf";
 import LampDoor from "./LampDoor";
 import LampTile from "./LampTile";
@@ -40,8 +41,6 @@ import StampDoor from "./StampDoor";
 import StampPrints from "./StampPrints";
 import StitchDoor from "./StitchDoor";
 import StitchTile from "./StitchTile";
-import VoiceMapDoor from "./VoiceMapDoor";
-import VoiceMapTile from "./VoiceMapTile";
 import WishlistDoor from "./WishlistDoor";
 import WishlistTile from "./WishlistTile";
 import XmasStampDoor from "./XmasStampDoor";
@@ -144,10 +143,12 @@ export const demos: Partial<Record<number, () => ReactNode>> = {
      saves voice notes to it with this recorder. "A scrubber with a
      preview", which was day 23, waits for a day of its own. */
   22: RecorderDoor,
-  /* 23 saves voice notes to the knowledge map, with day 22's recorder;
-     also at /knowledge. "A notification you can live with", which was
-     day 24, waits for a day of its own. */
-  23: VoiceMapDoor,
+  /* 23 is voice notes in Echoes, recorded on day 22's recorder, with
+     transcripts, key points and categories: the live app, like 20 and
+     21. The voice map it was (VoiceMapDoor, also at /knowledge) stays
+     built. "A notification you can live with", which was day 24, waits
+     for a day of its own. */
+  23: EchoesDoor,
   /* 24 is the knowledge map's cards, joined by hand, also at /connect.
      "A thank-you that takes a bow", which was day 25, waits for a day
      of its own. 25 is free: nothing is built for it yet. */
@@ -185,7 +186,7 @@ export const previews: Partial<Record<number, () => ReactNode>> = {
   20: EchoesTile,
   21: EchoesPhotoTile,
   22: RecorderTile,
-  23: VoiceMapTile,
+  23: EchoesVoiceTile,
   24: ConnectTile,
 };
 
@@ -197,7 +198,7 @@ export const previews: Partial<Record<number, () => ReactNode>> = {
  * hand, however finished the demo above looks. Nothing opens on its own.
  */
 export const released: ReadonlySet<number> = new Set([
-  1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22,
+  1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23,
 ]);
 
 export const isReleased = (day: number) => released.has(day) && !!demos[day];
