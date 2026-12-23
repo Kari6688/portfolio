@@ -6,7 +6,7 @@ import Recorder from "./Recorder";
 import Scope from "./Scope";
 import { faces, type Face } from "./faces";
 import { HoldWay } from "./Ways";
-import { useRecorder, type Source } from "./useRecorder";
+import { useRecorder } from "./useRecorder";
 import styles from "./recorder.module.css";
 
 const ways = [
@@ -30,7 +30,6 @@ export default function RecorderStudy({ embedded, still }: { embedded?: boolean;
   const rec = useRecorder();
   const [face, setFace] = useState<Face>("tape");
   const [way, setWay] = useState<Way>("tap");
-  const [source, setSource] = useState<Source>("mic");
 
   const pick = (w: Way) => {
     if (w === way) return;
@@ -58,8 +57,8 @@ export default function RecorderStudy({ embedded, still }: { embedded?: boolean;
         </div>
         <div role="tabpanel" className={styles.panel}>
           {way === "tap" && <Recorder face={face} rec={rec} still={still} />}
-          {way === "hold" && <HoldWay rec={rec} source={source} />}
-          {way === "lock" && <HoldWay key="lock" rec={rec} source={source} lock />}
+          {way === "hold" && <HoldWay rec={rec} source={rec.denied ? "sample" : "mic"} />}
+          {way === "lock" && <HoldWay key="lock" rec={rec} source={rec.denied ? "sample" : "mic"} lock />}
         </div>
         {way === "tap" && (
           <div className={styles.picker} role="group" aria-label="Faces">
@@ -77,24 +76,6 @@ export default function RecorderStudy({ embedded, still }: { embedded?: boolean;
             ))}
           </div>
         )}
-        <p className={styles.note}>
-          {way === "tap" ? (
-            faces.find((f) => f.id === face)!.note
-          ) : (
-            <>
-              <button
-                type="button"
-                className={styles.source}
-                onClick={() => {
-                  rec.reset();
-                  setSource(source === "mic" ? "sample" : "mic");
-                }}
-              >
-                {source === "mic" ? "No mic? Use a sample voice" : "Using a sample voice · use the mic"}
-              </button>
-            </>
-          )}
-        </p>
       </div>
     </div>
   );

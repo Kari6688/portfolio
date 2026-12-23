@@ -263,7 +263,11 @@ export function HoldWay({ rec, source, lock }: { rec: Rec; source: Source; lock?
   const say = () => {
     if (drag === "away") return "Let go to throw it away";
     if (locked) return rec.live.current.voiced ? "Locked · hearing you" : "Locked · tap the square to finish";
-    if (hint && rec.phase === "idle") return lock ? "Hold to talk · slide up to lock" : "Hold to talk";
+    /* Idle, the status line is the instruction: there is no other text. */
+    if (rec.phase === "idle") {
+      if (rec.denied) return "Mic is off · hold for a sample voice";
+      return lock ? "Hold to talk · slide up to lock" : hint ? "Keep holding to talk" : "Hold to talk";
+    }
     return null;
   };
 
@@ -311,11 +315,6 @@ export function HoldWay({ rec, source, lock }: { rec: Rec; source: Source; lock?
           )}
         </span>
       </div>
-      <p className={styles.howto}>
-        {lock
-          ? "Hold to talk. Slide up onto the lock to let go and keep talking."
-          : "Hold to talk, let go to keep. Drag away before letting go to throw it out."}
-      </p>
     </Card>
   );
 }

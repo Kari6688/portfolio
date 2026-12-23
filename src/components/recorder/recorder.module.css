@@ -388,16 +388,6 @@
   font-size: 0.8rem;
 }
 
-.note {
-  margin: 0;
-  min-height: 2.6em;
-  font-size: 0.875rem;
-  line-height: 1.3;
-  color: var(--mute);
-  text-align: center;
-  text-wrap: balance;
-}
-
 @media (prefers-reduced-motion: reduce) {
   .recorder[data-phase="paused"] .time,
   .recorder[data-mood="quiet"] .light {
@@ -411,8 +401,7 @@
   justify-content: center;
   padding: 0.9rem;
 }
-.study[data-still] .picker,
-.study[data-still] .note {
+.study[data-still] .picker {
   display: none;
 }
 .study[data-still] .stage {
@@ -452,8 +441,7 @@
   color: var(--ink);
   box-shadow: 0 1px 2px rgba(17, 17, 17, 0.12);
 }
-.wayTab:focus-visible,
-.source:focus-visible {
+.wayTab:focus-visible {
   outline: 2px solid var(--blue);
   outline-offset: 2px;
 }
@@ -462,27 +450,6 @@
   display: flex;
   flex-direction: column;
   min-height: 0;
-}
-
-.source {
-  padding: 0;
-  border: 0;
-  background: none;
-  font: inherit;
-  color: inherit;
-  text-decoration: underline;
-  text-decoration-color: rgba(17, 17, 17, 0.25);
-  text-underline-offset: 0.2em;
-  cursor: pointer;
-}
-
-.howto {
-  margin: 0;
-  font-size: 0.8rem;
-  line-height: 1.3;
-  color: var(--mute);
-  text-align: center;
-  text-wrap: balance;
 }
 
 /* hold and lock */
