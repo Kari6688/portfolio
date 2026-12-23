@@ -18,11 +18,11 @@ import type { Live } from "./useRecorder";
 
 export type Face = "tape" | "line" | "ring" | "dot";
 
-export const faces: { id: Face; name: string; note: string }[] = [
-  { id: "tape", name: "Tape", note: "Loudness as it passes, newest at the line." },
-  { id: "line", name: "Line", note: "The wave itself. Flat means nothing is coming in." },
-  { id: "ring", name: "Ring", note: "Pitch round the button, for when the button is the screen." },
-  { id: "dot", name: "Dot", note: "One dot, for a corner of a toolbar." },
+export const faces: { id: Face; name: string }[] = [
+  { id: "tape", name: "Tape" },
+  { id: "line", name: "Line" },
+  { id: "ring", name: "Ring" },
+  { id: "dot", name: "Dot" },
 ];
 
 export const INK = "#111111";
