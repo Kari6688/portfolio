@@ -1,0 +1,124 @@
+/* Day 23 on the wall: a voice note card on Echoes' paper. Sizes in cqw so
+   the 160px phone tile and the 330px desktop one read the same. */
+.tile {
+  position: absolute;
+  inset: 0;
+  container-type: size;
+  background: rgb(246 244 239);
+  overflow: hidden;
+  font-family: var(--font-text), system-ui, sans-serif;
+  text-align: left;
+}
+
+.mark {
+  position: absolute;
+  top: 4cqw;
+  left: 4cqw;
+  width: 22cqw;
+  height: 22cqw;
+  user-select: none;
+}
+
+.card {
+  position: absolute;
+  top: 30cqh;
+  left: 9cqw;
+  right: 9cqw;
+  display: flex;
+  flex-direction: column;
+  gap: 3cqw;
+  padding: 4.5cqw;
+  background: #ffffff;
+  border: 1px solid rgb(0 0 0 / 0.08);
+  border-radius: 3.5cqw;
+  box-shadow: 0 1.5cqw 5cqw rgb(0 0 0 / 0.1);
+  transform: rotate(-2deg);
+}
+
+.chip {
+  align-self: flex-start;
+  padding: 0.8cqw 2.6cqw;
+  border: 1px solid rgb(0 0 0 / 0.12);
+  border-radius: 99px;
+  font-size: 3.6cqw;
+  line-height: 1.2;
+  color: #444;
+}
+
+.words {
+  margin: 0;
+  font-family: var(--font-display), Georgia, serif;
+  font-size: 6.2cqw;
+  line-height: 1.18;
+  letter-spacing: -0.01em;
+  color: #111;
+}
+
+.wave {
+  display: flex;
+  align-items: center;
+  gap: 0.8cqw;
+  height: 6cqw;
+  color: #8b8681;
+}
+
+.wave span {
+  flex: 1;
+  min-height: 1px;
+  border-radius: 99px;
+  background: currentColor;
+  opacity: 0.6;
+}
+
+.play {
+  flex: none;
+  width: 6cqw;
+  height: 6cqw;
+  margin-right: 1cqw;
+  border-radius: 50%;
+  background: #111;
+  clip-path: circle(50%);
+  position: relative;
+}
+
+.play::after {
+  content: "";
+  position: absolute;
+  top: 1.7cqw;
+  left: 2.3cqw;
+  border-style: solid;
+  border-width: 1.3cqw 0 1.3cqw 2.1cqw;
+  border-color: transparent transparent transparent #fff;
+}
+
+.wave em {
+  margin-left: 1.5cqw;
+  font-style: normal;
+  font-size: 3.4cqw;
+  font-variant-numeric: tabular-nums;
+}
+
+.points {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8cqw;
+  padding: 2.8cqw 3.4cqw;
+  border-radius: 2.4cqw;
+  background: rgb(0 0 0 / 0.045);
+  font-size: 3.8cqw;
+  line-height: 1.25;
+  color: #222;
+}
+
+.points b {
+  font-size: 2.9cqw;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #8b8681;
+}
+
+.points span::before {
+  content: "• ";
+  color: #8b8681;
+}
