@@ -143,8 +143,8 @@ export const demos: Partial<Record<number, () => ReactNode>> = {
      saves voice notes to it with this recorder. "A scrubber with a
      preview", which was day 23, waits for a day of its own. */
   22: RecorderDoor,
-  /* 23 is voice notes in Echoes, recorded on day 22's recorder, with
-     transcripts, key points and categories: the live app, like 20 and
+  /* 23 is voice notes in Echoes, recorded in the button itself, with a
+     main point, transcript and categories: the live app, like 20 and
      21. The voice map it was (VoiceMapDoor, also at /knowledge) stays
      built. "A notification you can live with", which was day 24, waits
      for a day of its own. */

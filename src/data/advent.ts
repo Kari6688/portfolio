@@ -199,7 +199,7 @@ export const doors: Door[] = [
     kind: "Feedback",
     title: "Voice notes in Echoes",
     premise:
-      "What if I could say a thought out loud and find it later, already sorted? Echoes gets yesterday's recorder. Record a note and the words are written down as you speak; open it later to read what you said, with the main points picked out at the top. Every note goes in a category, Ideas, To do or Journal to start, renamed or added to as you like, and the notes have their own section on the side.",
+      "What if I could say a thought out loud and find it later, already sorted? Echoes gets a record button that is the recorder: tap it and it fills with your voice as you talk, tap again and the note is saved. It writes down what you said and picks out the main point, with the full transcript folded underneath. Every note can go in a category, Ideas, To do or Journal to start, renamed or added to as you like.",
   },
   {
     day: 24,

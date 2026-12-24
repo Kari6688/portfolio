@@ -1,36 +1,47 @@
 import styles from "./echoes-voice-tile.module.css";
 
-/* A take's loudness, made up once: quiet at the start, then speech. */
+/* A take's loudness, made up once: a breath, then speech with a pause in it. */
 const LEVELS = [
-  0.05, 0.05, 0.05, 0.3, 0.7, 0.5, 0.9, 0.6, 0.35, 0.8, 1, 0.7, 0.45, 0.2, 0.6, 0.85, 0.95, 0.5, 0.3, 0.75, 0.9, 0.65,
-  0.4, 0.8, 0.55, 0.3, 0.7, 0.95, 0.6, 0.35,
+  0.1, 0.1, 0.1, 0.3, 0.7, 0.5, 0.9, 0.6, 0.35, 0.8, 1, 0.7, 0.45, 0.1, 0.1, 0.1, 0.6, 0.85, 0.95, 0.5, 0.3, 0.75, 0.9,
+  0.65, 0.4, 0.8, 0.55, 0.95,
 ];
 
 /**
- * Day 23 on the wall: Echoes learns to keep voice notes. One note on
- * the app's warm paper: its category, the words it heard, the take's
- * waveform, and the key points picked from it. Nothing moves.
+ * Day 23 on the wall: Echoes learns to keep voice notes. A saved note on
+ * the app's warm paper, which is its main point with the transcript
+ * folded under it, and below it the button that records the next one,
+ * recording. Nothing moves.
  */
 export default function EchoesVoiceTile() {
   return (
-    <div className={styles.tile} role="img" aria-label="Echoes, with a saved voice note and its key points">
+    <div
+      className={styles.tile}
+      role="img"
+      aria-label="Echoes, with a saved voice note and the record button filling with a voice"
+    >
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src="/img/echoes/icon-512.png" alt="" className={styles.mark} draggable={false} />
       <div className={styles.card}>
-        <span className={styles.chip}>Ideas</span>
-        <p className={styles.words}>So the main idea is that Echoes should feel like a quiet place for thoughts…</p>
-        <div className={styles.wave} aria-hidden="true">
-          <i className={styles.play} />
+        <p className={styles.point}>We need to order the cake by Friday</p>
+        <span className={styles.more}>
+          Transcript
+          <svg viewBox="0 0 12 12" aria-hidden="true">
+            <path d="M3 4.5 6 7.5 9 4.5" />
+          </svg>
+        </span>
+        <span className={styles.chip}>To do</span>
+      </div>
+      <div className={styles.button} aria-hidden="true">
+        <svg viewBox="0 0 12 12">
+          <path d="M3 3l6 6M9 3L3 9" />
+        </svg>
+        <div className={styles.wave}>
           {LEVELS.map((l, i) => (
-            <span key={i} style={{ height: `${Math.max(10, l * 100)}%` }} />
+            <span key={i} style={{ height: `${l * 100}%`, opacity: l > 0.1 ? 1 : 0.4 }} />
           ))}
-          <em>0:42</em>
         </div>
-        <div className={styles.points}>
-          <b>Key points</b>
-          <span>Redo the Echoes case study</span>
-          <span>Add a section on voice notes</span>
-        </div>
+        <em>0:07</em>
+        <i />
       </div>
     </div>
   );
