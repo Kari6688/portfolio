@@ -7,6 +7,8 @@ import ConnectDoor from "./ConnectDoor";
 import ConnectTile from "./ConnectTile";
 import CoffeeMapBoard from "./CoffeeMapBoard";
 import CoffeeMapTile from "./CoffeeMapTile";
+import FooterDoor from "./FooterDoor";
+import FooterTile from "./FooterTile";
 import FrostDoor from "./FrostDoor";
 import FrostTile from "./FrostTile";
 import GiftDoor from "./GiftDoor";
@@ -151,8 +153,12 @@ export const demos: Partial<Record<number, () => ReactNode>> = {
   23: EchoesDoor,
   /* 24 is the knowledge map's cards, joined by hand, also at /connect.
      "A thank-you that takes a bow", which was day 25, waits for a day
-     of its own. 25 is free: nothing is built for it yet. */
+     of its own. */
   24: ConnectDoor,
+  /* 25 is the ASCII footer, also at /footer with its dials. Built, and
+     shut until Karima picks one of its four drawings. "A table that
+     keeps its bearings", which was day 25, waits for a day of its own. */
+  25: FooterDoor,
 };
 
 /**
@@ -188,6 +194,7 @@ export const previews: Partial<Record<number, () => ReactNode>> = {
   22: RecorderTile,
   23: EchoesVoiceTile,
   24: ConnectTile,
+  25: FooterTile,
 };
 
 /**

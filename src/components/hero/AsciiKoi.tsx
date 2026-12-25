@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import styles from "./AsciiKoi.module.css";
 import { ramp } from "./charsets";
+import { SEG, drawKoi, type Pt } from "./koiShape";
 
 /*
  * ASCII koi
@@ -19,9 +20,6 @@ import { ramp } from "./charsets";
  */
 
 const SS = 2;
-const SEG = 14; // spine points, head to tail
-
-type Pt = { x: number; y: number };
 
 type Fish = {
   x: number;
@@ -57,14 +55,6 @@ const angleTo = (from: number, to: number) => {
   while (d > Math.PI) d -= Math.PI * 2;
   while (d < -Math.PI) d += Math.PI * 2;
   return d;
-};
-
-/* Half-width of the body at t (0 head .. 1 tail root), as a share of length:
-   a rounded head, widest a quarter of the way back, narrowing to the tail. */
-const halfWidth = (t: number) => {
-  if (t < 0.1) return 0.07 + (t / 0.1) * 0.04;
-  if (t < 0.3) return 0.11;
-  return 0.11 * Math.pow(1 - (t - 0.3) / 0.7, 1.15) + 0.014;
 };
 
 export type KoiSettings = {
@@ -286,83 +276,7 @@ export default function AsciiKoi(props: KoiSettings) {
       }
     };
 
-    /* The spine with the tail beat added: a sideways wave that grows toward the tail. */
-    const bodyPoints = (f: Fish, size: number) =>
-      f.spine.map((p, i) => {
-        const u = i / (SEG - 1);
-        const n = f.spine[Math.min(SEG - 1, i + 1)];
-        const m = f.spine[Math.max(0, i - 1)];
-        const ang = Math.atan2(m.y - n.y, m.x - n.x);
-        const sway = Math.sin(f.phase - u * 4) * size * 0.05 * u * u * (1 + f.dart);
-        return { x: p.x - Math.sin(ang) * sway, y: p.y + Math.cos(ang) * sway, ang };
-      });
-
-    const drawFish = (f: Fish) => {
-      const s = f.size * cfgRef.current.size;
-      const pts = bodyPoints(f, s);
-
-      // pectoral fins, just behind the head, flapping a little
-      const fin = pts[3];
-      const flap = Math.sin(f.phase * 0.7) * 0.25;
-      fctx.fillStyle = "rgba(255,255,255,0.55)";
-      for (const side of [1, -1]) {
-        const a = fin.ang + side * (Math.PI / 2 + 0.5 + flap * side);
-        fctx.beginPath();
-        fctx.ellipse(
-          fin.x + Math.cos(a) * s * 0.12,
-          fin.y + Math.sin(a) * s * 0.12,
-          s * 0.12,
-          s * 0.045,
-          a,
-          0,
-          Math.PI * 2
-        );
-        fctx.fill();
-      }
-
-      // body: an outline down one side and back up the other
-      fctx.fillStyle = "rgba(255,255,255,1)";
-      fctx.beginPath();
-      const L = pts.length;
-      for (let i = 0; i < L; i++) {
-        const w = halfWidth(i / (L - 1)) * s;
-        const p = pts[i];
-        const x = p.x + Math.cos(p.ang + Math.PI / 2) * w;
-        const y = p.y + Math.sin(p.ang + Math.PI / 2) * w;
-        if (i === 0) fctx.moveTo(x, y);
-        else fctx.lineTo(x, y);
-      }
-      for (let i = L - 1; i >= 0; i--) {
-        const w = halfWidth(i / (L - 1)) * s;
-        const p = pts[i];
-        fctx.lineTo(p.x - Math.cos(p.ang + Math.PI / 2) * w, p.y - Math.sin(p.ang + Math.PI / 2) * w);
-      }
-      fctx.closePath();
-      fctx.fill();
-      // rounded head
-      fctx.beginPath();
-      fctx.arc(pts[0].x, pts[0].y, s * 0.075, 0, Math.PI * 2);
-      fctx.fill();
-
-      // tail: a soft fan off the last point, swinging with the beat
-      const tail = pts[L - 1];
-      const back = tail.ang + Math.PI + Math.sin(f.phase - 4) * 0.35;
-      fctx.fillStyle = "rgba(255,255,255,0.7)";
-      fctx.beginPath();
-      fctx.moveTo(tail.x, tail.y);
-      for (const side of [-1, 1]) {
-        const a = back + side * 0.55;
-        fctx.quadraticCurveTo(
-          tail.x + Math.cos(back) * s * 0.12,
-          tail.y + Math.sin(back) * s * 0.12,
-          tail.x + Math.cos(a) * s * 0.3,
-          tail.y + Math.sin(a) * s * 0.3
-        );
-        if (side === -1) fctx.lineTo(tail.x + Math.cos(back) * s * 0.17, tail.y + Math.sin(back) * s * 0.17);
-      }
-      fctx.closePath();
-      fctx.fill();
-    };
+    const drawFish = (f: Fish) => drawKoi(fctx, f, f.size * cfgRef.current.size);
 
     const renderAscii = () => {
       fctx.setTransform(1, 0, 0, 1, 0, 0);

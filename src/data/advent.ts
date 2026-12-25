@@ -210,10 +210,10 @@ export const doors: Door[] = [
   },
   {
     day: 25,
-    kind: "Layout",
-    title: "A table that keeps its bearings",
+    kind: "Feedback",
+    title: "A footer that swims",
     premise:
-      "Scroll a wide table and the first thing you lose is which column you are in, then which row. The header and the first column stay where they are, and the cell under the pointer says both out loud — so a number in the middle of a big grid is never a number without a name.",
+      "What if the end of the page were the part you stayed for? A strip of still water set in dots, and koi made of type swimming across it. Whatever moves leaves a wake: the characters thicken behind a fish, or under your pointer, and cool back to dots. Tap and a ring runs out through the letters.",
   },
   {
     day: 26,
