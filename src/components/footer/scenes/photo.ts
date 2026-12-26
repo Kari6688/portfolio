@@ -93,7 +93,7 @@ export function photoScene(photo: Photo): Scene {
           }
           // a breath of wind through the characters
           const stir = Math.sin(c * 0.09 + r * 0.05 - t * 0.9 + n * 1.5) * 0.045;
-          s.tone[k] = clamp((s.dark ? 1.18 - ink[k] : ink[k]) + stir + heat * 0.26, 0.06, 1);
+          s.tone[k] = clamp((s.dark ? 1.18 - ink[k] : ink[k]) + stir + heat * 0.26 * s.cfg.thicken, 0.06, 1);
           // the colour dissolves in and out, a character at a time
           if (everywhere || heat > 0.06 + n * 0.3) s.tint[k] = tint[k];
         }
