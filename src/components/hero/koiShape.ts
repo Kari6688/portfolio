@@ -1,7 +1,7 @@
 /**
  * The shape of Karima's koi: a spine of points, head to tail, with a tail
- * beat running down it. Shared by the hero and the footer, so it is the
- * same fish in both; how they swim is each one's own.
+ * beat running down it. How they swim is up to
+ * whoever draws them.
  */
 
 export const SEG = 14; // spine points, head to tail
@@ -34,14 +34,12 @@ const bodyPoints = (f: KoiPose, size: number) =>
   });
 
 /**
- * One koi, drawn from above as soft white shapes. `markings` paints the
- * patches afterwards, clipped to the body, in whatever colour it sets.
+ * One koi, drawn from above as soft white shapes.
  */
 export function drawKoi(
   ctx: CanvasRenderingContext2D,
   f: KoiPose,
   s: number,
-  markings?: (ctx: CanvasRenderingContext2D, pts: Pt[]) => void,
 ) {
   const pts = bodyPoints(f, s);
 
@@ -83,12 +81,6 @@ export function drawKoi(
   }
   ctx.closePath();
   ctx.fill();
-  if (markings) {
-    ctx.save();
-    ctx.clip();
-    markings(ctx, pts);
-    ctx.restore();
-  }
   // rounded head
   ctx.beginPath();
   ctx.arc(pts[0].x, pts[0].y, s * 0.075, 0, Math.PI * 2);

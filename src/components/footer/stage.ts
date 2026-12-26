@@ -1,21 +1,18 @@
 /**
  * The page's foot, as a grid of characters.
  *
- * A scene says how solid each cell is (`tone`), whether it is in the
- * accent (`blue`), and, where the shape of the character matters more
+ * A scene says how solid each cell is (`tone`), which of its own colours
+ * it is in (`tint`), and, where the shape of the character matters more
  * than its weight, which one (`glyph`). Everything else is shared: the
- * wake. The pointer and the koi leave heat in the grid, heat thickens
- * the character in a cell, and it cools back to a dot behind them.
+ * wake. The pointer leaves heat in the grid, heat thickens and colours
+ * the character in a cell, and it cools behind it.
  */
 import { CHARSET_NAMES, ramp } from "@/components/hero/charsets";
 import { hexOf, isDark, mix, onDark, vivid } from "./colour";
 
 /** Characters a scene can ask for by name, past the end of the ramp. */
-export const MARKS = ["|", "/", "\\", "'", ",", "*", "+", "o", "·"] as const;
+export const MARKS = ["*", "+", "·"] as const;
 export type Mark = (typeof MARKS)[number];
-
-/** Samples per cell, each way, when a scene draws shapes. */
-export const SS = 2;
 
 export type FooterSettings = {
   /** Which character set: one of SETS. */
@@ -39,10 +36,28 @@ export type FooterSettings = {
   reach: number;
   /** Seconds the wake takes to cool. */
   trail: number;
-  /** 0..100, how far characters lean toward the pointer. */
-  pull: number;
-  /** Koi on a desktop; a phone gets fewer. */
-  koi: number;
+  /** What characters do when the pointer is near: see EFFECTS. */
+  effect: string;
+  /** 0..100, how far they go. */
+  strength: number;
+  /** 0..100, how far from the pointer they feel it. */
+  field: number;
+  /** 0 is a hard edge to the wake, 100 a haze. */
+  softness: number;
+  /** 0..100, how far characters are thrown before they settle. */
+  scatter: number;
+  /** -2..2, how much heavier the wake makes a character, or lighter. */
+  thicken: number;
+  /** 0..100, how far behind the pointer the wake follows. */
+  lag: number;
+  /** 0..100, how much a fast pointer widens it. */
+  rush: number;
+  /** Whether a pointer at rest keeps its patch lit. */
+  hold: boolean;
+  /** 0..2, how far the ring from a click runs. */
+  ringSize: number;
+  /** 0.3..3, how quickly it gets there. */
+  ringSpeed: number;
   /** Speed of everything that moves by itself. */
   speed: number;
   /** The patch of sun that crosses a photo by itself. */
@@ -76,6 +91,14 @@ export const COLOURING = [
   { value: "ink", label: "Ink only" },
 ];
 
+export const EFFECTS = [
+  { value: "pull", label: "Lean in" },
+  { value: "push", label: "Push away" },
+  { value: "swirl", label: "Swirl" },
+  { value: "wave", label: "Ripple" },
+  { value: "none", label: "Stay put" },
+];
+
 export const FOOTER_DEFAULTS: FooterSettings = {
   chars: "classic",
   custom: "",
@@ -87,10 +110,19 @@ export const FOOTER_DEFAULTS: FooterSettings = {
   accent: "#2600ff",
   paper: "#fcfcfc",
   vivid: 1,
-  reach: 45,
-  trail: 1.4,
-  pull: 40,
-  koi: 5,
+  reach: 37,
+  trail: 2.4,
+  effect: "pull",
+  strength: 27,
+  field: 35,
+  softness: 40,
+  scatter: 0,
+  thicken: 1,
+  lag: 0,
+  rush: 0,
+  hold: false,
+  ringSize: 1,
+  ringSpeed: 1,
   speed: 1,
   sun: true,
   stars: 55,
@@ -106,23 +138,23 @@ export type Stage = {
   cellW: number;
   cellH: number;
   tone: Float32Array;
-  blue: Uint8Array;
   /** 0 for the ramp, or 1 + an index into MARKS. */
   glyph: Uint8Array;
   /** 0 for ink, or 1 + an index into the scene's own palette. */
   tint: Uint8Array;
   heat: Float32Array;
+  /** Heat from the pointer alone, which is what throws characters about. */
+  stir: Float32Array;
   /** px radius of the pointer's wake. */
   reach: number;
-  pointer: { x: number; y: number; vx: number; vy: number; on: number };
+  /** Where the wake is; it can trail the real pointer. */
+  pointer: { x: number; y: number; on: number };
   cfg: FooterSettings;
   /** Light type on dark paper, so a denser character is a brighter one. */
   dark: boolean;
   mono: string;
   /** Leave heat around a point. */
   warm: (x: number, y: number, r: number, amount: number) => void;
-  /** Send a ring of heat out from a point. */
-  ring: (x: number, y: number, size?: number) => void;
 };
 
 export type Scene = {
@@ -134,63 +166,17 @@ export type Scene = {
   ready?: Promise<unknown>;
   resize?: (s: Stage) => void;
   step: (s: Stage, dt: number, t: number) => void;
-  /** Fill tone, blue, tint and glyph. They arrive cleared. */
+  /** Fill tone, tint and glyph. They arrive cleared. */
   paint: (s: Stage, t: number) => void;
   press?: (s: Stage, x: number, y: number, t: number) => void;
 };
 
 export const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
-export const rand = (a: number, b: number) => a + Math.random() * (b - a);
 /** The same number every time for the same cell. */
 export const hash = (x: number, y: number) => {
   const n = Math.sin(x * 127.1 + y * 311.7) * 43758.5453;
   return n - Math.floor(n);
 };
-
-/** A solid cell with some life in it: scales, rather than a flat fill. */
-export const scales = (cover: number, i: number, cols: number) =>
-  cover < 0.95 ? cover * 0.8 : 0.66 + hash(i % cols, Math.floor(i / cols)) * 0.32;
-
-/** A small canvas, SS samples per cell, that scenes draw shapes onto. */
-export function makeField() {
-  const canvas = document.createElement("canvas");
-  const ctx = canvas.getContext("2d", { willReadFrequently: true })!;
-  return {
-    ctx,
-    begin(s: Stage) {
-      const w = s.cols * SS;
-      const h = s.rows * SS;
-      if (canvas.width !== w || canvas.height !== h) {
-        canvas.width = w;
-        canvas.height = h;
-      }
-      ctx.setTransform(1, 0, 0, 1, 0, 0);
-      ctx.clearRect(0, 0, w, h);
-      ctx.setTransform(SS / s.cellW, 0, 0, SS / s.cellH, 0, 0);
-    },
-    /** Calls back for every cell with ink in it: how much, and how blue. */
-    read(s: Stage, each: (i: number, cover: number, blue: number) => void) {
-      const data = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
-      const fw = canvas.width;
-      for (let r = 0; r < s.rows; r++) {
-        for (let c = 0; c < s.cols; c++) {
-          let cover = 0;
-          let blue = 0;
-          for (let y = 0; y < SS; y++) {
-            for (let x = 0; x < SS; x++) {
-              const k = ((r * SS + y) * fw + c * SS + x) * 4;
-              const a = data[k + 3];
-              cover += a;
-              // white is ink; a marking is painted pure blue
-              blue += a * (1 - data[k] / 255);
-            }
-          }
-          if (cover > 0) each(r * s.cols + c, cover / (SS * SS * 255), blue / cover);
-        }
-      }
-    },
-  };
-}
 
 /* Lightest to darkest, then the accent, light and full. */
 const INKS = 5;
@@ -221,36 +207,38 @@ export function runStage(opts: {
     cellW: 0,
     cellH: 0,
     tone: new Float32Array(0),
-    blue: new Uint8Array(0),
     glyph: new Uint8Array(0),
     tint: new Uint8Array(0),
     heat: new Float32Array(0),
+    stir: new Float32Array(0),
     reach: 0,
-    pointer: { x: -9999, y: -9999, vx: 0, vy: 0, on: 0 },
+    pointer: { x: -9999, y: -9999, on: 0 },
     cfg: settings(),
     dark: false,
     mono: css.fontFamily,
-    warm(x, y, r, amount) {
-      const c0 = Math.max(0, Math.floor((x - r) / s.cellW));
-      const c1 = Math.min(s.cols - 1, Math.ceil((x + r) / s.cellW));
-      const r0 = Math.max(0, Math.floor((y - r) / s.cellH));
-      const r1 = Math.min(s.rows - 1, Math.ceil((y + r) / s.cellH));
-      for (let j = r0; j <= r1; j++) {
-        for (let i = c0; i <= c1; i++) {
-          const d = Math.hypot((i + 0.5) * s.cellW - x, (j + 0.5) * s.cellH - y) / r;
-          if (d >= 1) continue;
-          const k = j * s.cols + i;
-          const h = amount * (1 - d * d);
-          if (h > s.heat[k]) s.heat[k] = h;
-        }
-      }
-    },
-    ring(x, y, size = 1) {
-      rings.push({ x, y, age: 0, size });
-    },
+    warm: (x, y, r, amount) => spread(x, y, r, amount, 1, false),
   };
 
-  let rings: { x: number; y: number; age: number; size: number }[] = [];
+  /** Heat around a point. `edge` below 1 fills out to a hard rim, above 1
+      thins to a haze. */
+  const spread = (x: number, y: number, r: number, amount: number, edge: number, stir: boolean) => {
+    const c0 = Math.max(0, Math.floor((x - r) / s.cellW));
+    const c1 = Math.min(s.cols - 1, Math.ceil((x + r) / s.cellW));
+    const r0 = Math.max(0, Math.floor((y - r) / s.cellH));
+    const r1 = Math.min(s.rows - 1, Math.ceil((y + r) / s.cellH));
+    for (let j = r0; j <= r1; j++) {
+      for (let i = c0; i <= c1; i++) {
+        const d = Math.hypot((i + 0.5) * s.cellW - x, (j + 0.5) * s.cellH - y) / r;
+        if (d >= 1) continue;
+        const k = j * s.cols + i;
+        const h = amount * Math.pow(1 - d * d, edge);
+        if (h > s.heat[k]) s.heat[k] = h;
+        if (stir && h > s.stir[k]) s.stir[k] = h;
+      }
+    }
+  };
+
+  let rings: { x: number; y: number; age: number }[] = [];
   let sheet: HTMLCanvasElement | null = null;
   let set: string[] = [];
   let dpr = 1;
@@ -299,7 +287,7 @@ export function runStage(opts: {
     s.H = wrap.clientHeight;
     if (!s.W || !s.H) return false;
     dpr = Math.min(2, window.devicePixelRatio || 1);
-    // a phone gets finer type, or a koi is four characters long
+    // a phone gets finer type, or there is no room for the picture
     s.cellH = s.cfg.size * (scene.fine ?? 1) * clamp(0.62 + s.W / 2600, 0.72, 1.25);
     const cols = Math.round(s.W / (s.cellH * 0.6));
     s.cellW = s.W / cols;
@@ -308,10 +296,10 @@ export function runStage(opts: {
       s.cols = cols;
       s.rows = rows;
       s.tone = new Float32Array(cols * rows);
-      s.blue = new Uint8Array(cols * rows);
       s.glyph = new Uint8Array(cols * rows);
       s.tint = new Uint8Array(cols * rows);
       s.heat = new Float32Array(cols * rows);
+      s.stir = new Float32Array(cols * rows);
     }
     canvas.width = Math.round(s.W * dpr);
     canvas.height = Math.round(s.H * dpr);
@@ -322,17 +310,46 @@ export function runStage(opts: {
   };
 
   let t = 0;
+  /* Seconds of real time, for what the pointer does, whatever the speed. */
+  let clock = 0;
+  /* Where the pointer really is. */
+  const aim = { x: 0, y: 0 };
+  let inside = false;
+
+  /** Bring the wake along to the pointer, warming everything on the way. */
+  const follow = (dt: number) => {
+    if (!inside) return;
+    const p = s.pointer;
+    const { lag, rush, softness, hold } = s.cfg;
+    const k = lag ? 1 - Math.exp(-dt / (0.02 + (lag / 100) * 0.6)) : 1;
+    const dx = (aim.x - p.x) * k;
+    const dy = (aim.y - p.y) * k;
+    const moved = Math.hypot(dx, dy);
+    if (moved < 0.3 && !hold) return;
+    const fast = clamp(moved / Math.max(dt, 0.004) / 1600, 0, 1);
+    const r = s.reach * (1 + (rush / 100) * fast * 2);
+    const edge = 0.25 + (softness / 100) * 1.9;
+    // fill in the way there, so a quick sweep is a stroke and not beads
+    const n = clamp(Math.ceil(moved / (r * 0.35)), 1, 24);
+    for (let i = 1; i <= n; i++) spread(p.x + (dx * i) / n, p.y + (dy * i) / n, r, 1, edge, true);
+    p.x += dx;
+    p.y += dy;
+  };
 
   const step = (dt: number) => {
     s.cfg = settings();
     s.reach = (0.35 + s.cfg.reach / 60) * clamp(s.W * 0.06, 44, 90);
 
     const cool = Math.exp((-dt * 2.6) / s.cfg.trail);
-    for (let i = 0; i < s.heat.length; i++) s.heat[i] *= cool;
+    for (let i = 0; i < s.heat.length; i++) {
+      s.heat[i] *= cool;
+      s.stir[i] *= cool;
+    }
+    follow(dt);
 
     for (const r of rings) {
-      r.age += dt;
-      const R = Math.min(s.reach * 3.6, s.W * 0.3) * r.size * (1 - Math.pow(1 - r.age / 1.3, 2.4));
+      r.age += dt * s.cfg.ringSpeed;
+      const R = Math.min(s.reach * 3.6, s.W * 0.3) * s.cfg.ringSize * (1 - Math.pow(1 - r.age / 1.3, 2.4));
       const amount = 0.95 * Math.pow(1 - r.age / 1.3, 1.1);
       if (r.age >= 1.3) continue;
       const band = s.cellH * 1.5;
@@ -345,23 +362,23 @@ export function runStage(opts: {
           const d = Math.abs(Math.hypot((i + 0.5) * s.cellW - r.x, (j + 0.5) * s.cellH - r.y) - R);
           if (d > band) continue;
           const k = j * s.cols + i;
-          s.heat[k] = Math.max(s.heat[k], amount * (1 - d / band));
+          const h = amount * (1 - d / band);
+          s.heat[k] = Math.max(s.heat[k], h);
+          s.stir[k] = Math.max(s.stir[k], h);
         }
       }
     }
     rings = rings.filter((r) => r.age < 1.3);
 
-    s.pointer.vx *= Math.exp(-dt * 8);
-    s.pointer.vy *= Math.exp(-dt * 8);
     s.pointer.on += ((inside ? 1 : 0) - s.pointer.on) * Math.min(1, dt * 7);
 
+    clock += dt;
     t += dt * s.cfg.speed;
     scene.step(s, dt * s.cfg.speed, t);
   };
 
   const draw = () => {
     s.tone.fill(0);
-    s.blue.fill(0);
     s.glyph.fill(0);
     s.tint.fill(0);
     scene.paint(s, t);
@@ -372,8 +389,10 @@ export function runStage(opts: {
     const { colouring, contrast, weight } = s.cfg;
     const top = set.length - 1;
     const p = s.pointer;
-    const leanR = s.reach * 1.5;
-    const lean = (s.cfg.pull / 100) * s.cellH * 1.6 * p.on;
+    const { effect, field, scatter } = s.cfg;
+    const R = (0.25 + field / 50) * clamp(s.W * 0.09, 60, 130);
+    const far = effect === "none" ? 0 : (s.cfg.strength / 100) * s.cellH * 2.6 * p.on;
+    const thrown = (scatter / 100) * s.cellH * 9;
 
     for (let r = 0; r < s.rows; r++) {
       for (let c = 0; c < s.cols; c++) {
@@ -384,7 +403,7 @@ export function runStage(opts: {
         if (!mark) tone = clamp((tone - 0.5) * contrast + 0.5 + weight, 0.05, 1);
         const col = mark ? top + mark : clamp(Math.ceil(tone * top), 1, top);
         const tint = colouring === "ink" ? 0 : s.tint[k];
-        const accent = colouring !== "ink" && (s.blue[k] || (tint && colouring === "accent"));
+        const accent = tint && colouring === "accent";
         const ink = accent
           ? INKS + (tone > 0.45 ? 1 : 0)
           : tint
@@ -393,15 +412,30 @@ export function runStage(opts: {
 
         let x = (c + 0.5) * s.cellW;
         let y = (r + 0.5) * s.cellH;
-        if (lean > 0.05) {
+        if (far > 0.05) {
           const dx = p.x - x;
           const dy = p.y - y;
           const d = Math.hypot(dx, dy);
-          if (d < leanR && d > 1) {
-            const f = (lean * Math.sin((d / leanR) * Math.PI)) / d;
-            x += dx * f;
-            y += dy * f;
+          if (d < R && d > 1) {
+            const f = (far * Math.sin((d / R) * Math.PI)) / d;
+            if (effect === "swirl") {
+              x -= dy * f;
+              y += dx * f;
+            } else if (effect === "wave") {
+              y += Math.sin(d * 0.11 - clock * 7) * far * (1 - d / R);
+            } else {
+              const way = effect === "push" ? -1 : 1;
+              x += dx * f * way;
+              y += dy * f * way;
+            }
           }
+        }
+        if (thrown > 0 && s.stir[k] > 0.02) {
+          // each one always flies the same way, so it can find its way back
+          const go = thrown * s.stir[k] * s.stir[k] * (0.2 + hash(c, r));
+          const way = hash(c + 9, r + 5) * Math.PI * 2;
+          x += Math.cos(way) * go;
+          y += Math.sin(way) * go;
         }
         ctx.drawImage(
           sheet, col * sw, ink * sh, sw, sh,
@@ -413,26 +447,16 @@ export function runStage(opts: {
 
   /* ---- the pointer ---- */
 
-  let inside = false;
-  const at = (e: PointerEvent) => {
-    const r = wrap.getBoundingClientRect();
-    return { x: e.clientX - r.left, y: e.clientY - r.top };
-  };
   const onMove = (e: PointerEvent) => {
-    const { x, y } = at(e);
-    const p = s.pointer;
-    if (inside) {
-      // fill in between events, so a quick sweep is a stroke and not beads
-      const dx = x - p.x;
-      const dy = y - p.y;
-      const n = Math.min(24, Math.ceil(Math.hypot(dx, dy) / (s.reach * 0.35)));
-      for (let i = 1; i <= n; i++) s.warm(p.x + (dx * i) / n, p.y + (dy * i) / n, s.reach, 1);
-      p.vx += dx;
-      p.vy += dy;
+    const box = wrap.getBoundingClientRect();
+    aim.x = e.clientX - box.left;
+    aim.y = e.clientY - box.top;
+    if (!inside) {
+      // it came in here, not from wherever it last left
+      s.pointer.x = aim.x;
+      s.pointer.y = aim.y;
     }
     inside = true;
-    p.x = x;
-    p.y = y;
   };
   const onLeave = () => {
     inside = false;
@@ -446,7 +470,7 @@ export function runStage(opts: {
     const r = wrap.getBoundingClientRect();
     const x = e.clientX - r.left;
     const y = e.clientY - r.top;
-    s.ring(x, y);
+    if (s.cfg.ringSize) rings.push({ x, y, age: 0 });
     scene.press?.(s, x, y, t);
   };
 

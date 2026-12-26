@@ -76,21 +76,17 @@
     top: 0;
     z-index: 2;
     flex: none;
-    gap: 0.5rem;
+    gap: 0;
     background: var(--foot-paper, var(--paper));
     box-shadow: 0 1px 0 var(--ph-line);
   }
 
   .page[data-dials] .switch {
-    margin-top: 0.75rem;
+    margin-top: 0.25rem;
   }
 
   .page[data-dials] .art {
-    height: 36svh;
-  }
-
-  .page[data-dials] .line {
-    padding-bottom: 0.75rem;
+    height: 38svh;
   }
 
   .page[data-dials] .dials {
@@ -103,75 +99,67 @@
   }
 }
 
+/* Just the words and three icons: the one that is on is in ink, the rest
+   step back. */
 .switch {
+  flex: none;
   display: flex;
-  max-width: calc(100% - 1.5rem);
-  overflow-x: auto;
-  scrollbar-width: none;
-  gap: 0.25rem;
-  margin-top: clamp(4.5rem, 12svh, 8rem);
-  padding: 0.25rem;
-  border-radius: 999px;
-  background: var(--chip);
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0 1.25rem;
+  max-width: 100%;
+  margin-top: 1rem;
+}
+
+.group {
+  display: flex;
 }
 
 .option {
-  flex: none;
-  min-height: 2.75rem;
-  padding: 0 1.125rem;
-  border-radius: 999px;
-  font-size: 0.9375rem;
-  color: var(--muted-5);
-  transition:
-    color var(--dur-fast) var(--ease-out),
-    background-color var(--dur-fast) var(--ease-out);
+  display: grid;
+  place-items: center;
+  min-width: 2rem;
+  min-height: 2rem;
+  padding: 0 0.5rem;
+  font-size: 0.8125rem;
+  color: var(--foot-quiet);
+  transition: color var(--dur-fast) var(--ease-out);
 }
 
-@media (max-width: 640px) {
+.option[aria-pressed="true"],
+.option:hover {
+  color: var(--foot-ink);
+}
+
+/* Small to look at, still a thumb's width to press. */
+@media (pointer: coarse) {
   .option {
-    padding: 0 0.8125rem;
-    font-size: 0.875rem;
+    min-height: 2.75rem;
+  }
+
+  .group + .group .option {
+    min-width: 2.75rem;
   }
 }
 
-.option[aria-pressed="true"] {
-  background: var(--paper);
-  color: var(--ink);
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
-}
-
-.foot {
-  width: 100%;
-}
-
 .art {
-  height: clamp(17rem, 50svh, 34rem);
-  /* the water comes up out of the page rather than starting at a line */
-  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 22%);
-  mask-image: linear-gradient(to bottom, transparent, #000 22%);
+  width: 100%;
+  height: clamp(18rem, 62svh, 44rem);
+  /* the land comes up out of the page rather than starting at a line */
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 18%);
+  mask-image: linear-gradient(to bottom, transparent, #000 18%);
 }
 
-/* In a panel the drawing takes whatever the switch and the line leave. */
+/* In a panel the picture takes whatever the switch leaves. */
 .page[data-embedded] .switch {
-  flex: none;
-  margin-top: clamp(3.5rem, 9svh, 5rem);
-}
-
-.page[data-embedded] .foot {
-  flex: 1;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
+  margin-top: 3.25rem;
 }
 
 .page[data-embedded] .art {
   flex: 1;
   min-height: 0;
   height: auto;
-}
-
-.line {
-  padding: 0.5rem var(--gutter) 1.5rem;
 }
 
 @media (prefers-reduced-motion: reduce) {
