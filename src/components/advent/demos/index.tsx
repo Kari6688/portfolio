@@ -156,7 +156,7 @@ export const demos: Partial<Record<number, () => ReactNode>> = {
      of its own. */
   24: ConnectDoor,
   /* 25 is the ASCII footer, also at /footer with its dials. Built, and
-     shut until Karima picks one of its three drawings. "A table that
+     shut until Karima picks one of its pictures. "A table that
      keeps its bearings", which was day 25, waits for a day of its own. */
   25: FooterDoor,
 };

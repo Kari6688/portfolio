@@ -1,0 +1,94 @@
+import type { Photo } from "../photos";
+import { clamp, hash, MARKS, type Scene } from "../stage";
+
+const SPECK = 1 + MARKS.indexOf("·");
+
+/**
+ * A photo set in type. It rests in black and grey, like a print, and the
+ * wake is what brings the colour back: under the pointer, along the ring
+ * from a tap, and in a patch of sun that crosses it by itself.
+ */
+export function photoScene(photo: Photo): Scene {
+  const inks = photo.palette.map((hex) => {
+    const n = parseInt(hex.slice(1), 16);
+    return [n >> 16, (n >> 8) & 255, n & 255];
+  });
+  const img = new Image();
+  const ready = new Promise<void>((done) => {
+    img.onload = img.onerror = () => done();
+  });
+  img.src = photo.src;
+  let ink = new Float32Array(0);
+  let tint = new Uint8Array(0);
+
+  return {
+    palette: photo.palette,
+    fine: 0.85,
+    ready,
+    resize(s) {
+      ink = new Float32Array(s.cols * s.rows);
+      tint = new Uint8Array(s.cols * s.rows);
+      const w = img.naturalWidth;
+      const h = img.naturalHeight / 2;
+      if (!w) return;
+      // fill the strip, then keep the subject in it
+      const k = Math.max(s.W / w, s.H / h);
+      const sw = s.W / k;
+      const sh = s.H / k;
+      const sx = clamp(photo.focus[0] * w - sw / 2, 0, w - sw);
+      const sy = photo.focus[1] * (h - sh);
+
+      const c = document.createElement("canvas");
+      c.width = s.cols;
+      c.height = s.rows;
+      const ctx = c.getContext("2d", { willReadFrequently: true })!;
+      ctx.imageSmoothingQuality = "high";
+      const read = (from: number) => {
+        ctx.drawImage(img, sx, from + sy, sw, sh, 0, 0, s.cols, s.rows);
+        return ctx.getImageData(0, 0, s.cols, s.rows).data;
+      };
+      const tones = read(0);
+      for (let i = 0; i < ink.length; i++) ink[i] = tones[i * 4] / 255;
+      const colours = read(h);
+      for (let i = 0; i < tint.length; i++) {
+        let best = Infinity;
+        inks.forEach(([r, g, b], n) => {
+          const d =
+            (r - colours[i * 4]) ** 2 + (g - colours[i * 4 + 1]) ** 2 + (b - colours[i * 4 + 2]) ** 2;
+          if (d < best) {
+            best = d;
+            tint[i] = n + 1;
+          }
+        });
+      }
+    },
+    step(s, _dt, t) {
+      // the sun: a wide soft patch, over and back, from about the middle
+      const across = 0.5 - 0.62 * Math.cos(t * 0.2 + 0.9);
+      const r = clamp(s.W * 0.17, 90, 260);
+      s.warm(across * s.W, s.H * (0.62 + 0.1 * Math.sin(t * 0.33)), r, 0.62);
+    },
+    paint(s, t) {
+      for (let r = 0; r < s.rows; r++) {
+        for (let c = 0; c < s.cols; c++) {
+          const k = r * s.cols + c;
+          const heat = s.heat[k];
+          const n = hash(c, r);
+          if (ink[k] < 0.08) {
+            // open sky: nothing, until something passes through it
+            if (heat > 0.12 + n * 0.5) {
+              s.tone[k] = 0.12 + heat * 0.16;
+              s.glyph[k] = SPECK;
+            }
+            continue;
+          }
+          // a breath of wind through the characters
+          const stir = Math.sin(c * 0.09 + r * 0.05 - t * 0.9 + n * 1.5) * 0.045;
+          s.tone[k] = clamp(ink[k] + stir + heat * 0.26, 0.06, 1);
+          // the colour dissolves in and out, a character at a time
+          if (heat > 0.06 + n * 0.3) s.tint[k] = tint[k];
+        }
+      }
+    },
+  };
+}
