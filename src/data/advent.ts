@@ -217,10 +217,10 @@ export const doors: Door[] = [
   },
   {
     day: 26,
-    kind: "Gesture",
-    title: "Swipe to delete, with a way back",
+    kind: "Layout",
+    title: "A gallery at real size",
     premise:
-      "A row that vanishes under the thumb is a mistake waiting to happen on a bus. The swipe uncovers the action rather than performing it, the second press is the one that counts, and what goes stays recoverable for as long as the row is still warm.",
+      "On a screen every painting is the same size, which is the first thing a museum would tell you is wrong. Here they share one scale: seven hundred years of art from the Art Institute of Chicago, hung along one long wall in order of time, with someone walking past to measure them by. Stand far back or step up close, and tap a work to take it off the wall and read about it.",
   },
   {
     day: 27,

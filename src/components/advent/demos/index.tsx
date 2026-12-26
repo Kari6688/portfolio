@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import ArtWalkDoor from "./ArtWalkDoor";
 import BillDoor from "./BillDoor";
 import BillTile from "./BillTile";
 import CatDoor from "./CatDoor";
@@ -159,6 +160,10 @@ export const demos: Partial<Record<number, () => ReactNode>> = {
      shut until Karima picks one of its pictures. "A table that
      keeps its bearings", which was day 25, waits for a day of its own. */
   25: FooterDoor,
+  /* 26 is the gallery at real size, also at /gallery. Built, and shut
+     until Karima says it is done. "Swipe to delete, with a way back",
+     which was day 26, waits for a day of its own. */
+  26: ArtWalkDoor,
 };
 
 /**
