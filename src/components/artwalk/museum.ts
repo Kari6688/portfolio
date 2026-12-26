@@ -1,10 +1,7 @@
 /**
  * The Art Institute of Chicago's public API, asked for what a wall needs.
- *
- * Straight from the browser: the API is open, needs no key and counts
- * requests per visitor (60 a minute), and a visit here makes five for
- * each kind of work.
- * https://api.artic.edu/docs
+ * It is open and needs no key; it allows 60 requests a minute, and each
+ * kind of work takes five. https://api.artic.edu/docs
  */
 export type Kind = "Painting" | "Sculpture";
 
@@ -144,6 +141,8 @@ const PER_ROOM = 12;
 const PER_ARTIST = 2;
 /** Taller than this and it does not hang on a wall you could stand at. */
 const TALLEST = 330;
+/** How far apart two shapes can be and still be the same thing. */
+const ALIKE = 0.2;
 
 type Raw = {
   id: number;
@@ -168,13 +167,25 @@ type Raw = {
   } | null;
 };
 
-/** Markup to plain words. Parsed, never put on the page as HTML. */
+const ENTITIES: Record<string, string> = {
+  amp: "&",
+  lt: "<",
+  gt: ">",
+  quot: '"',
+  apos: "'",
+  nbsp: " ",
+};
+
+/** Markup to plain words. Only ever shown as text, never as HTML. */
 function plain(html: string) {
-  const doc = new DOMParser().parseFromString(
-    html.replace(/<\/p>|<br\s*\/?>/gi, " "),
-    "text/html",
-  );
-  return (doc.body.textContent ?? "").replace(/\s+/g, " ").trim();
+  return html
+    .replace(/<\/p>|<br\s*\/?>/gi, " ")
+    .replace(/<[^>]*>/g, "")
+    .replace(/&(?:#(\d{1,6})|(\w+));/g, (all, code, name) =>
+      code ? String.fromCodePoint(Number(code)) : (ENTITIES[name] ?? all),
+    )
+    .replace(/\s+/g, " ")
+    .trim();
 }
 
 /** The first few sentences: a wall label, not the catalogue. */
@@ -190,46 +201,57 @@ export function brief(text: string, max = 520) {
 /**
  * How big it is, in centimetres.
  *
- * A record can list several sizes (the panel, the frame, each half of a
- * pair), so the one shaped most like the photograph is the one the
- * photograph is of. The width then follows the photograph, so nothing
+ * A record can list several sizes: the panel, its frame, the base, each
+ * half of a pair. The first is the work itself, so it wins as long as it
+ * is about the shape of the photograph; if not, the listed size closest
+ * to that shape does. The width then follows the photograph, so nothing
  * is stretched to fit a measurement.
+ *
+ * A sculpture is photographed with air round it, so its shape says
+ * nothing, and it always goes by the first height.
  */
-export function sizeOf(raw: Raw): { w: number; h: number } | null {
+export function sizeOf(raw: Raw, kind: Kind): { w: number; h: number } | null {
   const pw = raw.thumbnail?.width;
   const ph = raw.thumbnail?.height;
   if (!pw || !ph) return null;
   const shape = pw / ph;
-  const sizes = (raw.dimensions_detail ?? []).flatMap((d) =>
-    d.width && d.height ? [{ w: d.width, h: d.height }] : [],
-  );
   /* "207.5 × 308.1 cm (81 3/4 × 121 1/4 in.)": height first. */
-  for (const m of (raw.dimensions ?? "").matchAll(
-    /([\d.]+)\s*[×x]\s*([\d.]+)(?:\s*[×x]\s*[\d.]+)?\s*cm/g,
-  ))
-    sizes.push({ h: Number(m[1]), w: Number(m[2]) });
+  const written = [
+    ...(raw.dimensions ?? "").matchAll(
+      /([\d.]+)\s*[×x]\s*([\d.]+)(?:\s*[×x]\s*[\d.]+)?\s*cm/g,
+    ),
+  ].map((m) => ({ h: Number(m[1]), w: Number(m[2]) }));
+  /* The listed sizes are cut to whole centimetres; the written ones are
+     not, so where the two agree the written one is used. */
+  const listed = (raw.dimensions_detail ?? []).flatMap((d) =>
+    d.height && d.width
+      ? [
+          written.find((s) => Math.abs(s.h - d.height!) < 1) ?? {
+            w: d.width,
+            h: d.height,
+          },
+        ]
+      : [],
+  );
+  const sizes = listed.length ? listed : written;
+  if (!sizes.length) return null;
+  if (kind === "Sculpture") return { h: sizes[0].h, w: sizes[0].h * shape };
+
   const off = (s: { w: number; h: number }) =>
     Math.abs(Math.log(s.w / s.h / shape));
-  const best = sizes
-    .filter((s) => s.w > 0 && s.h > 0)
-    .sort((a, b) => off(a) - off(b))[0];
-  if (!best) return null;
-  return { h: best.h, w: best.h * shape };
+  const best =
+    off(sizes[0]) < ALIKE
+      ? sizes[0]
+      : [...sizes].sort((a, b) => off(a) - off(b))[0];
+  /* Photographed in a shape that is not its own: a detail of a long
+     scroll, or one panel of several. It would hang at the wrong size. */
+  return off(best) < ALIKE ? { h: best.h, w: best.h * shape } : null;
 }
 
 export function toWork(raw: Raw, kind: Kind): Work | null {
-  const size = sizeOf(raw);
+  const size = sizeOf(raw, kind);
   if (!size || !raw.image_id || raw.date_start == null) return null;
   if (size.h > TALLEST || size.h < 8 || size.w > 700) return null;
-  /* A canvas photographed in a shape that is not its own is a detail, or
-     one panel of several, and would hang at the wrong size. */
-  if (kind === "Painting") {
-    const listed = (raw.dimensions_detail ?? []).find(
-      (d) => d.height === size.h && d.width,
-    );
-    if (listed?.width && Math.abs(Math.log(listed.width / size.w)) > 0.3)
-      return null;
-  }
   return {
     id: raw.id,
     title: raw.title?.trim() || "Untitled",
@@ -280,8 +302,8 @@ async function fetchRoom(room: Room, kind: Kind, signal: AbortSignal) {
 
 export type Hung = { room: Room; works: Work[] };
 
-/** Every room of one kind. A room that comes back empty is left out. */
-export async function fetchRooms(
+/** Every room of one kind, from the museum. An empty room is left out. */
+export async function askMuseum(
   kind: Kind,
   signal: AbortSignal,
 ): Promise<Hung[]> {
@@ -295,4 +317,18 @@ export async function fetchRooms(
   );
   if (!rooms.length) throw new Error("Nothing came back");
   return rooms;
+}
+
+/**
+ * The same, from this site's own copy (/api/gallery), or straight from
+ * the museum if that does not answer: its API is open to any page.
+ */
+export async function fetchRooms(kind: Kind, signal: AbortSignal) {
+  try {
+    const res = await fetch(`/api/gallery/${kind.toLowerCase()}`, { signal });
+    if (res.ok) return (await res.json()) as Hung[];
+  } catch {
+    signal.throwIfAborted();
+  }
+  return askMuseum(kind, signal);
 }

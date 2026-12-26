@@ -371,7 +371,7 @@ export default function ArtWalk({ embedded = false }: { embedded?: boolean }) {
                     >
                       <span>{p.work.title}</span>
                       <span>
-                        {p.work.artist}, {p.work.year}
+                        {p.work.artist}, {p.work.date}
                       </span>
                     </p>
                   </div>
