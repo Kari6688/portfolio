@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import FooterDials from "@/components/footer/FooterDials";
 import FooterStudy from "@/components/footer/FooterStudy";
 
 export const metadata: Metadata = {
@@ -10,7 +11,7 @@ export const metadata: Metadata = {
 export default function FooterPage() {
   return (
     <main>
-      <FooterStudy />
+      <FooterStudy dials={<FooterDials />} />
     </main>
   );
 }

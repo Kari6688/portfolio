@@ -1,6 +1,10 @@
 import type { Photo } from "../photos";
+import { rgb } from "../colour";
+import { makeStars } from "../stars";
 import { clamp, hash, MARKS, type Scene } from "../stage";
 
+/** Less ink than this is open sky. */
+const SKY = 0.08;
 const SPECK = 1 + MARKS.indexOf("·");
 
 /**
@@ -9,10 +13,8 @@ const SPECK = 1 + MARKS.indexOf("·");
  * from a tap, and in a patch of sun that crosses it by itself.
  */
 export function photoScene(photo: Photo): Scene {
-  const inks = photo.palette.map((hex) => {
-    const n = parseInt(hex.slice(1), 16);
-    return [n >> 16, (n >> 8) & 255, n & 255];
-  });
+  const inks = photo.palette.map(rgb);
+  const stars = photo.stars ? makeStars() : null;
   const img = new Image();
   const ready = new Promise<void>((done) => {
     img.onload = img.onerror = () => done();
@@ -62,19 +64,26 @@ export function photoScene(photo: Photo): Scene {
         });
       }
     },
-    step(s, _dt, t) {
+    press(s, x, y) {
+      const k = Math.floor(y / s.cellH) * s.cols + Math.floor(x / s.cellW);
+      if (ink[k] < SKY) stars?.fall(x, y);
+    },
+    step(s, dt, t) {
+      stars?.step(s, dt);
+      if (!s.cfg.sun) return;
       // the sun: a wide soft patch, over and back, from about the middle
       const across = 0.5 - 0.62 * Math.cos(t * 0.2 + 0.9);
       const r = clamp(s.W * 0.17, 90, 260);
       s.warm(across * s.W, s.H * (0.62 + 0.1 * Math.sin(t * 0.33)), r, 0.62);
     },
     paint(s, t) {
+      const everywhere = s.cfg.colouring === "photo";
       for (let r = 0; r < s.rows; r++) {
         for (let c = 0; c < s.cols; c++) {
           const k = r * s.cols + c;
           const heat = s.heat[k];
           const n = hash(c, r);
-          if (ink[k] < 0.08) {
+          if (ink[k] < SKY) {
             // open sky: nothing, until something passes through it
             if (heat > 0.12 + n * 0.5) {
               s.tone[k] = 0.12 + heat * 0.16;
@@ -84,11 +93,12 @@ export function photoScene(photo: Photo): Scene {
           }
           // a breath of wind through the characters
           const stir = Math.sin(c * 0.09 + r * 0.05 - t * 0.9 + n * 1.5) * 0.045;
-          s.tone[k] = clamp(ink[k] + stir + heat * 0.26, 0.06, 1);
+          s.tone[k] = clamp((s.dark ? 1.18 - ink[k] : ink[k]) + stir + heat * 0.26, 0.06, 1);
           // the colour dissolves in and out, a character at a time
-          if (heat > 0.06 + n * 0.3) s.tint[k] = tint[k];
+          if (everywhere || heat > 0.06 + n * 0.3) s.tint[k] = tint[k];
         }
       }
+      stars?.paint(s, t, (k) => ink[k] < SKY);
     },
   };
 }

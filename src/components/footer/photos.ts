@@ -11,6 +11,8 @@ export type Photo = {
   src: string;
   /** What to keep in frame when it is cropped: 0..1 across, 0..1 down. */
   focus: readonly [number, number];
+  /** Whether the stars are out in its sky. */
+  stars?: boolean;
   /** Its colours, few enough that every character can be drawn in each. */
   palette: readonly string[];
 };
@@ -51,9 +53,10 @@ export const PHOTOS = [
   {
     id: "griffith",
     label: "Griffith",
-    alt: "Griffith Observatory at sunset, in ASCII",
+    alt: "Griffith Observatory at dusk under the stars, in ASCII",
     src: "/footer/griffith.webp",
-    focus: [0.52, 0.0],
-    palette: ["#a38a6d", "#b58c1f", "#7d7e93", "#806a46", "#646578", "#786d12", "#5e5332", "#413e22", "#535110", "#3a390b", "#22210a", "#2e2e19", "#1e1f1c", "#292103", "#1e1c25", "#1e1f34", "#414049", "#222013", "#161342", "#07050d"],
+    focus: [0.52, 0.1],
+    stars: true,
+    palette: ["#b88d1d", "#818192", "#a38866", "#67687c", "#766342", "#837312", "#615c12", "#514928", "#36351f", "#46440d", "#33310a", "#262210", "#1f2018", "#291f03", "#1e1c23", "#1f1e34", "#49474e", "#1f2307", "#131243", "#06030c"],
   },
 ] as const satisfies readonly Photo[];
