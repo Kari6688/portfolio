@@ -211,9 +211,9 @@ export const doors: Door[] = [
   {
     day: 25,
     kind: "Feedback",
-    title: "A footer that swims",
+    title: "A footer with a view",
     premise:
-      "What if the end of the page were the part you stayed for? A strip of still water set in dots, and koi made of type swimming across it. Whatever moves leaves a wake: the characters thicken behind a fish, or under your pointer, and cool back to dots. Tap and a ring runs out through the letters.",
+      "What if the end of the page were somewhere you had been? My own photos, red rock and boulders and an observatory at sunset, set entirely in type. They rest in black and white, and the colour comes back where something passes: a patch of sun crossing by itself, your pointer, or the ring that runs out from a tap.",
   },
   {
     day: 26,

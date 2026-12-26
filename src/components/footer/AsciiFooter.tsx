@@ -11,7 +11,7 @@ import styles from "./footer.module.css";
  * draws one settled frame, for a tile; so does reduced motion.
  */
 export default function AsciiFooter({
-  scene = "koi",
+  scene = "papago",
   settings = FOOTER_DEFAULTS,
   still = false,
 }: {

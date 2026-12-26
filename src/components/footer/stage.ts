@@ -54,6 +54,8 @@ export type Stage = {
   blue: Uint8Array;
   /** 0 for the ramp, or 1 + an index into MARKS. */
   glyph: Uint8Array;
+  /** 0 for ink, or 1 + an index into the scene's own palette. */
+  tint: Uint8Array;
   heat: Float32Array;
   /** px radius of the pointer's wake. */
   reach: number;
@@ -67,9 +69,15 @@ export type Stage = {
 };
 
 export type Scene = {
+  /** Extra colours it draws in, past the inks. */
+  palette?: readonly string[];
+  /** Type size against the setting, for a scene with more detail in it. */
+  fine?: number;
+  /** Anything it has to load before it can be measured. */
+  ready?: Promise<unknown>;
   resize?: (s: Stage) => void;
   step: (s: Stage, dt: number, t: number) => void;
-  /** Fill tone, blue and glyph. They arrive cleared. */
+  /** Fill tone, blue, tint and glyph. They arrive cleared. */
   paint: (s: Stage, t: number) => void;
   press?: (s: Stage, x: number, y: number, t: number) => void;
 };
@@ -154,7 +162,9 @@ export function runStage(opts: {
     v("--ink", "#000000"),
     "#8f7dff",
     v("--blue", "#2600ff"),
+    ...(scene.palette ?? []),
   ];
+  const own = shades.length - (scene.palette?.length ?? 0);
 
   const s: Stage = {
     W: 0,
@@ -166,6 +176,7 @@ export function runStage(opts: {
     tone: new Float32Array(0),
     blue: new Uint8Array(0),
     glyph: new Uint8Array(0),
+    tint: new Uint8Array(0),
     heat: new Float32Array(0),
     reach: 0,
     pointer: { x: -9999, y: -9999, vx: 0, vy: 0, on: 0 },
@@ -225,7 +236,7 @@ export function runStage(opts: {
     if (!s.W || !s.H) return false;
     dpr = Math.min(2, window.devicePixelRatio || 1);
     // a phone gets finer type, or a koi is four characters long
-    s.cellH = s.cfg.size * clamp(0.62 + s.W / 2600, 0.72, 1.25);
+    s.cellH = s.cfg.size * (scene.fine ?? 1) * clamp(0.62 + s.W / 2600, 0.72, 1.25);
     const cols = Math.round(s.W / (s.cellH * 0.6));
     s.cellW = s.W / cols;
     const rows = Math.ceil(s.H / s.cellH);
@@ -235,6 +246,7 @@ export function runStage(opts: {
       s.tone = new Float32Array(cols * rows);
       s.blue = new Uint8Array(cols * rows);
       s.glyph = new Uint8Array(cols * rows);
+      s.tint = new Uint8Array(cols * rows);
       s.heat = new Float32Array(cols * rows);
     }
     canvas.width = Math.round(s.W * dpr);
@@ -287,6 +299,7 @@ export function runStage(opts: {
     s.tone.fill(0);
     s.blue.fill(0);
     s.glyph.fill(0);
+    s.tint.fill(0);
     scene.paint(s, t);
 
     ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -304,7 +317,9 @@ export function runStage(opts: {
         const mark = s.glyph[k];
         if (tone < 0.03) continue;
         const col = mark ? top + mark : clamp(Math.ceil(tone * top), 1, top);
-        const ink = s.blue[k]
+        const ink = s.tint[k]
+          ? own + s.tint[k] - 1
+          : s.blue[k]
           ? INKS + (tone > 0.45 ? 1 : 0)
           : clamp(Math.floor(tone * INKS * 1.15), 0, INKS - 1);
 
@@ -399,9 +414,7 @@ export function runStage(opts: {
   });
 
   let gone = false;
-  document.fonts
-    .load(`500 20px ${s.mono}`)
-    .catch(() => {})
+  Promise.allSettled([document.fonts.load(`500 20px ${s.mono}`), scene.ready])
     .then(() => {
       if (gone) return;
       ro.observe(wrap);

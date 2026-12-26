@@ -14,7 +14,7 @@ import styles from "./footer.module.css";
  * between. Open with ?dials to tune the wake and the type.
  */
 export default function FooterStudy({ embedded = false }: { embedded?: boolean }) {
-  const [scene, setScene] = useState<SceneId>("koi");
+  const [scene, setScene] = useState<SceneId>("papago");
 
   const d = useDialKit(
     "Footer",
@@ -39,7 +39,7 @@ export default function FooterStudy({ embedded = false }: { embedded?: boolean }
             type="button"
             className={styles.option}
             aria-pressed={s.id === scene}
-            onClick={() => setScene(s.id)}
+            onClick={() => setScene(s.id as SceneId)}
           >
             {s.label}
           </button>

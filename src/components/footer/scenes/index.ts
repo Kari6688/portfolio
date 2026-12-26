@@ -1,13 +1,14 @@
+import { PHOTOS } from "../photos";
 import type { Scene } from "../stage";
 import { koiScene } from "./koi";
-import { reedScene } from "./reeds";
-import { tideScene } from "./tide";
+import { photoScene } from "./photo";
+
+type Entry = { id: string; label: string; make: () => Scene; alt: string };
 
 /** What the footer can be. The first is the one it opens on. */
-export const SCENES = [
+export const SCENES: readonly Entry[] = [
+  ...PHOTOS.map((p) => ({ id: p.id, label: p.label, alt: p.alt, make: () => photoScene(p) })),
   { id: "koi", label: "Koi", make: koiScene, alt: "ASCII koi swimming across still water" },
-  { id: "tide", label: "Tide", make: tideScene, alt: "An ASCII sea under a moon, with koi leaping out of it" },
-  { id: "reeds", label: "Reeds", make: reedScene, alt: "ASCII reeds moving in the wind" },
-] as const satisfies readonly { id: string; label: string; make: () => Scene; alt: string }[];
+];
 
-export type SceneId = (typeof SCENES)[number]["id"];
+export type SceneId = (typeof PHOTOS)[number]["id"] | "koi";

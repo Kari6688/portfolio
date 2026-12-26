@@ -1695,11 +1695,18 @@
   min-height: 0;
 }
 
-/* Day 25 on the wall: the koi footer, one frame of it. */
+/* Day 25 on the wall: the ASCII footer, one frame of it. */
 .footerTile {
   position: absolute;
   inset: 0;
   overflow: hidden;
   background: var(--paper);
   pointer-events: none;
+}
+
+/* The switch is wider than a phone and scrolls; without this the panel
+   grows to fit it instead. */
+.lamp:has(.footerDoor) .lampArt,
+.footerDoor {
+  min-width: 0;
 }
