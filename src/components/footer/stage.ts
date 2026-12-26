@@ -59,7 +59,7 @@ export type Stage = {
   reach: number;
   pointer: { x: number; y: number; vx: number; vy: number; on: number };
   cfg: FooterSettings;
-  fonts: { mono: string; text: string };
+  mono: string;
   /** Leave heat around a point. */
   warm: (x: number, y: number, r: number, amount: number) => void;
   /** Send a ring of heat out from a point. */
@@ -170,7 +170,7 @@ export function runStage(opts: {
     reach: 0,
     pointer: { x: -9999, y: -9999, vx: 0, vy: 0, on: 0 },
     cfg: settings(),
-    fonts: { mono: css.fontFamily, text: v("--font-text", "sans-serif") },
+    mono: css.fontFamily,
     warm(x, y, r, amount) {
       const c0 = Math.max(0, Math.floor((x - r) / s.cellW));
       const c1 = Math.min(s.cols - 1, Math.ceil((x + r) / s.cellW));
@@ -209,7 +209,7 @@ export function runStage(opts: {
     sheet.width = sw * all.length;
     sheet.height = sh * shades.length;
     const c = sheet.getContext("2d")!;
-    c.font = `500 ${s.cellH * 1.04 * dpr}px ${s.fonts.mono}`;
+    c.font = `500 ${s.cellH * 1.04 * dpr}px ${s.mono}`;
     c.textAlign = "center";
     c.textBaseline = "middle";
     shades.forEach((shade, row) => {
@@ -399,10 +399,8 @@ export function runStage(opts: {
   });
 
   let gone = false;
-  Promise.all([
-    document.fonts.load(`500 20px ${s.fonts.mono}`),
-    document.fonts.load(`500 20px ${s.fonts.text}`, "Karima"),
-  ])
+  document.fonts
+    .load(`500 20px ${s.mono}`)
     .catch(() => {})
     .then(() => {
       if (gone) return;
