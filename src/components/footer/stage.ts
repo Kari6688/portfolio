@@ -7,7 +7,8 @@
  * wake. The pointer and the koi leave heat in the grid, heat thickens
  * the character in a cell, and it cools back to a dot behind them.
  */
-import { ramp } from "@/components/hero/charsets";
+import { CHARSET_NAMES, ramp } from "@/components/hero/charsets";
+import { hexOf, isDark, mix, onDark, vivid } from "./colour";
 
 /** Characters a scene can ask for by name, past the end of the ramp. */
 export const MARKS = ["|", "/", "\\", "'", ",", "*", "+", "o", "·"] as const;
@@ -17,10 +18,23 @@ export type Mark = (typeof MARKS)[number];
 export const SS = 2;
 
 export type FooterSettings = {
-  /** Which character set, from the hero's CHARSETS. */
+  /** Which character set: one of SETS. */
   chars: string;
+  /** Characters of her own, lightest to darkest. Wins over the set. */
+  custom: string;
   /** px, the height of a character on a desktop. */
   size: number;
+  /** 1 is as drawn; more pushes light and dark apart. */
+  contrast: number;
+  /** -0.5..0.5, how heavy the characters run overall. */
+  weight: number;
+  /** Where colour goes: see COLOURING. */
+  colouring: string;
+  ink: string;
+  accent: string;
+  paper: string;
+  /** 0 is grey, 1 the photo's own colours, 2 twice as strong. */
+  vivid: number;
   /** 0..100, the width of the wake. */
   reach: number;
   /** Seconds the wake takes to cool. */
@@ -31,16 +45,57 @@ export type FooterSettings = {
   koi: number;
   /** Speed of everything that moves by itself. */
   speed: number;
+  /** The patch of sun that crosses a photo by itself. */
+  sun: boolean;
+  /** 0..100, how many stars are out over Griffith. */
+  stars: number;
+  /** 0..2, how much they flicker. */
+  twinkle: number;
+  /** Whether one falls now and then. */
+  shooting: boolean;
 };
+
+/** The hero's sets, and two that only hold together here, where every
+    character is centred in its own cell. */
+const OWN_SETS: Record<string, string> = {
+  blocks: " ·░▒▓█",
+  digits: " .1742509368",
+};
+export const SETS = [...CHARSET_NAMES, ...Object.keys(OWN_SETS)];
+
+const setFor = (cfg: FooterSettings) => {
+  const mine = Array.from(cfg.custom.replace(/\s/g, "")).slice(0, 24);
+  if (mine.length) return [" ", ...mine];
+  return OWN_SETS[cfg.chars] ? Array.from(OWN_SETS[cfg.chars]) : ramp(cfg.chars);
+};
+
+export const COLOURING = [
+  { value: "wake", label: "Photo, in the wake" },
+  { value: "photo", label: "Photo, everywhere" },
+  { value: "accent", label: "Accent, in the wake" },
+  { value: "ink", label: "Ink only" },
+];
 
 export const FOOTER_DEFAULTS: FooterSettings = {
   chars: "classic",
+  custom: "",
   size: 11,
+  contrast: 1,
+  weight: 0,
+  colouring: "wake",
+  ink: "#000000",
+  accent: "#2600ff",
+  paper: "#fcfcfc",
+  vivid: 1,
   reach: 45,
   trail: 1.4,
   pull: 40,
   koi: 5,
   speed: 1,
+  sun: true,
+  stars: 55,
+  twinkle: 1,
+  shooting: true,
 };
 
 export type Stage = {
@@ -61,6 +116,8 @@ export type Stage = {
   reach: number;
   pointer: { x: number; y: number; vx: number; vy: number; on: number };
   cfg: FooterSettings;
+  /** Light type on dark paper, so a denser character is a brighter one. */
+  dark: boolean;
   mono: string;
   /** Leave heat around a point. */
   warm: (x: number, y: number, r: number, amount: number) => void;
@@ -135,7 +192,6 @@ export function makeField() {
   };
 }
 
-type Shades = string[];
 /* Lightest to darkest, then the accent, light and full. */
 const INKS = 5;
 
@@ -153,18 +209,9 @@ export function runStage(opts: {
   if (!ctx) return () => {};
 
   const css = getComputedStyle(wrap);
-  const v = (name: string, fallback: string) => css.getPropertyValue(name).trim() || fallback;
-  const shades: Shades = [
-    "#dcdada",
-    v("--muted-3", "#c4c4c4"),
-    v("--muted", "#938d8d"),
-    v("--muted-5", "#646464"),
-    v("--ink", "#000000"),
-    "#8f7dff",
-    v("--blue", "#2600ff"),
-    ...(scene.palette ?? []),
-  ];
-  const own = shades.length - (scene.palette?.length ?? 0);
+  let shades: string[] = [];
+  /* The scene's own colours start here, after the inks and the accent. */
+  const own = INKS + 2;
 
   const s: Stage = {
     W: 0,
@@ -181,6 +228,7 @@ export function runStage(opts: {
     reach: 0,
     pointer: { x: -9999, y: -9999, vx: 0, vy: 0, on: 0 },
     cfg: settings(),
+    dark: false,
     mono: css.fontFamily,
     warm(x, y, r, amount) {
       const c0 = Math.max(0, Math.floor((x - r) / s.cellW));
@@ -207,12 +255,28 @@ export function runStage(opts: {
   let set: string[] = [];
   let dpr = 1;
   let made = "";
+  let size = 0;
   let sw = 0;
   let sh = 0;
 
+  /** Everything the sheet is drawn from, so a change to any of it redraws it. */
+  const look = () => {
+    const { chars, custom, ink, accent, paper, vivid: strength } = s.cfg;
+    return [chars, custom, ink, accent, paper, strength].join("/");
+  };
+
   /** Every character in every shade, drawn once and copied from then on. */
   const makeSheet = () => {
-    set = ramp(s.cfg.chars);
+    const { ink, accent, paper } = s.cfg;
+    s.dark = isDark(paper);
+    shades = [
+      ...[0.14, 0.24, 0.45, 0.65, 1].map((k) => mix(paper, ink, k)),
+      mix(paper, accent, 0.55),
+      hexOf(accent),
+      ...(scene.palette ?? []).map((c) => vivid(s.dark ? onDark(c) : c, s.cfg.vivid)),
+    ];
+    set = setFor(s.cfg);
+    made = look();
     const all = [...set, ...MARKS];
     sw = Math.ceil(s.cellW * dpr) + 4;
     sh = Math.ceil(s.cellH * dpr) + 4;
@@ -251,7 +315,7 @@ export function runStage(opts: {
     }
     canvas.width = Math.round(s.W * dpr);
     canvas.height = Math.round(s.H * dpr);
-    made = `${s.cfg.size}/${s.cfg.chars}`;
+    size = s.cfg.size;
     makeSheet();
     scene.resize?.(s);
     return true;
@@ -305,6 +369,7 @@ export function runStage(opts: {
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     if (!sheet) return;
+    const { colouring, contrast, weight } = s.cfg;
     const top = set.length - 1;
     const p = s.pointer;
     const leanR = s.reach * 1.5;
@@ -313,15 +378,18 @@ export function runStage(opts: {
     for (let r = 0; r < s.rows; r++) {
       for (let c = 0; c < s.cols; c++) {
         const k = r * s.cols + c;
-        const tone = s.tone[k];
+        let tone = s.tone[k];
         const mark = s.glyph[k];
         if (tone < 0.03) continue;
+        if (!mark) tone = clamp((tone - 0.5) * contrast + 0.5 + weight, 0.05, 1);
         const col = mark ? top + mark : clamp(Math.ceil(tone * top), 1, top);
-        const ink = s.tint[k]
-          ? own + s.tint[k] - 1
-          : s.blue[k]
+        const tint = colouring === "ink" ? 0 : s.tint[k];
+        const accent = colouring !== "ink" && (s.blue[k] || (tint && colouring === "accent"));
+        const ink = accent
           ? INKS + (tone > 0.45 ? 1 : 0)
-          : clamp(Math.floor(tone * INKS * 1.15), 0, INKS - 1);
+          : tint
+            ? own + tint - 1
+            : clamp(Math.floor(tone * INKS * 1.15), 0, INKS - 1);
 
         let x = (c + 0.5) * s.cellW;
         let y = (r + 0.5) * s.cellH;
@@ -389,8 +457,9 @@ export function runStage(opts: {
   const loop = (now: number) => {
     const dt = clamp((now - last) / 1000, 0, 0.05);
     last = now;
-    const c = settings();
-    if (`${c.size}/${c.chars}` !== made) measure();
+    s.cfg = settings();
+    if (s.cfg.size !== size) measure();
+    else if (look() !== made) makeSheet();
     step(dt);
     draw();
     raf = requestAnimationFrame(loop);
