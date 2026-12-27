@@ -13,7 +13,6 @@ const toHex = (c: number[]) =>
 
 const lum = ([r, g, b]: RGB) => (r * 0.3 + g * 0.59 + b * 0.11) / 255;
 
-export const hexOf = (hex: string) => toHex(rgb(hex));
 export const isDark = (hex: string) => lum(rgb(hex)) < 0.42;
 
 /** `k` of the way from one colour to another. */

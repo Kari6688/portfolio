@@ -8,7 +8,7 @@
  * the character in a cell, and it cools behind it.
  */
 import { ramp } from "@/components/hero/charsets";
-import { hexOf, isDark, mix, onDark, vivid } from "./colour";
+import { isDark, mix, onDark, rgb, vivid } from "./colour";
 
 /** Characters a scene can ask for by name, past the end of the ramp. */
 export const MARKS = ["*", "+", "·"] as const;
@@ -147,6 +147,9 @@ export type Stage = {
   warm: (x: number, y: number, r: number, amount: number) => void;
 };
 
+/** The first and last of a run of rows. */
+export type Rows = [number, number];
+
 export type Scene = {
   /** Extra colours it draws in, past the inks. */
   palette?: readonly string[];
@@ -156,8 +159,11 @@ export type Scene = {
   ready?: Promise<unknown>;
   resize?: (s: Stage) => void;
   step: (s: Stage, dt: number, t: number) => void;
-  /** Fill tone, tint and glyph. They arrive cleared. */
-  paint: (s: Stage, t: number) => void;
+  /** Fill tone, tint and glyph, from one row to another. They arrive
+      cleared. */
+  paint: (s: Stage, t: number, from: number, to: number) => void;
+  /** Rows with something in them too quick to wait their turn. */
+  busy?: (s: Stage) => Rows | null;
   press?: (s: Stage, x: number, y: number, t: number) => void;
 };
 
@@ -168,6 +174,9 @@ export const hash = (x: number, y: number) => {
   return n - Math.floor(n);
 };
 
+/** One pixel, as a canvas keeps it. */
+const pack = (r: number, g: number, b: number) => ((255 << 24) | (b << 16) | (g << 8) | r) >>> 0;
+
 /* Lightest to darkest, then the accent, light and full. */
 const SHADES = [0.14, 0.2, 0.3, 0.42, 0.55, 0.7, 0.85, 1];
 const INKS = SHADES.length;
@@ -175,6 +184,14 @@ const INKS = SHADES.length;
 const WASHES = 12;
 /** Steps of tone between nothing and solid. */
 const STEPS = 48;
+/** A fingertip covers what a cursor only points at, so under a finger the
+    wake is wide enough to show around it. */
+const FINGER = 1.8;
+/** Left alone, the picture is redrawn a slice at a time, and comes round
+    again after this many frames. Its breathing is far slower than that. */
+const SLICES = 8;
+/** Below this the wake is over. */
+const COLD = 0.02;
 /** A row against the size of the type: tight, so the lines close up into
     a picture. */
 const ROW = 0.8;
@@ -193,7 +210,7 @@ export function runStage(opts: {
   if (!ctx) return () => {};
 
   const css = getComputedStyle(wrap);
-  let shades: string[] = [];
+  let shades: [number, number, number][] = [];
   /* The scene's own colours start here, after the inks and the accent. */
   const own = INKS + 2;
 
@@ -238,7 +255,14 @@ export function runStage(opts: {
   };
 
   let rings: { x: number; y: number; age: number }[] = [];
-  let sheet: HTMLCanvasElement | null = null;
+  /* How much of each pixel each character covers, 0..255. */
+  let masks: Uint8Array[] = [];
+  /* The picture itself. It is put together here and handed to the canvas in
+     one go: a finger moves thousands of characters a frame, and a phone
+     cannot take that many separate drawings and keep up. */
+  let image: ImageData | null = null;
+  let px = new Uint32Array(0);
+  let ground = 0;
   let set: string[] = [];
   let dpr = 1;
   let made = "";
@@ -252,6 +276,9 @@ export function runStage(opts: {
   let shown = new Int32Array(0);
   /* The cells that were moved out of place last time, to clean up after. */
   let loose: [number, number, number, number] | null = null;
+  /* The rows that had to be drawn last time, which get one more turn. */
+  let before: Rows[] = [];
+  let slice = 0;
 
   /** Everything the sheet is drawn from, so a change to any of it redraws it. */
   const look = () => {
@@ -262,15 +289,8 @@ export function runStage(opts: {
   /** Weigh each character by the ink it really puts down, then find the
       closest pair of character and shade for every step from light to dark.
       This is what makes a slope read as a slope. */
-  const grade = (c: CanvasRenderingContext2D) => {
-    const row = c.getImageData(0, (INKS - 1) * sh, sw * set.length, sh).data;
-    const ink = set.map((_, n) => {
-      let sum = 0;
-      for (let y = 0; y < sh; y++) {
-        for (let x = n * sw; x < (n + 1) * sw; x++) sum += row[(y * sw * set.length + x) * 4 + 3];
-      }
-      return sum;
-    });
+  const grade = () => {
+    const ink = set.map((_, n) => masks[n].reduce((sum, a) => sum + a, 0));
     const most = Math.max(...ink, 1);
     // the eye finds a little light on dark brighter than a little dark on light
     const bend = s.dark ? 1.3 : 0.85;
@@ -293,34 +313,76 @@ export function runStage(opts: {
     });
   };
 
-  /** Every character in every shade, drawn once and copied from then on. */
+  /** The shape of every character, drawn once and copied from then on. */
   const makeSheet = () => {
     const { ink, accent, paper } = s.cfg;
     s.dark = isDark(paper);
     shades = [
       ...SHADES.map((k) => mix(paper, ink, k)),
       mix(paper, accent, 0.55),
-      hexOf(accent),
+      accent,
       ...(scene.palette ?? []).map((c) => vivid(s.dark ? onDark(c) : c, s.cfg.vivid)),
-    ];
+    ].map((c) => rgb(c));
+    ground = pack(...rgb(paper));
     set = setFor(s.cfg);
     made = look();
     shown = new Int32Array(0);
     const all = [...set, ...MARKS];
     sw = Math.ceil(s.cellW * dpr) + 4;
     sh = Math.ceil(s.cellH * dpr) + 4;
-    sheet = document.createElement("canvas");
+    const sheet = document.createElement("canvas");
     sheet.width = sw * all.length;
-    sheet.height = sh * shades.length;
+    sheet.height = sh;
     const c = sheet.getContext("2d", { willReadFrequently: true })!;
     c.font = `500 ${(s.cellH / ROW) * dpr}px ${s.mono}`;
     c.textAlign = "center";
     c.textBaseline = "middle";
-    shades.forEach((shade, row) => {
-      c.fillStyle = shade;
-      all.forEach((ch, col) => c.fillText(ch, (col + 0.5) * sw, (row + 0.5) * sh));
+    all.forEach((ch, col) => c.fillText(ch, (col + 0.5) * sw, 0.5 * sh));
+    masks = all.map((_, col) => {
+      const { data } = c.getImageData(col * sw, 0, sw, sh);
+      return Uint8Array.from({ length: sw * sh }, (_, i) => data[i * 4 + 3]);
     });
-    grade(c);
+    grade();
+  };
+
+  /** Put a w by h piece of a character, from (mx, my) in its mask, at
+      (x0, y0). `over` lays it on what is there; without it, it replaces it. */
+  const stamp = (
+    mask: Uint8Array, mx: number, my: number, w: number, h: number,
+    x0: number, y0: number, red: number, green: number, blue: number, over: boolean,
+  ) => {
+    const wide = canvas.width;
+    const full = pack(red, green, blue);
+    const x1 = Math.min(w, wide - x0);
+    const y1 = Math.min(h, canvas.height - y0);
+    for (let y = Math.max(0, -y0); y < y1; y++) {
+      const row = (y0 + y) * wide + x0;
+      const from = (my + y) * sw + mx;
+      for (let x = Math.max(0, -x0); x < x1; x++) {
+        const a = mask[from + x];
+        if (!a) {
+          if (!over) px[row + x] = ground;
+          continue;
+        }
+        if (a === 255) {
+          px[row + x] = full;
+          continue;
+        }
+        const under = over ? px[row + x] : ground;
+        const r = under & 255;
+        const g = (under >> 8) & 255;
+        const b = (under >> 16) & 255;
+        const k = a / 255;
+        px[row + x] = pack(r + (red - r) * k, g + (green - g) * k, b + (blue - b) * k);
+      }
+    }
+  };
+
+  /** Back to bare paper, in canvas pixels. */
+  const wipe = (x0: number, y0: number, x1: number, y1: number) => {
+    const wide = canvas.width;
+    const end = Math.min(x1, wide);
+    for (let y = y0; y < Math.min(y1, canvas.height); y++) px.fill(ground, y * wide + x0, y * wide + end);
   };
 
   const measure = () => {
@@ -350,6 +412,8 @@ export function runStage(opts: {
     }
     canvas.width = Math.round(s.W * dpr);
     canvas.height = Math.round(s.H * dpr);
+    image = ctx.createImageData(canvas.width, canvas.height);
+    px = new Uint32Array(image.data.buffer);
     size = s.cfg.size;
     makeSheet();
     scene.resize?.(s);
@@ -362,6 +426,9 @@ export function runStage(opts: {
   /* Where the pointer really is. */
   const aim = { x: 0, y: 0 };
   let inside = false;
+  /* Whether it is a finger, and whether that finger is down. */
+  let finger = false;
+  let down = false;
 
   /** Bring the wake along to the pointer, warming everything on the way. */
   const follow = (dt: number) => {
@@ -372,24 +439,27 @@ export function runStage(opts: {
     const dx = (aim.x - p.x) * k;
     const dy = (aim.y - p.y) * k;
     const moved = Math.hypot(dx, dy);
-    if (moved < 0.3 && !hold) return;
+    // a finger held still keeps its patch, which comes up under it
+    if (moved < 0.3 && !hold && !down) return;
     const fast = clamp(moved / Math.max(dt, 0.004) / 1600, 0, 1);
     const r = s.reach * (1 + (rush / 100) * fast * 2);
     const edge = 0.25 + (softness / 100) * 1.9;
+    const warmth = down ? Math.min(1, 0.15 + p.on) : 1;
     // fill in the way there, so a quick sweep is a stroke and not beads
     const n = clamp(Math.ceil(moved / (r * 0.35)), 1, 24);
-    for (let i = 1; i <= n; i++) spread(p.x + (dx * i) / n, p.y + (dy * i) / n, r, 1, edge, true);
+    for (let i = 1; i <= n; i++) spread(p.x + (dx * i) / n, p.y + (dy * i) / n, r, warmth, edge, true);
     p.x += dx;
     p.y += dy;
   };
 
   const step = (dt: number) => {
     s.cfg = settings();
-    s.reach = (0.35 + s.cfg.reach / 60) * clamp(s.W * 0.06, 44, 90);
+    s.reach = (0.35 + s.cfg.reach / 60) * clamp(s.W * 0.06, 44, 90) * (finger ? FINGER : 1);
 
     const cool = Math.exp((-dt * 2.6) / s.cfg.trail);
     for (let i = 0; i < s.heat.length; i++) {
-      s.heat[i] *= cool;
+      if (!s.heat[i]) continue;
+      s.heat[i] = s.heat[i] < COLD ? 0 : s.heat[i] * cool;
       s.stir[i] *= cool;
     }
     follow(dt);
@@ -424,21 +494,30 @@ export function runStage(opts: {
     scene.step(s, dt * s.cfg.speed, t);
   };
 
-  const draw = () => {
-    s.tone.fill(0);
-    s.glyph.fill(0);
-    s.tint.fill(0);
-    scene.paint(s, t);
+  /** The rows the wake is in. */
+  const warmRows = (): Rows | null => {
+    const hot = (r: number) => {
+      for (let k = r * s.cols; k < (r + 1) * s.cols; k++) if (s.heat[k]) return true;
+      return false;
+    };
+    let a = 0;
+    while (a < s.rows && !hot(a)) a++;
+    if (a === s.rows) return null;
+    let b = s.rows - 1;
+    while (!hot(b)) b--;
+    return [a, b];
+  };
 
-    const from = sheet;
-    if (!from) return;
+  const draw = () => {
+    if (!image) return;
     const { colouring, contrast, weight } = s.cfg;
     const top = set.length - 1;
     const p = s.pointer;
     const { effect, field, scatter } = s.cfg;
-    const R = (0.25 + field / 50) * clamp(s.W * 0.09, 60, 130);
-    const far = effect === "none" ? 0 : (s.cfg.strength / 100) * s.scale * 10 * p.on;
-    const thrown = s.stir.some((h) => h > 0.02) ? (scatter / 100) * s.scale * 62 : 0;
+    const wide = finger ? FINGER : 1;
+    const R = (0.25 + field / 50) * clamp(s.W * 0.09, 60, 130) * wide;
+    const far = effect === "none" || p.on < 0.01 ? 0 : (s.cfg.strength / 100) * s.scale * 10 * p.on * wide;
+    const thrown = scatter && s.stir.some((h) => h > 0.02) ? (scatter / 100) * s.scale * 62 : 0;
 
     // where characters can be out of place: around the pointer, or anywhere
     // at all once they are being thrown
@@ -456,129 +535,164 @@ export function runStage(opts: {
     const all = shown.length !== s.tone.length;
     if (all) {
       shown = new Int32Array(s.tone.length);
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      px.fill(ground);
     }
     const left = (c: number) => Math.round(c * s.cellW * dpr);
     const above = (r: number) => Math.round(r * s.cellH * dpr);
+
+    // what has to be drawn now: wherever anything is going on, what was
+    // going on a moment ago, and the next slice of the rest
+    const deep = Math.ceil(s.rows / SLICES);
+    slice = (slice + 1) % SLICES;
+    const rowsOf = (z: typeof loose): Rows | null => (z && z[1] >= z[0] && z[3] >= z[2] ? [z[2], z[3]] : null);
+    const going = [rowsOf(zone), warmRows(), scene.busy?.(s) ?? null].filter((r) => r !== null);
+    const runs: Rows[] = [];
+    if (all) runs.push([0, s.rows - 1]);
+    else {
+      const wanted = [...going, ...before, [slice * deep, (slice + 1) * deep - 1] as Rows]
+        .map(([a, b]): Rows => [Math.max(0, a), Math.min(s.rows - 1, b)])
+        .filter(([a, b]) => b >= a)
+        .sort((a, b) => a[0] - b[0]);
+      for (const [a, b] of wanted) {
+        const end = runs[runs.length - 1];
+        if (end && a <= end[1] + 1) end[1] = Math.max(end[1], b);
+        else runs.push([a, b]);
+      }
+    }
+    before = going;
+
     for (const z of [zone, loose]) {
       if (!z || all) continue;
       const [c0, c1, r0, r1] = z;
       if (c1 < c0 || r1 < r0) continue;
-      ctx.clearRect(left(c0), above(r0), left(c1 + 1) - left(c0), above(r1 + 1) - above(r0));
+      wipe(left(c0), above(r0), left(c1 + 1), above(r1 + 1));
       for (let r = r0; r <= r1; r++) shown.fill(0, r * s.cols + c0, r * s.cols + c1 + 1);
     }
     loose = zone;
 
-    for (let r = 0; r < s.rows; r++) {
-      const y0 = above(r);
-      const h = above(r + 1) - y0;
-      for (let c = 0; c < s.cols; c++) {
-        const k = r * s.cols + c;
-        let tone = s.tone[k];
-        const mark = s.glyph[k];
-        if (tone < 0.03) {
-          if (shown[k]) {
-            ctx.clearRect(left(c), y0, left(c + 1) - left(c), h);
-            shown[k] = 0;
+    for (const [first, last] of runs) {
+      // a row either side too, for a star whose arms reach over the edge
+      const a = Math.max(0, first - 1);
+      const b = Math.min(s.rows - 1, last + 1);
+      s.tone.fill(0, a * s.cols, (b + 1) * s.cols);
+      s.glyph.fill(0, a * s.cols, (b + 1) * s.cols);
+      s.tint.fill(0, a * s.cols, (b + 1) * s.cols);
+      scene.paint(s, t, a, b);
+      for (let r = first; r <= last; r++) {
+        const y0 = above(r);
+        const h = above(r + 1) - y0;
+        for (let c = 0; c < s.cols; c++) {
+          const k = r * s.cols + c;
+          let tone = s.tone[k];
+          const mark = s.glyph[k];
+          if (tone < 0.03) {
+            if (shown[k]) {
+              wipe(left(c), y0, left(c + 1), y0 + h);
+              shown[k] = 0;
+            }
+            continue;
           }
-          continue;
-        }
-        if (!mark) tone = clamp((tone - 0.5) * contrast + 0.5 + weight, 0.05, 1);
-        const step = steps[clamp(Math.ceil(tone * STEPS) - 1, 0, STEPS - 1)];
-        const col = mark ? top + mark : step[0];
-        const tint = colouring === "ink" ? 0 : s.tint[k];
-        const accent = tint && colouring === "accent";
-        const ink = mark ? clamp(Math.floor(tone * INKS * 1.15), 0, INKS - 1) : step[1];
-        // colour is a wash laid over the ink, fading out with the wake
-        const over = accent ? INKS + (tone > 0.45 ? 1 : 0) : own + tint - 1;
-        const wash = !tint
-          ? 0
-          : colouring === "photo"
-            ? WASHES
-            : Math.round(clamp(s.heat[k] * 1.5, 0, 1) * s.cfg.opacity * WASHES);
-        const code = 1 + col + ink * 256 + (wash ? (wash * 64 + over) * 65536 : 0);
-        if (shown[k] === code) continue;
+          if (!mark) tone = clamp((tone - 0.5) * contrast + 0.5 + weight, 0.05, 1);
+          const step = steps[clamp(Math.ceil(tone * STEPS) - 1, 0, STEPS - 1)];
+          const col = mark ? top + mark : step[0];
+          const tint = colouring === "ink" ? 0 : s.tint[k];
+          const accent = tint && colouring === "accent";
+          const ink = mark ? clamp(Math.floor(tone * INKS * 1.15), 0, INKS - 1) : step[1];
+          // colour is a wash laid over the ink, fading out with the wake
+          const over = accent ? INKS + (tone > 0.45 ? 1 : 0) : own + tint - 1;
+          const wash = !tint
+            ? 0
+            : colouring === "photo"
+              ? WASHES
+              : Math.round(clamp(s.heat[k] * 1.5, 0, 1) * s.cfg.opacity * WASHES);
+          const code = 1 + col + ink * 256 + (wash ? (wash * 64 + over) * 65536 : 0);
+          if (shown[k] === code) continue;
 
-        let x = (c + 0.5) * s.cellW;
-        let y = (r + 0.5) * s.cellH;
-        const homeX = x;
-        const homeY = y;
-        if (far > 0.05) {
-          const dx = p.x - x;
-          const dy = p.y - y;
-          const d = Math.hypot(dx, dy);
-          if (d < R && d > 1) {
-            const f = (far * Math.sin((d / R) * Math.PI)) / d;
-            if (effect === "swirl") {
-              x -= dy * f;
-              y += dx * f;
-            } else if (effect === "wave") {
-              y += Math.sin(d * 0.11 - clock * 7) * far * (1 - d / R);
-            } else {
-              const way = effect === "push" ? -1 : 1;
-              x += dx * f * way;
-              y += dy * f * way;
+          let x = (c + 0.5) * s.cellW;
+          let y = (r + 0.5) * s.cellH;
+          const homeX = x;
+          const homeY = y;
+          if (far > 0.05) {
+            const dx = p.x - x;
+            const dy = p.y - y;
+            const d = Math.hypot(dx, dy);
+            if (d < R && d > 1) {
+              const f = (far * Math.sin((d / R) * Math.PI)) / d;
+              if (effect === "swirl") {
+                x -= dy * f;
+                y += dx * f;
+              } else if (effect === "wave") {
+                y += Math.sin(d * 0.11 - clock * 7) * far * (1 - d / R);
+              } else {
+                const way = effect === "push" ? -1 : 1;
+                x += dx * f * way;
+                y += dy * f * way;
+              }
             }
           }
-        }
-        if (thrown > 0 && s.stir[k] > 0.02) {
-          // each one always flies the same way, so it can find its way back
-          const go = thrown * s.stir[k] * s.stir[k] * (0.2 + hash(c, r));
-          const way = hash(c + 9, r + 5) * Math.PI * 2;
-          x += Math.cos(way) * go;
-          y += Math.sin(way) * go;
-        }
-        if (x === homeX && y === homeY) {
-          // in its place: keep to the cell, and leave the neighbours alone
-          const x0 = left(c);
-          const w = left(c + 1) - x0;
-          if (shown[k]) ctx.clearRect(x0, y0, w, h);
-          const put = (row: number) => ctx.drawImage(
-            from, col * sw + ((sw - w) >> 1), row * sh + ((sh - h) >> 1), w, h,
-            x0, y0, w, h,
-          );
-          if (wash < WASHES) put(ink);
-          if (wash) {
-            ctx.globalAlpha = wash / WASHES;
-            put(over);
-            ctx.globalAlpha = 1;
+          if (thrown > 0 && s.stir[k] > 0.02) {
+            // each one always flies the same way, so it can find its way back
+            const go = thrown * s.stir[k] * s.stir[k] * (0.2 + hash(c, r));
+            const way = hash(c + 9, r + 5) * Math.PI * 2;
+            x += Math.cos(way) * go;
+            y += Math.sin(way) * go;
           }
-          shown[k] = code;
-          continue;
-        }
-        const put = (row: number) => ctx.drawImage(
-          from, col * sw, row * sh, sw, sh,
-          Math.round(x * dpr - sw / 2), Math.round(y * dpr - sh / 2), sw, sh,
-        );
-        if (wash < WASHES) put(ink);
-        if (wash) {
-          ctx.globalAlpha = wash / WASHES;
-          put(over);
-          ctx.globalAlpha = 1;
+          const base = shades[ink];
+          const tinted = wash ? shades[over] : base;
+          const w = wash / WASHES;
+          const red = Math.round(base[0] + (tinted[0] - base[0]) * w);
+          const green = Math.round(base[1] + (tinted[1] - base[1]) * w);
+          const blue = Math.round(base[2] + (tinted[2] - base[2]) * w);
+          if (x === homeX && y === homeY) {
+            // in its place: keep to the cell, and leave the neighbours alone
+            const x0 = left(c);
+            const wide = left(c + 1) - x0;
+            stamp(masks[col], (sw - wide) >> 1, (sh - h) >> 1, wide, h, x0, y0, red, green, blue, !shown[k]);
+            shown[k] = code;
+            continue;
+          }
+          stamp(
+            masks[col], 0, 0, sw, sh,
+            Math.round(x * dpr - sw / 2), Math.round(y * dpr - sh / 2), red, green, blue, true,
+          );
         }
       }
+      const y = above(first);
+      ctx.putImageData(image, 0, 0, 0, y, canvas.width, above(last + 1) - y);
     }
   };
 
   /* ---- the pointer ---- */
 
   const onMove = (e: PointerEvent) => {
+    // a second finger does not pull the wake back and forth
+    if (!e.isPrimary) return;
     const box = wrap.getBoundingClientRect();
     aim.x = e.clientX - box.left;
     aim.y = e.clientY - box.top;
+    finger = e.pointerType === "touch";
     if (!inside) {
       // it came in here, not from wherever it last left
       s.pointer.x = aim.x;
       s.pointer.y = aim.y;
+      if (finger) s.pointer.on = 0;
     }
     inside = true;
   };
-  const onLeave = () => {
+  const onDown = (e: PointerEvent) => {
+    if (e.pointerType === "mouse" || !e.isPrimary) return;
+    // it answers the touch, and does not wait for the finger to move
+    down = true;
+    onMove(e);
+  };
+  const onLeave = (e: PointerEvent) => {
+    if (!e.isPrimary) return;
     inside = false;
+    down = false;
   };
   const onUp = (e: PointerEvent) => {
     // a finger that lifts has gone; a mouse is still there
-    if (e.pointerType !== "mouse") inside = false;
+    if (e.pointerType !== "mouse") onLeave(e);
   };
   const onClick = (e: MouseEvent) => {
     // a click and not a press, so a thumb scrolling past sets nothing off
@@ -593,7 +707,6 @@ export function runStage(opts: {
 
   let raf = 0;
   let last = 0;
-  let odd = false;
   const loop = (now: number) => {
     const dt = clamp((now - last) / 1000, 0, 0.05);
     last = now;
@@ -601,9 +714,7 @@ export function runStage(opts: {
     if (s.cfg.size !== size) measure();
     else if (look() !== made) makeSheet();
     step(dt);
-    // left alone it only breathes, and half the frames are plenty for that
-    odd = !odd;
-    if (odd || inside || rings.length || s.pointer.on > 0.02) draw();
+    draw();
     raf = requestAnimationFrame(loop);
   };
   const stop = () => {
@@ -640,6 +751,7 @@ export function runStage(opts: {
       ro.observe(wrap);
       if (still) return;
       io.observe(wrap);
+      wrap.addEventListener("pointerdown", onDown);
       wrap.addEventListener("pointermove", onMove);
       wrap.addEventListener("pointerleave", onLeave);
       wrap.addEventListener("pointerup", onUp);
@@ -652,6 +764,7 @@ export function runStage(opts: {
     stop();
     ro.disconnect();
     io.disconnect();
+    wrap.removeEventListener("pointerdown", onDown);
     wrap.removeEventListener("pointermove", onMove);
     wrap.removeEventListener("pointerleave", onLeave);
     wrap.removeEventListener("pointerup", onUp);

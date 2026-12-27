@@ -27,6 +27,8 @@ export function photoScene(photo: Photo): Scene {
   let tint = new Uint8Array(0);
   /* Each cell's own bit of chance. */
   let luck = new Float32Array(0);
+  /* And where it stands in the breeze. */
+  let lean = new Float32Array(0);
   /* Open sky that reaches the top, and not just a pale patch of rock. */
   let sky = new Uint8Array(0);
 
@@ -39,6 +41,7 @@ export function photoScene(photo: Photo): Scene {
       tint = new Uint8Array(s.cols * s.rows);
       luck = new Float32Array(s.cols * s.rows);
       for (let i = 0; i < luck.length; i++) luck[i] = hash(i % s.cols, Math.floor(i / s.cols));
+      lean = luck.map((n, i) => (i % s.cols) * 0.09 + Math.floor(i / s.cols) * 0.05 + n * 1.5);
       sky = new Uint8Array(s.cols * s.rows);
       const w = img.naturalWidth;
       const h = img.naturalHeight / 2;
@@ -101,9 +104,10 @@ export function photoScene(photo: Photo): Scene {
       const r = clamp(s.W * 0.17, 90, 260);
       s.warm(across * s.W, s.H * (0.62 + 0.1 * Math.sin(t * 0.33)), r, 0.62);
     },
-    paint(s, t) {
+    busy: (s) => (s.dark ? stars.busy(s) : null),
+    paint(s, t, from, to) {
       const everywhere = s.cfg.colouring === "photo";
-      for (let r = 0; r < s.rows; r++) {
+      for (let r = from; r <= to; r++) {
         for (let c = 0; c < s.cols; c++) {
           const k = r * s.cols + c;
           const heat = s.heat[k];
@@ -119,13 +123,13 @@ export function photoScene(photo: Photo): Scene {
           // a breath of wind through the characters
           const cloud = ink[k] < LAND ? ((ink[k] - SKY) / (LAND - SKY)) * 0.5 : 0;
           const tone = cloud || (s.dark ? 1.2 - ink[k] : ink[k]);
-          const stir = Math.sin(c * 0.09 + r * 0.05 - t * 0.9 + n * 1.5) * 0.045;
+          const stir = Math.sin(lean[k] - t * 0.9) * 0.045;
           s.tone[k] = clamp(tone + stir + heat * 0.26 * s.cfg.thicken, 0.06, 1);
           // the colour dissolves in and out, a character at a time
           if (everywhere || heat > 0.06 + n * 0.3) s.tint[k] = tint[k];
         }
       }
-      if (s.dark) stars.paint(s, t, (k) => sky[k] === 1);
+      if (s.dark) stars.paint(s, t, from, to, (k) => sky[k] === 1);
     },
   };
 }
