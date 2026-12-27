@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { fit, wins } from "./facts";
+import BadgeObject from "./BadgeObject";
+import type { Holder } from "./facts";
 import { beep, calm } from "./sound";
 import styles from "./hello.module.css";
 
@@ -11,19 +12,19 @@ const LINKS = 9;
 /**
  * A staff badge, already made out for the company.
  *
- * It hangs on its lanyard and swings: a chain of points held apart, with
+ * It hangs from the top of the page on its strap and swings: a chain of points held apart, with
  * the badge as one last, longer link, so its lean is where that link
  * points. Bring it down to the reader and it lets you in; the badge
  * stops saying pending and turns over to what she would bring.
  */
-export default function StaffBadge({ company }: { company: string; mail: string }) {
+export default function StaffBadge({ company, holder }: { company: string; mail: string; holder: Holder }) {
   const [inside, setInside] = useState(false);
   const [back, setBack] = useState(false);
   const stage = useRef<HTMLDivElement>(null);
   const badge = useRef<HTMLDivElement>(null);
   const reader = useRef<HTMLDivElement>(null);
   const strap = useRef<SVGPathElement>(null);
-  const edge = useRef<SVGPathElement>(null);
+  const grain = useRef<SVGPathElement>(null);
   const hold = useRef<{ x: number; y: number } | null>(null);
   const kick = useRef<(() => void) | null>(null);
   const done = useRef(false);
@@ -56,10 +57,13 @@ export default function StaffBadge({ company }: { company: string; mail: string 
 
     const lay = () => {
       const w = el.clientWidth;
-      arm = b.offsetHeight / 2;
-      /* From the hook, with more strap where there is more room. */
-      const top = 12;
-      const drop = Math.max(44, el.clientHeight * 0.11);
+      /* The fitting is stiff, so the strap ends at its top: 60 of the
+         badge's 326 above its edge. */
+      const stiff = (b.offsetHeight * 60) / 326;
+      arm = b.offsetHeight / 2 + stiff;
+      /* From above the page, with more strap where there is more room. */
+      const top = -40;
+      const drop = Math.max(68 - stiff, el.clientHeight * 0.13 - stiff, 8) - top;
       seg = drop / (LINKS - 1);
       pts = Array.from({ length: LINKS + 1 }, (_, i) => {
         const y = i < LINKS ? top + seg * i : top + drop + arm;
@@ -78,6 +82,7 @@ export default function StaffBadge({ company }: { company: string; mail: string 
       const cx = p.x - Math.sin(a) * arm;
       const cy = p.y + Math.cos(a) * arm;
       b.style.transform = `translate(${cx - b.offsetWidth / 2}px, ${cy - b.offsetHeight / 2}px) rotate(${a}rad)`;
+      b.style.setProperty("--lean", Math.max(-1, Math.min(1, a * 1.8)).toFixed(3));
       let d = `M${pts[0].x},${pts[0].y}`;
       for (let i = 1; i < LINKS - 1; i++) {
         const n = pts[i + 1];
@@ -85,7 +90,7 @@ export default function StaffBadge({ company }: { company: string; mail: string 
       }
       d += ` L${p.x},${p.y}`;
       strap.current?.setAttribute("d", d);
-      edge.current?.setAttribute("d", d);
+      grain.current?.setAttribute("d", d);
     };
 
     const step = () => {
@@ -207,7 +212,7 @@ export default function StaffBadge({ company }: { company: string; mail: string 
     const from = centre();
     const r = reader.current.getBoundingClientRect();
     const half = badge.current!.offsetHeight / 2;
-    const below = r.top > from.s.top + from.y + half * 0.5;
+    const below = window.innerWidth < 1100;
     const to = {
       x: r.left + r.width / 2 - from.s.left - (below ? 0 : badge.current!.offsetWidth * 0.3),
       y: below ? r.top + r.height * 0.75 - from.s.top - half : r.top + r.height / 2 - from.s.top,
@@ -241,17 +246,13 @@ export default function StaffBadge({ company }: { company: string; mail: string 
             <path d="M12 14q6 6 0 12M18 10q10 10 0 20M24 6q14 14 0 28" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" />
           </svg>
         </div>
-        <span className={styles.hook} aria-hidden="true" />
         <svg className={styles.strap} aria-hidden="true">
-          <path ref={edge} className={styles.strapEdge} />
-          <path ref={strap} id="hello-strap" className={styles.strapFace} />
-          <text className={styles.strapText} dy="4">
-            <textPath href="#hello-strap" startOffset="8">KARIDESIGN.STUDIO ✶ KARIDESIGN.STUDIO ✶ KARIDESIGN.STUDIO ✶ KARIDESIGN.STUDIO</textPath>
-          </text>
+          <path ref={strap} className={styles.strapFace} />
+          <path ref={grain} className={styles.strapGrain} />
         </svg>
         <div
           ref={badge}
-          className={styles.badge}
+          className={styles.hang}
           onPointerDown={(e) => {
             if (auto.current) cancelAnimationFrame(auto.current);
             const c = centre();
@@ -291,29 +292,7 @@ export default function StaffBadge({ company }: { company: string; mail: string 
             kick.current?.();
           }}
         >
-          <span className={styles.clip} aria-hidden="true" />
-          <div className={styles.badgeTurn} data-back={back ? "" : undefined}>
-            <div className={styles.badgeFace} inert={back}>
-              <p className={styles.employer} style={{ fontSize: `calc(${fit(company, 30, 17)} * var(--u))` }}>{company}</p>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/img/about/portrait.jpg" alt="Karima" draggable={false} />
-              <p className={styles.author}>Karima Afghoul</p>
-              <p className={styles.subject}>Product designer</p>
-              <span className={styles.sticker} data-on={inside ? "" : undefined}>
-                {inside ? "Day one" : "Pending"}
-              </span>
-            </div>
-            <div className={`${styles.badgeFace} ${styles.badgeBack}`} inert={!back}>
-              <p className={styles.cols}><span>What I’d bring</span></p>
-              {wins.map((w) => (
-                <a key={w.id} href={w.href} target="_blank" rel="noreferrer" draggable={false}>
-                  <strong>{w.figure}</strong>
-                  <span>{w.label}</span>
-                </a>
-              ))}
-              <p className={styles.langs}><span>EN</span><span>FR</span><span>RU</span></p>
-            </div>
-          </div>
+          <BadgeObject holder={holder} company={company} inside={inside} back={back} />
         </div>
       </div>
       <div className={styles.act}>
