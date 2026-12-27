@@ -102,7 +102,7 @@ export const EFFECTS = [
 export const FOOTER_DEFAULTS: FooterSettings = {
   chars: "classic",
   custom: "",
-  size: 8,
+  size: 6,
   contrast: 1,
   weight: 0,
   colouring: "wake",
@@ -137,6 +137,8 @@ export type Stage = {
   rows: number;
   cellW: number;
   cellH: number;
+  /** 1 at about a desktop's width, less on a phone. */
+  scale: number;
   tone: Float32Array;
   /** 0 for the ramp, or 1 + an index into MARKS. */
   glyph: Uint8Array;
@@ -179,7 +181,13 @@ export const hash = (x: number, y: number) => {
 };
 
 /* Lightest to darkest, then the accent, light and full. */
-const INKS = 5;
+const SHADES = [0.14, 0.2, 0.3, 0.42, 0.55, 0.7, 0.85, 1];
+const INKS = SHADES.length;
+/** Steps of tone between nothing and solid. */
+const STEPS = 48;
+/** A row against the size of the type: tight, so the lines close up into
+    a picture. */
+const ROW = 0.8;
 
 /** Runs one scene in one element until it is stopped. */
 export function runStage(opts: {
@@ -206,6 +214,7 @@ export function runStage(opts: {
     rows: 0,
     cellW: 0,
     cellH: 0,
+    scale: 1,
     tone: new Float32Array(0),
     glyph: new Uint8Array(0),
     tint: new Uint8Array(0),
@@ -243,6 +252,8 @@ export function runStage(opts: {
   let set: string[] = [];
   let dpr = 1;
   let made = "";
+  /* The character and shade for each step of tone, as (character, shade). */
+  let steps: [number, number][] = [];
   let size = 0;
   let sw = 0;
   let sh = 0;
@@ -258,12 +269,46 @@ export function runStage(opts: {
     return [chars, custom, ink, accent, paper, strength].join("/");
   };
 
+  /** Weigh each character by the ink it really puts down, then find the
+      closest pair of character and shade for every step from light to dark.
+      This is what makes a slope read as a slope. */
+  const grade = (c: CanvasRenderingContext2D) => {
+    const row = c.getImageData(0, (INKS - 1) * sh, sw * set.length, sh).data;
+    const ink = set.map((_, n) => {
+      let sum = 0;
+      for (let y = 0; y < sh; y++) {
+        for (let x = n * sw; x < (n + 1) * sw; x++) sum += row[(y * sw * set.length + x) * 4 + 3];
+      }
+      return sum;
+    });
+    const most = Math.max(...ink, 1);
+    // the eye finds a little light on dark brighter than a little dark on light
+    const bend = s.dark ? 1.3 : 0.85;
+    steps = Array.from({ length: STEPS }, (_, i) => {
+      const want = Math.pow((i + 1) / STEPS, bend);
+      let best: [number, number] = [set.length - 1, INKS - 1];
+      let off = Infinity;
+      ink.forEach((v, n) => {
+        if (!v) return;
+        SHADES.forEach((k, shade) => {
+          // full ink where it can be, so the characters stay crisp
+          const d = Math.abs((v / most) * k - want) + 0.07 * (1 - k);
+          if (d < off) {
+            off = d;
+            best = [n, shade];
+          }
+        });
+      });
+      return best;
+    });
+  };
+
   /** Every character in every shade, drawn once and copied from then on. */
   const makeSheet = () => {
     const { ink, accent, paper } = s.cfg;
     s.dark = isDark(paper);
     shades = [
-      ...[0.14, 0.24, 0.45, 0.65, 1].map((k) => mix(paper, ink, k)),
+      ...SHADES.map((k) => mix(paper, ink, k)),
       mix(paper, accent, 0.55),
       hexOf(accent),
       ...(scene.palette ?? []).map((c) => vivid(s.dark ? onDark(c) : c, s.cfg.vivid)),
@@ -277,14 +322,15 @@ export function runStage(opts: {
     sheet = document.createElement("canvas");
     sheet.width = sw * all.length;
     sheet.height = sh * shades.length;
-    const c = sheet.getContext("2d")!;
-    c.font = `500 ${s.cellH * 1.04 * dpr}px ${s.mono}`;
+    const c = sheet.getContext("2d", { willReadFrequently: true })!;
+    c.font = `500 ${(s.cellH / ROW) * dpr}px ${s.mono}`;
     c.textAlign = "center";
     c.textBaseline = "middle";
     shades.forEach((shade, row) => {
       c.fillStyle = shade;
       all.forEach((ch, col) => c.fillText(ch, (col + 0.5) * sw, (row + 0.5) * sh));
     });
+    grade(c);
   };
 
   const measure = () => {
@@ -292,11 +338,16 @@ export function runStage(opts: {
     s.W = wrap.clientWidth;
     s.H = wrap.clientHeight;
     if (!s.W || !s.H) return false;
-    dpr = Math.min(2, window.devicePixelRatio || 1);
+    // a phone has few enough characters to draw each at its full sharpness
+    dpr = Math.min(s.W < 700 ? 3 : 2, window.devicePixelRatio || 1);
     // a phone gets finer type, or there is no room for the picture
-    s.cellH = s.cfg.size * (scene.fine ?? 1) * clamp(0.62 + s.W / 2600, 0.72, 1.25);
-    const cols = Math.round(s.W / (s.cellH * 0.6));
-    s.cellW = s.W / cols;
+    s.scale = clamp(0.62 + s.W / 2600, 0.72, 1.25);
+    const type = s.cfg.size * (scene.fine ?? 1) * s.scale;
+    // whole pixels, or the gaps between small characters come out uneven
+    // and draw a grid over the picture
+    s.cellW = Math.max(2, Math.round(type * 0.6 * dpr)) / dpr;
+    s.cellH = Math.max(2, Math.round((s.cellW / 0.6) * ROW * dpr)) / dpr;
+    const cols = Math.ceil(s.W / s.cellW);
     const rows = Math.ceil(s.H / s.cellH);
     if (cols !== s.cols || rows !== s.rows) {
       s.cols = cols;
@@ -358,7 +409,7 @@ export function runStage(opts: {
       const R = Math.min(s.reach * 3.6, s.W * 0.3) * s.cfg.ringSize * (1 - Math.pow(1 - r.age / 1.3, 2.4));
       const amount = 0.95 * Math.pow(1 - r.age / 1.3, 1.1);
       if (r.age >= 1.3) continue;
-      const band = s.cellH * 1.5;
+      const band = s.scale * 10;
       const c0 = Math.max(0, Math.floor((r.x - R - band) / s.cellW));
       const c1 = Math.min(s.cols - 1, Math.ceil((r.x + R + band) / s.cellW));
       const r0 = Math.max(0, Math.floor((r.y - R - band) / s.cellH));
@@ -395,8 +446,8 @@ export function runStage(opts: {
     const p = s.pointer;
     const { effect, field, scatter } = s.cfg;
     const R = (0.25 + field / 50) * clamp(s.W * 0.09, 60, 130);
-    const far = effect === "none" ? 0 : (s.cfg.strength / 100) * s.cellH * 2.6 * p.on;
-    const thrown = s.stir.some((h) => h > 0.02) ? (scatter / 100) * s.cellH * 9 : 0;
+    const far = effect === "none" ? 0 : (s.cfg.strength / 100) * s.scale * 18 * p.on;
+    const thrown = s.stir.some((h) => h > 0.02) ? (scatter / 100) * s.scale * 62 : 0;
 
     // where characters can be out of place: around the pointer, or anywhere
     // at all once they are being thrown
@@ -442,14 +493,17 @@ export function runStage(opts: {
           continue;
         }
         if (!mark) tone = clamp((tone - 0.5) * contrast + 0.5 + weight, 0.05, 1);
-        const col = mark ? top + mark : clamp(Math.ceil(tone * top), 1, top);
+        const step = steps[clamp(Math.ceil(tone * STEPS) - 1, 0, STEPS - 1)];
+        const col = mark ? top + mark : step[0];
         const tint = colouring === "ink" ? 0 : s.tint[k];
         const accent = tint && colouring === "accent";
         const ink = accent
           ? INKS + (tone > 0.45 ? 1 : 0)
           : tint
             ? own + tint - 1
-            : clamp(Math.floor(tone * INKS * 1.15), 0, INKS - 1);
+            : mark
+              ? clamp(Math.floor(tone * INKS * 1.15), 0, INKS - 1)
+              : step[1];
         const code = 1 + col + ink * 256;
         if (shown[k] === code) continue;
 

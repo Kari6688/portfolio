@@ -21,7 +21,9 @@ const DIALS = {
     characters: { type: "select", options: SETS, default: D.chars },
     /* Anything typed here is used instead, lightest to darkest. */
     yourOwn: { type: "text", default: D.custom, placeholder: ".:+x#" },
-    size: [D.size, 7, 24, 0.5],
+    /* Not "size": that one is remembered in browsers from when it was
+       bigger, and would hold the picture back. */
+    textSize: [D.size, 4, 24, 0.5],
     contrast: [D.contrast, 0.3, 2.5, 0.05],
     weight: [D.weight, -0.5, 0.5, 0.01],
   },
@@ -81,7 +83,7 @@ export default function FooterStudy({
     () => ({
       chars: design.characters,
       custom: design.yourOwn,
-      size: design.size,
+      size: design.textSize,
       contrast: design.contrast,
       weight: design.weight,
       colouring: colours.colouring,
