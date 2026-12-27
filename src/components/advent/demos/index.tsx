@@ -3,8 +3,6 @@ import BillDoor from "./BillDoor";
 import BillTile from "./BillTile";
 import CatDoor from "./CatDoor";
 import CatTile from "./CatTile";
-import ConnectDoor from "./ConnectDoor";
-import ConnectTile from "./ConnectTile";
 import CoffeeMapBoard from "./CoffeeMapBoard";
 import CoffeeMapTile from "./CoffeeMapTile";
 import FooterDoor from "./FooterDoor";
@@ -25,12 +23,16 @@ import LetteringDoor from "./LetteringDoor";
 import LetteringTile from "./LetteringTile";
 import EchoesDoor from "./EchoesDoor";
 import EchoesTile from "./EchoesTile";
+import EchoesMindDoor from "./EchoesMindDoor";
+import EchoesMindTile from "./EchoesMindTile";
 import EchoesPhotoTile from "./EchoesPhotoTile";
 import EchoesVoiceTile from "./EchoesVoiceTile";
 import LibraryShelf from "./LibraryShelf";
 import LampDoor from "./LampDoor";
 import LampTile from "./LampTile";
 import LibraryStack from "./LibraryStack";
+import MuseumDoor from "./MuseumDoor";
+import MuseumTile from "./MuseumTile";
 import RecorderDoor from "./RecorderDoor";
 import RecorderTile from "./RecorderTile";
 import PostcardDoor from "./PostcardDoor";
@@ -153,14 +155,20 @@ export const demos: Partial<Record<number, () => ReactNode>> = {
      built. "A notification you can live with", which was day 24, waits
      for a day of its own. */
   23: EchoesDoor,
-  /* 24 is the knowledge map's cards, joined by hand, also at /connect.
-     "A thank-you that takes a bow", which was day 25, waits for a day
+  /* 24 is the mind map in Echoes, the live app opened on it. "Feel two
+     ideas connect", which was day 24, stays built in ./ConnectDoor.tsx
+     and at /connect. "A thank-you that takes a bow", which was day 25, waits for a day
      of its own. */
-  24: ConnectDoor,
+  24: EchoesMindDoor,
   /* 25 is the ASCII footer, also at /footer with its dials. Built, and
      shut until Karima picks one of its pictures. "A table that
      keeps its bearings", which was day 25, waits for a day of its own. */
   25: FooterDoor,
+  /* 26 is Second Look, the museum in Echoes, on the Art Institute of
+     Chicago's API. Built, and shut until its pictures load at
+     MUSEUM_URL: then add 26 to `released`. "Swipe to delete, with a way
+     back", which was day 26, waits for a day of its own. */
+  26: MuseumDoor,
   /* 27 is a cover letter you can play with, also at /hello, which is
      where the links that get sent go. It opens on the
      staff badge, which Karima picked to lead. "A filter that shows its work",
@@ -200,8 +208,9 @@ export const previews: Partial<Record<number, () => ReactNode>> = {
   21: EchoesPhotoTile,
   22: RecorderTile,
   23: EchoesVoiceTile,
-  24: ConnectTile,
+  24: EchoesMindTile,
   25: FooterTile,
+  26: MuseumTile,
   27: HelloTile,
 };
 
@@ -213,7 +222,7 @@ export const previews: Partial<Record<number, () => ReactNode>> = {
  * hand, however finished the demo above looks. Nothing opens on its own.
  */
 export const released: ReadonlySet<number> = new Set([
-  1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 25, 27,
+  1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 27,
 ]);
 
 export const isReleased = (day: number) => released.has(day) && !!demos[day];

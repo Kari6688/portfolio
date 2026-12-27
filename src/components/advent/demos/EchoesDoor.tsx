@@ -11,11 +11,18 @@ import own from "./echoes-door.module.css";
  * Echoes is its own site now, so the panel shows it rather than a copy
  * of it: the live app, drawn at a laptop's or a phone's size and scaled
  * to the panel, behind glass. Anywhere on it opens Echoes in a new tab.
+ *
+ * Days 24 and 26 are the same panel (AppDoor) on another part of the app.
  */
 const DESKTOP = 1280;
 const PHONE = 390;
 
 export default function EchoesDoor() {
+  return <AppDoor src={ECHOES_URL} name="Echoes" />;
+}
+
+/** The app at `src`, live behind glass, with one way in. */
+export function AppDoor({ src, name }: { src: string; name: string }) {
   const box = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ w: 0, h: 0 });
 
@@ -37,8 +44,8 @@ export default function EchoesDoor() {
         {size.w > 0 && (
           <iframe
             key={vw}
-            src={ECHOES_URL}
-            title="Echoes, a preview"
+            src={src}
+            title={`${name}, a preview`}
             tabIndex={-1}
             aria-hidden="true"
             loading="lazy"
@@ -46,8 +53,8 @@ export default function EchoesDoor() {
             style={{ width: vw, height: size.h / scale, transform: `scale(${scale})` }}
           />
         )}
-        <a className={own.open} href={ECHOES_URL} target="_blank" rel="noreferrer" aria-label="Open Echoes in a new tab">
-          <span className={own.pill}>Open Echoes ↗</span>
+        <a className={own.open} href={src} target="_blank" rel="noreferrer" aria-label={`Open ${name} in a new tab`}>
+          <span className={own.pill}>Open {name} ↗</span>
         </a>
       </div>
     </div>

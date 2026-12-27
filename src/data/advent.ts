@@ -203,10 +203,10 @@ export const doors: Door[] = [
   },
   {
     day: 24,
-    kind: "Feedback",
-    title: "Feel two ideas connect",
+    kind: "Layout",
+    title: "A mind map in Echoes",
     premise:
-      "What if you could feel two ideas connect? A photo of a book, a line from it, a thought said out loud on the way home. Pull a thread from one card's dot to another and a pulse runs down the line, with a soft knock as you let go and a firm one as it lands. Tap a card and it fires down every line it has, and on from each card it reaches, fainter each ring out, like a neuron passing a signal along. Every gesture has its own buzz.",
+      "What if the things I save could find each other? Echoes gets a second way to look at the library: a map that lays itself out. Every tag is a hub, each card is pulled in by its tags, and one with two tags settles between them, which is where unrelated things meet. Drag a card and it stays where you put it, drag a hub to move it, or shuffle and let it all find its place again.",
   },
   {
     day: 25,
@@ -217,10 +217,10 @@ export const doors: Door[] = [
   },
   {
     day: 26,
-    kind: "Gesture",
-    title: "Swipe to delete, with a way back",
+    kind: "Layout",
+    title: "A museum for a second look",
     premise:
-      "A row that vanishes under the thumb is a mistake waiting to happen on a bus. The swipe uncovers the action rather than performing it, the second press is the one that counts, and what goes stays recoverable for as long as the row is still warm.",
+      "What if I could wander a museum from my desk? Second Look opens the Art Institute of Chicago's public collection, tens of thousands of works, live from its API. Search it in plain words, or go by colour, by movement or along a timeline. Keep the ones you like and they join your library in Echoes, beside the links and quotes.",
   },
   {
     day: 27,
