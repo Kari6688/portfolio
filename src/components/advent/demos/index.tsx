@@ -162,8 +162,8 @@ export const demos: Partial<Record<number, () => ReactNode>> = {
      keeps its bearings", which was day 25, waits for a day of its own. */
   25: FooterDoor,
   /* 27 is a cover letter you can play with, also at /hello, which is
-     where the links that get sent go. Built, and shut until Karima has
-     picked between its three ways. "A filter that shows its work",
+     where the links that get sent go. It opens on the
+     staff badge, which Karima picked to lead. "A filter that shows its work",
      which was day 27, waits for a day of its own. */
   27: HelloDoor,
 };
@@ -213,7 +213,7 @@ export const previews: Partial<Record<number, () => ReactNode>> = {
  * hand, however finished the demo above looks. Nothing opens on its own.
  */
 export const released: ReadonlySet<number> = new Set([
-  1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 25,
+  1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 25, 27,
 ]);
 
 export const isReleased = (day: number) => released.has(day) && !!demos[day];

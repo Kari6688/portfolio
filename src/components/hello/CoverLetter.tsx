@@ -23,13 +23,13 @@ const parts = { library: LibraryPass, badge: StaffBadge, pack: CardPack };
 /**
  * Day 27 — a cover letter you can play with.
  *
- * The same few facts three ways: a library card to stamp, a staff badge
- * to tap in, a pack of cards to tear open. Bare, the page is where a
+ * The same few facts three ways: a staff badge to tap in, a library card
+ * to stamp, a pack of cards to tear open. Bare, the page is where a
  * letter is made: pick a way, type who it is for, copy the link. Opened
  * from one of those links it is only the letter.
  */
 export default function CoverLetter({ sent, to = "", tint = 0, embedded = false }: Props) {
-  const [way, setWay] = useState<Way>(sent ?? "library");
+  const [way, setWay] = useState<Way>(sent ?? "badge");
   const [name, setName] = useState(to);
   const [colour, setColour] = useState(tint);
   const [making, setMaking] = useState(false);

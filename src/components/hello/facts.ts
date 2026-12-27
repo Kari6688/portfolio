@@ -5,8 +5,8 @@
  * studies; change them there and here together.
  */
 export const ways = [
-  { id: "library", label: "Library card", line: "One designer, ready to borrow." },
   { id: "badge", label: "Staff badge", line: "I already made the badge." },
+  { id: "library", label: "Library card", line: "One designer, ready to borrow." },
   { id: "pack", label: "Card pack", line: "Everything I do, in six cards." },
 ] as const;
 
