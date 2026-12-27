@@ -2,46 +2,30 @@
 
 import { useEffect, useRef, useState } from "react";
 import BadgeObject from "./BadgeObject";
-import type { Holder } from "./facts";
-import { beep, calm } from "./sound";
+import { calm } from "./sound";
 import styles from "./hello.module.css";
 
 type P = { x: number; y: number; ox: number; oy: number };
 const LINKS = 9;
 
 /**
- * A staff badge, already made out for the company.
+ * A staff badge on a clip, already made out for the company.
  *
- * It hangs from the top of the page on its strap and swings: a chain of points held apart, with
- * the badge as one last, longer link, so its lean is where that link
- * points. Bring it down to the reader and it lets you in; the badge
- * stops saying pending and turns over to what she would bring.
+ * It hangs by a short strap: a chain of points held apart, with the badge
+ * as one last, longer link, so its lean is where that link points. Drag
+ * it and the strap gives, let go and it swings; tap it and it turns over
+ * to the work.
  */
-export default function StaffBadge({ company, holder }: { company: string; mail: string; holder: Holder }) {
-  const [inside, setInside] = useState(false);
-  const [back, setBack] = useState(false);
+export default function StaffBadge({ company }: { company: string; mail: string }) {
+  const [back, setBack] = useState<boolean | null>(null);
   const stage = useRef<HTMLDivElement>(null);
   const badge = useRef<HTMLDivElement>(null);
-  const reader = useRef<HTMLDivElement>(null);
+  const clip = useRef<HTMLSpanElement>(null);
   const strap = useRef<SVGPathElement>(null);
-  const grain = useRef<SVGPathElement>(null);
+  const shade = useRef<SVGPathElement>(null);
   const hold = useRef<{ x: number; y: number } | null>(null);
   const kick = useRef<(() => void) | null>(null);
-  const done = useRef(false);
   const grab = useRef<{ id: number; dx: number; dy: number; x: number; y: number; moved: boolean } | null>(null);
-  const timers = useRef<number[]>([]);
-  const auto = useRef(0);
-
-  const enter = useRef(() => {});
-  enter.current = () => {
-    if (done.current) return;
-    done.current = true;
-    beep();
-    navigator.vibrate?.([14, 40, 14]);
-    setInside(true);
-    timers.current.push(window.setTimeout(() => setBack(true), 1100));
-  };
-
   useEffect(() => {
     const el = stage.current;
     const b = badge.current;
@@ -57,18 +41,17 @@ export default function StaffBadge({ company, holder }: { company: string; mail:
 
     const lay = () => {
       const w = el.clientWidth;
-      /* The fitting is stiff, so the strap ends at its top: 60 of the
-         badge's 326 above its edge. */
-      const stiff = (b.offsetHeight * 60) / 326;
-      arm = b.offsetHeight / 2 + stiff;
-      /* From above the page, with more strap where there is more room. */
-      const top = -40;
-      const drop = Math.max(68 - stiff, el.clientHeight * 0.13 - stiff, 8) - top;
+      /* The strap's last 14 of the badge's 208 is stiff, over its edge. */
+      arm = (b.offsetHeight * (104 + 14)) / 208;
+      /* From the foot of the clip, tucked a little way in. */
+      const c = clip.current!;
+      const top = c.offsetTop + c.offsetHeight - 6;
+      const drop = (b.offsetHeight * 62) / 208 + 6;
       seg = drop / (LINKS - 1);
       pts = Array.from({ length: LINKS + 1 }, (_, i) => {
         const y = i < LINKS ? top + seg * i : top + drop + arm;
         /* Let go from one side, so it arrives swinging. */
-        const x = w / 2 + (quiet ? 0 : (i / LINKS) * w * 0.1);
+        const x = w / 2 + (quiet ? 0 : (y - top) * 0.2);
         return { x, y, ox: x, oy: y };
       });
       pts[0].x = pts[0].ox = w / 2;
@@ -82,15 +65,15 @@ export default function StaffBadge({ company, holder }: { company: string; mail:
       const cx = p.x - Math.sin(a) * arm;
       const cy = p.y + Math.cos(a) * arm;
       b.style.transform = `translate(${cx - b.offsetWidth / 2}px, ${cy - b.offsetHeight / 2}px) rotate(${a}rad)`;
-      b.style.setProperty("--lean", Math.max(-1, Math.min(1, a * 1.8)).toFixed(3));
       let d = `M${pts[0].x},${pts[0].y}`;
       for (let i = 1; i < LINKS - 1; i++) {
         const n = pts[i + 1];
         d += ` Q${pts[i].x},${pts[i].y} ${(pts[i].x + n.x) / 2},${(pts[i].y + n.y) / 2}`;
       }
-      d += ` L${p.x},${p.y}`;
+      /* On past the join, under the badge's own end of it. */
+      d += ` L${p.x},${p.y} l${-Math.sin(a) * 5},${Math.cos(a) * 5}`;
       strap.current?.setAttribute("d", d);
-      grain.current?.setAttribute("d", d);
+      shade.current?.setAttribute("d", d);
     };
 
     const step = () => {
@@ -98,8 +81,8 @@ export default function StaffBadge({ company, holder }: { company: string; mail:
       let moving = 0;
       for (let i = 1; i <= LINKS; i++) {
         const p = pts[i];
-        let vx = (p.x - p.ox) * 0.985;
-        let vy = (p.y - p.oy) * 0.985;
+        let vx = (p.x - p.ox) * 0.97;
+        let vy = (p.y - p.oy) * 0.97;
         /* A stretched strap let go would throw the badge off the screen. */
         const v = Math.hypot(vx, vy);
         if (v > 9) {
@@ -143,15 +126,6 @@ export default function StaffBadge({ company, holder }: { company: string; mail:
       return moving;
     };
 
-    const check = () => {
-      if (!hold.current || !reader.current) return;
-      const r = reader.current.getBoundingClientRect();
-      const c = b.getBoundingClientRect();
-      const ox = Math.min(r.right, c.right) - Math.max(r.left, c.left);
-      const oy = Math.min(r.bottom, c.bottom) - Math.max(r.top, c.top);
-      if (ox > r.width * 0.4 && oy > r.height * 0.4) enter.current();
-    };
-
     let last = 0;
     let owed = 0;
     const tick = (t: number) => {
@@ -163,7 +137,6 @@ export default function StaffBadge({ company, holder }: { company: string; mail:
         still = step() < 0.25 && !hold.current ? still + 1 : 0;
       }
       draw();
-      check();
       raf = still > 40 ? 0 : requestAnimationFrame(tick);
     };
     const go = () => {
@@ -188,15 +161,12 @@ export default function StaffBadge({ company, holder }: { company: string; mail:
       go();
     });
     ro.observe(el);
-    const pending = timers.current;
     return () => {
       cancelAnimationFrame(raf);
-      cancelAnimationFrame(auto.current);
       raf = 0;
       ro.disconnect();
       kick.current = null;
       hold.current = null;
-      pending.forEach(clearTimeout);
     };
   }, []);
 
@@ -206,55 +176,18 @@ export default function StaffBadge({ company, holder }: { company: string; mail:
     return { x: c.left + c.width / 2 - s.left, y: c.top + c.height / 2 - s.top, s };
   };
 
-  /* The button's way in: the badge is carried to the reader and let go. */
-  const tapIn = () => {
-    if (hold.current || !reader.current) return;
-    const from = centre();
-    const r = reader.current.getBoundingClientRect();
-    const half = badge.current!.offsetHeight / 2;
-    const below = window.innerWidth < 1100;
-    const to = {
-      x: r.left + r.width / 2 - from.s.left - (below ? 0 : badge.current!.offsetWidth * 0.3),
-      y: below ? r.top + r.height * 0.75 - from.s.top - half : r.top + r.height / 2 - from.s.top,
-    };
-    if (calm()) {
-      enter.current();
-      return;
-    }
-    const t0 = performance.now();
-    const run = (t: number) => {
-      const k = Math.min(1, (t - t0) / 480);
-      const e = 1 - (1 - k) ** 3;
-      hold.current = { x: from.x + (to.x - from.x) * e, y: from.y + (to.y - from.y) * e };
-      kick.current?.();
-      if (t - t0 < 640) auto.current = requestAnimationFrame(run);
-      else {
-        hold.current = null;
-        enter.current();
-      }
-    };
-    auto.current = requestAnimationFrame(run);
-  };
-
   return (
     <>
       <div ref={stage} className={styles.stage}>
-        <div ref={reader} className={styles.reader} data-on={inside ? "" : undefined}>
-          <span className={styles.led} />
-          <span className={styles.readout} role="status">{inside ? "Welcome, Karima" : "Tap badge here"}</span>
-          <svg viewBox="0 0 40 40" aria-hidden="true">
-            <path d="M12 14q6 6 0 12M18 10q10 10 0 20M24 6q14 14 0 28" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" />
-          </svg>
-        </div>
         <svg className={styles.strap} aria-hidden="true">
+          <path ref={shade} className={styles.strapShade} />
           <path ref={strap} className={styles.strapFace} />
-          <path ref={grain} className={styles.strapGrain} />
         </svg>
+        <span ref={clip} className={styles.clip} aria-hidden="true" />
         <div
           ref={badge}
           className={styles.hang}
           onPointerDown={(e) => {
-            if (auto.current) cancelAnimationFrame(auto.current);
             const c = centre();
             grab.current = {
               id: e.pointerId,
@@ -292,15 +225,11 @@ export default function StaffBadge({ company, holder }: { company: string; mail:
             kick.current?.();
           }}
         >
-          <BadgeObject holder={holder} company={company} inside={inside} back={back} />
+          <BadgeObject company={company} back={back} />
         </div>
       </div>
       <div className={styles.act}>
-        {inside ? (
-          <button type="button" onClick={() => setBack((v) => !v)}>Turn it over</button>
-        ) : (
-          <button type="button" onClick={tapIn}>Tap me in</button>
-        )}
+        <button type="button" onClick={() => setBack((v) => !v)}>{back ? "Flip it back" : "Flip it over"}</button>
       </div>
     </>
   );

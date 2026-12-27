@@ -1,10 +1,12 @@
-/* The badge, in --u like everything else on the page. 214 by 326. */
+/* The badge, in --u like everything else on the page. 320 by 208. */
 .badge {
+  --black: #1b1b1c;
   position: relative;
-  width: calc(214 * var(--u));
-  height: calc(326 * var(--u));
-  perspective: calc(1200 * var(--u));
+  width: calc(320 * var(--u));
+  height: calc(208 * var(--u));
+  perspective: calc(1300 * var(--u));
   text-align: left;
+  color: #f4f4f4;
 }
 .turn {
   width: 100%;
@@ -18,390 +20,194 @@
 .face {
   position: absolute;
   inset: 0;
+  overflow: hidden;
+  border-radius: calc(17 * var(--u));
+  background: linear-gradient(155deg, #212122, var(--black) 45%, #171718);
+  /* the card's own thickness, lit along the top */
+  box-shadow:
+    inset 0 calc(0.8 * var(--u)) calc(0.6 * var(--u)) rgba(255, 255, 255, 0.2),
+    inset 0 calc(-1 * var(--u)) calc(0.8 * var(--u)) rgba(0, 0, 0, 0.8);
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
 }
 .rear {
   transform: rotateY(180deg);
 }
-.shell,
-.gloss {
+
+/* One hard light, up and to the left. The shadow is not on the card, or it
+   would swap sides when the card turns over; it narrows as the card goes
+   edge-on instead. */
+.shade {
   position: absolute;
   inset: 0;
-  pointer-events: none;
-}
-.card {
-  position: absolute;
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  font-size: calc(14 * var(--u));
-  line-height: 1.25;
-}
-.who span {
-  display: block;
-}
-.mark svg {
-  width: 100%;
-  height: 100%;
-}
-
-/* A streak of light that crosses the plastic as it leans. */
-.gloss {
-  z-index: 2;
-  overflow: hidden;
-  background: linear-gradient(112deg, transparent 34%, rgba(255, 255, 255, 0.34) 44%, rgba(255, 255, 255, 0.08) 52%, transparent 60%) no-repeat;
-  background-size: 260% 100%;
-  background-position: calc(50% + var(--lean, 0) * 130%) 0;
-}
-
-/* The back, the same in all three: her, and three numbers. */
-.facts {
-  gap: 0;
-}
-.facts img {
-  flex: 1;
-  width: 100%;
-  min-height: 0;
-  object-fit: cover;
-  object-position: 50% 76%;
-}
-.facts a {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: calc(8 * var(--u));
-  padding: calc(8 * var(--u)) calc(12 * var(--u));
-  border-top: 1px solid color-mix(in srgb, currentColor 18%, transparent);
-  font-size: calc(13 * var(--u));
-  line-height: 1.1;
-}
-.facts strong {
-  font-weight: 500;
-  font-size: calc(23 * var(--u));
-  letter-spacing: -0.03em;
-}
-.facts span {
-  text-align: right;
-}
-
-/* what hangs it: `i` is the part above, `b` the part at the slot */
-.fitting {
-  position: absolute;
-  z-index: 3;
-  left: 50%;
-  top: 0;
-  pointer-events: none;
-}
-.fitting i,
-.fitting b {
-  position: absolute;
-  left: 0;
-  translate: -50% 0;
-}
-
-/* --------------------------------------------------------- black rubber */
-.badge[data-holder="black"] .shell {
   border-radius: calc(17 * var(--u));
-  background:
-    radial-gradient(120% 60% at 20% 0%, rgba(255, 255, 255, 0.1), transparent 60%),
-    #202021;
   box-shadow:
-    inset 0 calc(1 * var(--u)) calc(1 * var(--u)) rgba(255, 255, 255, 0.28),
-    inset calc(1 * var(--u)) 0 calc(1 * var(--u)) rgba(255, 255, 255, 0.1),
-    inset 0 calc(-2 * var(--u)) calc(2 * var(--u)) rgba(0, 0, 0, 0.7),
-    0 calc(3 * var(--u)) calc(5 * var(--u)) rgba(0, 0, 0, 0.22),
-    0 calc(26 * var(--u)) calc(44 * var(--u)) calc(-12 * var(--u)) rgba(0, 0, 0, 0.5);
+    calc(3 * var(--u)) calc(4 * var(--u)) calc(3 * var(--u)) rgba(0, 0, 0, 0.42),
+    calc(9 * var(--u)) calc(11 * var(--u)) calc(11 * var(--u)) rgba(0, 0, 0, 0.24),
+    calc(20 * var(--u)) calc(26 * var(--u)) calc(34 * var(--u)) rgba(0, 0, 0, 0.16);
 }
-.badge[data-holder="black"] .card {
-  inset: calc(41 * var(--u)) calc(23 * var(--u)) calc(23 * var(--u));
-  border-radius: calc(7 * var(--u));
-  padding: calc(12 * var(--u));
-  background: linear-gradient(160deg, #d6d6d6, #c4c4c4);
-  color: #1c1c1d;
-  /* set into the rubber, so the top edge throws a shadow onto it */
-  box-shadow:
-    0 0 0 calc(1 * var(--u)) #101011,
-    0 calc(1.5 * var(--u)) 0 rgba(255, 255, 255, 0.16);
+.shade[data-side="back"] {
+  animation: thin-a 700ms cubic-bezier(0.4, 0.1, 0.2, 1);
 }
-.badge[data-holder="black"] .card::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  box-shadow: inset 0 calc(3 * var(--u)) calc(5 * var(--u)) rgba(0, 0, 0, 0.3);
-  pointer-events: none;
+.shade[data-side="front"] {
+  animation: thin-b 700ms cubic-bezier(0.4, 0.1, 0.2, 1);
 }
-.badge[data-holder="black"] .gloss {
-  opacity: 0.35;
-  inset: calc(41 * var(--u)) calc(23 * var(--u)) calc(23 * var(--u));
-}
-.row {
-  display: flex;
-  justify-content: space-between;
-  gap: calc(10 * var(--u));
-  font-size: calc(13 * var(--u));
-  line-height: 1.1;
-}
-.badge[data-holder="black"] .mark {
-  width: calc(132 * var(--u));
-  height: calc(132 * var(--u));
-  margin: auto;
-  transition: rotate 1200ms var(--ease-out), color 500ms ease;
-}
-.badge[data-holder="black"][data-inside] .mark {
-  rotate: 180deg;
-  color: var(--tint);
-}
-.badge[data-holder="black"] .who {
-  font-size: calc(14.5 * var(--u));
-}
-.small {
-  display: flex;
-  align-items: center;
-  gap: calc(5 * var(--u));
-  margin-top: calc(9 * var(--u));
-  font: 700 calc(12.5 * var(--u)) / 1 var(--font-bit);
-  text-transform: uppercase;
-}
-.small svg {
-  width: calc(11 * var(--u));
-  height: calc(11 * var(--u));
-}
-.badge[data-holder="black"] .facts {
-  padding: 0;
-}
-/* the strap, doubled back through the slot, with its keeper and stud */
-.badge[data-holder="black"] .fitting i {
-  top: calc(-60 * var(--u));
-  width: calc(33 * var(--u));
-  height: calc(71 * var(--u));
-  border-radius: 0 0 calc(2 * var(--u)) calc(2 * var(--u));
-  background:
-    radial-gradient(circle closest-side, #f4f4f4 20%, #b4b4b6 62%, #6c6c6f 90%, transparent) 50% calc(7 * var(--u)) / calc(12 * var(--u)) calc(12 * var(--u)) no-repeat,
-    linear-gradient(transparent calc(24 * var(--u)), rgba(0, 0, 0, 0.55) calc(24 * var(--u)) calc(25 * var(--u)), transparent calc(25 * var(--u))),
-    linear-gradient(90deg, #161617, #353537 18%, #2b2b2d 80%, #141415);
-  box-shadow: 0 calc(3 * var(--u)) calc(4 * var(--u)) rgba(0, 0, 0, 0.35);
-}
-.badge[data-holder="black"] .fitting b {
-  top: calc(-34 * var(--u));
-  width: calc(38 * var(--u));
-  height: calc(21 * var(--u));
-  border-radius: calc(2 * var(--u));
-  background: linear-gradient(#3a3a3c, #242426 30%, #1b1b1c);
-  box-shadow: 0 calc(2 * var(--u)) calc(3 * var(--u)) rgba(0, 0, 0, 0.5);
-}
-.badge[data-holder="black"] .fitting::after {
-  /* the slot, showing under the loop */
-  content: "";
-  position: absolute;
-  z-index: -1;
-  left: calc(-19 * var(--u));
-  top: calc(8 * var(--u));
-  width: calc(38 * var(--u));
-  height: calc(6 * var(--u));
-  border-radius: calc(3 * var(--u));
-  background: var(--through, #c9c9c9);
-}
-
-/* --------------------------------------------------------- clear vinyl */
-.badge[data-holder="clear"] .face {
-  filter: drop-shadow(0 calc(18 * var(--u)) calc(20 * var(--u)) rgba(0, 0, 0, 0.5));
-}
-.badge[data-holder="clear"] .shell {
-  border-radius: calc(8 * var(--u));
-  background:
-    radial-gradient(circle at calc(23 * var(--u)) calc(18 * var(--u)), var(--through) calc(8 * var(--u)), transparent calc(8.6 * var(--u))),
-    radial-gradient(circle at calc(100% - 23 * var(--u)) calc(18 * var(--u)), var(--through) calc(8 * var(--u)), transparent calc(8.6 * var(--u))),
-    linear-gradient(180deg, transparent calc(39 * var(--u)), rgba(0, 0, 0, 0.1) calc(39 * var(--u)) calc(40 * var(--u)), transparent calc(41 * var(--u))),
-    linear-gradient(100deg, #cfd1d1, #e4e5e5 22%, #d5d7d7 60%, #c4c6c6);
-  box-shadow:
-    inset 0 0 0 calc(1 * var(--u)) rgba(255, 255, 255, 0.75),
-    inset 0 0 calc(5 * var(--u)) rgba(0, 0, 0, 0.18);
-  /* The cut at the side, where a thumb pushes the card out. */
-  clip-path: polygon(
-    0 0, 100% 0, 100% 37%, 99% 38.6%, 97% 39.8%, 94.6% 40.6%,
-    94.6% 70%, 97% 70.8%, 99% 72%, 100% 73.6%, 100% 100%, 0 100%
-  );
-}
-.badge[data-holder="clear"] .rear .shell {
-  transform: scaleX(-1);
-}
-.badge[data-holder="clear"] .card {
-  inset: calc(44 * var(--u)) calc(10 * var(--u)) calc(8 * var(--u)) calc(5 * var(--u));
-  padding: calc(48 * var(--u)) calc(20 * var(--u)) calc(44 * var(--u)) calc(21 * var(--u));
-  border-radius: calc(15 * var(--u));
-  background: linear-gradient(170deg, #eff0f4, #e4e6eb);
-  color: #17171a;
-  box-shadow: 0 0 calc(3 * var(--u)) rgba(0, 0, 0, 0.18);
-}
-.badge[data-holder="clear"] .rear .card {
-  inset-inline: calc(10 * var(--u)) calc(5 * var(--u));
-}
-.logo {
-  color: var(--tint);
-  font-weight: 700;
-  line-height: 0.95;
-  letter-spacing: -0.045em;
-  overflow-wrap: anywhere;
-}
-.badge[data-holder="clear"] .who {
-  margin-top: auto;
-  font-size: calc(15 * var(--u));
-  line-height: 1.32;
-}
-.badge[data-holder="clear"] .status {
-  color: var(--tint);
-}
-.badge[data-holder="clear"] .facts {
-  padding: 0;
-}
-.badge[data-holder="clear"] .gloss {
-  /* welded lips, top and bottom, over the card */
-  background:
-    linear-gradient(rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0.15)) 50% calc(41 * var(--u)) / 72% calc(15 * var(--u)) no-repeat,
-    linear-gradient(rgba(255, 255, 255, 0.15), rgba(255, 255, 255, 0.55)) 50% calc(100% - 7 * var(--u)) / 72% calc(15 * var(--u)) no-repeat,
-    linear-gradient(112deg, transparent 36%, rgba(255, 255, 255, 0.3) 45%, rgba(255, 255, 255, 0.08) 50%, transparent 58%) calc(50% + var(--lean, 0) * 130%) 0 / 260% 100% no-repeat;
-}
-/* slot, then the tab folded through it and shut on a snap */
-.badge[data-holder="clear"] .fitting::after {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  left: calc(-26 * var(--u));
-  top: calc(10 * var(--u));
-  width: calc(52 * var(--u));
-  height: calc(16 * var(--u));
-  border-radius: calc(8 * var(--u));
-  background: var(--through);
-  box-shadow: inset 0 calc(1 * var(--u)) calc(2 * var(--u)) rgba(0, 0, 0, 0.6);
-}
-.badge[data-holder="clear"] .fitting i {
-  top: calc(-62 * var(--u));
-  width: calc(44 * var(--u));
-  height: calc(77 * var(--u));
-  border-radius: 0 0 calc(3 * var(--u)) calc(3 * var(--u));
-  background:
-    linear-gradient(transparent 58%, rgba(255, 255, 255, 0.85) 62%, rgba(255, 255, 255, 0.2) 78%, transparent 84%, rgba(255, 255, 255, 0.6) 98%),
-    linear-gradient(90deg, #b5b8b9, #dfe1e1 14%, #cdd0d0 80%, #aeb1b2);
-  box-shadow:
-    inset 0 0 0 calc(0.8 * var(--u)) rgba(255, 255, 255, 0.6),
-    0 calc(2 * var(--u)) calc(3 * var(--u)) rgba(0, 0, 0, 0.25);
-}
-.badge[data-holder="clear"] .fitting b {
-  top: calc(-53 * var(--u));
-  width: calc(33 * var(--u));
-  height: calc(33 * var(--u));
-  border-radius: 50%;
-  background:
-    radial-gradient(circle, #e9eaea 0 12%, #8c8f90 14% 20%, #d9dbdb 22% 38%, #777a7b 41% 46%, transparent 48%),
-    conic-gradient(from 40deg, #f5f5f5, #85888a, #e8e9e9, #6f7274, #f2f2f2, #909395, #f5f5f5);
-  box-shadow: 0 calc(1.5 * var(--u)) calc(2.5 * var(--u)) rgba(0, 0, 0, 0.4);
-}
-
-/* -------------------------------------------------------------- acrylic */
-.badge[data-holder="acrylic"] .shell {
-  border-radius: calc(9 * var(--u));
-  background: linear-gradient(115deg, rgba(255, 255, 255, 0.24), rgba(255, 255, 255, 0.06) 30%, rgba(255, 255, 255, 0.12) 70%, rgba(255, 255, 255, 0.28));
-  box-shadow:
-    inset 0 0 0 calc(1.2 * var(--u)) rgba(255, 255, 255, 0.62),
-    inset 0 0 0 calc(3.4 * var(--u)) rgba(10, 12, 16, 0.4),
-    inset 0 0 0 calc(4.4 * var(--u)) rgba(255, 255, 255, 0.34),
-    inset 0 0 calc(12 * var(--u)) rgba(255, 255, 255, 0.24),
-    0 calc(24 * var(--u)) calc(40 * var(--u)) calc(-10 * var(--u)) rgba(0, 0, 0, 0.8);
-}
-.badge[data-holder="acrylic"] .card {
-  inset: calc(36 * var(--u)) calc(11 * var(--u)) calc(11 * var(--u));
-  padding: calc(12 * var(--u));
-  border-radius: calc(1.5 * var(--u));
-  background: linear-gradient(155deg, color-mix(in srgb, var(--tint) 84%, #fff), var(--tint) 60%);
-  color: #fff;
-  box-shadow: 0 calc(1 * var(--u)) calc(4 * var(--u)) rgba(0, 0, 0, 0.55);
-}
-.badge[data-holder="acrylic"] .mark {
-  width: calc(34 * var(--u));
-  height: calc(34 * var(--u));
-  transition: rotate 1200ms var(--ease-out);
-}
-.badge[data-holder="acrylic"][data-inside] .mark {
-  rotate: 180deg;
-}
-.name {
-  margin-top: calc(26 * var(--u));
-  font-size: calc(33 * var(--u));
-  line-height: 1;
-  letter-spacing: -0.035em;
-}
-.badge[data-holder="acrylic"] .who {
-  margin-top: auto;
-  padding-bottom: calc(56 * var(--u));
-}
-.lines {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  width: 100%;
-  height: calc(46 * var(--u));
-  max-width: none;
-  opacity: 0.8;
-}
-.badge[data-holder="acrylic"][data-inside] .lines {
-  animation: run 1400ms var(--ease-out);
-}
-@keyframes run {
-  from {
-    transform: translateX(-28%);
-    opacity: 0;
+@keyframes thin-a {
+  45% {
+    transform: scaleX(0.04);
   }
 }
-.badge[data-holder="acrylic"] .facts {
-  padding: 0;
+@keyframes thin-b {
+  45% {
+    transform: scaleX(0.04);
+  }
 }
-/* slot, swivel hook and the tongue it holds */
-.badge[data-holder="acrylic"] .fitting::after {
-  content: "";
+
+/* ---------------------------------------------------------------- front */
+.photo {
   position: absolute;
-  z-index: -1;
-  left: calc(-24 * var(--u));
-  top: calc(12 * var(--u));
-  width: calc(48 * var(--u));
+  left: calc(10 * var(--u));
+  top: calc(10 * var(--u));
+  width: calc(68 * var(--u));
+  height: calc(82 * var(--u));
+  border-radius: calc(8 * var(--u));
+  object-fit: cover;
+  object-position: 50% 82%;
+  filter: grayscale(1) contrast(1.06);
+}
+.name,
+.role,
+.site,
+.company {
+  position: absolute;
+  line-height: 1;
+  white-space: nowrap;
+}
+.name {
+  left: calc(87 * var(--u));
+  top: calc(80 * var(--u));
+  font-size: calc(14 * var(--u));
+}
+.role {
+  right: calc(10 * var(--u));
+  bottom: calc(115 * var(--u));
+  width: calc(104 * var(--u));
+  font-size: calc(12 * var(--u));
+  line-height: 1.36;
+}
+.role span {
+  display: block;
+}
+.rule {
+  position: absolute;
+  left: calc(10 * var(--u));
+  right: calc(10 * var(--u));
+  top: calc(104 * var(--u));
+  height: max(1px, calc(0.7 * var(--u)));
+  background: rgba(255, 255, 255, 0.75);
+}
+.site {
+  left: calc(11 * var(--u));
+  bottom: calc(12 * var(--u));
+  font-size: calc(12 * var(--u));
+}
+.company {
+  right: calc(11 * var(--u));
+  bottom: calc(11 * var(--u));
+  letter-spacing: -0.03em;
+}
+
+/* ----------------------------------------------------------------- back */
+.rear {
+  display: flex;
+  flex-direction: column;
+  padding: calc(36 * var(--u)) calc(12 * var(--u)) calc(6 * var(--u));
+}
+.rear a {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(12 * var(--u));
+  font-size: calc(19 * var(--u));
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  transition: opacity 200ms ease;
+}
+.rear a + a {
+  border-top: max(1px, calc(0.7 * var(--u))) solid rgba(255, 255, 255, 0.32);
+}
+.rear:focus-within a:not(:focus-visible) {
+  opacity: 0.6;
+}
+.rear a:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: -2px;
+}
+.rear img {
+  flex: none;
+  width: calc(60 * var(--u));
+  height: calc(40 * var(--u));
+  border-radius: calc(5 * var(--u));
+  object-fit: cover;
+  filter: grayscale(1);
+  transition: filter 260ms ease;
+}
+.rear a:focus-visible img,
+.rear a:active img {
+  filter: none;
+}
+@media (hover: hover) {
+  .rear:hover a:not(:hover) {
+    opacity: 0.5;
+  }
+  .rear a:hover img {
+    filter: none;
+  }
+}
+/* No pointer to colour them in, so they come in colour. */
+@media (hover: none) {
+  .rear img {
+    filter: none;
+  }
+}
+
+/* ----------------------------------------------- the slot and the strap */
+.slot,
+.loop {
+  position: absolute;
+  left: 50%;
+  translate: -50% 0;
+  pointer-events: none;
+}
+.slot {
+  top: calc(21 * var(--u));
+  width: calc(60 * var(--u));
+  height: calc(12 * var(--u));
+  border-radius: calc(6 * var(--u));
+  background: linear-gradient(100deg, #5a5a5b, #a9a9aa 70%, #c4c4c4);
+  box-shadow: inset 0 calc(1.5 * var(--u)) calc(2 * var(--u)) rgba(0, 0, 0, 0.55);
+}
+.loop {
+  top: calc(-14 * var(--u));
+  display: grid;
+  place-items: end center;
+  width: calc(45 * var(--u));
+  height: calc(40 * var(--u));
+  padding-bottom: calc(6 * var(--u));
+  background: linear-gradient(#2a2a2b, #1d1d1e 55%, #151516);
+  box-shadow: 0 calc(1.5 * var(--u)) calc(2 * var(--u)) rgba(0, 0, 0, 0.5);
+}
+.loop svg {
+  width: calc(14 * var(--u));
   height: calc(14 * var(--u));
-  border-radius: calc(7 * var(--u));
-  background: var(--through);
-  box-shadow: 0 0 0 calc(1.2 * var(--u)) rgba(255, 255, 255, 0.55);
-}
-.badge[data-holder="acrylic"] .fitting i {
-  top: calc(-62 * var(--u));
-  width: calc(46 * var(--u));
-  height: calc(27 * var(--u));
-  border: calc(5 * var(--u)) solid #55585e;
-  border-top-color: #8d9198;
-  border-bottom-color: #2f3136;
-  border-radius: calc(5 * var(--u)) calc(5 * var(--u)) calc(13 * var(--u)) calc(13 * var(--u));
-  box-shadow:
-    inset 0 calc(1 * var(--u)) calc(1 * var(--u)) rgba(0, 0, 0, 0.7),
-    0 calc(3 * var(--u)) calc(5 * var(--u)) rgba(0, 0, 0, 0.6);
-}
-.badge[data-holder="acrylic"] .fitting b {
-  top: calc(-42 * var(--u));
-  width: calc(17 * var(--u));
-  height: calc(64 * var(--u));
-  border-radius: calc(7 * var(--u)) calc(7 * var(--u)) calc(4 * var(--u)) calc(4 * var(--u));
-  background:
-    radial-gradient(circle closest-side, #a9adb4, #3e4147 90%, transparent) 50% calc(5 * var(--u)) / calc(11 * var(--u)) calc(11 * var(--u)) no-repeat,
-    linear-gradient(90deg, #17181a, #5a5d63 30%, #2a2b2e 60%, #0f1011);
-  box-shadow: 0 calc(3 * var(--u)) calc(5 * var(--u)) rgba(0, 0, 0, 0.6);
 }
 
 @media (prefers-reduced-motion: reduce) {
   .turn {
     transition-duration: 1ms;
   }
-  .badge .mark {
-    transition-duration: 1ms !important;
-  }
-  .badge .lines {
-    animation: none !important;
+  .shade[data-side] {
+    animation: none;
   }
 }
