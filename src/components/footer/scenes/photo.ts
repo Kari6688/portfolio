@@ -5,6 +5,8 @@ import { clamp, hash, MARKS, type Scene } from "../stage";
 
 /** Less ink than this is open sky. */
 const SKY = 0.08;
+/** Between that and this is cloud, and the soft edge of things. */
+const LAND = 0.185;
 const SPECK = 1 + MARKS.indexOf("·");
 
 /**
@@ -111,8 +113,10 @@ export function photoScene(photo: Photo): Scene {
             continue;
           }
           // a breath of wind through the characters
+          const cloud = ink[k] < LAND ? ((ink[k] - SKY) / (LAND - SKY)) * 0.5 : 0;
+          const tone = cloud || (s.dark ? 1.2 - ink[k] : ink[k]);
           const stir = Math.sin(c * 0.09 + r * 0.05 - t * 0.9 + n * 1.5) * 0.045;
-          s.tone[k] = clamp((s.dark ? 1.18 - ink[k] : ink[k]) + stir + heat * 0.26 * s.cfg.thicken, 0.06, 1);
+          s.tone[k] = clamp(tone + stir + heat * 0.26 * s.cfg.thicken, 0.06, 1);
           // the colour dissolves in and out, a character at a time
           if (everywhere || heat > 0.06 + n * 0.3) s.tint[k] = tint[k];
         }
