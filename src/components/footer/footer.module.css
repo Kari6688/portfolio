@@ -4,9 +4,12 @@
   height: 100%;
   overflow: hidden;
   font-family: var(--font-ascii), ui-monospace, monospace;
-  /* a thumb can still scroll the page from here */
-  touch-action: pan-y;
+  /* a thumb can still scroll the page from here, unless the page says
+     there is nothing to scroll and the picture can have every direction */
+  touch-action: var(--foot-touch, pan-y);
+  -webkit-user-select: none;
   user-select: none;
+  -webkit-touch-callout: none;
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -27,6 +30,7 @@
 /* ---- the study: a page's end, and what it could end on ---- */
 
 .page {
+  --foot-touch: none;
   display: flex;
   width: 100%;
   min-width: 0;
@@ -129,9 +133,34 @@
   aspect-ratio: auto;
 }
 
+/* On a phone the icons go up beside the close button, and the picture
+   gets the row they were on. */
+@media (max-width: 480px) {
+  .page[data-embedded] .main {
+    gap: 0.5rem;
+  }
+
+  .page[data-embedded] .switch {
+    flex-direction: column-reverse;
+    margin-top: 0.5rem;
+  }
+}
+
+/* The narrowest phones, so the five names still hold one line. */
+@media (max-width: 350px) {
+  .option {
+    padding: 0 0.25rem;
+    font-size: 0.6875rem;
+  }
+}
+
 /* A window wider than a portrait photo would cut its foot off, so there
    the photo stays whole and the panel scrolls to the rest of it. */
 @media (min-aspect-ratio: 1 / 1) {
+  .art[data-tall] {
+    --foot-touch: pan-y;
+  }
+
   .page[data-embedded]:has(.art[data-tall]) {
     overflow-y: auto;
     scrollbar-width: none;
