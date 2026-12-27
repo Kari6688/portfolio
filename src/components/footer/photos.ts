@@ -29,7 +29,7 @@ export const PHOTOS = [
     label: "Cathedral",
     alt: "The spires of Cathedral Rock, in ASCII",
     src: "/footer/cathedral.webp",
-    focus: [0.42, 0.13],
+    focus: [0.42, 0.0],
     palette: ["#d27761", "#ed6e57", "#ea6645", "#d95e48", "#cf523c", "#b38775", "#6a8ab8", "#a75b51", "#bc4732", "#7b4d4a", "#ab3722", "#934036", "#862b1e", "#6b352f", "#611611", "#47302c", "#272821", "#112619", "#3f1312", "#050301"],
   },
   {
@@ -45,7 +45,7 @@ export const PHOTOS = [
     label: "Joshua Tree",
     alt: "Boulders at Joshua Tree under a long cloud, in ASCII",
     src: "/footer/joshua.webp",
-    focus: [0.62, 0.55],
+    focus: [0.62, 0.3],
     palette: ["#9e9470", "#95957f", "#e0850d", "#c1833b", "#8a978a", "#919a79", "#8a806c", "#77a09c", "#787c75", "#7f6f5a", "#676a66", "#6a5b49", "#585a57", "#3d4349", "#524b40", "#423a30", "#282f36", "#332117", "#172320", "#020303"],
   },
   {

@@ -146,9 +146,6 @@
 .art {
   width: 100%;
   height: clamp(18rem, 62svh, 44rem);
-  /* the land comes up out of the page rather than starting at a line */
-  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 18%);
-  mask-image: linear-gradient(to bottom, transparent, #000 18%);
 }
 
 /* In a panel the picture takes whatever the switch leaves. */
