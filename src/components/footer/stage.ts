@@ -7,7 +7,7 @@
  * wake. The pointer leaves heat in the grid, heat thickens and colours
  * the character in a cell, and it cools behind it.
  */
-import { CHARSET_NAMES, ramp } from "@/components/hero/charsets";
+import { ramp } from "@/components/hero/charsets";
 import { hexOf, isDark, mix, onDark, vivid } from "./colour";
 
 /** Characters a scene can ask for by name, past the end of the ramp. */
@@ -15,7 +15,7 @@ export const MARKS = ["*", "+", "·"] as const;
 export type Mark = (typeof MARKS)[number];
 
 export type FooterSettings = {
-  /** Which character set: one of SETS. */
+  /** Which character set: one of the hero's, or OWN_SETS. */
   chars: string;
   /** Characters of her own, lightest to darkest. Wins over the set. */
   custom: string;
@@ -25,7 +25,7 @@ export type FooterSettings = {
   contrast: number;
   /** -0.5..0.5, how heavy the characters run overall. */
   weight: number;
-  /** Where colour goes: see COLOURING. */
+  /** "wake", "photo" (everywhere), "accent" (in the wake) or "ink". */
   colouring: string;
   ink: string;
   accent: string;
@@ -36,7 +36,8 @@ export type FooterSettings = {
   reach: number;
   /** Seconds the wake takes to cool. */
   trail: number;
-  /** What characters do when the pointer is near: see EFFECTS. */
+  /** What characters do when the pointer is near: "pull", "push", "swirl",
+      "wave" or "none". */
   effect: string;
   /** 0..100, how far they go. */
   strength: number;
@@ -78,28 +79,12 @@ const OWN_SETS: Record<string, string> = {
   blocks: " ·░▒▓█",
   digits: " .1742509368",
 };
-export const SETS = [...CHARSET_NAMES, ...Object.keys(OWN_SETS)];
 
 const setFor = (cfg: FooterSettings) => {
   const mine = Array.from(cfg.custom.replace(/\s/g, "")).slice(0, 24);
   if (mine.length) return [" ", ...mine];
   return OWN_SETS[cfg.chars] ? Array.from(OWN_SETS[cfg.chars]) : ramp(cfg.chars);
 };
-
-export const COLOURING = [
-  { value: "wake", label: "Photo, in the wake" },
-  { value: "photo", label: "Photo, everywhere" },
-  { value: "accent", label: "Accent, in the wake" },
-  { value: "ink", label: "Ink only" },
-];
-
-export const EFFECTS = [
-  { value: "pull", label: "Lean in" },
-  { value: "push", label: "Push away" },
-  { value: "swirl", label: "Swirl" },
-  { value: "wave", label: "Ripple" },
-  { value: "none", label: "Stay put" },
-];
 
 export const FOOTER_DEFAULTS: FooterSettings = {
   chars: "crosses",
@@ -108,9 +93,9 @@ export const FOOTER_DEFAULTS: FooterSettings = {
   contrast: 1.05,
   weight: -0.1,
   colouring: "accent",
-  ink: "#2600ff",
-  accent: "#ff5a36",
-  paper: "#eef0ff",
+  ink: "#f3efe4",
+  accent: "#a4caff",
+  paper: "#0b1026",
   vivid: 0.2,
   reach: 16,
   trail: 3.1,
@@ -608,6 +593,7 @@ export function runStage(opts: {
 
   let raf = 0;
   let last = 0;
+  let odd = false;
   const loop = (now: number) => {
     const dt = clamp((now - last) / 1000, 0, 0.05);
     last = now;
@@ -615,7 +601,9 @@ export function runStage(opts: {
     if (s.cfg.size !== size) measure();
     else if (look() !== made) makeSheet();
     step(dt);
-    draw();
+    // left alone it only breathes, and half the frames are plenty for that
+    odd = !odd;
+    if (odd || inside || rings.length || s.pointer.on > 0.02) draw();
     raf = requestAnimationFrame(loop);
   };
   const stop = () => {
@@ -637,7 +625,16 @@ export function runStage(opts: {
   });
 
   let gone = false;
-  Promise.allSettled([document.fonts.load(`500 20px ${s.mono}`), scene.ready])
+  // the type is worth a short wait and no more: without it the picture is
+  // set in the fallback, and set again once it comes
+  const type = document.fonts.load(`500 20px ${s.mono}`).then(
+    () => {
+      made = "";
+    },
+    () => {},
+  );
+  const patience = new Promise((done) => setTimeout(done, 700));
+  Promise.all([Promise.race([type, patience]), scene.ready])
     .then(() => {
       if (gone) return;
       ro.observe(wrap);

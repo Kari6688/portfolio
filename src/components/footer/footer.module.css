@@ -49,60 +49,6 @@
   gap: 1.5rem;
 }
 
-/* The dials get a column of their own, so they never cover the picture
-   they are changing. */
-.dials {
-  position: sticky;
-  top: 0;
-  flex: none;
-  width: 19rem;
-  height: 100svh;
-  padding: 0.75rem;
-  overflow-y: auto;
-  scrollbar-width: thin;
-  background: var(--paper);
-  box-shadow: -1px 0 0 var(--ph-line);
-}
-
-/* On a phone they go under it, and the picture stays put while they
-   scroll, for the same reason. */
-@media (max-width: 860px) {
-  .page[data-dials] {
-    flex-direction: column;
-  }
-
-  .page[data-dials] .main {
-    position: sticky;
-    top: 0;
-    z-index: 2;
-    flex: none;
-    gap: 0;
-    background: var(--foot-paper, var(--paper));
-    box-shadow: 0 1px 0 var(--ph-line);
-  }
-
-  .page[data-dials] .switch {
-    margin-top: 0.25rem;
-  }
-
-  .page[data-dials] .art {
-    height: 38svh;
-  }
-
-  .page[data-dials] .art[data-tall] {
-    height: 46svh;
-  }
-
-  .page[data-dials] .dials {
-    position: static;
-    width: 100%;
-    height: auto;
-    padding-bottom: 3rem;
-    overflow: visible;
-    box-shadow: none;
-  }
-}
-
 /* Just the words and three icons: the one that is on is in ink, the rest
    step back. */
 .switch {
@@ -118,6 +64,8 @@
 
 .group {
   display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
 }
 
 .option {
@@ -140,6 +88,7 @@
 @media (pointer: coarse) {
   .option {
     min-height: 2.75rem;
+    padding: 0 0.35rem;
   }
 
   .group + .group .option {
@@ -152,9 +101,20 @@
   height: clamp(18rem, 62svh, 44rem);
 }
 
-/* Everything the switch leaves. */
+/* A portrait photo keeps its own shape, and the page grows to hold it. */
 .art[data-tall] {
-  height: max(18rem, calc(100svh - 4.5rem));
+  height: auto;
+  aspect-ratio: 4 / 3;
+}
+
+@media (max-width: 860px) {
+  .art {
+    height: 48svh;
+  }
+
+  .art[data-tall] {
+    aspect-ratio: 1;
+  }
 }
 
 /* In a panel the picture takes whatever the switch leaves. */
@@ -166,6 +126,7 @@
   flex: 1;
   min-height: 0;
   height: auto;
+  aspect-ratio: auto;
 }
 
 @media (prefers-reduced-motion: reduce) {
