@@ -19,6 +19,8 @@ import GravityDoor from "./GravityDoor";
 import GravityTile from "./GravityTile";
 import HeroDoor from "./HeroDoor";
 import HeroTile from "./HeroTile";
+import HelloDoor from "./HelloDoor";
+import HelloTile from "./HelloTile";
 import LetteringDoor from "./LetteringDoor";
 import LetteringTile from "./LetteringTile";
 import EchoesDoor from "./EchoesDoor";
@@ -159,6 +161,11 @@ export const demos: Partial<Record<number, () => ReactNode>> = {
      shut until Karima picks one of its pictures. "A table that
      keeps its bearings", which was day 25, waits for a day of its own. */
   25: FooterDoor,
+  /* 27 is a cover letter you can play with, also at /hello, which is
+     where the links that get sent go. Built, and shut until Karima has
+     picked between its three ways. "A filter that shows its work",
+     which was day 27, waits for a day of its own. */
+  27: HelloDoor,
 };
 
 /**
@@ -195,6 +202,7 @@ export const previews: Partial<Record<number, () => ReactNode>> = {
   23: EchoesVoiceTile,
   24: ConnectTile,
   25: FooterTile,
+  27: HelloTile,
 };
 
 /**
