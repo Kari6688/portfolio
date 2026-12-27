@@ -152,7 +152,10 @@ export default function FooterStudy({
           </div>
         </div>
 
-        <div className={styles.art}>
+        <div
+          className={styles.art}
+          data-tall={SCENES.find((s) => s.id === scene)?.tall || undefined}
+        >
           <AsciiFooter scene={scene} settings={settings} />
         </div>
       </div>

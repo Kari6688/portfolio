@@ -11,6 +11,8 @@ export type Photo = {
   src: string;
   /** What to keep in frame when it is cropped: 0..1 across, 0..1 down. */
   focus: readonly [number, number];
+  /** A photo that needs the height of the page to be seen whole. */
+  tall?: boolean;
   /** Its colours, few enough that every character can be drawn in each. */
   palette: readonly string[];
 };
@@ -30,6 +32,7 @@ export const PHOTOS = [
     alt: "The spires of Cathedral Rock, in ASCII",
     src: "/footer/cathedral.webp",
     focus: [0.42, 0.0],
+    tall: true,
     palette: ["#d27761", "#ed6e57", "#ea6645", "#d95e48", "#cf523c", "#b38775", "#6a8ab8", "#a75b51", "#bc4732", "#7b4d4a", "#ab3722", "#934036", "#862b1e", "#6b352f", "#611611", "#47302c", "#272821", "#112619", "#3f1312", "#050301"],
   },
   {

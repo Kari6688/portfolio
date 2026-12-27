@@ -89,6 +89,10 @@
     height: 38svh;
   }
 
+  .page[data-dials] .art[data-tall] {
+    height: 46svh;
+  }
+
   .page[data-dials] .dials {
     position: static;
     width: 100%;
@@ -146,6 +150,11 @@
 .art {
   width: 100%;
   height: clamp(18rem, 62svh, 44rem);
+}
+
+/* Everything the switch leaves. */
+.art[data-tall] {
+  height: max(18rem, calc(100svh - 4.5rem));
 }
 
 /* In a panel the picture takes whatever the switch leaves. */
