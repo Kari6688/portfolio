@@ -11,9 +11,10 @@ import styles from "./footer.module.css";
 
 /** Three sets of colours, each an icon beside the pictures. */
 const LOOKS = [
-  { id: "day", label: "Day", Icon: Sun, ink: D.ink, accent: D.accent, paper: D.paper },
+  { id: "day", label: "Day", Icon: Sun, ink: "#000000", accent: "#2600ff", paper: "#fcfcfc" },
   { id: "night", label: "Night", Icon: Moon, ink: "#f3efe4", accent: "#ffb84d", paper: "#0b1026" },
-  { id: "blueprint", label: "Blueprint", Icon: DraftingCompass, ink: "#2600ff", accent: "#ff5a36", paper: "#eef0ff" },
+  /* The one it opens on. */
+  { id: "blueprint", label: "Blueprint", Icon: DraftingCompass, ink: D.ink, accent: D.accent, paper: D.paper },
 ];
 
 const DIALS = {
@@ -44,6 +45,7 @@ const DIALS = {
     reach: [D.reach, 0, 100, 1],
     trail: [D.trail, 0.2, 6, 0.05],
     softness: [D.softness, 0, 100, 1],
+    opacity: [D.opacity, 0, 1, 0.05],
     thicken: [D.thicken, -2, 2, 0.05],
     rush: [D.rush, 0, 100, 1],
     hold: D.hold,
