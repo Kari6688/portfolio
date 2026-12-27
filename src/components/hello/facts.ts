@@ -14,17 +14,6 @@ export type Way = (typeof ways)[number]["id"];
 
 export const isWay = (v: unknown): v is Way => ways.some((w) => w.id === v);
 
-/** What the badge is carried in. */
-export const holders = [
-  { id: "black", label: "Black rubber" },
-  { id: "clear", label: "Clear vinyl" },
-  { id: "acrylic", label: "Acrylic" },
-] as const;
-
-export type Holder = (typeof holders)[number]["id"];
-
-export const isHolder = (v: unknown): v is Holder => holders.some((h) => h.id === v);
-
 /** The colours a letter can be sent in, to sit near the company's own.
     Each is dark enough to carry white type. */
 export const tints = [
@@ -59,13 +48,12 @@ export const cleanName = (v: unknown) =>
 
 export const NAME_MAX = LONGEST;
 
-export function linkFor(way: Way, company: string, tint: number, holder: Holder) {
+export function linkFor(way: Way, company: string, tint: number) {
   const q = new URLSearchParams();
   const to = cleanName(company).trim();
   if (to) q.set("to", to);
   q.set("as", way);
-  if (way === "badge") q.set("in", holder);
-  if (tint && way !== "library") q.set("c", String(tint));
+  if (tint && way === "pack") q.set("c", String(tint));
   return `/hello?${q}`;
 }
 
@@ -74,6 +62,13 @@ export const jobs = [
   { place: "Gorski Group", role: "Lead designer", out: "JUN 22", back: "JUN 24" },
   { place: "Super.com", role: "Brand designer", out: "JUL 24", back: "JUL 25" },
   { place: "Super.com", role: "Product designer", out: "JUL 25", back: "" },
+];
+
+/** The back of the badge: three lines, each a way in. */
+export const works = [
+  { name: "Super.com growth team", href: "/", art: "/img/rebates/cover-still.jpg", at: "72% 40%" },
+  { name: "Personal experiments", href: "/31", art: "/img/bill/linocut.jpg", at: "50% 50%" },
+  { name: "Brand design", href: "/brand", art: "/img/brand/lom-cases.webp", at: "50% 50%" },
 ];
 
 export const wins = [

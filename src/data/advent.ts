@@ -227,7 +227,7 @@ export const doors: Door[] = [
     kind: "Gesture",
     title: "A cover letter you can play with",
     premise:
-      "What if a cover letter were something you picked up? A staff badge, already made out to your company, hanging from the top of the page. Swing it, pull it down on its strap, and tap it on the reader: it stops saying pending and turns over to who I am and what I'd bring. It comes in black rubber, clear vinyl or acrylic. Type a company's name and it is on the badge, and on the link that goes to them.",
+      "What if a cover letter were something you picked up? A staff badge on a clip, already made out to your company. Swing it on its strap, and tap it to turn it over: my work is on the back, in three lines. Type a company's name and it is on the badge, and on the link that goes to them.",
   },
   {
     day: 28,

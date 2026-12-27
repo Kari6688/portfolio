@@ -5,8 +5,9 @@ import styles from "./hello.module.css";
 export default function HelloTile() {
   return (
     <div className={styles.tile} aria-hidden="true">
+      <span className={styles.clip} />
       <div className={styles.tileSwing}>
-        <BadgeObject holder="black" company="Your team" still />
+        <BadgeObject company="Your team" still />
       </div>
     </div>
   );

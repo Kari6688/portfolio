@@ -1,5 +1,5 @@
-/* The reader's two notes and the pack's tear. Made rather than recorded:
-   a beep is a beep, and torn foil is noise with the bottom taken out. */
+/* The pack's tear. Made rather than recorded: torn foil is noise with the
+   bottom taken out. */
 let ctx: AudioContext | null = null;
 
 function on() {
@@ -7,23 +7,6 @@ function on() {
   ctx ??= new AudioContext();
   if (ctx.state === "suspended") void ctx.resume();
   return ctx;
-}
-
-export function beep() {
-  const ac = on();
-  if (!ac) return;
-  [880, 1320].forEach((f, i) => {
-    const t = ac.currentTime + i * 0.11;
-    const o = ac.createOscillator();
-    const g = ac.createGain();
-    o.frequency.value = f;
-    g.gain.setValueAtTime(0, t);
-    g.gain.linearRampToValueAtTime(0.07, t + 0.008);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.13);
-    o.connect(g).connect(ac.destination);
-    o.start(t);
-    o.stop(t + 0.15);
-  });
 }
 
 export function tear() {
