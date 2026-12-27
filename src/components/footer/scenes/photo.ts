@@ -25,6 +25,8 @@ export function photoScene(photo: Photo): Scene {
   img.src = photo.src;
   let ink = new Float32Array(0);
   let tint = new Uint8Array(0);
+  /* Each cell's own bit of chance. */
+  let luck = new Float32Array(0);
   /* Open sky that reaches the top, and not just a pale patch of rock. */
   let sky = new Uint8Array(0);
 
@@ -35,6 +37,8 @@ export function photoScene(photo: Photo): Scene {
     resize(s) {
       ink = new Float32Array(s.cols * s.rows);
       tint = new Uint8Array(s.cols * s.rows);
+      luck = new Float32Array(s.cols * s.rows);
+      for (let i = 0; i < luck.length; i++) luck[i] = hash(i % s.cols, Math.floor(i / s.cols));
       sky = new Uint8Array(s.cols * s.rows);
       const w = img.naturalWidth;
       const h = img.naturalHeight / 2;
@@ -103,7 +107,7 @@ export function photoScene(photo: Photo): Scene {
         for (let c = 0; c < s.cols; c++) {
           const k = r * s.cols + c;
           const heat = s.heat[k];
-          const n = hash(c, r);
+          const n = luck[k];
           if (ink[k] < SKY) {
             // open sky: nothing, until something passes through it
             if (heat > 0.12 + n * 0.5) {

@@ -28,7 +28,7 @@ export const PHOTOS = [
   },
   {
     id: "cathedral",
-    label: "Cathedral",
+    label: "Cathedral Rock",
     alt: "The spires of Cathedral Rock, in ASCII",
     src: "/footer/cathedral.webp",
     focus: [0.42, 0.0],
