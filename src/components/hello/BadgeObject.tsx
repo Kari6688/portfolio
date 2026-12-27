@@ -1,4 +1,5 @@
 import Star from "@/components/shell/Star";
+import { site } from "@/data/site";
 import { works } from "./facts";
 import styles from "./badge.module.css";
 
@@ -11,42 +12,47 @@ type Props = {
 };
 
 /**
- * The badge: one black card, printed in white.
+ * The badge: a business card on a clip, blue one side, white the other.
  *
- * The front is who she is and who it is for. The back is her work, three
- * lines, each a way in. After Karima's reference: a photo, a rule, a lot
- * of black.
+ * The front is only her name, as wide as the card. The back is set like a
+ * form: who it is for and how to reach her, then her work in a ruled box,
+ * three lines, each a way in. After the blue and white card Karima sent.
  */
 export default function BadgeObject({ company, back = null, still = false }: Props) {
-  /* One line, as large as the name allows. */
-  const size = Math.min(29, 340 / Math.max(1, company.length));
   return (
     <div className={styles.badge}>
       <span className={styles.shade} data-side={back === null ? undefined : back ? "back" : "front"} />
       <div className={styles.turn} data-back={back ? "" : undefined}>
         <div className={styles.face} inert={!!back || still}>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img className={styles.photo} src="/img/about/portrait.jpg" alt="Karima" draggable={false} />
-          <p className={styles.name}>Karima Afghoul</p>
-          <p className={styles.role}>
-            <span>Product designer</span>
-            <span>Toronto</span>
-            <span>EN, FR, RU</span>
-          </p>
-          <span className={styles.rule} />
-          <p className={styles.site}>karidesign.studio</p>
-          <p className={styles.company} style={{ fontSize: `calc(${size.toFixed(1)} * var(--u))` }}>{company}</p>
+          <p className={styles.to}>For {company}</p>
+          <p className={styles.hint}>(Work on the back)</p>
+          <p className={styles.name}>{site.name}</p>
         </div>
         {still ? null : (
-          <nav className={`${styles.face} ${styles.rear}`} aria-label="My work" inert={!back}>
-            {works.map((w) => (
-              <a key={w.name} href={w.href} target="_blank" rel="noreferrer" draggable={false}>
-                {w.name}
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={w.art} alt="" draggable={false} style={{ objectPosition: w.at }} />
-              </a>
-            ))}
-          </nav>
+          <div className={`${styles.face} ${styles.rear}`} inert={!back}>
+            <p className={styles.kind}>Hello</p>
+            <p className={styles.who}>{site.name}</p>
+            <dl className={styles.facts}>
+              <dt>For:</dt>
+              <dd>{company}</dd>
+              <dt>Role:</dt>
+              <dd>Product designer</dd>
+              <dt>Based:</dt>
+              <dd>Toronto</dd>
+            </dl>
+            <nav className={styles.box} aria-label="My work">
+              <p>My work</p>
+              {works.map((w) => (
+                <a key={w.name} href={w.href} target="_blank" rel="noreferrer" draggable={false}>
+                  {w.name}
+                  <span aria-hidden="true">↗</span>
+                </a>
+              ))}
+            </nav>
+            <p className={styles.web}>karidesign.studio</p>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img className={styles.photo} src="/img/about/portrait.jpg" alt="Karima" draggable={false} />
+          </div>
         )}
       </div>
       <span className={styles.slot} aria-hidden="true" />

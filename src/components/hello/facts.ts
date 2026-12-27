@@ -66,9 +66,9 @@ export const jobs = [
 
 /** The back of the badge: three lines, each a way in. */
 export const works = [
-  { name: "Super.com growth team", href: "/", art: "/img/rebates/cover-still.jpg", at: "72% 40%" },
-  { name: "Personal experiments", href: "/31", art: "/img/bill/linocut.jpg", at: "50% 50%" },
-  { name: "Brand design", href: "/brand", art: "/img/brand/lom-cases.webp", at: "50% 50%" },
+  { name: "Super.com growth team", href: "/" },
+  { name: "Personal experiments", href: "/31" },
+  { name: "Brand design", href: "/brand" },
 ];
 
 export const wins = [
