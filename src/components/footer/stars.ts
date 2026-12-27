@@ -47,8 +47,10 @@ export function makeStars() {
 
       const many = s.cfg.stars / 100;
       for (let r = 0; r < s.rows; r++) {
-        // thinner toward the horizon, where the light still is
-        const chance = many * 0.05 * (1 - (r / s.rows) * 0.9);
+        // thinner toward the horizon, where the light still is, and fewer at
+        // the very top, so the sky does not start at a line
+        const down = r / s.rows;
+        const chance = many * 0.05 * (1 - down * 0.9) * Math.min(1, 0.05 + down * 4);
         for (let c = 0; c < s.cols; c++) {
           const n = hash(c + 3, r + 11);
           if (n > chance) continue;
