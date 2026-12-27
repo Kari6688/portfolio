@@ -213,7 +213,7 @@ export const doors: Door[] = [
     kind: "Feedback",
     title: "A footer with a view",
     premise:
-      "What if the end of the page were somewhere you had been? My own photos, red rock and boulders and an observatory at sunset, set entirely in type. They rest in black and white, and the colour comes back where something passes: a patch of sun crossing by itself, your pointer, or the ring that runs out from a tap.",
+      "What if the end of the page were somewhere you had been? My own photos, red rock and boulders and an observatory at sunset, set entirely in type. At night the stars come out over them, and a tap on the sky brings one down. The characters lean toward your pointer as it passes and keep a little of its colour for a moment after. Switch between five places, and between day, night and blueprint.",
   },
   {
     day: 26,
