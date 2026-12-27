@@ -1179,6 +1179,7 @@
 .lamp:has(.billDoor),
 .lamp:has(.rippleDoor),
 .lamp:has(.giftDoor),
+.lamp:has(.footerDoor),
 .lamp:has(.letteringDoor),
 .lamp:has(.postcardDoor) {
   padding: 0;
@@ -1189,6 +1190,7 @@
 .lamp:has(.billDoor) .lampBody,
 .lamp:has(.rippleDoor) .lampBody,
 .lamp:has(.giftDoor) .lampBody,
+.lamp:has(.footerDoor) .lampBody,
 .lamp:has(.letteringDoor) .lampBody,
 .lamp:has(.postcardDoor) .lampBody {
   width: 100%;
@@ -1421,8 +1423,7 @@
 .lamp:has(.woodcutDoor) .lampBody,
 .lamp:has(.gravityDoor) .lampBody,
 .lamp:has(.voiceDoor) .lampBody,
-.lamp:has(.recorderDoor) .lampBody,
-.lamp:has(.footerDoor) .lampBody {
+.lamp:has(.recorderDoor) .lampBody {
   width: min(100%, calc((100svh - clamp(1.25rem, 5vh, 3rem) - clamp(4rem, 10vh, 6.5rem)) * 0.8));
   aspect-ratio: 0.8;
 }

@@ -129,6 +129,25 @@
   aspect-ratio: auto;
 }
 
+/* A window wider than a portrait photo would cut its foot off, so there
+   the photo stays whole and the panel scrolls to the rest of it. */
+@media (min-aspect-ratio: 1 / 1) {
+  .page[data-embedded]:has(.art[data-tall]) {
+    overflow-y: auto;
+    scrollbar-width: none;
+  }
+
+  .page[data-embedded]:has(.art[data-tall]) .main {
+    height: max-content;
+    min-height: 100%;
+  }
+
+  .page[data-embedded] .art[data-tall] {
+    flex: none;
+    aspect-ratio: 4 / 3;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .canvas {
     animation: none;
