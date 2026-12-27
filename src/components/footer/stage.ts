@@ -48,6 +48,8 @@ export type FooterSettings = {
   scatter: number;
   /** -2..2, how much heavier the wake makes a character, or lighter. */
   thicken: number;
+  /** 0..1, how much of the colour in the wake covers the ink under it. */
+  opacity: number;
   /** 0..100, how far behind the pointer the wake follows. */
   lag: number;
   /** 0..100, how much a fast pointer widens it. */
@@ -100,33 +102,34 @@ export const EFFECTS = [
 ];
 
 export const FOOTER_DEFAULTS: FooterSettings = {
-  chars: "classic",
+  chars: "crosses",
   custom: "",
-  size: 6,
-  contrast: 1,
-  weight: 0,
-  colouring: "wake",
-  ink: "#000000",
-  accent: "#2600ff",
-  paper: "#fcfcfc",
-  vivid: 1,
-  reach: 29,
-  trail: 2.4,
+  size: 5,
+  contrast: 1.05,
+  weight: -0.1,
+  colouring: "accent",
+  ink: "#2600ff",
+  accent: "#ff5a36",
+  paper: "#eef0ff",
+  vivid: 0.2,
+  reach: 16,
+  trail: 3.1,
   effect: "pull",
   strength: 35,
-  field: 26,
-  softness: 40,
+  field: 35,
+  softness: 75,
   scatter: 0,
-  thicken: -0.3,
-  lag: 43,
+  thicken: -1.25,
+  opacity: 0.5,
+  lag: 5,
   rush: 10,
   hold: false,
-  ringSize: 0.7,
+  ringSize: 0.2,
   ringSpeed: 1.8,
-  speed: 1,
-  sun: true,
-  stars: 75,
-  twinkle: 0.7,
+  speed: 0.5,
+  sun: false,
+  stars: 60,
+  twinkle: 0.8,
   shooting: true,
 };
 
@@ -183,6 +186,8 @@ export const hash = (x: number, y: number) => {
 /* Lightest to darkest, then the accent, light and full. */
 const SHADES = [0.14, 0.2, 0.3, 0.42, 0.55, 0.7, 0.85, 1];
 const INKS = SHADES.length;
+/** Steps of see-through the colour can have. */
+const WASHES = 12;
 /** Steps of tone between nothing and solid. */
 const STEPS = 48;
 /** A row against the size of the type: tight, so the lines close up into
@@ -440,13 +445,14 @@ export function runStage(opts: {
     s.tint.fill(0);
     scene.paint(s, t);
 
-    if (!sheet) return;
+    const from = sheet;
+    if (!from) return;
     const { colouring, contrast, weight } = s.cfg;
     const top = set.length - 1;
     const p = s.pointer;
     const { effect, field, scatter } = s.cfg;
     const R = (0.25 + field / 50) * clamp(s.W * 0.09, 60, 130);
-    const far = effect === "none" ? 0 : (s.cfg.strength / 100) * s.scale * 18 * p.on;
+    const far = effect === "none" ? 0 : (s.cfg.strength / 100) * s.scale * 10 * p.on;
     const thrown = s.stir.some((h) => h > 0.02) ? (scatter / 100) * s.scale * 62 : 0;
 
     // where characters can be out of place: around the pointer, or anywhere
@@ -468,19 +474,19 @@ export function runStage(opts: {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
     }
     const left = (c: number) => Math.round(c * s.cellW * dpr);
-    const over = (r: number) => Math.round(r * s.cellH * dpr);
+    const above = (r: number) => Math.round(r * s.cellH * dpr);
     for (const z of [zone, loose]) {
       if (!z || all) continue;
       const [c0, c1, r0, r1] = z;
       if (c1 < c0 || r1 < r0) continue;
-      ctx.clearRect(left(c0), over(r0), left(c1 + 1) - left(c0), over(r1 + 1) - over(r0));
+      ctx.clearRect(left(c0), above(r0), left(c1 + 1) - left(c0), above(r1 + 1) - above(r0));
       for (let r = r0; r <= r1; r++) shown.fill(0, r * s.cols + c0, r * s.cols + c1 + 1);
     }
     loose = zone;
 
     for (let r = 0; r < s.rows; r++) {
-      const y0 = over(r);
-      const h = over(r + 1) - y0;
+      const y0 = above(r);
+      const h = above(r + 1) - y0;
       for (let c = 0; c < s.cols; c++) {
         const k = r * s.cols + c;
         let tone = s.tone[k];
@@ -497,14 +503,15 @@ export function runStage(opts: {
         const col = mark ? top + mark : step[0];
         const tint = colouring === "ink" ? 0 : s.tint[k];
         const accent = tint && colouring === "accent";
-        const ink = accent
-          ? INKS + (tone > 0.45 ? 1 : 0)
-          : tint
-            ? own + tint - 1
-            : mark
-              ? clamp(Math.floor(tone * INKS * 1.15), 0, INKS - 1)
-              : step[1];
-        const code = 1 + col + ink * 256;
+        const ink = mark ? clamp(Math.floor(tone * INKS * 1.15), 0, INKS - 1) : step[1];
+        // colour is a wash laid over the ink, fading out with the wake
+        const over = accent ? INKS + (tone > 0.45 ? 1 : 0) : own + tint - 1;
+        const wash = !tint
+          ? 0
+          : colouring === "photo"
+            ? WASHES
+            : Math.round(clamp(s.heat[k] * 1.5, 0, 1) * s.cfg.opacity * WASHES);
+        const code = 1 + col + ink * 256 + (wash ? (wash * 64 + over) * 65536 : 0);
         if (shown[k] === code) continue;
 
         let x = (c + 0.5) * s.cellW;
@@ -541,17 +548,29 @@ export function runStage(opts: {
           const x0 = left(c);
           const w = left(c + 1) - x0;
           if (shown[k]) ctx.clearRect(x0, y0, w, h);
-          ctx.drawImage(
-            sheet, col * sw + ((sw - w) >> 1), ink * sh + ((sh - h) >> 1), w, h,
+          const put = (row: number) => ctx.drawImage(
+            from, col * sw + ((sw - w) >> 1), row * sh + ((sh - h) >> 1), w, h,
             x0, y0, w, h,
           );
+          if (wash < WASHES) put(ink);
+          if (wash) {
+            ctx.globalAlpha = wash / WASHES;
+            put(over);
+            ctx.globalAlpha = 1;
+          }
           shown[k] = code;
           continue;
         }
-        ctx.drawImage(
-          sheet, col * sw, ink * sh, sw, sh,
+        const put = (row: number) => ctx.drawImage(
+          from, col * sw, row * sh, sw, sh,
           Math.round(x * dpr - sw / 2), Math.round(y * dpr - sh / 2), sw, sh,
         );
+        if (wash < WASHES) put(ink);
+        if (wash) {
+          ctx.globalAlpha = wash / WASHES;
+          put(over);
+          ctx.globalAlpha = 1;
+        }
       }
     }
   };
