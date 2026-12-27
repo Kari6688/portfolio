@@ -14,6 +14,17 @@ export type Way = (typeof ways)[number]["id"];
 
 export const isWay = (v: unknown): v is Way => ways.some((w) => w.id === v);
 
+/** What the badge is carried in. */
+export const holders = [
+  { id: "black", label: "Black rubber" },
+  { id: "clear", label: "Clear vinyl" },
+  { id: "acrylic", label: "Acrylic" },
+] as const;
+
+export type Holder = (typeof holders)[number]["id"];
+
+export const isHolder = (v: unknown): v is Holder => holders.some((h) => h.id === v);
+
 /** The colours a letter can be sent in, to sit near the company's own.
     Each is dark enough to carry white type. */
 export const tints = [
@@ -48,11 +59,12 @@ export const cleanName = (v: unknown) =>
 
 export const NAME_MAX = LONGEST;
 
-export function linkFor(way: Way, company: string, tint: number) {
+export function linkFor(way: Way, company: string, tint: number, holder: Holder) {
   const q = new URLSearchParams();
   const to = cleanName(company).trim();
   if (to) q.set("to", to);
   q.set("as", way);
+  if (way === "badge") q.set("in", holder);
   if (tint && way !== "library") q.set("c", String(tint));
   return `/hello?${q}`;
 }

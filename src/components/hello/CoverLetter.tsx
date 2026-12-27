@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRef, useState, type CSSProperties } from "react";
 import BackLink from "@/components/shell/BackLink";
 import { site } from "@/data/site";
-import { cleanName, jobs, linkFor, NAME_MAX, tints, ways, wins, type Way } from "./facts";
+import { cleanName, holders, jobs, linkFor, NAME_MAX, tints, ways, wins, type Holder, type Way } from "./facts";
 import LibraryPass from "./LibraryPass";
 import CardPack from "./CardPack";
 import StaffBadge from "./StaffBadge";
@@ -15,6 +15,7 @@ type Props = {
   sent?: Way;
   to?: string;
   tint?: number;
+  holder?: Holder;
   embedded?: boolean;
 };
 
@@ -23,13 +24,16 @@ const parts = { library: LibraryPass, badge: StaffBadge, pack: CardPack };
 /**
  * Day 27 — a cover letter you can play with.
  *
- * The same few facts three ways: a staff badge to tap in, a library card
- * to stamp, a pack of cards to tear open. Bare, the page is where a
- * letter is made: pick a way, type who it is for, copy the link. Opened
- * from one of those links it is only the letter.
+ * A staff badge, already made out to the company, to swing and tap in.
+ * Bare, the page is where a letter is made: pick a holder, type who it is
+ * for, copy the link. Opened from one of those links it is only the letter.
+ *
+ * Two earlier ways of saying it, the library card and the card pack, are
+ * off the page but still open from a link (?as=library, ?as=pack).
  */
-export default function CoverLetter({ sent, to = "", tint = 0, embedded = false }: Props) {
-  const [way, setWay] = useState<Way>(sent ?? "badge");
+export default function CoverLetter({ sent, to = "", tint = 0, holder = "black", embedded = false }: Props) {
+  const way = sent ?? "badge";
+  const [held, setHeld] = useState<Holder>(holder);
   const [name, setName] = useState(to);
   const [colour, setColour] = useState(tint);
   const [making, setMaking] = useState(false);
@@ -39,7 +43,7 @@ export default function CoverLetter({ sent, to = "", tint = 0, embedded = false 
   const company = name.trim();
   const now = ways.find((w) => w.id === way)!;
   const Part = parts[way];
-  const link = linkFor(way, company, colour);
+  const link = linkFor(way, company, colour, held);
   const mail = `mailto:${site.email}?subject=${encodeURIComponent(company ? `Hello from ${company}` : "Hello")}`;
 
   const copy = async () => {
@@ -55,6 +59,7 @@ export default function CoverLetter({ sent, to = "", tint = 0, embedded = false 
     <main
       className={styles.page}
       data-way={way}
+      data-holder={way === "badge" ? held : undefined}
       data-embedded={embedded ? "" : undefined}
       style={{ "--tint": tints[colour].hex } as CSSProperties}
     >
@@ -65,14 +70,7 @@ export default function CoverLetter({ sent, to = "", tint = 0, embedded = false 
           </Link>
         ) : (
           <>
-            {embedded ? null : <BackLink className={styles.back} />}
-            <div className={styles.ways} role="group" aria-label="Kind of letter">
-              {ways.map((w) => (
-                <button key={w.id} type="button" aria-pressed={w.id === way} onClick={() => { setWay(w.id); setCopied(""); }}>
-                  {w.label}
-                </button>
-              ))}
-            </div>
+            {embedded ? <span /> : <BackLink className={styles.back} />}
             <div
               className={styles.make}
               onKeyDown={(e) => {
@@ -99,14 +97,11 @@ export default function CoverLetter({ sent, to = "", tint = 0, embedded = false 
                       onChange={(e) => { setName(cleanName(e.target.value)); setCopied(""); }}
                     />
                   </label>
-                  {/* The library card is green whoever it is for. */}
-                  {way === "library" ? null : (
                     <div className={styles.tints} role="group" aria-label="Colour">
                       {tints.map((t, i) => (
                         <button key={t.name} type="button" aria-label={t.name} aria-pressed={i === colour} style={{ "--c": t.hex } as CSSProperties} onClick={() => { setColour(i); setCopied(""); }} />
                       ))}
                     </div>
-                  )}
                   <button type="submit" className={styles.copy}>
                     {copied === "yes" ? "Copied" : "Copy link"}
                   </button>
@@ -125,7 +120,17 @@ export default function CoverLetter({ sent, to = "", tint = 0, embedded = false 
         <p>{now.line}</p>
       </header>
 
-      <Part key={way} company={company || "Your team"} mail={mail} />
+      {way === "badge" ? (
+        <div className={styles.holders} role="group" aria-label="Holder">
+          {holders.map((h) => (
+            <button key={h.id} type="button" data-holder={h.id} aria-pressed={h.id === held} aria-label={h.label} title={h.label} onClick={() => { setHeld(h.id); setCopied(""); }}>
+              <i />
+            </button>
+          ))}
+        </div>
+      ) : null}
+
+      <Part key={way} company={company || "Your team"} mail={mail} holder={held} />
 
       <footer className={styles.foot}>
         <a href={mail}>Email me</a>
