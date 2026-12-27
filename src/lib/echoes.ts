@@ -9,6 +9,12 @@
  */
 export const ECHOES_URL = "https://echoes-xyz.vercel.app";
 
+/** Echoes opened on its mind map. */
+export const MIND_MAP_URL = `${ECHOES_URL}/?view=mind`;
+
+/** The museum in Echoes. On an address of its own because the Art Institute refuses its pictures to vercel.app. */
+export const MUSEUM_URL = "https://museum.karidesign.studio";
+
 /** The Echoes save link: a link on its own is saved straight away; words open its composer, filled in. */
 export function echoesSaveLink(p: { text: string; url?: string; source?: string; title?: string }): string {
   const q = new URLSearchParams();
