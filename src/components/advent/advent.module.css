@@ -1180,6 +1180,7 @@
 .lamp:has(.rippleDoor),
 .lamp:has(.giftDoor),
 .lamp:has(.footerDoor),
+.lamp:has(.helloDoor),
 .lamp:has(.letteringDoor),
 .lamp:has(.postcardDoor) {
   padding: 0;
@@ -1190,6 +1191,7 @@
 .lamp:has(.billDoor) .lampBody,
 .lamp:has(.rippleDoor) .lampBody,
 .lamp:has(.giftDoor) .lampBody,
+.lamp:has(.helloDoor) .lampBody,
 .lamp:has(.footerDoor) .lampBody,
 .lamp:has(.letteringDoor) .lampBody,
 .lamp:has(.postcardDoor) .lampBody {
@@ -1223,6 +1225,7 @@
 .lamp:has(.knowledgeDoor) .lampScroll,
 .lamp:has(.connectDoor) .lampScroll,
 .lamp:has(.recorderDoor) .lampScroll,
+.lamp:has(.helloDoor) .lampScroll,
 .lamp:has(.footerDoor) .lampScroll {
   display: flex;
   flex: 1;
@@ -1255,6 +1258,7 @@
 .lamp:has(.knowledgeDoor) .lampArt,
 .lamp:has(.connectDoor) .lampArt,
 .lamp:has(.recorderDoor) .lampArt,
+.lamp:has(.helloDoor) .lampArt,
 .lamp:has(.footerDoor) .lampArt {
   flex: 1;
   min-height: 0;
@@ -1287,6 +1291,7 @@
 .lamp:has(.knowledgeDoor) .lampNav,
 .lamp:has(.connectDoor) .lampNav,
 .lamp:has(.recorderDoor) .lampNav,
+.lamp:has(.helloDoor) .lampNav,
 .lamp:has(.footerDoor) .lampNav {
   z-index: 3;
 }
@@ -1316,6 +1321,7 @@
 .knowledgeDoor,
 .connectDoor,
 .recorderDoor,
+.helloDoor,
 .footerDoor {
   width: 100%;
   height: 100%;
@@ -1485,6 +1491,7 @@
 .giftDoor,
 .knowledgeDoor,
 .recorderDoor,
+.helloDoor,
 .footerDoor {
   display: flex;
   min-height: 0;
