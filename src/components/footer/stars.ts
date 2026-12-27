@@ -11,7 +11,8 @@ type Falling = { x: number; y: number; age: number };
 const FALL = 1.1;
 
 /**
- * A night sky, for wherever a photo has open sky in it. Most stars are a
+ * A night sky, for wherever a photo has open sky in it. It only comes
+ * out on dark paper: that is up to the scene. Most stars are a
  * dot; a few are bright enough to have arms. Now and then one falls, and
  * a tap on the sky brings one down.
  */

@@ -62,7 +62,7 @@ export type FooterSettings = {
   speed: number;
   /** The patch of sun that crosses a photo by itself. */
   sun: boolean;
-  /** 0..100, how many stars are out over Griffith. */
+  /** 0..100, how many stars are out, once the paper is dark. */
   stars: number;
   /** 0..2, how much they flicker. */
   twinkle: number;
@@ -102,7 +102,7 @@ export const EFFECTS = [
 export const FOOTER_DEFAULTS: FooterSettings = {
   chars: "classic",
   custom: "",
-  size: 11,
+  size: 8,
   contrast: 1,
   weight: 0,
   colouring: "wake",
@@ -110,23 +110,23 @@ export const FOOTER_DEFAULTS: FooterSettings = {
   accent: "#2600ff",
   paper: "#fcfcfc",
   vivid: 1,
-  reach: 37,
+  reach: 29,
   trail: 2.4,
   effect: "pull",
-  strength: 27,
-  field: 35,
+  strength: 35,
+  field: 26,
   softness: 40,
   scatter: 0,
-  thicken: 1,
-  lag: 0,
-  rush: 0,
+  thicken: -0.3,
+  lag: 43,
+  rush: 10,
   hold: false,
-  ringSize: 1,
-  ringSpeed: 1,
+  ringSize: 0.7,
+  ringSpeed: 1.8,
   speed: 1,
   sun: true,
-  stars: 55,
-  twinkle: 1,
+  stars: 75,
+  twinkle: 0.7,
   shooting: true,
 };
 
@@ -246,6 +246,11 @@ export function runStage(opts: {
   let size = 0;
   let sw = 0;
   let sh = 0;
+  /* What each cell has on the canvas now, so only the ones that change
+     are drawn again. Empty means nothing on it can be trusted. */
+  let shown = new Int32Array(0);
+  /* The cells that were moved out of place last time, to clean up after. */
+  let loose: [number, number, number, number] | null = null;
 
   /** Everything the sheet is drawn from, so a change to any of it redraws it. */
   const look = () => {
@@ -265,6 +270,7 @@ export function runStage(opts: {
     ];
     set = setFor(s.cfg);
     made = look();
+    shown = new Int32Array(0);
     const all = [...set, ...MARKS];
     sw = Math.ceil(s.cellW * dpr) + 4;
     sh = Math.ceil(s.cellH * dpr) + 4;
@@ -383,8 +389,6 @@ export function runStage(opts: {
     s.tint.fill(0);
     scene.paint(s, t);
 
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
     if (!sheet) return;
     const { colouring, contrast, weight } = s.cfg;
     const top = set.length - 1;
@@ -392,14 +396,51 @@ export function runStage(opts: {
     const { effect, field, scatter } = s.cfg;
     const R = (0.25 + field / 50) * clamp(s.W * 0.09, 60, 130);
     const far = effect === "none" ? 0 : (s.cfg.strength / 100) * s.cellH * 2.6 * p.on;
-    const thrown = (scatter / 100) * s.cellH * 9;
+    const thrown = s.stir.some((h) => h > 0.02) ? (scatter / 100) * s.cellH * 9 : 0;
+
+    // where characters can be out of place: around the pointer, or anywhere
+    // at all once they are being thrown
+    let zone: typeof loose = null;
+    if (thrown) zone = [0, s.cols - 1, 0, s.rows - 1];
+    else if (far > 0.05) {
+      const out = R + far + s.cellH * 2;
+      zone = [
+        clamp(Math.floor((p.x - out) / s.cellW), 0, s.cols),
+        clamp(Math.ceil((p.x + out) / s.cellW), -1, s.cols - 1),
+        clamp(Math.floor((p.y - out) / s.cellH), 0, s.rows),
+        clamp(Math.ceil((p.y + out) / s.cellH), -1, s.rows - 1),
+      ];
+    }
+    const all = shown.length !== s.tone.length;
+    if (all) {
+      shown = new Int32Array(s.tone.length);
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+    }
+    const left = (c: number) => Math.round(c * s.cellW * dpr);
+    const over = (r: number) => Math.round(r * s.cellH * dpr);
+    for (const z of [zone, loose]) {
+      if (!z || all) continue;
+      const [c0, c1, r0, r1] = z;
+      if (c1 < c0 || r1 < r0) continue;
+      ctx.clearRect(left(c0), over(r0), left(c1 + 1) - left(c0), over(r1 + 1) - over(r0));
+      for (let r = r0; r <= r1; r++) shown.fill(0, r * s.cols + c0, r * s.cols + c1 + 1);
+    }
+    loose = zone;
 
     for (let r = 0; r < s.rows; r++) {
+      const y0 = over(r);
+      const h = over(r + 1) - y0;
       for (let c = 0; c < s.cols; c++) {
         const k = r * s.cols + c;
         let tone = s.tone[k];
         const mark = s.glyph[k];
-        if (tone < 0.03) continue;
+        if (tone < 0.03) {
+          if (shown[k]) {
+            ctx.clearRect(left(c), y0, left(c + 1) - left(c), h);
+            shown[k] = 0;
+          }
+          continue;
+        }
         if (!mark) tone = clamp((tone - 0.5) * contrast + 0.5 + weight, 0.05, 1);
         const col = mark ? top + mark : clamp(Math.ceil(tone * top), 1, top);
         const tint = colouring === "ink" ? 0 : s.tint[k];
@@ -409,9 +450,13 @@ export function runStage(opts: {
           : tint
             ? own + tint - 1
             : clamp(Math.floor(tone * INKS * 1.15), 0, INKS - 1);
+        const code = 1 + col + ink * 256;
+        if (shown[k] === code) continue;
 
         let x = (c + 0.5) * s.cellW;
         let y = (r + 0.5) * s.cellH;
+        const homeX = x;
+        const homeY = y;
         if (far > 0.05) {
           const dx = p.x - x;
           const dy = p.y - y;
@@ -436,6 +481,18 @@ export function runStage(opts: {
           const way = hash(c + 9, r + 5) * Math.PI * 2;
           x += Math.cos(way) * go;
           y += Math.sin(way) * go;
+        }
+        if (x === homeX && y === homeY) {
+          // in its place: keep to the cell, and leave the neighbours alone
+          const x0 = left(c);
+          const w = left(c + 1) - x0;
+          if (shown[k]) ctx.clearRect(x0, y0, w, h);
+          ctx.drawImage(
+            sheet, col * sw + ((sw - w) >> 1), ink * sh + ((sh - h) >> 1), w, h,
+            x0, y0, w, h,
+          );
+          shown[k] = code;
+          continue;
         }
         ctx.drawImage(
           sheet, col * sw, ink * sh, sw, sh,

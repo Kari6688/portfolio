@@ -10,11 +10,12 @@ const SPECK = 1 + MARKS.indexOf("·");
 /**
  * A photo set in type. It rests in black and grey, like a print, and the
  * wake is what brings the colour back: under the pointer, along the ring
- * from a tap, and in a patch of sun that crosses it by itself.
+ * from a tap, and in a patch of sun that crosses it by itself. On dark
+ * paper it is night, and the stars are out.
  */
 export function photoScene(photo: Photo): Scene {
   const inks = photo.palette.map(rgb);
-  const stars = photo.stars ? makeStars() : null;
+  const stars = makeStars();
   const img = new Image();
   const ready = new Promise<void>((done) => {
     img.onload = img.onerror = () => done();
@@ -22,6 +23,8 @@ export function photoScene(photo: Photo): Scene {
   img.src = photo.src;
   let ink = new Float32Array(0);
   let tint = new Uint8Array(0);
+  /* Open sky that reaches the top, and not just a pale patch of rock. */
+  let sky = new Uint8Array(0);
 
   return {
     palette: photo.palette,
@@ -30,6 +33,7 @@ export function photoScene(photo: Photo): Scene {
     resize(s) {
       ink = new Float32Array(s.cols * s.rows);
       tint = new Uint8Array(s.cols * s.rows);
+      sky = new Uint8Array(s.cols * s.rows);
       const w = img.naturalWidth;
       const h = img.naturalHeight / 2;
       if (!w) return;
@@ -51,6 +55,21 @@ export function photoScene(photo: Photo): Scene {
       };
       const tones = read(0);
       for (let i = 0; i < ink.length; i++) ink[i] = tones[i * 4] / 255;
+      const next: number[] = [];
+      const open = (k: number) => {
+        if (sky[k] || ink[k] >= SKY) return;
+        sky[k] = 1;
+        next.push(k);
+      };
+      for (let c = 0; c < s.cols; c++) open(c);
+      while (next.length) {
+        const k = next.pop()!;
+        const col = k % s.cols;
+        if (col > 0) open(k - 1);
+        if (col < s.cols - 1) open(k + 1);
+        if (k >= s.cols) open(k - s.cols);
+        if (k + s.cols < sky.length) open(k + s.cols);
+      }
       const colours = read(h);
       for (let i = 0; i < tint.length; i++) {
         let best = Infinity;
@@ -66,10 +85,10 @@ export function photoScene(photo: Photo): Scene {
     },
     press(s, x, y) {
       const k = Math.floor(y / s.cellH) * s.cols + Math.floor(x / s.cellW);
-      if (ink[k] < SKY) stars?.fall(x, y);
+      if (s.dark && sky[k]) stars.fall(x, y);
     },
     step(s, dt, t) {
-      stars?.step(s, dt);
+      if (s.dark) stars.step(s, dt);
       if (!s.cfg.sun) return;
       // the sun: a wide soft patch, over and back, from about the middle
       const across = 0.5 - 0.62 * Math.cos(t * 0.2 + 0.9);
@@ -98,7 +117,7 @@ export function photoScene(photo: Photo): Scene {
           if (everywhere || heat > 0.06 + n * 0.3) s.tint[k] = tint[k];
         }
       }
-      stars?.paint(s, t, (k) => ink[k] < SKY);
+      if (s.dark) stars.paint(s, t, (k) => sky[k] === 1);
     },
   };
 }
