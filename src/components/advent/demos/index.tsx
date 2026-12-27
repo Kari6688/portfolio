@@ -165,9 +165,8 @@ export const demos: Partial<Record<number, () => ReactNode>> = {
      keeps its bearings", which was day 25, waits for a day of its own. */
   25: FooterDoor,
   /* 26 is Second Look, the museum in Echoes, on the Art Institute of
-     Chicago's API. Built, and shut until its pictures load at
-     MUSEUM_URL: then add 26 to `released`. "Swipe to delete, with a way
-     back", which was day 26, waits for a day of its own. */
+     Chicago's API. "Swipe to delete, with a way back", which was day
+     26, waits for a day of its own. */
   26: MuseumDoor,
   /* 27 is a cover letter you can play with, also at /hello, which is
      where the links that get sent go. It opens on the
@@ -222,7 +221,7 @@ export const previews: Partial<Record<number, () => ReactNode>> = {
  * hand, however finished the demo above looks. Nothing opens on its own.
  */
 export const released: ReadonlySet<number> = new Set([
-  1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 27,
+  1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27,
 ]);
 
 export const isReleased = (day: number) => released.has(day) && !!demos[day];
