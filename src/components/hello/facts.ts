@@ -1,3 +1,4 @@
+import { opensAt } from "@/data/advent";
 import { released } from "@/data/released";
 
 /**
@@ -120,14 +121,15 @@ export const projects = [
     impact: "trial signups",
   },
   {
-    name: "Personal experiments",
+    name: "Interaction challenge",
     href: "/31",
-    art: "/img/bill/linocut.jpg",
+    art: "/img/hello/challenge.webp",
     at: "50% 50%",
     ground: false,
     role: "Idea, design and build",
     point: "One small idea a day through December, each one built to be used.",
-    figure: String(released.size),
+    /* the real count is liveDays, below */
+    figure: "",
     impact: "live so far",
   },
   {
@@ -182,3 +184,6 @@ export const fit = (name: string, big: number, small: number) => {
   const t = Math.min(1, Math.max(0, (longest - 7) / 14));
   return big + (small - big) * t;
 };
+
+/** The challenge days that are open now: marked done, and their date has come. */
+export const liveDays = () => [...released].filter((day) => opensAt(day) <= Date.now()).length;

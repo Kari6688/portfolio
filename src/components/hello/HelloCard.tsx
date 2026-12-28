@@ -1,9 +1,9 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import TiltCard from "@/components/tilt/TiltCard";
+import { useDialKit } from "dialkit";
+import TiltCard, { METAL } from "@/components/tilt/TiltCard";
 import CardFront from "./CardFront";
-import Clock from "./Clock";
 import Projects from "./Projects";
 import { jobs, skills } from "./facts";
 import { calm } from "./sound";
@@ -32,6 +32,37 @@ export default function HelloCard({ company }: { company: string }) {
      every frame and what is printed on the card does not. */
   const front = useMemo(() => <CardFront company={company} />, [company]);
   const back = half % 2 !== 0;
+
+  /* On the dials panel: ?dials on the deployed site. */
+  const d = useDialKit("Card", {
+    glare: {
+      strength: [METAL.strength, 0, 1.5, 0.01],
+      /* what is left of it when nobody is touching the card */
+      atRest: [METAL.rest, 0, 1, 0.01],
+      width: [METAL.width, 0.2, 3, 0.01],
+      angle: [METAL.angle, 60, 160, 1],
+      /* how far it slides as the card tips */
+      travel: [METAL.travel, 0, 2, 0.01],
+      colour: [METAL.colour, 0, 1, 0.01],
+    },
+    movement: {
+      tilt: [10, 0, 30, 0.5],
+      /* how far it sinks under the pointer */
+      press: [14, 0, 80, 1],
+      /* heavy at 0, lively at 100 */
+      spring: [50, 0, 100, 1],
+      /* less is more 3D */
+      distance: [1500, 500, 3000, 10],
+      shadow: [60, 0, 100, 1],
+    },
+    flip: {
+      speed: [95, 20, 300, 1],
+      /* 0 stops dead, 1 swings past */
+      bounce: [0.23, 0, 0.8, 0.01],
+    },
+  });
+  const flip = useRef(d.flip);
+  flip.current = d.flip;
 
   const card = useRef<HTMLDivElement>(null);
   const body = useRef<HTMLDivElement>(null);
@@ -66,8 +97,10 @@ export default function HelloCard({ company }: { company: string }) {
           p.v = 0;
         } else {
           /* Two half-steps: steady at 60Hz without looking slack. */
+          const { speed, bounce } = flip.current;
+          const drag = 2 * Math.sqrt(speed) * (1 - bounce);
           for (let i = 0; i < 2; i++) {
-            p.v += ((p.to - p.a) * 95 - p.v * 15) * (dt / 2);
+            p.v += ((p.to - p.a) * speed - p.v * drag) * (dt / 2);
             p.a += p.v * (dt / 2);
           }
         }
@@ -166,7 +199,23 @@ export default function HelloCard({ company }: { company: string }) {
         >
           <div ref={body} className={styles.body}>
             <div className={styles.face} inert={back}>
-              <TiltCard metal greet corner="5.3cqw">
+              <TiltCard
+                greet
+                corner="5.3cqw"
+                tilt={d.movement.tilt}
+                sink={d.movement.press}
+                spring={d.movement.spring}
+                depth={d.movement.distance}
+                shade={d.movement.shadow}
+                metal={{
+                  strength: d.glare.strength,
+                  rest: d.glare.atRest,
+                  width: d.glare.width,
+                  angle: d.glare.angle,
+                  travel: d.glare.travel,
+                  colour: d.glare.colour,
+                }}
+              >
                 {front}
               </TiltCard>
             </div>
@@ -179,7 +228,6 @@ export default function HelloCard({ company }: { company: string }) {
                     <span>Karima Afghoul</span>
                     <span>Product designer</span>
                   </p>
-                  <Clock className={styles.clock} />
                   <p className={styles.say}>
                     Hello {company === "Your team" ? "there" : company}. I’m a product designer in Toronto, on the growth team at Super.com. I came to it from brand design, and I build small things of my own on the side.
                   </p>

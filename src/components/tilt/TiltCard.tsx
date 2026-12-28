@@ -206,6 +206,22 @@ const CORNER = 20;
 const TILT = 10;
 const SHADE = 60;
 
+/* What the light does when it is metal. */
+export const METAL = {
+  /** How bright the glare is with the card tipped, 0..1.5. */
+  strength: 1,
+  /** And how much of it is left when nobody is touching it, 0..1. */
+  rest: 0.45,
+  /** The width of the band; 1 is about an eighth of the card. */
+  width: 1,
+  /** Which way the band leans, in degrees. */
+  angle: 112,
+  /** How far it slides as the card tips; 1 is right across. */
+  travel: 1,
+  /** How strong the colour shift is, 0..1. */
+  colour: 0.72,
+};
+
 /* The card's thickness: copies of its outline stacked behind
    it, a pixel apart. Only seen where it tilts away. */
 const PLIES = [1, 2, 3, 4, 5, 6];
@@ -219,22 +235,37 @@ const GREETING: [number, { x: number; y: number } | null][] = [
   [2100, null],
 ];
 
+/* A hard band with a softer one either side, warm on one edge and cool
+   on the other. The sheet it is on is three cards wide, so the stops are
+   close together. */
+const band = (angle: number, width: number) => {
+  const at = (n: number) => `${50 + n * width}%`;
+  return `linear-gradient(${angle}deg, transparent ${at(-12)}, rgba(214, 236, 222, 0.16) ${at(-7)}, rgba(255, 250, 235, 0.5) ${at(-1.5)}, rgba(255, 255, 255, 0.62) 50%, rgba(255, 226, 224, 0.42) ${at(1.5)}, rgba(196, 188, 255, 0.16) ${at(7)}, transparent ${at(13)})`;
+};
+
 type Props = {
   /** The picture. It fills the card. */
   children: ReactNode;
   /** The most either axis turns, in degrees. */
   tilt?: number;
+  /** How far it retreats when touched, in px. */
+  sink?: number;
+  /** How far back the viewer stands, in px: less is more 3D. */
+  depth?: number;
+  /** The spring, 0 heavy to 100 lively. */
+  spring?: number;
   /** Any CSS length, so it can follow the card's size. */
   corner?: number | string;
   /** How dark the dent gets, 0..100. */
   shade?: number;
-  /** Foil: a colour shift and a hard glare that slide with the tilt. */
-  metal?: boolean;
+  /** Foil: a colour shift and a hard glare that slide with the tilt.
+      True for the numbers in METAL, or any of them changed. */
+  metal?: boolean | Partial<typeof METAL>;
   /** Tip once on arrival, to show that it does. */
   greet?: boolean;
 };
 
-export default function TiltCard({ children, tilt = TILT, corner = CORNER, shade = SHADE, metal = false, greet = false }: Props) {
+export default function TiltCard({ children, tilt = TILT, sink = SINK, depth = DEPTH, spring = 50, corner = CORNER, shade = SHADE, metal = false, greet = false }: Props) {
   const skin = useRef<HTMLDivElement | null>(null);
   const [at, setAt] = useState({ x: 0, y: 0 });
   const [on, setOn] = useState(false);
@@ -269,13 +300,13 @@ export default function TiltCard({ children, tilt = TILT, corner = CORNER, shade
      texture pinned to the mouse. The lag is what gives it
      mass, and the settle on the way out is the only reason
      leaving the card feels like anything at all. */
-  const sx = useSpring(on ? at.x : 0, 50, still, 0.002);
-  const sy = useSpring(on ? at.y : 0, 50, still, 0.002);
+  const sx = useSpring(on ? at.x : 0, spring, still, 0.002);
+  const sy = useSpring(on ? at.y : 0, spring, still, 0.002);
   /* one more for how much of any of this applies, so the
      shadow and the sheen fade rather than cutting */
-  const lit = useSpring(on ? 1 : 0, 50, still, 0.002);
+  const lit = useSpring(on ? 1 : 0, spring, still, 0.002);
 
-  const max = still ? 0 : clamp(tilt, 0, 20);
+  const max = still ? 0 : clamp(tilt, 0, 30);
   const rx = -sy * max;
   const ry = sx * max;
 
@@ -288,6 +319,10 @@ export default function TiltCard({ children, tilt = TILT, corner = CORNER, shade
 
   const dark = (clamp(shade, 0, 100) / 100) * 0.55 * lit;
   const rim = (clamp(shade, 0, 100) / 100) * 0.34 * lit;
+
+  const m = metal ? { ...METAL, ...(metal === true ? null : metal) } : null;
+  /* across and a little down, as -1..1: what the light slides on */
+  const slide = sx * 0.75 + sy * 0.25;
 
   const track = (e: ReactPointerEvent) => {
     const el = skin.current;
@@ -309,7 +344,7 @@ export default function TiltCard({ children, tilt = TILT, corner = CORNER, shade
     <div
       className={styles.tlt}
       ref={skin}
-      style={{ perspective: DEPTH }}
+      style={{ perspective: depth }}
       /* pointer, not mouse: the same handler carries a finger
          dragged across the card, so a phone gets the effect
          while it is being touched rather than getting nothing
@@ -346,7 +381,7 @@ export default function TiltCard({ children, tilt = TILT, corner = CORNER, shade
              the room's axes rather than in the card's own —
              after a rotation, the card's z points somewhere
              off to the side and "back" stops meaning back. */
-          transform: `translateZ(${-SINK * lit}px) rotateX(${rx}deg) rotateY(${ry}deg)`,
+          transform: `translateZ(${-sink * lit}px) rotateX(${rx}deg) rotateY(${ry}deg)`,
         }}
       >
         {PLIES.map((z) => (
@@ -374,26 +409,15 @@ export default function TiltCard({ children, tilt = TILT, corner = CORNER, shade
         ))}
         <div className={styles.face}>
           <Picture>{children}</Picture>
-          {metal ? (
+          {m ? (
             <>
-              {/* The engraving takes the light only near the glare,
-                  the way a cut line in metal does. */}
-              <span
-                className={styles.cut}
-                aria-hidden="true"
-                style={{
-                  opacity: mix(0.4, 0.8, lit),
-                  maskImage: `radial-gradient(75% 55% at ${100 - px}% ${100 - py}%, #000 0%, rgba(0, 0, 0, 0.22) 100%)`,
-                  WebkitMaskImage: `radial-gradient(75% 55% at ${100 - px}% ${100 - py}%, #000 0%, rgba(0, 0, 0, 0.22) 100%)`,
-                }}
-              />
               {/* Two sheets of colour sliding at different rates:
                   foil changes hue with the angle, not with the place. */}
               <span
                 className={styles.foil}
                 aria-hidden="true"
                 style={{
-                  opacity: mix(0.34, 0.72, lit),
+                  opacity: mix(m.colour * 0.47, m.colour, lit),
                   backgroundPosition: `${mix(100, 0, (px + py * 0.6) / 160)}% 50%`,
                 }}
               />
@@ -402,8 +426,10 @@ export default function TiltCard({ children, tilt = TILT, corner = CORNER, shade
                 className={styles.glare}
                 aria-hidden="true"
                 style={{
-                  opacity: mix(0.45, 1, lit),
-                  backgroundPosition: `${mix(26, 74, (px * 0.75 + py * 0.25) / 100)}% 50%, 0 0`,
+                  opacity: clamp(mix(m.rest, 1, lit), 0, 1),
+                  filter: m.strength === 1 ? undefined : `brightness(${m.strength})`,
+                  backgroundImage: band(m.angle, m.width),
+                  backgroundPosition: `${50 + slide * 24 * m.travel}% 50%`,
                 }}
               />
             </>
