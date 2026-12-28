@@ -1,5 +1,5 @@
 import TiltCard from "@/components/tilt/TiltCard";
-import CardFront from "./CardFront";
+import CardFront, { MOVEMENT as M } from "./CardFront";
 import card from "./card.module.css";
 import styles from "./hello.module.css";
 
@@ -8,8 +8,8 @@ export default function HelloTile() {
   return (
     <div className={styles.tile} aria-hidden="true">
       <div className={`${card.card} ${styles.tileCard}`}>
-        <TiltCard metal corner="5.3cqw">
-          <CardFront company="Your team" />
+        <TiltCard metal corner="5.3cqw" tilt={M.tilt} sink={M.press} spring={M.spring} depth={M.distance} shade={M.shadow}>
+          <CardFront />
         </TiltCard>
       </div>
     </div>

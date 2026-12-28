@@ -209,17 +209,17 @@ const SHADE = 60;
 /* What the light does when it is metal. */
 export const METAL = {
   /** How bright the glare is with the card tipped, 0..1.5. */
-  strength: 1,
+  strength: 0.34,
   /** And how much of it is left when nobody is touching it, 0..1. */
-  rest: 0.45,
+  rest: 0.32,
   /** The width of the band; 1 is about an eighth of the card. */
-  width: 1,
+  width: 1.9,
   /** Which way the band leans, in degrees. */
-  angle: 112,
+  angle: 88,
   /** How far it slides as the card tips; 1 is right across. */
-  travel: 1,
+  travel: 1.2,
   /** How strong the colour shift is, 0..1. */
-  colour: 0.72,
+  colour: 0.51,
 };
 
 /* The card's thickness: copies of its outline stacked behind

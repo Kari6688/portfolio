@@ -1,25 +1,18 @@
 import styles from "./card.module.css";
 
+/** How the card takes the pointer: the dials' defaults, and the wall tile's. */
+export const MOVEMENT = { tilt: 13, press: 22, spring: 50, distance: 1500, shadow: 60 };
+
 /**
- * What is printed on the first side: a dark pass, made out to them, with
- * K, A and R off the bottom of it. Karima is sending her own artwork for
- * this; it goes in place of the lettering, and the tilt and the metal,
- * which are TiltCard's, stay as they are.
+ * What is printed on the first side: K.A in PP Playground Medium, turned
+ * to read up the card, after Karima's own drawing. The letters are drawn
+ * as outlines, so the font itself is not sent to anyone.
  */
-export default function CardFront({ company }: { company: string }) {
+export default function CardFront() {
   return (
     <div className={styles.front}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img className={styles.letters} src="/img/hello/kar.svg" alt="" draggable={false} />
-      <span className={styles.slot} />
-      <p className={styles.to}>
-        <span>Made for</span>
-        <span>{company}</span>
-      </p>
-      <p className={styles.from}>
-        <span>Karima Afghoul</span>
-        <span>Turn me over</span>
-      </p>
+      <img src="/img/hello/ka.svg" alt="" draggable={false} />
     </div>
   );
 }
