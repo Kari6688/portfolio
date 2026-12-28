@@ -1,9 +1,13 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import AdventSurface from "@/components/advent/AdventSurface";
-import { dayCount, doors, doorFor } from "@/data/advent";
+import { dayCount, doors, doorFor, opensAt } from "@/data/advent";
 import { share } from "@/lib/meta";
 import { isReleased } from "@/components/advent/demos";
+
+/* Built again every hour, so a day's link card names it once its date
+   has come (by the server's clock) without waiting for a deploy. */
+export const revalidate = 3600;
 
 type Props = { params: Promise<{ day: string }> };
 
@@ -21,7 +25,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
      In search with the wall it belongs to — see the note there. */
   /* A day that is not out yet does not say what is behind it, in a
      link card any more than on the wall. */
-  if (!isReleased(door.day)) {
+  if (!isReleased(door.day) || Date.now() < opensAt(door.day)) {
     return share(
       `${door.day}/${dayCount} — Coming soon`,
       "Thirty-one interactions, one a day through December.",

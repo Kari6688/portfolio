@@ -25,7 +25,7 @@ const still = () => window.matchMedia("(prefers-reduced-motion: reduce)").matche
 const myZone = () => Intl.DateTimeFormat().resolvedOptions().timeZone;
 
 /**
- * Day 30 — a widget for two.
+ * A widget for two. It was day 30, and waits for a day of its own.
  *
  * Two Home Screen widgets, yours and a friend's. A few words, a photo or
  * a doodle on yours lands on theirs, on a colour you pick, and the ruler

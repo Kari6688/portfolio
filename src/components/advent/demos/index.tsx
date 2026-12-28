@@ -8,8 +8,6 @@ import CoffeeMapBoard from "./CoffeeMapBoard";
 import CoffeeMapTile from "./CoffeeMapTile";
 import FooterDoor from "./FooterDoor";
 import FooterTile from "./FooterTile";
-import FriendDoor from "./FriendDoor";
-import FriendTile from "./FriendTile";
 import FrostDoor from "./FrostDoor";
 import FrostTile from "./FrostTile";
 import GiftDoor from "./GiftDoor";
@@ -42,6 +40,8 @@ import MarginsDoor from "./MarginsDoor";
 import MarginsTile from "./MarginsTile";
 import MuseumDoor from "./MuseumDoor";
 import MuseumTile from "./MuseumTile";
+import MuseumWaysDoor from "./MuseumWaysDoor";
+import MuseumWaysTile from "./MuseumWaysTile";
 import RecorderDoor from "./RecorderDoor";
 import RecorderTile from "./RecorderTile";
 import PostcardDoor from "./PostcardDoor";
@@ -177,24 +177,26 @@ export const demos: Partial<Record<number, () => ReactNode>> = {
      Chicago's API. "Swipe to delete, with a way back", which was day
      26, waits for a day of its own. */
   26: MuseumDoor,
-  /* 27 is a cover letter you can play with, also at /hello, which is
-     where the links that get sent go. It opens on the
-     staff badge, which Karima picked to lead. "A filter that shows its work",
-     which was day 27, waits for a day of its own. */
-  27: HelloDoor,
-  /* 28 is a typeface from Karima's handwriting, also at /handwriting,
-     cut from a sheet of pencil words by scripts/handwriting. "A save that already
-     happened", which was day 28, waits for a day of its own. */
-  28: HandDoor,
-  /* 29 is margins you can write in, also at /margins, and in the case
+  /* 27 is the two ways to explore Art Corner, its timeline and its
+     colour spectrum. "A filter that shows its work", which was day 27,
+     waits for a day of its own. */
+  27: MuseumWaysDoor,
+  /* 28 is a cover letter you can play with, also at /hello, which is
+     where the links that get sent go. "A save that already happened",
+     which was day 28, waits for a day of its own. */
+  28: HelloDoor,
+  /* 29 is a typeface from Karima's handwriting, also at /handwriting,
+     cut from a sheet of pencil words by scripts/handwriting. "A way back
+     that lands where you left", which was day 29, waits for a day of its
+     own. */
+  29: HandDoor,
+  /* 30 is margins you can write in, also at /margins, and in the case
      studies once src/components/margins/open.ts opens them. Built, and
-     shut until Karima has read her drafted notes. "A way back that lands
-     where you left", which was day 29, waits for a day of its own. */
-  29: MarginsDoor,
-  /* 30 is a widget for two, also at /friend, which is where the notes
-     that get sent open. "A prompt you shape by hand", which was dated
-     30, waits for a day of its own at /shape, in ./ShapeDoor.tsx. */
-  30: FriendDoor,
+     shut until Karima has read her drafted notes. The widget for two,
+     which was day 30, is at /friend and in ./FriendDoor.tsx, waiting for
+     a day of its own; so is "A prompt you shape by hand", at /shape and
+     in ./ShapeDoor.tsx. */
+  30: MarginsDoor,
   /* 31 is the learnings page, also at /learnings. Built, and shut until
      Karima's own takeaways are in it and it is added to `released`.
      "Thirty-one, played back", which was day 31, waits for a day of its
@@ -237,10 +239,10 @@ export const previews: Partial<Record<number, () => ReactNode>> = {
   24: EchoesMindTile,
   25: FooterTile,
   26: MuseumTile,
-  27: HelloTile,
-  28: HandTile,
-  29: MarginsTile,
-  30: FriendTile,
+  27: MuseumWaysTile,
+  28: HelloTile,
+  29: HandTile,
+  30: MarginsTile,
   31: LearningsTile,
 };
 

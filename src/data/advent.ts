@@ -220,35 +220,35 @@ export const doors: Door[] = [
     kind: "Layout",
     title: "An art corner in Echoes",
     premise:
-      "What if I could wander a museum from my desk? Art Corner opens the Art Institute of Chicago's public collection, tens of thousands of works, live from its API. Search it in plain words, or go by colour, by movement or along a timeline. Keep the ones you like and they join your library in Echoes, beside the links and quotes.",
+      "What if I could wander a museum from my desk? Art Corner opens the Art Institute of Chicago's public collection, tens of thousands of works, live from its API. Search it in plain words, narrow it down by artist, place or period, or let it pick something for you. Keep the ones you like and they join your library in Echoes, beside the links and quotes.",
   },
   {
     day: 27,
+    kind: "Gesture",
+    title: "A timeline and a spectrum",
+    premise:
+      "What if a museum could be walked by year, or by colour? Two ways into Art Corner. The timeline scrolls sideways, with each movement a strip of one of its own paintings, laid over the years most of its works here were made. The spectrum is the whole collection sorted by main colour: slide along it and the works change, and so does the wall they hang on.",
+  },
+  {
+    day: 28,
     kind: "Gesture",
     title: "A cover letter you can play with",
     premise:
       "What if a cover letter were a card? It starts as a pass, already made out to your company, with the start of my name running off the bottom. Drag it round or tap it and it turns over to who I am and three rows of work, and each one opens in place: the important part, my role and what came of it. Type a company's name and it is on the card, and on the link that goes to them.",
   },
   {
-    day: 28,
+    day: 29,
     kind: "Controls",
     title: "A typeface from my handwriting",
     premise:
       "What if this site could write in my own hand? I wrote a page of words in pencil, and each letter was cut out of them with its joining stroke still on, so they connect again when you type. The grain of the pencil is in the letters too, and each one is written out along the path the pencil took.",
   },
   {
-    day: 29,
+    day: 30,
     kind: "Layout",
     title: "Margins you can write in",
     premise:
       "What if a portfolio had margins you could write in? Select a line of a case study, or tap a sentence or a picture with the pencil, and mark it the way you would a book: underline it, circle it, bracket it. The note goes in the margin beside it, in handwriting, written or drawn. My own notes are there in blue, and yours are in pencil. They stay in your browser until you choose to send them to me.",
-  },
-  {
-    day: 30,
-    kind: "Gesture",
-    title: "A widget for two",
-    premise:
-      "What if a friend in another time zone had a corner of your Home Screen? Two widgets, yours and theirs. Write a few kind words, add a photo or draw something, pick a colour, and it lands on theirs. If it is night over there, the answer waits for their morning. Drag the ruler and both clocks move together until you find an hour when you are both awake. Then send it to someone for real.",
   },
   {
     day: 31,

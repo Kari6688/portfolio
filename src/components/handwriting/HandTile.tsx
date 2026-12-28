@@ -1,6 +1,6 @@
 import styles from "./handwriting.module.css";
 
-/** Day 28 on the wall: my name in the typeface. */
+/** Day 29 on the wall: my name in the typeface. */
 export default function HandTile() {
   return (
     <div className={styles.tile} aria-hidden="true">

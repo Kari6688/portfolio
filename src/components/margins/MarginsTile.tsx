@@ -1,6 +1,6 @@
 import styles from "./margins.module.css";
 
-/** Day 29 on the wall: a line underlined, and a word about it beside. */
+/** Day 30 on the wall: a line underlined, and a word about it beside. */
 export default function MarginsTile() {
   return (
     <div className={styles.tile} aria-hidden="true">

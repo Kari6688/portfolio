@@ -1,0 +1,52 @@
+/* Day 27 on the wall: the timeline over the spectrum, on the wall colour
+   the museum gives its blues. Sizes in cqw so the 160px phone tile and
+   the 330px desktop one read the same. */
+.tile {
+  position: absolute;
+  inset: 0;
+  container-type: size;
+  background: hsl(210 26% 92%);
+  color: #161b18;
+  overflow: hidden;
+  font-family: var(--font-text), system-ui, sans-serif;
+  text-align: left;
+}
+
+.time {
+  position: absolute;
+  top: 9cqw;
+  left: 0;
+  display: grid;
+  gap: 4cqw;
+}
+
+.strip span {
+  display: block;
+  margin-bottom: 1.4cqw;
+  font-size: 4.4cqw;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.strip img {
+  display: block;
+  width: 100%;
+  height: 14cqw;
+  object-fit: cover;
+  border-radius: 1cqw;
+  user-select: none;
+}
+
+.bars {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  align-items: flex-end;
+  height: 34cqw;
+}
+
+.bars i {
+  flex: 1;
+}
