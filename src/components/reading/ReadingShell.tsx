@@ -80,7 +80,7 @@ export default function ReadingShell({
               current="writing"
               heading="h2"
               title="writing"
-              blurb={list.length ? "longer pieces, finished" : "thoughts coming soon"}
+              blurb={list.length ? "longer pieces, finished" : "thoughts coming soon :)"}
             />
             {list.length ? <div className="mt-6 -mx-3">{items}</div> : null}
           </>
