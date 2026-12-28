@@ -191,8 +191,8 @@ export const demos: Partial<Record<number, () => ReactNode>> = {
      own. */
   29: HandDoor,
   /* 30 is margins you can write in, also at /margins, and in the case
-     studies once src/components/margins/open.ts opens them. Built, and
-     shut until Karima has read her drafted notes. The widget for two,
+     studies from the 30th (src/components/margins/open.ts). Her own
+     notes are drafts, and hidden until she writes them. The widget for two,
      which was day 30, is at /friend and in ./FriendDoor.tsx, waiting for
      a day of its own; so is "A prompt you shape by hand", at /shape and
      in ./ShapeDoor.tsx. */

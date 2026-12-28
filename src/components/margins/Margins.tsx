@@ -13,7 +13,7 @@ import { site } from "@/data/site";
 import { OVERLAY, anchorFromRange, findSpot, pictureAt, readText, sentenceAt } from "./anchor";
 import NoteCard from "./NoteCard";
 import { herNotes } from "./notes";
-import { CASE_STUDIES_OPEN, HER_NOTES_OPEN, previewing } from "./open";
+import { HER_NOTES_OPEN, caseStudiesOpen, previewing } from "./open";
 import { drawMark } from "./pencil";
 import { load, save } from "./store";
 import type { Anchor, Mark, Note, Spot } from "./types";
@@ -79,7 +79,7 @@ export default function Margins({
      URL and the reader's notes are in their storage. */
   useEffect(() => {
     const look = previewing();
-    if (gated && !CASE_STUDIES_OPEN && !look) return;
+    if (gated && !caseStudiesOpen() && !look) return;
     setOn(true);
     setHers(HER_NOTES_OPEN || look ? (herNotes[id] ?? []) : []);
     setMine(load(id));
