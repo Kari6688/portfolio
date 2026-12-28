@@ -1,0 +1,81 @@
+/*
+  The strip: a bar for each day, as tall as what shipped on it. The
+  whole strip is the target, not the bars, so a day two pixels wide can
+  still be landed on. `pan-y` leaves the page its scroll and gives the
+  strip the sideways drag.
+*/
+.strip {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  height: 4.5rem;
+  touch-action: pan-y;
+  cursor: ew-resize;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.slot {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  display: flex;
+  align-items: flex-end;
+  padding-inline: 0.4px;
+}
+
+@container (min-width: 48rem) {
+  .slot {
+    padding-inline: 1.25px;
+  }
+}
+
+.bar {
+  width: 100%;
+  height: max(2px, calc(var(--h) * 100%));
+  border-radius: 1px;
+  background: color-mix(in oklch, var(--foreground) 24%, transparent);
+  transform-origin: bottom;
+  transition: background-color 180ms ease-out;
+}
+
+.slot[data-quiet] .bar {
+  background: color-mix(in oklch, var(--foreground) 11%, transparent);
+}
+
+/* The day under the finger, at once: a colour that eases in behind a
+   drag is a colour that is always late. */
+.slot[data-on] .bar {
+  background: var(--foreground);
+  transition-duration: 0ms;
+}
+
+/* ------------------------------------------------ on the wall, still */
+.tile {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 12%;
+  background: #f2f2f2;
+}
+
+.tileBars {
+  display: flex;
+  align-items: flex-end;
+  gap: 2.2%;
+  height: 58%;
+}
+
+.tileBars i {
+  flex: 1;
+  height: max(3px, calc(var(--h) * 100%));
+  border-radius: 1.5px;
+  background: #c6c6c6;
+}
+
+.tileBars i[data-on] {
+  background: #111;
+}
