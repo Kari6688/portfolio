@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useDialKit } from "dialkit";
 import TiltCard, { METAL } from "@/components/tilt/TiltCard";
-import CardFront from "./CardFront";
+import CardFront, { MOVEMENT as M } from "./CardFront";
 import Projects from "./Projects";
 import { jobs, skills } from "./facts";
 import { calm } from "./sound";
@@ -13,7 +13,7 @@ import page from "./hello.module.css";
 /** Degrees of turn for a pixel of drag. */
 const PULL = 0.55;
 /** The pass, height over width. */
-const TALL = 1.42;
+const TALL = 1.31;
 
 /**
  * A pass on one side, and on the other who she is and her work.
@@ -28,9 +28,9 @@ const TALL = 1.42;
 export default function HelloCard({ company }: { company: string }) {
   /* Half turns, counted up or down without end. Odd is the back. */
   const [half, setHalf] = useState(0);
-  /* One element for as long as the name is the same: the tilt renders
-     every frame and what is printed on the card does not. */
-  const front = useMemo(() => <CardFront company={company} />, [company]);
+  /* One element for good: the tilt renders every frame and what is
+     printed on the card does not. */
+  const front = useMemo(() => <CardFront />, []);
   const back = half % 2 !== 0;
 
   /* On the dials panel: ?dials on the deployed site. */
@@ -46,19 +46,21 @@ export default function HelloCard({ company }: { company: string }) {
       colour: [METAL.colour, 0, 1, 0.01],
     },
     movement: {
-      tilt: [10, 0, 30, 0.5],
+      tilt: [M.tilt, 0, 30, 0.5],
       /* how far it sinks under the pointer */
-      press: [14, 0, 80, 1],
+      press: [M.press, 0, 80, 1],
       /* heavy at 0, lively at 100 */
-      spring: [50, 0, 100, 1],
+      spring: [M.spring, 0, 100, 1],
       /* less is more 3D */
-      distance: [1500, 500, 3000, 10],
-      shadow: [60, 0, 100, 1],
+      distance: [M.distance, 500, 3000, 10],
+      shadow: [M.shadow, 0, 100, 1],
     },
     flip: {
-      speed: [95, 20, 300, 1],
+      speed: [128, 20, 300, 1],
       /* 0 stops dead, 1 swings past */
-      bounce: [0.23, 0, 0.8, 0.01],
+      bounce: [0.35, 0, 0.8, 0.01],
+      /* seconds the turn takes to gather pace, from a standstill */
+      easeIn: [0.35, 0, 1, 0.01],
     },
   });
   const flip = useRef(d.flip);
@@ -67,7 +69,7 @@ export default function HelloCard({ company }: { company: string }) {
   const card = useRef<HTMLDivElement>(null);
   const body = useRef<HTMLDivElement>(null);
   const rows = useRef<HTMLDivElement>(null);
-  const pose = useRef({ a: 0, v: 0, to: 0, held: false });
+  const pose = useRef({ a: 0, v: 0, to: 0, held: false, ease: 1 });
   const wake = useRef<(() => void) | null>(null);
   const grab = useRef<{ id: number; x: number; y: number; from: number; at: number; last: number; speed: number; moved: boolean } | null>(null);
 
@@ -97,10 +99,13 @@ export default function HelloCard({ company }: { company: string }) {
           p.v = 0;
         } else {
           /* Two half-steps: steady at 60Hz without looking slack. */
-          const { speed, bounce } = flip.current;
+          const { speed, bounce, easeIn } = flip.current;
+          /* Tapped, the pull comes on gradually: it eases into the turn. */
+          p.ease = easeIn > 0 ? Math.min(1, p.ease + dt / easeIn) : 1;
+          const pull = speed * p.ease * p.ease * (3 - 2 * p.ease);
           const drag = 2 * Math.sqrt(speed) * (1 - bounce);
           for (let i = 0; i < 2; i++) {
-            p.v += ((p.to - p.a) * speed - p.v * drag) * (dt / 2);
+            p.v += ((p.to - p.a) * pull - p.v * drag) * (dt / 2);
             p.a += p.v * (dt / 2);
           }
         }
@@ -130,8 +135,10 @@ export default function HelloCard({ company }: { company: string }) {
     };
   }, []);
 
-  const turnTo = useCallback((n: number) => {
+  const turnTo = useCallback((n: number, eased = false) => {
     const p = pose.current;
+    /* Thrown or caught on the way round it already has its pace. */
+    p.ease = eased && Math.abs(p.v) < 1 ? 0 : 1;
     p.to = n * 180;
     setHalf(n);
     wake.current?.();
@@ -187,7 +194,7 @@ export default function HelloCard({ company }: { company: string }) {
               const n = Math.round((p.a + speed * PULL * 180) / 180);
               const was = Math.round(g.from / 180);
               turnTo(Math.max(was - 1, Math.min(was + 1, n)));
-            } else if (!(e.target as HTMLElement).closest("a, button, [data-panel]")) turnTo(half + 1);
+            } else if (!(e.target as HTMLElement).closest("a, button, [data-panel]")) turnTo(half + 1, true);
           }}
           onPointerCancel={() => {
             if (settle()?.moved) turnTo(half);
@@ -261,7 +268,7 @@ export default function HelloCard({ company }: { company: string }) {
         </div>
       </div>
       <div className={page.act}>
-        <button type="button" onClick={() => turnTo(half + 1)}>{back ? "Flip it back" : "Flip it over"}</button>
+        <button type="button" onClick={() => turnTo(half + 1, true)}>{back ? "Flip it back" : "Flip it over"}</button>
       </div>
     </>
   );
