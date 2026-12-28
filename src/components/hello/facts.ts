@@ -66,103 +66,80 @@ export const jobs = [
   { place: "Super.com", role: "Product designer", out: "JUL 25", back: "" },
 ];
 
+/** From /resume.pdf, in the order it has them. */
+export const skills = [
+  "User research",
+  "Usability testing",
+  "Prototyping",
+  "Brand identity",
+  "Design systems",
+  "Journey mapping",
+  "Wireframing",
+  "Accessibility",
+  "Visual design",
+];
+
 /**
- * The back of the card: three rows, and what each opens to. For every
- * piece, the one thing worth knowing, what she did and what came of it.
+ * The projects on the back of the card, each a link to the whole story.
  * The words and figures are the ones in the case studies, on /brand and
  * on /resume.pdf. `ground` marks a picture that is a screen on pale
  * grey, which is laid on the accent colour so it has an edge.
  */
-export const works = [
+export const projects = [
   {
-    id: "growth",
-    name: "Super.com growth team",
-    line: "Three pieces of the Super+ membership, from first signup to getting a claim paid.",
+    name: "Rebates",
+    href: "/work/rebates",
     art: "/img/rebates/cover-still.jpg",
-    ground: true,
     at: "69% 50%",
-    items: [
-      {
-        name: "Rebates",
-        href: "/work/rebates",
-        cta: "Read the case study",
-        art: "/img/rebates/cover-still.jpg",
-        ground: true,
-        at: "50% 50%",
-        point: "Signup converted well but set the wrong expectations. I made the membership clear up front, then guided people to their first reward.",
-        role: "Product designer, with 1 PM, 3 engineers and 1 content designer",
-        figure: "<1%",
-        impact: "disputed charges. App opens after signup went from 33% to 52%",
-      },
-      {
-        name: "Claims",
-        href: "/work/claims",
-        cta: "Read the case study",
-        art: "/img/protection/claim-card-still.jpg",
-        ground: true,
-        at: "50% 78%",
-        point: "I replaced a third-party form with an in-app flow that turns the policy rules into questions that adapt to each member.",
-        role: "Product designer, with 1 PM, 3 engineers and 1 ops lead",
-        figure: "~50%",
-        impact: "fewer claims needing support review",
-      },
-      {
-        name: "Protection",
-        href: "/work/protection",
-        cta: "Read the case study",
-        art: "/img/protection/sp-card-still.jpg",
-        ground: true,
-        at: "50% 50%",
-        point: "I took Shipment Protection from 0→1, tested three ways to say what it is worth, then grew it into a hub for more benefits.",
-        role: "Product designer, with 1 PM, 4 engineers and 1 data scientist",
-        figure: "+27.8%",
-        impact: "trial signups against control",
-      },
-    ],
+    ground: true,
+    role: "Product designer",
+    point: "Made the membership clear at signup, then guided people to their first reward.",
+    figure: "<1%",
+    impact: "disputed charges",
   },
   {
-    id: "experiments",
-    name: "Personal experiments",
-    line: "One small idea a day through December, each one built to be used.",
-    art: "/img/bill/linocut.jpg",
-    ground: false,
+    name: "Claims",
+    href: "/work/claims",
+    art: "/img/protection/claim-card-still.jpg",
+    at: "50% 78%",
+    ground: true,
+    role: "Product designer",
+    point: "Turned policy rules into an in-app flow that adapts to each member.",
+    figure: "~50%",
+    impact: "fewer claims needing support review",
+  },
+  {
+    name: "Protection",
+    href: "/work/protection",
+    art: "/img/protection/sp-card-still.jpg",
     at: "50% 50%",
-    items: [
-      {
-        name: "Personal experiments",
-        href: "/31",
-        cta: "Play with them",
-        art: "/img/bill/linocut.jpg",
-        ground: false,
-        at: "50% 50%",
-        point: "Maps, stamps, a snow globe, a bill you can fold: each day asks one question and answers it with something you can touch.",
-        role: "Idea, design and build",
-        figure: String(released.size),
-        impact: "live so far. One of them, Echoes, grew into an app of its own",
-      },
-    ],
+    ground: true,
+    role: "Product designer",
+    point: "Took Shipment Protection from 0→1, then grew it into a hub.",
+    figure: "+27.8%",
+    impact: "trial signups",
   },
   {
-    id: "brand",
-    name: "Brand design",
-    line: "Templates, icons, packaging and print, for Super.com and before it.",
-    art: "/img/brand/super-illustration.webp",
+    name: "Personal experiments",
+    href: "/31",
+    art: "/img/bill/linocut.jpg",
+    at: "50% 50%",
     ground: false,
+    role: "Idea, design and build",
+    point: "One small idea a day through December, each one built to be used.",
+    figure: String(released.size),
+    impact: "live so far",
+  },
+  {
+    name: "Brand design",
+    href: "/brand",
+    art: "/img/brand/super-illustration.webp",
     at: "50% 60%",
-    items: [
-      {
-        name: "Brand design",
-        href: "/brand",
-        cta: "See the brand work",
-        art: "/img/brand/lom-boxes.webp",
-        ground: false,
-        at: "50% 50%",
-        point: "At Super.com I turned the company slide deck into a library of reusable templates, and drew icons and social graphics.",
-        role: "Brand designer at Super.com, after leading design at Gorski Group",
-        figure: "Org-wide",
-        impact: "presentation template, used across departments",
-      },
-    ],
+    ground: false,
+    role: "Brand designer",
+    point: "Turned the Super.com slide deck into a library of reusable templates.",
+    figure: "Org-wide",
+    impact: "presentation template",
   },
 ];
 

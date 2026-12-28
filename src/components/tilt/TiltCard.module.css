@@ -1,0 +1,118 @@
+/* ══ Tilt ═══════════════════════════════════════════════════
+   From Bencho (bencho.dev), MIT licensed. See TiltCard.tsx.
+
+   A picture card that gives under the pointer. Almost nothing
+   is here: the rotation, both gradients and the shadow are
+   written per frame from the pointer's position, and a rule
+   in this file that also had an opinion about any of them
+   would be a second author. What is left is the things that
+   are true whatever the pointer is doing. */
+.tlt {
+  /* Bencho's --surface-2: what shows before the picture does.
+     Kept here so it does not leak. */
+  --surface-2: #151517;
+  /* the cut edge of the card */
+  --edge: #55555c;
+  position: relative;
+  width: 100%;
+  height: 100%;
+  /* The frame is what the pointer is measured against and it
+     is deliberately the ONLY thing in here that never moves.
+     The perspective lives on it rather than on the card for
+     the usual reason: on the card itself, `perspective` is
+     applied per element and the vanishing point rides along
+     with the rotation instead of staying put in the room. */
+}
+
+.card {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  /* NO `will-change`. It would hold a composited layer for
+     every copy of this block on the wall, permanently, to
+     save one frame on a hover that may never come — the same
+     bookkeeping CLAUDE.md objects to for permanent rAF. The
+     browser promotes this on its own once the transform
+     starts moving. */
+}
+.ply,
+.face {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+.ply {
+  background: var(--edge);
+}
+/* The crop is on the face and not on the card: `overflow` on the
+   card would flatten the thickness behind it. */
+.face {
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--surface-2);
+}
+
+/* ── the metal ──────────────────────────────────────────────
+   Three layers, all placed from the pointer in TiltCard.tsx:
+   an engraving, a colour shift, and the glare. */
+.cut,
+.foil,
+.glare {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.cut {
+  /* on mid grey, which hard-light leaves alone: only the lit and
+     shaded sides of each line print */
+  background: url("/img/hello/engrave.webp") center / cover;
+  mix-blend-mode: hard-light;
+}
+.foil {
+  background-image: linear-gradient(
+    115deg,
+    #2f8f6b 0%,
+    #b9d8b0 12%,
+    #f3e6b8 24%,
+    #f4c3c0 36%,
+    #a597ff 50%,
+    #7fc7d9 62%,
+    #2f8f6b 74%,
+    #f3e6b8 87%,
+    #f4c3c0 100%
+  );
+  background-size: 320% 100%;
+  mix-blend-mode: soft-light;
+}
+.glare {
+  /* a hard band with a softer one behind it, and the lit bevel */
+  background-image: linear-gradient(
+    112deg,
+    rgba(255, 255, 255, 0) 38%,
+    rgba(214, 236, 222, 0.16) 43%,
+    rgba(255, 250, 235, 0.5) 48.5%,
+    rgba(255, 255, 255, 0.62) 50%,
+    rgba(255, 226, 224, 0.42) 51.5%,
+    rgba(196, 188, 255, 0.16) 57%,
+    rgba(255, 255, 255, 0) 63%
+  );
+  background-size: 300% 100%;
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.55),
+    inset 1px 0 1px rgba(255, 255, 255, 0.22),
+    inset 0 -1px 1px rgba(0, 0, 0, 0.6);
+  mix-blend-mode: screen;
+}
+
+/* ── the dent and the rim ───────────────────────────────────
+   One element, two gradients, both placed from the pointer —
+   the dark one under it and the light one at its mirror. It
+   inherits the corner rather than being told one, so the knob
+   only has to reach the card. */
+.sheen {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+}
