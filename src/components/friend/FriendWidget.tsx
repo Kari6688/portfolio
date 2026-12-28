@@ -6,7 +6,7 @@ import CallRuler from "./CallRuler";
 import NoteView, { wordSize } from "./NoteView";
 import { kindWords, replies } from "./kit";
 import {
-  blank, decode, ditherPhoto, encode, isBlank, LIMITS, pointCount, SIDE, simplify, strokePath,
+  blank, decode, ditherPhoto, encode, isBlank, isZone, LIMITS, pointCount, SIDE, simplify, strokePath,
   type Ink, type Note, type Point, type Stroke,
 } from "./note";
 import { awake, cities, cityOf, clock, nextAt, say, toneOf } from "./time";
@@ -84,6 +84,17 @@ export default function FriendWidget({ embedded = false }: { embedded?: boolean 
     const read = async () => {
       const code = window.location.hash.slice(1);
       if (!code) return;
+      /* From the Home Screen widget: a name, a place and maybe the words,
+         to be finished here. After the `#` too, so none of it is sent. */
+      if (code.startsWith("to=")) {
+        const start = new URLSearchParams(code);
+        const place = start.get("zone");
+        const words = (start.get("say") ?? "").replace(/\s+/g, " ").trim().slice(0, LIMITS.words);
+        setName((start.get("to") ?? "").slice(0, LIMITS.name));
+        if (isZone(place)) setZone(place);
+        setNote({ ...blank(), words });
+        return;
+      }
       const l = await decode(code);
       if (!l) {
         setProblem("This note got cut short on the way. Ask for the link again.");
