@@ -1,14 +1,16 @@
-import { PHOTOS } from "../photos";
+import { PHOTOS, type Photo } from "../photos";
 import type { Scene } from "../stage";
-import { koiScene } from "./koi";
 import { photoScene } from "./photo";
 
-type Entry = { id: string; label: string; make: () => Scene; alt: string };
+type Entry = { id: string; label: string; make: () => Scene; alt: string; tall?: boolean };
 
 /** What the footer can be. The first is the one it opens on. */
-export const SCENES: readonly Entry[] = [
-  ...PHOTOS.map((p) => ({ id: p.id, label: p.label, alt: p.alt, make: () => photoScene(p) })),
-  { id: "koi", label: "Koi", make: koiScene, alt: "ASCII koi swimming across still water" },
-];
+export const SCENES: readonly Entry[] = PHOTOS.map((p: Photo) => ({
+  id: p.id,
+  label: p.label,
+  alt: p.alt,
+  tall: p.tall,
+  make: () => photoScene(p),
+}));
 
-export type SceneId = (typeof PHOTOS)[number]["id"] | "koi";
+export type SceneId = (typeof PHOTOS)[number]["id"];

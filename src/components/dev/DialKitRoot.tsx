@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { usePathname } from "next/navigation";
 import { DialRoot } from "dialkit";
 import "dialkit/styles.css";
 
@@ -33,10 +32,6 @@ export default function DialKitRoot() {
   useEffect(() => {
     setAsked(new URLSearchParams(window.location.search).has("dials"));
   }, []);
-
-  /* The footer study keeps its dials open beside it, for everyone. */
-  const pathname = usePathname();
-  if (pathname === "/footer") return null;
 
   if (!isDev && !asked) return null;
 

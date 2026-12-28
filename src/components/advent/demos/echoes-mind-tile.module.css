@@ -1,0 +1,74 @@
+/* Day 24 on the wall: the mind map on Echoes' paper. Sizes in cqw so the
+   160px phone tile and the 330px desktop one read the same. */
+.tile {
+  position: absolute;
+  inset: 0;
+  container-type: size;
+  background: rgb(246 244 239);
+  overflow: hidden;
+  font-family: var(--font-text), system-ui, sans-serif;
+  color: #111;
+}
+
+.mark {
+  position: absolute;
+  top: 4cqw;
+  left: 4cqw;
+  width: 22cqw;
+  height: 22cqw;
+  user-select: none;
+}
+
+.ties {
+  position: absolute;
+  left: 0;
+  top: calc(50cqh - 50cqw);
+  width: 100cqw;
+  height: 100cqw;
+  overflow: visible;
+}
+
+.ties line {
+  stroke: #8d8780;
+  stroke-width: 0.5;
+  stroke-dasharray: 1.4 1.6;
+}
+
+.photo,
+.words,
+.hub {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  white-space: nowrap;
+  user-select: none;
+}
+
+.photo {
+  width: 23cqw;
+  height: 23cqw;
+  object-fit: cover;
+  border: 0.9cqw solid #ffffff;
+  border-radius: 4.5cqw;
+  box-shadow:
+    0 0 0 0.6cqw #111,
+    0 1.5cqw 5cqw rgb(0 0 0 / 0.14);
+}
+
+.words {
+  padding: 1.8cqw 3cqw;
+  background: #ffffff;
+  border: 1px solid rgb(0 0 0 / 0.08);
+  border-radius: 3cqw;
+  box-shadow: 0 1cqw 3cqw rgb(0 0 0 / 0.08);
+  font-size: 4.4cqw;
+  line-height: 1.2;
+}
+
+.hub {
+  padding: 1.6cqw 3.6cqw;
+  background: #111;
+  color: #ffffff;
+  border-radius: 99px;
+  font-size: 4.6cqw;
+  line-height: 1.2;
+}

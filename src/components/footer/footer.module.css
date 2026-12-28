@@ -4,9 +4,12 @@
   height: 100%;
   overflow: hidden;
   font-family: var(--font-ascii), ui-monospace, monospace;
-  /* a thumb can still scroll the page from here */
-  touch-action: pan-y;
+  /* a thumb can still scroll the page from here, unless the page says
+     there is nothing to scroll and the picture can have every direction */
+  touch-action: var(--foot-touch, pan-y);
+  -webkit-user-select: none;
   user-select: none;
+  -webkit-touch-callout: none;
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -27,6 +30,7 @@
 /* ---- the study: a page's end, and what it could end on ---- */
 
 .page {
+  --foot-touch: none;
   display: flex;
   width: 100%;
   min-width: 0;
@@ -49,129 +53,128 @@
   gap: 1.5rem;
 }
 
-/* The dials get a column of their own, so they never cover the picture
-   they are changing. */
-.dials {
-  position: sticky;
-  top: 0;
-  flex: none;
-  width: 19rem;
-  height: 100svh;
-  padding: 0.75rem;
-  overflow-y: auto;
-  scrollbar-width: thin;
-  background: var(--paper);
-  box-shadow: -1px 0 0 var(--ph-line);
-}
-
-/* On a phone they go under it, and the picture stays put while they
-   scroll, for the same reason. */
-@media (max-width: 860px) {
-  .page[data-dials] {
-    flex-direction: column;
-  }
-
-  .page[data-dials] .main {
-    position: sticky;
-    top: 0;
-    z-index: 2;
-    flex: none;
-    gap: 0.5rem;
-    background: var(--foot-paper, var(--paper));
-    box-shadow: 0 1px 0 var(--ph-line);
-  }
-
-  .page[data-dials] .switch {
-    margin-top: 0.75rem;
-  }
-
-  .page[data-dials] .art {
-    height: 36svh;
-  }
-
-  .page[data-dials] .line {
-    padding-bottom: 0.75rem;
-  }
-
-  .page[data-dials] .dials {
-    position: static;
-    width: 100%;
-    height: auto;
-    padding-bottom: 3rem;
-    overflow: visible;
-    box-shadow: none;
-  }
-}
-
+/* Just the words and three icons: the one that is on is in ink, the rest
+   step back. */
 .switch {
+  flex: none;
   display: flex;
-  max-width: calc(100% - 1.5rem);
-  overflow-x: auto;
-  scrollbar-width: none;
-  gap: 0.25rem;
-  margin-top: clamp(4.5rem, 12svh, 8rem);
-  padding: 0.25rem;
-  border-radius: 999px;
-  background: var(--chip);
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0 1.25rem;
+  max-width: 100%;
+  margin-top: 1rem;
+}
+
+.group {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
 }
 
 .option {
-  flex: none;
-  min-height: 2.75rem;
-  padding: 0 1.125rem;
-  border-radius: 999px;
-  font-size: 0.9375rem;
-  color: var(--muted-5);
-  transition:
-    color var(--dur-fast) var(--ease-out),
-    background-color var(--dur-fast) var(--ease-out);
+  display: grid;
+  place-items: center;
+  min-width: 2rem;
+  min-height: 2rem;
+  padding: 0 0.5rem;
+  font-size: 0.8125rem;
+  color: var(--foot-quiet);
+  transition: color var(--dur-fast) var(--ease-out);
 }
 
-@media (max-width: 640px) {
+.option[aria-pressed="true"],
+.option:hover {
+  color: var(--foot-ink);
+}
+
+/* Small to look at, still a thumb's width to press. */
+@media (pointer: coarse) {
   .option {
-    padding: 0 0.8125rem;
-    font-size: 0.875rem;
+    min-height: 2.75rem;
+    padding: 0 0.35rem;
+  }
+
+  .group + .group .option {
+    min-width: 2.75rem;
   }
 }
 
-.option[aria-pressed="true"] {
-  background: var(--paper);
-  color: var(--ink);
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
-}
-
-.foot {
-  width: 100%;
-}
-
 .art {
-  height: clamp(17rem, 50svh, 34rem);
-  /* the water comes up out of the page rather than starting at a line */
-  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 22%);
-  mask-image: linear-gradient(to bottom, transparent, #000 22%);
+  width: 100%;
+  height: clamp(18rem, 62svh, 44rem);
 }
 
-/* In a panel the drawing takes whatever the switch and the line leave. */
+/* A portrait photo keeps its own shape, and the page grows to hold it. */
+.art[data-tall] {
+  height: auto;
+  aspect-ratio: 4 / 3;
+}
+
+@media (max-width: 860px) {
+  .art {
+    height: 48svh;
+  }
+
+  .art[data-tall] {
+    aspect-ratio: 1;
+  }
+}
+
+/* In a panel the picture takes whatever the switch leaves. */
 .page[data-embedded] .switch {
-  flex: none;
-  margin-top: clamp(3.5rem, 9svh, 5rem);
-}
-
-.page[data-embedded] .foot {
-  flex: 1;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
+  margin-top: 3.25rem;
 }
 
 .page[data-embedded] .art {
   flex: 1;
   min-height: 0;
   height: auto;
+  aspect-ratio: auto;
 }
 
-.line {
-  padding: 0.5rem var(--gutter) 1.5rem;
+/* On a phone the icons go up beside the close button, and the picture
+   gets the row they were on. */
+@media (max-width: 480px) {
+  .page[data-embedded] .main {
+    gap: 0.5rem;
+  }
+
+  .page[data-embedded] .switch {
+    flex-direction: column-reverse;
+    margin-top: 0.5rem;
+  }
+}
+
+/* The narrowest phones, so the five names still hold one line. */
+@media (max-width: 350px) {
+  .option {
+    padding: 0 0.25rem;
+    font-size: 0.6875rem;
+  }
+}
+
+/* A window wider than a portrait photo would cut its foot off, so there
+   the photo stays whole and the panel scrolls to the rest of it. */
+@media (min-aspect-ratio: 1 / 1) {
+  .art[data-tall] {
+    --foot-touch: pan-y;
+  }
+
+  .page[data-embedded]:has(.art[data-tall]) {
+    overflow-y: auto;
+    scrollbar-width: none;
+  }
+
+  .page[data-embedded]:has(.art[data-tall]) .main {
+    height: max-content;
+    min-height: 100%;
+  }
+
+  .page[data-embedded] .art[data-tall] {
+    flex: none;
+    aspect-ratio: 4 / 3;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -141,7 +141,7 @@ export const doors: Door[] = [
   {
     day: 15,
     kind: "Layout",
-    title: "The next things",
+    title: "Wishlist",
     premise:
       "The other half of the small things: a wishlist for 2027, set on the same page. The things I want next, each a picture with its name under it, with the same search, tabs and sort. Open one and it comes forward with its brand, its name and where to find it; the top bar links back to what I loved this year.",
   },
@@ -203,59 +203,59 @@ export const doors: Door[] = [
   },
   {
     day: 24,
-    kind: "Feedback",
-    title: "Feel two ideas connect",
+    kind: "Layout",
+    title: "A mind map in Echoes",
     premise:
-      "What if you could feel two ideas connect? A photo of a book, a line from it, a thought said out loud on the way home. Pull a thread from one card's dot to another and a pulse runs down the line, with a soft knock as you let go and a firm one as it lands. Tap a card and it fires down every line it has, and on from each card it reaches, fainter each ring out, like a neuron passing a signal along. Every gesture has its own buzz.",
+      "What if the things I save could find each other? Echoes gets a second way to look at the library: a map that lays itself out. Every tag is a hub, each card is pulled in by its tags, and one with two tags settles between them, which is where unrelated things meet. Drag a card and it stays where you put it, drag a hub to move it, or shuffle and let it all find its place again.",
   },
   {
     day: 25,
     kind: "Feedback",
     title: "A footer with a view",
     premise:
-      "What if the end of the page were somewhere you had been? My own photos, red rock and boulders and an observatory at sunset, set entirely in type. They rest in black and white, and the colour comes back where something passes: a patch of sun crossing by itself, your pointer, or the ring that runs out from a tap.",
+      "What if the end of the page were somewhere you had been? My own photos, red rock and boulders and an observatory at sunset, set entirely in type. At night the stars come out over them, and a tap on the sky brings one down. The characters lean toward your pointer as it passes and keep a little of its colour for a moment after. Switch between five places, and between day, night and blueprint.",
   },
   {
     day: 26,
     kind: "Layout",
-    title: "A gallery at real size",
+    title: "An art corner in Echoes",
     premise:
-      "On a screen every painting is the same size, which is the first thing a museum would tell you is wrong. Here they share one scale: seven hundred years of art from the Art Institute of Chicago, hung along one long wall in order of time, with someone walking past to measure them by. Stand far back or step up close, and tap a work to take it off the wall and read about it.",
+      "What if I could wander a museum from my desk? Art Corner opens the Art Institute of Chicago's public collection, tens of thousands of works, live from its API. Search it in plain words, or go by colour, by movement or along a timeline. Keep the ones you like and they join your library in Echoes, beside the links and quotes.",
   },
   {
     day: 27,
-    kind: "Controls",
-    title: "A filter that shows its work",
+    kind: "Gesture",
+    title: "A cover letter you can play with",
     premise:
-      "Four dropdowns and a search box can hold a state nobody can read back. What is applied comes out as chips you can take off one at a time, and the line beside them says how much of the list you are actually looking at.",
+      "What if a cover letter were a card? It starts as a pass, already made out to your company, with the start of my name running off the bottom. Drag it round or tap it and it turns over to who I am and three rows of work, and each one opens in place: the important part, my role and what came of it. Type a company's name and it is on the card, and on the link that goes to them.",
   },
   {
     day: 28,
-    kind: "Feedback",
-    title: "A save that already happened",
+    kind: "Controls",
+    title: "A typeface from my handwriting",
     premise:
-      "Waiting on a round trip to colour a star is making someone watch your network. The change lands at once and reconciles quietly; if the server disagrees it comes back, says so, and leaves the retry where the click was.",
+      "What if this site could write in my own hand? I wrote a page of words in pencil, and each letter was cut out of them with its joining stroke still on, so they connect again when you type. The grain of the pencil is in the letters too, and each one is written out along the path the pencil took.",
   },
   {
     day: 29,
     kind: "Layout",
-    title: "A way back that lands where you left",
+    title: "Margins you can write in",
     premise:
-      "Returning to a long list and arriving at the top loses your place twice: once for the scroll and once for the thing you had just read. The position is kept, the row you came from is marked for a moment, and neither is announced.",
+      "What if a portfolio had margins you could write in? Select a line of a case study, or tap a sentence or a picture with the pencil, and mark it the way you would a book: underline it, circle it, bracket it. The note goes in the margin beside it, in handwriting, written or drawn. My own notes are there in blue, and yours are in pencil. They stay in your browser until you choose to send them to me.",
   },
   {
     day: 30,
     kind: "Gesture",
-    title: "A prompt you shape by hand",
+    title: "A widget for two",
     premise:
-      "What if prompting were a gesture? One line asks for a Saturday in Montreal, and from then on the asking is done on the answer. Stretch a paragraph and it says more; squeeze it and it says less, down to a single word. Drag an idea up and the day is re-planned around it, each moved idea's first sentence rewritten for its new place. And push sideways while a paragraph is still writing, and the sentence under the cursor turns, practical one way and dreamy the other.",
+      "What if a friend in another time zone had a corner of your Home Screen? Two widgets, yours and theirs. Write a few kind words, add a photo or draw something, pick a colour, and it lands on theirs. If it is night over there, the answer waits for their morning. Drag the ruler and both clocks move together until you find an hour when you are both awake. Then send it to someone for real.",
   },
   {
     day: 31,
-    kind: "Feedback",
-    title: "Thirty-one, played back",
+    kind: "Layout",
+    title: "A place for what I learned",
     premise:
-      "The last door, on the last day. The wall folds in on itself and runs the whole month at once, small and in order. The argument all December was that none of these is worth a paragraph on its own and that all of them together are; this is that sentence said in one go.",
+      "What if a portfolio kept what it taught you? Every change since September, on one page: a strip with a bar for each day, taller the more that shipped, and a log under it that follows your finger as you drag along. Beside it, the things worth going back to: docs, agent skills, interactions, sites and the people who inspire me.",
   },
 ];
 

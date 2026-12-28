@@ -11,8 +11,8 @@ export type Photo = {
   src: string;
   /** What to keep in frame when it is cropped: 0..1 across, 0..1 down. */
   focus: readonly [number, number];
-  /** Whether the stars are out in its sky. */
-  stars?: boolean;
+  /** A photo that needs the height of the page to be seen whole. */
+  tall?: boolean;
   /** Its colours, few enough that every character can be drawn in each. */
   palette: readonly string[];
 };
@@ -28,10 +28,11 @@ export const PHOTOS = [
   },
   {
     id: "cathedral",
-    label: "Cathedral",
+    label: "Cathedral Rock",
     alt: "The spires of Cathedral Rock, in ASCII",
     src: "/footer/cathedral.webp",
-    focus: [0.42, 0.13],
+    focus: [0.42, 0.0],
+    tall: true,
     palette: ["#d27761", "#ed6e57", "#ea6645", "#d95e48", "#cf523c", "#b38775", "#6a8ab8", "#a75b51", "#bc4732", "#7b4d4a", "#ab3722", "#934036", "#862b1e", "#6b352f", "#611611", "#47302c", "#272821", "#112619", "#3f1312", "#050301"],
   },
   {
@@ -47,16 +48,15 @@ export const PHOTOS = [
     label: "Joshua Tree",
     alt: "Boulders at Joshua Tree under a long cloud, in ASCII",
     src: "/footer/joshua.webp",
-    focus: [0.62, 0.55],
+    focus: [0.62, 0.3],
     palette: ["#9e9470", "#95957f", "#e0850d", "#c1833b", "#8a978a", "#919a79", "#8a806c", "#77a09c", "#787c75", "#7f6f5a", "#676a66", "#6a5b49", "#585a57", "#3d4349", "#524b40", "#423a30", "#282f36", "#332117", "#172320", "#020303"],
   },
   {
     id: "griffith",
     label: "Griffith",
-    alt: "Griffith Observatory at dusk under the stars, in ASCII",
+    alt: "Griffith Observatory at dusk, in ASCII",
     src: "/footer/griffith.webp",
     focus: [0.52, 0.1],
-    stars: true,
     palette: ["#b88d1d", "#818192", "#a38866", "#67687c", "#766342", "#837312", "#615c12", "#514928", "#36351f", "#46440d", "#33310a", "#262210", "#1f2018", "#291f03", "#1e1c23", "#1f1e34", "#49474e", "#1f2307", "#131243", "#06030c"],
   },
 ] as const satisfies readonly Photo[];

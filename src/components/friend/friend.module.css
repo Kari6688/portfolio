@@ -1,0 +1,600 @@
+/* Day 30. Two widgets, each on the colour of its note, and the tools and
+   the ruler under them. Everything on a widget is in cqw, so theirs
+   can be half the size of yours on a phone and still be the same note. */
+.page {
+  --s: min(24rem, 40vw, 44svh);
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(0.75rem, 2svh, 1.25rem);
+  width: 100%;
+  min-height: 100svh;
+  padding: 4rem var(--gutter) 2rem;
+  background: var(--ground);
+  color: var(--ink);
+  font-family: var(--font-text);
+}
+.page[data-embedded] {
+  /* The wall's Before / After pill stands over the foot. */
+  padding: 2.5rem var(--gutter) clamp(5rem, 11svh, 6.5rem);
+}
+.page button {
+  font-family: inherit;
+  touch-action: manipulation;
+}
+.bar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  padding: 0.75rem var(--gutter);
+}
+.page .back {
+  padding-block: 0.875rem;
+}
+
+/* --------------------------------------------------------- the widgets */
+.stage {
+  position: relative;
+  display: flex;
+  flex-direction: row-reverse;
+  gap: clamp(1.25rem, 3vw, 2.5rem);
+}
+.side {
+  width: var(--s);
+}
+.over {
+  position: relative;
+}
+
+.widget {
+  position: relative;
+  isolation: isolate;
+  container-type: inline-size;
+  width: 100%;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 15%;
+  background: var(--g);
+  color: var(--i);
+  user-select: none;
+  -webkit-user-select: none;
+  transition:
+    background-color 280ms var(--ease-out),
+    color 280ms var(--ease-out);
+}
+.widget[data-pen] {
+  cursor: crosshair;
+  touch-action: none;
+}
+
+.time {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-auto-flow: column;
+  place-content: center;
+  align-items: baseline;
+  gap: 0.15em;
+  font-family: var(--font-display);
+  font-size: 23cqw;
+  line-height: 1;
+}
+.time small {
+  font-family: var(--font-text);
+  font-size: 0.3em;
+}
+
+.strokes,
+.picture {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+img.picture {
+  max-width: none;
+  object-fit: cover;
+}
+.strokes path {
+  fill: none;
+  stroke: var(--i);
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* On a photo the pen is the paper's own colour, like the band of words. */
+.strokes[data-over] path {
+  stroke: var(--g);
+}
+/* The dash gap is over 1 so a round cap does not peek out before its turn. */
+.replay {
+  stroke-dasharray: 1 2;
+  animation: draw var(--ms) linear var(--at) backwards;
+}
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+    opacity: 0;
+  }
+  1% {
+    opacity: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.picture path {
+  fill: var(--i);
+}
+
+.words {
+  position: absolute;
+  inset: 9cqw;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-display);
+  line-height: 1.08;
+  text-align: center;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.words[data-size="l"] {
+  font-size: 15cqw;
+}
+.words[data-size="m"] {
+  font-size: 11.5cqw;
+}
+.words[data-size="s"] {
+  font-size: 9cqw;
+}
+/* On a photo the words stand in a band of the paper along the foot. */
+.words[data-over] {
+  inset: auto -1px -1px;
+  padding: 5cqw 9cqw 7cqw;
+  background: var(--g);
+  font-size: 9cqw;
+}
+.words[data-field] {
+  cursor: text;
+}
+/* The field grows with its words by standing on a copy of them. */
+.grow {
+  display: grid;
+  width: 100%;
+}
+.grow::after {
+  content: attr(data-text);
+  visibility: hidden;
+}
+.grow::after,
+.grow textarea {
+  grid-area: 1 / 1;
+  min-width: 0;
+  padding: 0;
+  font: inherit;
+  text-align: center;
+  text-wrap: balance;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.grow textarea {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  outline: 0;
+  resize: none;
+  overflow: hidden;
+  background: none;
+  color: inherit;
+  caret-color: currentColor;
+}
+.grow textarea::placeholder {
+  color: inherit;
+  opacity: 0.35;
+}
+.hint {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 0 14cqw;
+  font-size: max(0.875rem, 5cqw);
+  text-align: center;
+  opacity: 0.55;
+  pointer-events: none;
+}
+.page .ghost {
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+  transform-origin: 0 0;
+  pointer-events: none;
+}
+
+.label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-height: 2.75rem;
+  padding: 0 0.5rem;
+  font-size: 0.9375rem;
+}
+.name {
+  min-width: 0;
+  flex: 1;
+  height: 2.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  /* 16px, or iOS zooms the page to it. */
+  font-size: max(16px, 1em);
+}
+.name::placeholder {
+  color: var(--ink);
+  opacity: 1;
+}
+.name:focus {
+  outline: 0;
+  text-decoration: underline;
+  text-decoration-color: var(--blue);
+  text-underline-offset: 0.3em;
+}
+.name:focus::placeholder {
+  opacity: 0.4;
+}
+.city {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 2.75rem;
+  color: var(--muted-5);
+  white-space: nowrap;
+}
+.city:has(select) {
+  text-decoration: underline;
+  text-decoration-color: var(--muted-3);
+  text-underline-offset: 0.3em;
+}
+.city select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  opacity: 0;
+  font-size: 16px;
+  cursor: pointer;
+}
+.city:has(select:focus-visible) {
+  outline: 2px solid var(--blue);
+  border-radius: 4px;
+}
+
+/* ----------------------------------------------------------- the tools */
+.tools {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem 1rem;
+  min-height: 2.75rem;
+  font-size: 0.9375rem;
+}
+.modes {
+  display: flex;
+  padding: 3px;
+  border-radius: 999px;
+  background: #e4e4e4;
+}
+.modes button {
+  height: 2.5rem;
+  padding: 0 1rem;
+  border-radius: 999px;
+}
+.modes button[aria-pressed="true"] {
+  background: #fff;
+}
+.papers {
+  display: flex;
+  align-items: center;
+}
+.paper {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.75rem;
+}
+.paper::before {
+  content: "";
+  width: 1.375rem;
+  height: 1.375rem;
+  border-radius: 50%;
+  background: var(--c);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.12);
+  outline: 2px solid transparent;
+  outline-offset: 3px;
+  transition: outline-color 160ms var(--ease-out);
+}
+.paper[aria-pressed="true"]::before {
+  outline-color: var(--ink);
+}
+.quiet {
+  min-width: 3.75rem;
+  min-height: 2.75rem;
+  padding: 0 0.25rem;
+  white-space: nowrap;
+}
+.send {
+  height: 2.875rem;
+  padding: 0 1.5rem;
+  border-radius: 999px;
+  background: var(--blue);
+  color: #fff;
+  white-space: nowrap;
+  transition: transform 160ms var(--ease-out);
+}
+.page .send:active:not(:disabled) {
+  transform: scale(0.97);
+}
+.quiet:disabled,
+.send:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.status {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0 0.875rem;
+  min-height: 2.75rem;
+  color: var(--muted-5);
+  font-size: 0.9375rem;
+  text-align: center;
+}
+.status button {
+  min-height: 2.75rem;
+  color: var(--blue);
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+.status input {
+  width: 14rem;
+  height: 2.5rem;
+  padding: 0 0.75rem;
+  border: 0;
+  border-radius: 8px;
+  background: #fff;
+  font-size: 16px;
+}
+
+/* ----------------------------------------------------------- the ruler */
+.call {
+  width: min(100%, calc(2 * var(--s) + clamp(1.25rem, 3vw, 2.5rem)));
+  min-height: 7rem;
+  --row: 1.25rem;
+}
+.callHead {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.625rem;
+}
+.callLine {
+  font-family: var(--font-display);
+  font-size: 1.375rem;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+.verdict {
+  margin-top: 0.125rem;
+  color: var(--muted-5);
+  font-size: 0.9375rem;
+}
+.verdict[data-good] {
+  color: var(--blue);
+}
+.callDo {
+  display: flex;
+  gap: 1rem;
+  margin-block: -0.5rem;
+  font-size: 0.9375rem;
+}
+.ruler {
+  position: relative;
+  margin-left: 3.75rem;
+  border-radius: 8px;
+}
+.whose {
+  position: absolute;
+  left: -3.75rem;
+  display: flex;
+  align-items: center;
+  width: 3.25rem;
+  height: var(--row);
+  overflow: hidden;
+  color: var(--muted-5);
+  font-size: 0.8125rem;
+  white-space: nowrap;
+}
+.whose[data-row="me"] {
+  top: 0;
+}
+.whose[data-row="them"] {
+  bottom: 0;
+}
+.track {
+  display: flex;
+  height: var(--row);
+  overflow: hidden;
+  border-radius: 6px;
+}
+.track + .track {
+  margin-top: 4px;
+}
+.track i {
+  flex: 1;
+  --t: #d2d2d2;
+  /* covers the hairline a fractional width leaves between two cells */
+  box-shadow: 1px 0 0 var(--t);
+  background: var(--t);
+}
+.track i[data-on="one"] {
+  --t: #ffffff;
+}
+.track i[data-on="both"] {
+  --t: var(--blue);
+}
+.needle {
+  position: absolute;
+  top: -0.375rem;
+  bottom: -0.375rem;
+  left: calc(var(--p) * 100%);
+  width: 4px;
+  margin-left: -2px;
+  border-radius: 4px;
+  background: var(--ink);
+  box-shadow: 0 0 0 2px var(--ground);
+  pointer-events: none;
+}
+.ruler input {
+  position: absolute;
+  inset: -0.25rem 0;
+  width: 100%;
+  height: calc(100% + 0.5rem);
+  margin: 0;
+  opacity: 0;
+  cursor: ew-resize;
+  touch-action: pan-y;
+}
+.ruler:has(input:focus-visible) {
+  outline: 2px solid var(--blue);
+  outline-offset: 8px;
+}
+
+/* ------------------------------------------------------------- a phone */
+@media (max-width: 640px) {
+  .page {
+    --s: min(100%, 35svh);
+    justify-content: flex-start;
+    gap: 0.75rem;
+    padding: 3.75rem 1.25rem 2rem;
+  }
+  .page[data-embedded] {
+    padding: 1.25rem 1.25rem 5.5rem;
+  }
+  .stage {
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    width: 100%;
+  }
+  /* Theirs is the small one, with its name beside it: yours is the one
+     that has to be big enough to draw on. */
+  .side[data-who="them"] {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    width: 100%;
+  }
+  .side[data-who="them"] .widget {
+    flex: none;
+    width: 6.75rem;
+  }
+  .side[data-who="them"] .label {
+    display: block;
+    min-width: 0;
+    padding: 0;
+  }
+  .side[data-who="them"] .name {
+    width: 100%;
+  }
+  .side[data-who="them"] .city {
+    width: max-content;
+  }
+  .tools {
+    flex-wrap: wrap;
+    justify-content: space-between;
+    width: 100%;
+  }
+  .tools > .modes {
+    order: -2;
+  }
+  .tools > .quiet {
+    order: -1;
+  }
+  .tools > .send:only-child {
+    margin: 0 auto;
+  }
+  .tools > .quiet {
+    padding: 0 1rem;
+  }
+  .tools > .send:not(:only-child) {
+    flex: 1;
+    max-width: 8rem;
+  }
+  .modes button {
+    padding: 0 0.875rem;
+  }
+  .call {
+    --row: 1.5rem;
+    width: 100%;
+  }
+  /* The two times take the whole line; the buttons sit under them,
+     beside the verdict. */
+  .callHead {
+    position: relative;
+    display: block;
+    padding-bottom: 0.25rem;
+  }
+  .verdict {
+    display: flex;
+    align-items: center;
+    min-height: 2.75rem;
+    margin: 0;
+    padding-right: 11.5rem;
+  }
+  .callDo {
+    position: absolute;
+    right: 0;
+    bottom: 0.25rem;
+    margin: 0;
+  }
+}
+
+/* ------------------------------------------------------------ the tile */
+.tile {
+  position: absolute;
+  inset: 0;
+  background: var(--ground);
+}
+.tile .widget {
+  position: absolute;
+  width: 58%;
+}
+.tile .widget:first-child {
+  top: 12%;
+  right: 9%;
+}
+.tile .widget:last-child {
+  bottom: 12%;
+  left: 9%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .replay {
+    animation: none;
+  }
+  .widget,
+  .send {
+    transition: none;
+  }
+}

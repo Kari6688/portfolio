@@ -1,10 +1,13 @@
 import Link from "next/link";
 import BackLink from "@/components/shell/BackLink";
+import { LEARNINGS_LIVE } from "@/data/learnings";
 import { ECHOES_URL } from "@/lib/echoes";
 
-export type SectionId = "notes" | "writing" | "echoes";
+export type SectionId = "learnings" | "notes" | "writing" | "echoes";
 
 const TABS: { id: SectionId; label: string; href: string }[] = [
+  /* Only once day 31 is open. */
+  ...(LEARNINGS_LIVE ? [{ id: "learnings" as const, label: "Learnings", href: "/learnings" }] : []),
   { id: "notes", label: "Notes", href: "/notes" },
   { id: "writing", label: "Writing", href: "/writing" },
   { id: "echoes", label: "Echoes", href: ECHOES_URL },
@@ -46,7 +49,7 @@ export function SectionTabs({ current, className = "" }: { current: SectionId; c
           key={t.id}
           href={t.href}
           aria-current={t.id === current ? "page" : undefined}
-          className={`flex-1 rounded-full px-3.5 py-1.5 text-center leading-none transition-colors ${t.id === current ? "bg-background text-foreground shadow-xs" : "text-muted-foreground hover:text-foreground"}`}
+          className={`flex-1 rounded-full px-2 py-1.5 text-center leading-none transition-colors ${t.id === current ? "bg-background text-foreground shadow-xs" : "text-muted-foreground hover:text-foreground"}`}
         >
           {t.label}
         </Link>

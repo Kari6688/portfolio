@@ -1,15 +1,15 @@
 import type { ReactNode } from "react";
-import ArtWalkDoor from "./ArtWalkDoor";
+import { released } from "@/data/released";
 import BillDoor from "./BillDoor";
 import BillTile from "./BillTile";
 import CatDoor from "./CatDoor";
 import CatTile from "./CatTile";
-import ConnectDoor from "./ConnectDoor";
-import ConnectTile from "./ConnectTile";
 import CoffeeMapBoard from "./CoffeeMapBoard";
 import CoffeeMapTile from "./CoffeeMapTile";
 import FooterDoor from "./FooterDoor";
 import FooterTile from "./FooterTile";
+import FriendDoor from "./FriendDoor";
+import FriendTile from "./FriendTile";
 import FrostDoor from "./FrostDoor";
 import FrostTile from "./FrostTile";
 import GiftDoor from "./GiftDoor";
@@ -20,16 +20,28 @@ import GravityDoor from "./GravityDoor";
 import GravityTile from "./GravityTile";
 import HeroDoor from "./HeroDoor";
 import HeroTile from "./HeroTile";
+import HandDoor from "./HandDoor";
+import HandTile from "./HandTile";
+import HelloDoor from "./HelloDoor";
+import HelloTile from "./HelloTile";
 import LetteringDoor from "./LetteringDoor";
 import LetteringTile from "./LetteringTile";
 import EchoesDoor from "./EchoesDoor";
 import EchoesTile from "./EchoesTile";
+import EchoesMindDoor from "./EchoesMindDoor";
+import EchoesMindTile from "./EchoesMindTile";
 import EchoesPhotoTile from "./EchoesPhotoTile";
 import EchoesVoiceTile from "./EchoesVoiceTile";
+import LearningsDoor from "./LearningsDoor";
+import LearningsTile from "./LearningsTile";
 import LibraryShelf from "./LibraryShelf";
 import LampDoor from "./LampDoor";
 import LampTile from "./LampTile";
 import LibraryStack from "./LibraryStack";
+import MarginsDoor from "./MarginsDoor";
+import MarginsTile from "./MarginsTile";
+import MuseumDoor from "./MuseumDoor";
+import MuseumTile from "./MuseumTile";
 import RecorderDoor from "./RecorderDoor";
 import RecorderTile from "./RecorderTile";
 import PostcardDoor from "./PostcardDoor";
@@ -130,7 +142,7 @@ export const demos: Partial<Record<number, () => ReactNode>> = {
      It was day 19 until lace you draw came off the wall; the lace is
      still at /lace, in ./LaceDoor.tsx, but it is not being made. "A
      prompt you shape by hand", which was day 18 before the lace, is
-     at /shape and dated 30. "A carousel you can throw", which was
+     at /shape. "A carousel you can throw", which was
      day 19, waits for a day of its own. */
   18: XmasStampDoor,
   /* 19 is the Christmas postcard, also at /postcard. "A checkbox that
@@ -152,18 +164,42 @@ export const demos: Partial<Record<number, () => ReactNode>> = {
      built. "A notification you can live with", which was day 24, waits
      for a day of its own. */
   23: EchoesDoor,
-  /* 24 is the knowledge map's cards, joined by hand, also at /connect.
-     "A thank-you that takes a bow", which was day 25, waits for a day
+  /* 24 is the mind map in Echoes, the live app opened on it. "Feel two
+     ideas connect", which was day 24, stays built in ./ConnectDoor.tsx
+     and at /connect. "A thank-you that takes a bow", which was day 25, waits for a day
      of its own. */
-  24: ConnectDoor,
+  24: EchoesMindDoor,
   /* 25 is the ASCII footer, also at /footer with its dials. Built, and
      shut until Karima picks one of its pictures. "A table that
      keeps its bearings", which was day 25, waits for a day of its own. */
   25: FooterDoor,
-  /* 26 is the gallery at real size, also at /gallery. Built, and shut
-     until Karima says it is done. "Swipe to delete, with a way back",
-     which was day 26, waits for a day of its own. */
-  26: ArtWalkDoor,
+  /* 26 is Art Corner, the museum in Echoes, on the Art Institute of
+     Chicago's API. "Swipe to delete, with a way back", which was day
+     26, waits for a day of its own. */
+  26: MuseumDoor,
+  /* 27 is a cover letter you can play with, also at /hello, which is
+     where the links that get sent go. It opens on the
+     staff badge, which Karima picked to lead. "A filter that shows its work",
+     which was day 27, waits for a day of its own. */
+  27: HelloDoor,
+  /* 28 is a typeface from Karima's handwriting, also at /handwriting,
+     cut from a sheet of pencil words by scripts/handwriting. "A save that already
+     happened", which was day 28, waits for a day of its own. */
+  28: HandDoor,
+  /* 29 is margins you can write in, also at /margins, and in the case
+     studies once src/components/margins/open.ts opens them. Built, and
+     shut until Karima has read her drafted notes. "A way back that lands
+     where you left", which was day 29, waits for a day of its own. */
+  29: MarginsDoor,
+  /* 30 is a widget for two, also at /friend, which is where the notes
+     that get sent open. "A prompt you shape by hand", which was dated
+     30, waits for a day of its own at /shape, in ./ShapeDoor.tsx. */
+  30: FriendDoor,
+  /* 31 is the learnings page, also at /learnings. Built, and shut until
+     Karima's own takeaways are in it and it is added to `released`.
+     "Thirty-one, played back", which was day 31, waits for a day of its
+     own; the strip of days here is what is left of it. */
+  31: LearningsDoor,
 };
 
 /**
@@ -198,20 +234,19 @@ export const previews: Partial<Record<number, () => ReactNode>> = {
   21: EchoesPhotoTile,
   22: RecorderTile,
   23: EchoesVoiceTile,
-  24: ConnectTile,
+  24: EchoesMindTile,
   25: FooterTile,
+  26: MuseumTile,
+  27: HelloTile,
+  28: HandTile,
+  29: MarginsTile,
+  30: FriendTile,
+  31: LearningsTile,
 };
 
-/**
- * The days Karima has said are done, and only those.
- *
- * Built is not the same as ready. A day stays shut and says "Coming
- * soon" — on its date and after it — until its number is added here by
- * hand, however finished the demo above looks. Nothing opens on its own.
- */
-export const released: ReadonlySet<number> = new Set([
-  1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23,
-]);
+/* The days that are open are listed in src/data/released.ts, on their own
+   so the learnings log can read them without loading every demo. */
+export { released };
 
 export const isReleased = (day: number) => released.has(day) && !!demos[day];
 
