@@ -57,6 +57,9 @@
   --font-display: "PP Editorial Old", "Times New Roman", serif;
   --font-text: "PP Neue Montreal", -apple-system, BlinkMacSystemFont,
     "Segoe UI", sans-serif;
+  /* Handwriting. A stand-in until Karima's own typeface goes in front of
+     it; see the end of fonts.css. */
+  --font-hand: "Margin Hand", "Bradley Hand", "Segoe Print", cursive;
 
   /* NeueBit is drawn to be set solid — no tracking, as in the Figma. */
   --bit-tracking: 0;

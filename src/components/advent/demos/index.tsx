@@ -36,6 +36,8 @@ import LibraryShelf from "./LibraryShelf";
 import LampDoor from "./LampDoor";
 import LampTile from "./LampTile";
 import LibraryStack from "./LibraryStack";
+import MarginsDoor from "./MarginsDoor";
+import MarginsTile from "./MarginsTile";
 import MuseumDoor from "./MuseumDoor";
 import MuseumTile from "./MuseumTile";
 import RecorderDoor from "./RecorderDoor";
@@ -178,6 +180,11 @@ export const demos: Partial<Record<number, () => ReactNode>> = {
      staff badge, which Karima picked to lead. "A filter that shows its work",
      which was day 27, waits for a day of its own. */
   27: HelloDoor,
+  /* 29 is margins you can write in, also at /margins, and in the case
+     studies once src/components/margins/open.ts opens them. Built, and
+     shut until Karima has read her drafted notes. "A way back that lands
+     where you left", which was day 29, waits for a day of its own. */
+  29: MarginsDoor,
   /* 30 is a widget for two, also at /friend, which is where the notes
      that get sent open. "A prompt you shape by hand", which was dated
      30, waits for a day of its own at /shape, in ./ShapeDoor.tsx. */
@@ -225,6 +232,7 @@ export const previews: Partial<Record<number, () => ReactNode>> = {
   25: FooterTile,
   26: MuseumTile,
   27: HelloTile,
+  29: MarginsTile,
   30: FriendTile,
   31: LearningsTile,
 };

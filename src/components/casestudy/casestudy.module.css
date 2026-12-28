@@ -446,6 +446,8 @@
 /* ------------------------------------------------------------ content */
 .content {
   grid-column: 2;
+  /* what the notes in the margins are placed against */
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: var(--gap-chapter);
