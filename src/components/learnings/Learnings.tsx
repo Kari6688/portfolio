@@ -8,20 +8,15 @@ import { SectionTabs } from "@/components/reading/SectionHead";
 import { takeaways } from "@/data/learnings";
 import "@/components/knowledge/library/library-ui.css";
 import Log from "./Log";
+import Notes from "./Notes";
 import Saved from "./Saved";
-
-type View = "log" | "takeaways" | "saved";
-
-const VIEWS: { id: View; label: string }[] = [
-  { id: "log", label: "Log" },
-  ...(takeaways.length ? [{ id: "takeaways" as const, label: "Takeaways" }] : []),
-  { id: "saved", label: "Saved" },
-];
+import { VIEWS, viewHref, type View } from "./views";
 
 /**
  * Learnings: what changed, what stuck, and what is worth going back to.
  *
- * In the same kit and the same two columns as Notes and Writing. On the
+ * The notes are in here too, each opening at /notes/<slug>. In the same
+ * kit and the same two columns as Writing. On the
  * wall (`embedded`) it scrolls inside the panel, and it is laid out
  * against its own width rather than the window's, so it folds there too.
  */
@@ -45,7 +40,7 @@ export default function Learnings({ embedded = false }: { embedded?: boolean }) 
 
   const go = (next: View) => {
     setView(next);
-    if (!embedded) window.history.replaceState(null, "", next === "log" ? window.location.pathname : `#${next}`);
+    if (!embedded) window.history.replaceState(null, "", viewHref(next));
     /* A new view starts at its own top, if the last one was scrolled past it. */
     const scroller = embedded ? root.current : document.scrollingElement;
     const top = main.current ? main.current.offsetTop : 0;
@@ -81,6 +76,7 @@ export default function Learnings({ embedded = false }: { embedded?: boolean }) 
         <main ref={main} className="min-w-0 px-5 @3xl:px-8">
           <div className="mx-auto max-w-3xl">
             {view === "log" ? <Log now={now} embedded={embedded} /> : null}
+            {view === "notes" ? <Notes embedded={embedded} /> : null}
             {view === "saved" ? <Saved embedded={embedded} /> : null}
             {view === "takeaways" ? (
               <ul className="flex flex-col gap-10 pt-8 pb-24 @3xl:pt-14">

@@ -2,18 +2,17 @@ import Link from "next/link";
 import BackLink from "@/components/shell/BackLink";
 import { ECHOES_URL } from "@/lib/echoes";
 
-export type SectionId = "learnings" | "notes" | "writing" | "echoes";
+export type SectionId = "learnings" | "writing" | "echoes";
 
 const TABS: { id: SectionId; label: string; href: string }[] = [
   { id: "learnings", label: "Learnings", href: "/learnings" },
-  { id: "notes", label: "Notes", href: "/notes" },
   { id: "writing", label: "Writing", href: "/writing" },
   { id: "echoes", label: "Echoes", href: ECHOES_URL },
 ];
 
 /**
- * The top of the sidebar on Notes and Writing: the way back, the switch
- * between the four sections, and the section's own title. Renders inside
+ * The top of the sidebar beside a note and on Writing: the way back, the switch
+ * between the three sections, and the section's own title. Renders inside
  * a `.kx` wrapper.
  */
 export default function SectionHead({
@@ -24,7 +23,7 @@ export default function SectionHead({
 }: {
   current: SectionId;
   title: string;
-  blurb: string;
+  blurb?: string;
   /** h2 where the page's own h1 is the piece being read. */
   heading?: "h1" | "h2";
 }) {
@@ -33,13 +32,14 @@ export default function SectionHead({
       <BackLink className="leading-none text-foreground!" />
       <SectionTabs current={current} className="mt-8 w-full" />
       <H className="mt-8 text-2xl leading-tight font-medium tracking-tight">{title}</H>
-      <p className="mt-1.5 text-sm text-muted-foreground">{blurb}</p>
+      {blurb ? <p className="mt-1.5 text-sm text-muted-foreground">{blurb}</p> : null}
     </>
   );
 }
 
 /**
- * Learnings | Notes | Writing | Echoes, as one pill switch, on all four.
+ * Learnings | Writing | Echoes, as one pill switch, on all three. The
+ * notes are inside Learnings.
  * Echoes is another app, so it has its own copy of this
  * (src/components/sections/SectionTabs.tsx in the echoes repo): change
  * the two together.

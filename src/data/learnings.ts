@@ -20,7 +20,7 @@ import { released } from "./released";
  * `node scripts/learnings-activity.mjs` to bring them up to date.
  */
 
-/** The page is in search once day 31 is open. It is linked already, from Notes, Writing and Echoes. */
+/** The page is in search once day 31 is open. It is linked already, from the notes, Writing and Echoes. */
 export const LEARNINGS_LIVE = released.has(31);
 
 export type Takeaway = { text: string; day?: number };
@@ -53,6 +53,6 @@ export const updates: Update[] = [
   { date: "2026-11-28", kind: "Challenge", title: "The calendar goes up, a few days early", href: "/31" },
   { date: "2026-12-06", kind: "Skills", title: "Emil Kowalski's design and animation skills join the toolkit" },
   { date: "2026-12-14", kind: "Portfolio", title: "The page turn curls the real page", href: "/" },
-  { date: "2026-12-15", kind: "Portfolio", title: "Notes and writing get a home", href: "/notes" },
+  { date: "2026-12-15", kind: "Portfolio", title: "Notes and writing get a home", href: "/learnings#notes" },
   { date: "2026-12-16", kind: "Echoes", title: "Echoes moves out into an app of its own", href: "https://echoes-xyz.vercel.app" },
 ];
