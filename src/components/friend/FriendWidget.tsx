@@ -3,37 +3,39 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent as RPointer } from "react";
 import BackLink from "@/components/shell/BackLink";
 import CallRuler from "./CallRuler";
-import NoteView, { wordSize } from "./NoteView";
+import NoteView, { paperStyle, wordSize } from "./NoteView";
 import { kindWords, replies } from "./kit";
 import {
-  blank, decode, ditherPhoto, encode, isBlank, isZone, LIMITS, pointCount, SIDE, simplify, strokePath,
-  type Ink, type Note, type Point, type Stroke,
+  blank, decode, encode, isBlank, isZone, LIMITS, pointCount, readPhoto, SIDE, simplify, strokePath,
+  type Note, type Point, type Stroke,
 } from "./note";
-import { awake, cities, cityOf, clock, nextAt, say, toneOf } from "./time";
+import { isPaper, papers, type PaperId } from "./papers";
+import { leave, linkOf, listen, otherOf, roomFrom, shown, type Room } from "./room";
+import { awake, cities, cityOf, clock, nextAt, say } from "./time";
 import styles from "./friend.module.css";
-
-const INKS: { ink: Ink; name: string }[] = [
-  { ink: 0, name: "Ink" },
-  { ink: 1, name: "Blue" },
-  { ink: 2, name: "Red" },
-];
 
 /** How long the note is in the air, and how long a friend takes to answer. */
 const FLIGHT = 480;
 const ANSWER = 3200;
 
+const ME = "friend:me";
+const LOST = "This note got cut short on the way. Ask for the link again.";
+
 const still = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const myZone = () => Intl.DateTimeFormat().resolvedOptions().timeZone;
 
 /**
  * Day 30 — a widget for two.
  *
- * Two Home Screen widgets, yours and a friend's, in two time zones. What
- * you put on yours lands on theirs, and the ruler under them finds an
- * hour when both of you are up. Each widget wears its own time of day.
+ * Two Home Screen widgets, yours and a friend's. A few words, a photo or
+ * a doodle on yours lands on theirs, on a colour you pick, and the ruler
+ * under them finds an hour when both of you are up.
  *
- * On its own the page plays the friend: a doodle comes back, unless it is
- * night over there, in which case it waits for their morning. Opened from
- * a link, the friend is whoever sent it and nothing is made up.
+ * It opens three ways. On its own it plays the friend: something comes
+ * back, unless it is night over there, in which case it waits for their
+ * morning. From a link with a note in it, the friend is whoever sent it.
+ * From a room's link, which is what the iPhone widget opens, notes are
+ * kept on the server and land on the other one's Home Screen.
  */
 export default function FriendWidget({ embedded = false }: { embedded?: boolean }) {
   /* Null on the server, which does not know the reader's clock. */
@@ -42,17 +44,19 @@ export default function FriendWidget({ embedded = false }: { embedded?: boolean 
   const [zone, setZone] = useState("Europe/London");
   const [name, setName] = useState("Jen");
   const [me, setMe] = useState("");
-  /** The friend is real: the page was opened from their link. */
+  /** The friend is real: the page was opened from a link of theirs. */
   const [real, setReal] = useState(false);
+  const [room, setRoom] = useState<Room | null>(null);
+  const [heard, setHeard] = useState(false);
 
   const [note, setNote] = useState<Note>(blank);
-  const [mode, setMode] = useState<"draw" | "write">("draw");
-  const [ink, setInk] = useState<Ink>(0);
+  const [mode, setMode] = useState<"draw" | "write">("write");
   const [live, setLive] = useState<Stroke | null>(null);
   /** What the friend has on theirs, and what they sent back to mine. */
   const [sent, setSent] = useState<{ note: Note; id: number } | null>(null);
   const [inbox, setInbox] = useState<{ note: Note; id: number } | null>(null);
   const [flying, setFlying] = useState<Note | null>(null);
+  const [sending, setSending] = useState(false);
   const [owed, setOwed] = useState(false);
   const [link, setLink] = useState<{ state: "" | "copied" | "shown"; url: string }>({ state: "", url: "" });
   const [problem, setProblem] = useState("");
@@ -73,9 +77,7 @@ export default function FriendWidget({ embedded = false }: { embedded?: boolean 
     const id = window.setInterval(tick, 10_000);
     /* A friend in the reader's own city is no use for showing two clocks. */
     const t = Date.now();
-    if (clock(t, "Europe/London").minute === clock(t, Intl.DateTimeFormat().resolvedOptions().timeZone).minute) {
-      setZone("America/New_York");
-    }
+    if (clock(t, "Europe/London").minute === clock(t, myZone()).minute) setZone("America/New_York");
     return () => window.clearInterval(id);
   }, []);
 
@@ -84,23 +86,27 @@ export default function FriendWidget({ embedded = false }: { embedded?: boolean 
     const read = async () => {
       const code = window.location.hash.slice(1);
       if (!code) return;
-      /* From the Home Screen widget: a name, a place and maybe the words,
-         to be finished here. After the `#` too, so none of it is sent. */
-      if (code.startsWith("to=")) {
-        const start = new URLSearchParams(code);
-        const place = start.get("zone");
-        const words = (start.get("say") ?? "").replace(/\s+/g, " ").trim().slice(0, LIMITS.words);
-        setName((start.get("to") ?? "").slice(0, LIMITS.name));
-        if (isZone(place)) setZone(place);
-        setNote({ ...blank(), words });
+      setProblem("");
+      const start = new URLSearchParams(code);
+      const into = roomFrom(start);
+      if (into) {
+        try {
+          setMe(window.localStorage.getItem(ME) ?? "");
+        } catch {
+          /* private window: they type it again */
+        }
+        const [words, paper] = [start.get("say") ?? "", start.get("paper")];
+        setReal(true);
+        setName("");
+        setNote({ ...blank(isPaper(paper) ? paper : "white"), words: words.replace(/\s+/g, " ").trim().slice(0, LIMITS.words) });
+        setRoom(into);
         return;
       }
       const l = await decode(code);
       if (!l) {
-        setProblem("This note got cut short on the way. Ask for the link again.");
+        setProblem(LOST);
         return;
       }
-      setProblem("");
       setReal(true);
       setOwed(false);
       setSent(null);
@@ -115,13 +121,59 @@ export default function FriendWidget({ embedded = false }: { embedded?: boolean 
     return () => window.removeEventListener("hashchange", read);
   }, [embedded]);
 
+  /* A room is read when it is opened and each time the page comes back. */
+  const last = useRef({ note: "", sent: "" });
+  useEffect(() => {
+    if (!room) return;
+    let gone = false;
+    last.current = { note: "", sent: "" };
+    const check = async () => {
+      if (document.visibilityState !== "visible") return;
+      try {
+        const h = await listen(room);
+        if (gone) return;
+        if (!h.ready) {
+          setProblem("Sending isn’t switched on yet.");
+          return;
+        }
+        if (h.sent && h.sent.id !== last.current.sent) {
+          last.current.sent = h.sent.id;
+          setSent({ note: shown(room, h.sent, otherOf(room).as), id: ++count.current });
+        }
+        if (h.note) {
+          setHeard(true);
+          setName(h.note.name);
+          if (isZone(h.note.zone)) setZone(h.note.zone);
+          if (h.note.id !== last.current.note) {
+            last.current.note = h.note.id;
+            /* Not over something half written. */
+            const from = { note: shown(room, h.note, room.as), id: ++count.current };
+            setNote((n) => {
+              if (isBlank(n)) setInbox(from);
+              return n;
+            });
+          }
+        }
+      } catch (e) {
+        if (!gone) setProblem((e as Error).message);
+      }
+    };
+    void check();
+    const id = window.setInterval(check, 20_000);
+    document.addEventListener("visibilitychange", check);
+    return () => {
+      gone = true;
+      window.clearInterval(id);
+      document.removeEventListener("visibilitychange", check);
+    };
+  }, [room]);
+
   const friend = name.trim() || "your friend";
+  const Friend = name.trim() || "Your friend";
   const at = now === null ? null : picked === null ? now : nextAt(picked, now);
   const here = at === null ? null : new Date(at);
   const myMinute = here ? here.getHours() * 60 + here.getMinutes() : null;
   const theirMinute = at === null ? null : clock(at, zone).minute;
-  const myTone = myMinute === null ? "day" : toneOf(myMinute);
-  const theirTone = theirMinute === null ? "day" : toneOf(theirMinute);
   const theyAreUp = theirMinute !== null && awake(theirMinute);
 
   /* The answer waits for them to be awake. Dragging the ruler to their
@@ -130,8 +182,7 @@ export default function FriendWidget({ embedded = false }: { embedded?: boolean 
     if (!owed || !theyAreUp || real) return;
     const id = window.setTimeout(() => {
       setOwed(false);
-      const n = ++count.current;
-      setInbox({ note: replies[(sent?.id ?? 0) % replies.length], id: n });
+      setInbox({ note: replies[(((sent?.id ?? 1) - 1) >> 1) % replies.length], id: ++count.current });
     }, ANSWER);
     return () => window.clearTimeout(id);
   }, [owed, theyAreUp, real, sent?.id]);
@@ -150,34 +201,34 @@ export default function FriendWidget({ embedded = false }: { embedded?: boolean 
     e.currentTarget.setPointerCapture(e.pointerId);
     pen.current = e.pointerId;
     points.current = [pointAt(e)];
-    setLive({ ink, points: points.current });
+    setLive(points.current);
   };
   const move = (e: RPointer<HTMLDivElement>) => {
     if (pen.current !== e.pointerId) return;
     const all = e.nativeEvent.getCoalescedEvents?.() ?? [];
     for (const c of all.length ? all : [e.nativeEvent]) {
       const p = pointAt(c);
-      const last = points.current[points.current.length - 1];
-      if (Math.hypot(p[0] - last[0], p[1] - last[1]) >= 3) points.current = [...points.current, p];
+      const q = points.current[points.current.length - 1];
+      if (Math.hypot(p[0] - q[0], p[1] - q[1]) >= 3) points.current = [...points.current, p];
     }
-    setLive({ ink, points: points.current });
+    setLive(points.current);
   };
   const up = (e: RPointer<HTMLDivElement>) => {
     if (pen.current !== e.pointerId) return;
     pen.current = null;
     setLive(null);
     const made = simplify(points.current).slice(0, Math.max(1, LIMITS.points - pointCount(note)));
-    setNote((n) => ({ ...n, strokes: [...n.strokes, { ink, points: made }] }));
+    setNote((n) => ({ ...n, strokes: [...n.strokes, made] }));
   };
 
-  /** Takes back the last thing: a stroke, then the words, then the photo. */
+  /** Takes back the last thing: a stroke, then the photo, then the words. */
   const undo = () =>
     setNote((n) =>
       n.strokes.length
         ? { ...n, strokes: n.strokes.slice(0, -1) }
-        : n.words
-          ? { ...n, words: "" }
-          : { ...n, picture: null },
+        : n.picture
+          ? { ...n, picture: null }
+          : { ...n, words: "" },
     );
 
   const suggest = () => {
@@ -188,13 +239,15 @@ export default function FriendWidget({ embedded = false }: { embedded?: boolean 
   const photo = async (file: File | undefined) => {
     if (!file) return;
     try {
-      const picture = await ditherPhoto(file);
+      const picture = await readPhoto(file);
       setNote((n) => ({ ...n, picture }));
       setProblem("");
     } catch {
       setProblem("That photo wouldn’t open. Try a JPG or a PNG.");
     }
   };
+
+  const paint = (paper: PaperId) => setNote((n) => ({ ...n, paper }));
 
   /* ------------------------------------------------------- the sending */
 
@@ -204,11 +257,23 @@ export default function FriendWidget({ embedded = false }: { embedded?: boolean 
     setOwed(true);
   }, []);
 
-  const send = () => {
-    if (isBlank(note) || flying) return;
+  const send = async () => {
+    if (isBlank(note) || flying || sending) return;
     const going = { ...note, words: note.words.trim() };
-    setNote(blank());
-    setMode("draw");
+    if (room) {
+      setSending(true);
+      setProblem("");
+      try {
+        await leave(room, going, me.trim(), myZone());
+      } catch (e) {
+        setProblem((e as Error).message);
+        return;
+      } finally {
+        setSending(false);
+      }
+    }
+    setNote(blank(note.paper));
+    setMode("write");
     setLink({ state: "", url: "" });
     setSent(null);
     if (still()) land(going);
@@ -222,9 +287,8 @@ export default function FriendWidget({ embedded = false }: { embedded?: boolean 
     const [from, to] = [a.getBoundingClientRect(), b.getBoundingClientRect()];
     const run = ghost.animate(
       [
-        { transform: "none", opacity: 1 },
-        { opacity: 1, offset: 0.7 },
-        { transform: `translate(${to.left - from.left}px, ${to.top - from.top}px) scale(${to.width / from.width})`, opacity: 0 },
+        { transform: "none" },
+        { transform: `translate(${to.left - from.left}px, ${to.top - from.top}px) scale(${to.width / from.width})` },
       ],
       { duration: FLIGHT, easing: "cubic-bezier(0.5, 0, 0.2, 1)", fill: "forwards" },
     );
@@ -232,15 +296,14 @@ export default function FriendWidget({ embedded = false }: { embedded?: boolean 
     return () => run.cancel();
   }, [flying, land]);
 
+  /** The link to pass on: the other half of a room, or this note whole. */
   const share = async () => {
-    if (!sent) return;
-    const code = await encode({
-      note: sent.note,
-      from: me.trim(),
-      to: name.trim(),
-      zone: Intl.DateTimeFormat().resolvedOptions().timeZone,
-    });
-    const url = `${window.location.origin}/friend#${code}`;
+    const url = room
+      ? linkOf(otherOf(room))
+      : sent
+        ? `${window.location.origin}/friend#${await encode({ note: sent.note, from: me.trim(), to: name.trim(), zone: myZone() })}`
+        : "";
+    if (!url) return;
     if (navigator.share && window.matchMedia("(pointer: coarse)").matches) {
       try {
         await navigator.share({ title: "A note for you", url });
@@ -258,22 +321,36 @@ export default function FriendWidget({ embedded = false }: { embedded?: boolean 
     }
   };
 
-  const writeBack = () => {
-    setInbox(null);
-    setNote(blank());
+  const rename = (v: string) => {
+    setMe(v);
+    if (!room) return;
+    try {
+      window.localStorage.setItem(ME, v);
+    } catch {
+      /* private window */
+    }
   };
 
   const status = problem
     ? problem
-    : inbox
-      ? `From ${friend}`
-      : flying
-        ? "On its way"
-        : sent
-          ? theyAreUp || real
-            ? `It’s on ${friend}’s widget`
-            : `${friend} is asleep. It’ll be there in the morning.`
-          : "";
+    : sending
+      ? "Sending"
+      : inbox
+        ? `From ${friend}`
+        : flying
+          ? "On its way"
+          : sent
+            ? theyAreUp || real
+              ? `It’s on ${friend}’s widget`
+              : `${Friend} is asleep. It’ll be there in the morning.`
+            : "";
+
+  const canShare = room ? !heard && !problem : sent && !flying && !problem;
+  const shareLabel = room
+    ? "Copy your friend’s link"
+    : real
+      ? `Get the link for ${friend}`
+      : "Send it to someone for real";
 
   return (
     <main className={styles.page} data-embedded={embedded ? "" : undefined}>
@@ -290,35 +367,38 @@ export default function FriendWidget({ embedded = false }: { embedded?: boolean 
           <div
             ref={theirsRef}
             className={styles.widget}
-            data-tone={theirTone}
-            data-clock={sent ? undefined : ""}
+            style={paperStyle(sent?.note.paper ?? "white")}
             role="img"
-            aria-label={`${friend}’s widget${sent?.note.words ? `: ${sent.note.words}` : sent ? ", with your doodle on it" : ""}`}
+            aria-label={`${Friend}’s widget${sent?.note.words ? `: ${sent.note.words}` : sent ? ", with your picture on it" : ""}`}
           >
-            {sent ? <NoteView key={sent.id} note={sent.note} replay /> : null}
-            <Time minute={theirMinute} over={!!sent?.note.picture} />
+            {sent ? <NoteView key={sent.id} note={sent.note} replay /> : <Clock minute={theirMinute} />}
           </div>
           <div className={styles.label}>
             <input
               className={styles.name}
               value={name}
               maxLength={LIMITS.name}
-              placeholder="Their name"
+              readOnly={!!room}
+              placeholder={room ? "Your friend" : "Their name"}
               aria-label="Your friend’s name"
               autoComplete="off"
               onChange={(e) => setName(e.target.value)}
             />
-            <span className={styles.city}>
-              {cityOf(zone)}
-              <select value={zone} aria-label="Where they live" onChange={(e) => setZone(e.target.value)}>
-                {cities.some((c) => c.zone === zone) ? null : <option value={zone}>{cityOf(zone)}</option>}
-                {cities.map((c) => (
-                  <option key={c.zone} value={c.zone}>
-                    {c.name}
-                  </option>
-                ))}
-              </select>
-            </span>
+            {room ? (
+              <span className={styles.city}>{heard ? cityOf(zone) : ""}</span>
+            ) : (
+              <span className={styles.city}>
+                {cityOf(zone)}
+                <select value={zone} aria-label="Where they live" onChange={(e) => setZone(e.target.value)}>
+                  {cities.some((c) => c.zone === zone) ? null : <option value={zone}>{cityOf(zone)}</option>}
+                  {cities.map((c) => (
+                    <option key={c.zone} value={c.zone}>
+                      {c.name}
+                    </option>
+                  ))}
+                </select>
+              </span>
+            )}
           </div>
         </div>
 
@@ -328,7 +408,7 @@ export default function FriendWidget({ embedded = false }: { embedded?: boolean 
             <div
               ref={mineRef}
               className={styles.widget}
-              data-tone={myTone}
+              style={paperStyle((inbox?.note ?? note).paper)}
               data-pen={!inbox && mode === "draw" ? "" : undefined}
               onPointerDown={down}
               onPointerMove={move}
@@ -341,34 +421,37 @@ export default function FriendWidget({ embedded = false }: { embedded?: boolean 
                 <>
                   <NoteView note={note} words={mode === "draw"} />
                   {live ? (
-                    <svg className={styles.strokes} viewBox={`0 0 ${SIDE} ${SIDE}`} aria-hidden="true">
-                      <path d={strokePath(live.points)} data-ink={live.ink} />
+                    <svg
+                      className={styles.strokes}
+                      viewBox={`0 0 ${SIDE} ${SIDE}`}
+                      data-over={note.picture ? "" : undefined}
+                      aria-hidden="true"
+                    >
+                      <path d={strokePath(live)} />
                     </svg>
                   ) : null}
                   {mode === "write" ? (
                     <label className={styles.words} data-size={wordSize(note.words)} data-over={note.picture ? "" : undefined} data-field="">
-                      <span className={styles.grow} data-text={`${note.words || "Something kind"}\u200b`}>
+                      <span className={styles.grow} data-text={`${note.words || "Say something kind"}\u200b`}>
                         <textarea
                           ref={wordsRef}
-                          autoFocus
                           rows={1}
                           value={note.words}
                           maxLength={LIMITS.words}
-                          placeholder="Something kind"
+                          placeholder="Say something kind"
                           aria-label={`Words for ${friend}`}
                           onChange={(e) => setNote((n) => ({ ...n, words: e.target.value.replace(/\n/g, " ") }))}
                         />
                       </span>
                     </label>
-                  ) : isBlank(note) && !live && !flying ? (
+                  ) : isBlank(note) && !live ? (
                     <p className={styles.hint}>Draw something for {friend}</p>
                   ) : null}
                 </>
               )}
-              <Time minute={myMinute} over={!!(inbox?.note ?? note).picture} />
             </div>
             {flying ? (
-              <div ref={ghostRef} className={styles.ghost} data-tone={myTone} aria-hidden="true">
+              <div ref={ghostRef} className={`${styles.widget} ${styles.ghost}`} style={paperStyle(flying.paper)} aria-hidden="true">
                 <NoteView note={flying} />
               </div>
             ) : null}
@@ -378,34 +461,39 @@ export default function FriendWidget({ embedded = false }: { embedded?: boolean 
               className={styles.name}
               value={me}
               maxLength={LIMITS.name}
-              placeholder="You"
+              placeholder={room ? "Your name" : "You"}
               aria-label="Your name"
               autoComplete="off"
-              onChange={(e) => setMe(e.target.value)}
+              onChange={(e) => rename(e.target.value)}
             />
-            <span className={styles.city} suppressHydrationWarning>
-              {now === null ? "" : cityOf(Intl.DateTimeFormat().resolvedOptions().timeZone)}
-            </span>
+            <span className={styles.city}>{now === null ? "" : cityOf(myZone())}</span>
           </div>
         </div>
       </div>
 
       <div className={styles.tools} role="group" aria-label="Your widget">
         {inbox ? (
-          <button type="button" className={styles.send} onClick={writeBack}>
+          <button type="button" className={styles.send} onClick={() => setInbox(null)}>
             Write back
           </button>
         ) : (
           <>
             <div className={styles.modes}>
-              <button type="button" aria-pressed={mode === "draw"} onClick={() => setMode("draw")}>
-                Draw
-              </button>
-              <button type="button" aria-pressed={mode === "write"} onClick={() => setMode("write")}>
+              <button
+                type="button"
+                aria-pressed={mode === "write"}
+                onClick={() => {
+                  setMode("write");
+                  window.requestAnimationFrame(() => wordsRef.current?.focus());
+                }}
+              >
                 Write
               </button>
               <button type="button" onClick={() => fileRef.current?.click()}>
                 Photo
+              </button>
+              <button type="button" aria-pressed={mode === "draw"} onClick={() => setMode("draw")}>
+                Draw
               </button>
             </div>
             <input
@@ -418,29 +506,29 @@ export default function FriendWidget({ embedded = false }: { embedded?: boolean 
                 e.target.value = "";
               }}
             />
-            <div className={styles.extra} data-tone={myTone}>
-              {mode === "draw" ? (
-                INKS.map((i) => (
-                  <button
-                    key={i.ink}
-                    type="button"
-                    className={styles.ink}
-                    data-ink={i.ink}
-                    aria-label={i.name}
-                    aria-pressed={ink === i.ink}
-                    onClick={() => setInk(i.ink)}
-                  />
-                ))
-              ) : (
-                <button type="button" className={styles.quiet} onClick={suggest}>
-                  Suggest one
-                </button>
-              )}
+            <div className={styles.papers} role="group" aria-label="Colour">
+              {papers.map((p) => (
+                <button
+                  key={p.id}
+                  type="button"
+                  className={styles.paper}
+                  style={{ "--c": p.ground } as CSSProperties}
+                  aria-label={p.name}
+                  aria-pressed={note.paper === p.id}
+                  onClick={() => paint(p.id)}
+                />
+              ))}
             </div>
-            <button type="button" className={styles.quiet} disabled={isBlank(note)} onClick={undo}>
-              Undo
-            </button>
-            <button type="button" className={styles.send} disabled={isBlank(note) || !!flying} onClick={send}>
+            {isBlank(note) && mode === "write" ? (
+              <button type="button" className={styles.quiet} onClick={suggest}>
+                Suggest
+              </button>
+            ) : (
+              <button type="button" className={styles.quiet} disabled={isBlank(note)} onClick={undo}>
+                Undo
+              </button>
+            )}
+            <button type="button" className={styles.send} disabled={isBlank(note) || !!flying || sending} onClick={() => void send()}>
               Send
             </button>
           </>
@@ -449,30 +537,31 @@ export default function FriendWidget({ embedded = false }: { embedded?: boolean 
 
       <div className={styles.status}>
         <p role="status">{status}</p>
-        {sent && !flying && !problem ? (
+        {canShare ? (
           link.state === "shown" ? (
             <input readOnly value={link.url} aria-label="The link" onFocus={(e) => e.target.select()} />
           ) : (
             <button type="button" onClick={() => void share()}>
-              {link.state === "copied" ? "Link copied" : real ? `Get the link for ${friend}` : "Send it to someone for real"}
+              {link.state === "copied" ? "Link copied" : shareLabel}
             </button>
           )
         ) : null}
       </div>
 
-      {at !== null && myMinute !== null ? (
+      {room && !heard ? null : at !== null && myMinute !== null ? (
         <CallRuler minute={myMinute} at={at} live={picked === null} zone={zone} name={friend} onPick={setPicked} />
       ) : (
-        <div className={styles.call} style={{ visibility: "hidden" } as CSSProperties} />
+        <div className={styles.call} style={{ visibility: "hidden" }} />
       )}
     </main>
   );
 }
 
-function Time({ minute, over }: { minute: number | null; over: boolean }) {
+/** With nothing on it, a widget is a clock. */
+function Clock({ minute }: { minute: number | null }) {
   const [t, half] = minute === null ? ["", ""] : say(minute).split(" ");
   return (
-    <p className={styles.time} data-over={over ? "" : undefined}>
+    <p className={styles.time}>
       {t} <small>{half}</small>
     </p>
   );

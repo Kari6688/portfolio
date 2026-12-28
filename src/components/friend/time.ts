@@ -1,6 +1,4 @@
-/** Two clocks, and what the hour means on each of them. */
-
-export type Tone = "day" | "evening" | "night";
+/** Two clocks, and who is awake on each of them. */
 
 export const cities: { name: string; zone: string }[] = [
   { name: "Vancouver", zone: "America/Vancouver" },
@@ -56,13 +54,8 @@ export function say(minute: number) {
   return `${h % 12 || 12}:${String(minute % 60).padStart(2, "0")} ${h < 12 ? "AM" : "PM"}`;
 }
 
-export const WAKE = 8 * 60;
-export const DUSK = 18 * 60;
-export const SLEEP = 22 * 60;
-
-export const toneOf = (minute: number): Tone =>
-  minute < WAKE || minute >= SLEEP ? "night" : minute >= DUSK ? "evening" : "day";
-export const awake = (minute: number) => toneOf(minute) !== "night";
+/** Eight in the morning to ten at night. */
+export const awake = (minute: number) => minute >= 8 * 60 && minute < 22 * 60;
 
 /** The next time it is `minute` o'clock here: today, or tomorrow if that has gone. */
 export function nextAt(minute: number, now: number) {

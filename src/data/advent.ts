@@ -248,7 +248,7 @@ export const doors: Door[] = [
     kind: "Gesture",
     title: "A widget for two",
     premise:
-      "What if a friend in another time zone had a corner of your Home Screen? Two widgets, yours and theirs, each in the colours of its own hour. Draw something on yours, write a few kind words or add a photo, and it is drawn again on theirs. If it is night over there, it waits for their morning. Drag the ruler and both clocks move together until you find an hour when you are both awake. Then send it to someone for real: the whole note travels inside the link.",
+      "What if a friend in another time zone had a corner of your Home Screen? Two widgets, yours and theirs. Write a few kind words, add a photo or draw something, pick a colour, and it lands on theirs. If it is night over there, the answer waits for their morning. Drag the ruler and both clocks move together until you find an hour when you are both awake. Then send it to someone for real.",
   },
   {
     day: 31,

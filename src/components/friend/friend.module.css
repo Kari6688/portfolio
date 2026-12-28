@@ -1,5 +1,5 @@
-/* Day 30. Two widgets that wear their own time of day, and the tools
-   and the ruler under them. Everything on a widget is in cqw, so theirs
+/* Day 30. Two widgets, each on the colour of its note, and the tools and
+   the ruler under them. Everything on a widget is in cqw, so theirs
    can be half the size of yours on a phone and still be the same note. */
 .page {
   --s: min(24rem, 40vw, 44svh);
@@ -49,25 +49,6 @@
   position: relative;
 }
 
-:is(.page, .tile) [data-tone="day"] {
-  --g: #ffffff;
-  --i0: #000000;
-  --i1: #2600ff;
-  --i2: #f03a1c;
-}
-:is(.page, .tile) [data-tone="evening"] {
-  --g: #2600ff;
-  --i0: #ffffff;
-  --i1: #b6acff;
-  --i2: #ff9a85;
-}
-:is(.page, .tile) [data-tone="night"] {
-  --g: #0b0b10;
-  --i0: #ffffff;
-  --i1: #8d80ff;
-  --i2: #ff6a4d;
-}
-
 .widget {
   position: relative;
   isolation: isolate;
@@ -77,12 +58,12 @@
   overflow: hidden;
   border-radius: 15%;
   background: var(--g);
-  color: var(--i0);
+  color: var(--i);
   user-select: none;
   -webkit-user-select: none;
   transition:
-    background-color 420ms var(--ease-out),
-    color 420ms var(--ease-out);
+    background-color 280ms var(--ease-out),
+    color 280ms var(--ease-out);
 }
 .widget[data-pen] {
   cursor: crosshair;
@@ -91,36 +72,17 @@
 
 .time {
   position: absolute;
-  top: 7cqw;
-  left: 8cqw;
-  font-size: max(0.75rem, 5cqw);
-  line-height: 1.2;
-  font-variant-numeric: tabular-nums;
-  pointer-events: none;
-}
-.time[data-over] {
-  padding: 0.1em 0.4em;
-  margin: -0.1em -0.4em;
-  border-radius: 0.3em;
-  background: var(--g);
-}
-.time small {
-  font-size: 1em;
-}
-/* With nothing on it, a widget is a clock. */
-.widget[data-clock] .time {
   inset: 0;
-  display: flex;
+  display: grid;
+  grid-auto-flow: column;
+  place-content: center;
   align-items: baseline;
-  justify-content: center;
   gap: 0.15em;
-  align-content: center;
-  flex-wrap: wrap;
   font-family: var(--font-display);
   font-size: 23cqw;
   line-height: 1;
 }
-.widget[data-clock] .time small {
+.time small {
   font-family: var(--font-text);
   font-size: 0.3em;
 }
@@ -133,23 +95,20 @@
   height: 100%;
   pointer-events: none;
 }
-/* A doodle is always the top layer, over words being typed too. */
-.strokes {
-  z-index: 1;
+img.picture {
+  max-width: none;
+  object-fit: cover;
 }
 .strokes path {
   fill: none;
-  stroke: var(--i0);
+  stroke: var(--i);
   stroke-width: 5;
   stroke-linecap: round;
   stroke-linejoin: round;
-  transition: stroke 420ms var(--ease-out);
 }
-.strokes path[data-ink="1"] {
-  stroke: var(--i1);
-}
-.strokes path[data-ink="2"] {
-  stroke: var(--i2);
+/* On a photo the pen is the paper's own colour, like the band of words. */
+.strokes[data-over] path {
+  stroke: var(--g);
 }
 /* The dash gap is over 1 so a round cap does not peek out before its turn. */
 .replay {
@@ -170,17 +129,12 @@
 }
 
 .picture path {
-  fill: var(--i0);
-}
-[data-tone="day"] .onDark,
-[data-tone="evening"] .onLight,
-[data-tone="night"] .onLight {
-  display: none;
+  fill: var(--i);
 }
 
 .words {
   position: absolute;
-  inset: 15cqw 9cqw 9cqw;
+  inset: 9cqw;
   display: grid;
   place-items: center;
   font-family: var(--font-display);
@@ -198,14 +152,12 @@
 .words[data-size="s"] {
   font-size: 9cqw;
 }
-/* On a photo, each line of words brings its own strip of ground. */
-.words[data-over] > span > span,
-.words[data-over] > .grow {
-  padding: 0.06em 0.22em;
-  border-radius: 0.16em;
+/* On a photo the words stand in a band of the paper along the foot. */
+.words[data-over] {
+  inset: auto -1px -1px;
+  padding: 5cqw 9cqw 7cqw;
   background: var(--g);
-  -webkit-box-decoration-break: clone;
-  box-decoration-break: clone;
+  font-size: 9cqw;
 }
 .words[data-field] {
   cursor: text;
@@ -214,9 +166,6 @@
 .grow {
   display: grid;
   width: 100%;
-}
-.words[data-over] > .grow {
-  width: auto;
 }
 .grow::after {
   content: attr(data-text);
@@ -242,7 +191,7 @@
   overflow: hidden;
   background: none;
   color: inherit;
-  caret-color: var(--i1);
+  caret-color: currentColor;
 }
 .grow textarea::placeholder {
   color: inherit;
@@ -263,12 +212,6 @@
   position: absolute;
   z-index: 3;
   inset: 0;
-  container-type: inline-size;
-  /* Seen against the page and not the widget it left. */
-  --i0: #000;
-  --i1: #2600ff;
-  --i2: #f03a1c;
-  color: var(--i0);
   transform-origin: 0 0;
   pointer-events: none;
 }
@@ -357,39 +300,32 @@
 .modes button[aria-pressed="true"] {
   background: #fff;
 }
-.extra {
+.papers {
   display: flex;
   align-items: center;
-  justify-content: center;
-  min-width: 7.5rem;
 }
-.ink {
+.paper {
   display: grid;
   place-items: center;
-  width: 2.5rem;
+  width: 2.25rem;
   height: 2.75rem;
 }
-.ink::before {
+.paper::before {
   content: "";
-  width: 1.125rem;
-  height: 1.125rem;
+  width: 1.375rem;
+  height: 1.375rem;
   border-radius: 50%;
-  background: var(--i0);
-  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.14);
+  background: var(--c);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.12);
   outline: 2px solid transparent;
   outline-offset: 3px;
   transition: outline-color 160ms var(--ease-out);
 }
-.ink[data-ink="1"]::before {
-  background: var(--i1);
-}
-.ink[data-ink="2"]::before {
-  background: var(--i2);
-}
-.ink[aria-pressed="true"]::before {
-  outline-color: currentColor;
+.paper[aria-pressed="true"]::before {
+  outline-color: var(--ink);
 }
 .quiet {
+  min-width: 3.75rem;
   min-height: 2.75rem;
   padding: 0 0.25rem;
   white-space: nowrap;
@@ -495,31 +431,27 @@
 .whose[data-row="them"] {
   bottom: 0;
 }
-.track,
-.both {
-  display: flex;
-}
 .track {
+  display: flex;
   height: var(--row);
   overflow: hidden;
   border-radius: 6px;
 }
+.track + .track {
+  margin-top: 4px;
+}
 .track i {
   flex: 1;
+  --t: #d2d2d2;
   /* covers the hairline a fractional width leaves between two cells */
-  box-shadow: 1px 0 0 var(--g);
-  background: var(--g);
+  box-shadow: 1px 0 0 var(--t);
+  background: var(--t);
 }
-.both {
-  height: 0.5rem;
-  align-items: center;
+.track i[data-on="one"] {
+  --t: #ffffff;
 }
-.both i {
-  flex: 1;
-  height: 2px;
-}
-.both i[data-on] {
-  background: var(--blue);
+.track i[data-on="both"] {
+  --t: var(--blue);
 }
 .needle {
   position: absolute;
@@ -529,7 +461,7 @@
   width: 4px;
   margin-left: -2px;
   border-radius: 4px;
-  background: #f03a1c;
+  background: var(--ink);
   box-shadow: 0 0 0 2px var(--ground);
   pointer-events: none;
 }
@@ -588,16 +520,16 @@
   .side[data-who="them"] .city {
     width: max-content;
   }
-  .side[data-who="them"] .time {
-    font-size: 0.6875rem;
-  }
-  .side[data-who="them"] .widget[data-clock] .time {
-    font-size: 23cqw;
-  }
   .tools {
     flex-wrap: wrap;
     justify-content: space-between;
     width: 100%;
+  }
+  .tools > .modes {
+    order: -2;
+  }
+  .tools > .quiet {
+    order: -1;
   }
   .tools > .send:only-child {
     margin: 0 auto;
@@ -607,13 +539,10 @@
   }
   .tools > .send:not(:only-child) {
     flex: 1;
-    max-width: 12rem;
+    max-width: 8rem;
   }
   .modes button {
     padding: 0 0.875rem;
-  }
-  .extra {
-    min-width: 7.5rem;
   }
   .call {
     --row: 1.5rem;
@@ -651,16 +580,13 @@
   position: absolute;
   width: 58%;
 }
-.tile .widget[data-tone="night"] {
+.tile .widget:first-child {
   top: 12%;
   right: 9%;
 }
-.tile .widget[data-tone="day"] {
+.tile .widget:last-child {
   bottom: 12%;
   left: 9%;
-}
-.tile .time {
-  font-size: 7cqw;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -668,7 +594,6 @@
     animation: none;
   }
   .widget,
-  .strokes path,
   .send {
     transition: none;
   }

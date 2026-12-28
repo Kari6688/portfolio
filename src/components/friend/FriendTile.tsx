@@ -1,23 +1,16 @@
-import NoteView from "./NoteView";
-import { tileNote } from "./kit";
+import NoteView, { paperStyle } from "./NoteView";
+import { tileNotes } from "./kit";
 import styles from "./friend.module.css";
 
-/** Day 30 on the wall: the two widgets, one at noon and one at night. */
+/** Day 30 on the wall: a doodle on one widget, a few words on the other. */
 export default function FriendTile() {
   return (
     <div className={styles.tile} aria-hidden="true">
-      <div className={styles.widget} data-tone="night">
-        <NoteView note={tileNote} />
-        <p className={styles.time}>
-          11:30 <small>PM</small>
-        </p>
-      </div>
-      <div className={styles.widget} data-tone="day">
-        <NoteView note={{ strokes: [], words: "Same moon, at least", picture: null }} />
-        <p className={styles.time}>
-          2:30 <small>PM</small>
-        </p>
-      </div>
+      {tileNotes.map((n, i) => (
+        <div key={i} className={styles.widget} style={paperStyle(n.paper)}>
+          <NoteView note={n} />
+        </div>
+      ))}
     </div>
   );
 }
