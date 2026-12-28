@@ -10,7 +10,7 @@ import styles from "./margins.module.css";
 const CHAPTERS = protection.sections.filter((s) => ["challenge", "approach"].includes(s.id));
 
 /**
- * Day 29: margins you can write in.
+ * Day 30: margins you can write in.
  *
  * Two chapters of a real case study, set narrow so there is a margin to
  * use. The words come from the study itself, and so do the notes: both
