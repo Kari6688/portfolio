@@ -141,7 +141,7 @@ export const doors: Door[] = [
   {
     day: 15,
     kind: "Layout",
-    title: "The next things",
+    title: "Wishlist",
     premise:
       "The other half of the small things: a wishlist for 2027, set on the same page. The things I want next, each a picture with its name under it, with the same search, tabs and sort. Open one and it comes forward with its brand, its name and where to find it; the top bar links back to what I loved this year.",
   },
@@ -227,28 +227,28 @@ export const doors: Door[] = [
     kind: "Gesture",
     title: "A cover letter you can play with",
     premise:
-      "What if a cover letter were something you picked up? A staff badge on a clip, already made out to your company. My name on one side in blue. Swing it on its strap, and tap it to turn it over: my work is on the back, in three lines. Type a company's name and it is on the badge, and on the link that goes to them.",
+      "What if a cover letter were a card? My name on one side in blue, already made out to your company. Drag it round or tap it and it turns over to my work, and each project opens in place: the important part, my role and what came of it. Type a company's name and it is on the card, and on the link that goes to them.",
   },
   {
     day: 28,
     kind: "Controls",
     title: "A typeface from my handwriting",
     premise:
-      "What if this site could write in my own hand? I wrote the alphabet on a sheet of paper, took a photo of it, and it became a typeface. Type a line and each letter is written out along the path the pen took, or tap the letters on the sheet to write with those.",
+      "What if this site could write in my own hand? I wrote a page of words in pencil, and each letter was cut out of them with its joining stroke still on, so they connect again when you type. The grain of the pencil is in the letters too, and each one is written out along the path the pencil took.",
   },
   {
     day: 29,
     kind: "Layout",
-    title: "A way back that lands where you left",
+    title: "Margins you can write in",
     premise:
-      "Returning to a long list and arriving at the top loses your place twice: once for the scroll and once for the thing you had just read. The position is kept, the row you came from is marked for a moment, and neither is announced.",
+      "What if a portfolio had margins you could write in? Select a line of a case study, or tap a sentence or a picture with the pencil, and mark it the way you would a book: underline it, circle it, bracket it. The note goes in the margin beside it, in handwriting, written or drawn. My own notes are there in blue, and yours are in pencil. They stay in your browser until you choose to send them to me.",
   },
   {
     day: 30,
     kind: "Gesture",
-    title: "A prompt you shape by hand",
+    title: "A widget for two",
     premise:
-      "What if prompting were a gesture? One line asks for a Saturday in Montreal, and from then on the asking is done on the answer. Stretch a paragraph and it says more; squeeze it and it says less, down to a single word. Drag an idea up and the day is re-planned around it, each moved idea's first sentence rewritten for its new place. And push sideways while a paragraph is still writing, and the sentence under the cursor turns, practical one way and dreamy the other.",
+      "What if a friend in another time zone had a corner of your Home Screen? Two widgets, yours and theirs. Write a few kind words, add a photo or draw something, pick a colour, and it lands on theirs. If it is night over there, the answer waits for their morning. Drag the ruler and both clocks move together until you find an hour when you are both awake. Then send it to someone for real.",
   },
   {
     day: 31,

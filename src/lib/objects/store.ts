@@ -1,12 +1,12 @@
 import type { Gift } from "@/data/gifts";
+import { command, storeReady } from "@/lib/redis";
 
 /**
- * Things added from the app, kept in a small Redis on Upstash (added to
- * the Vercel project from its Marketplace, which sets the KV_REST_API_*
- * variables). One key holds the whole list as JSON: it is a few dozen
+ * Things added from the app, kept in the small Redis (src/lib/redis.ts).
+ * One key holds the whole list as JSON: it is a few dozen
  * things, written by one person.
  *
- * Without the variables there is nowhere to keep anything: `list` gives
+ * Without the store there is nowhere to keep anything: `list` gives
  * nothing back, so the pages show the built-in things alone, and `save`
  * says why it can't.
  */
@@ -20,30 +20,7 @@ export type Added = Gift & {
 
 const KEY = "objects:added:v1";
 
-function endpoint() {
-  const url = process.env.KV_REST_API_URL ?? process.env.UPSTASH_REDIS_REST_URL;
-  const token =
-    process.env.KV_REST_API_TOKEN ?? process.env.UPSTASH_REDIS_REST_TOKEN;
-  return url && token ? { url, token } : null;
-}
-
-export const storeReady = () => endpoint() !== null;
-
-async function command(args: string[]): Promise<unknown> {
-  const e = endpoint();
-  if (!e) throw new Error("no store");
-  const res = await fetch(e.url, {
-    method: "POST",
-    headers: {
-      authorization: `Bearer ${e.token}`,
-      "content-type": "application/json",
-    },
-    body: JSON.stringify(args),
-    cache: "no-store",
-  });
-  if (!res.ok) throw new Error(`store ${res.status}`);
-  return ((await res.json()) as { result?: unknown }).result;
-}
+export { storeReady };
 
 async function readAll(): Promise<Added[]> {
   const raw = await command(["GET", KEY]);

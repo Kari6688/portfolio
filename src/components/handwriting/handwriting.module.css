@@ -1,12 +1,17 @@
-/* Day 28. The writing takes the room; the sheet it came from is the foot. */
+/* Day 28. One big line in pencil on a pale sheet, and small serif type
+   set round it. The alphabet it is written with is at the foot. */
 .page {
-  --hand: "Karima Hand", var(--font-text);
+  /* Numbers and the marks that were never written fall to the serif. */
+  --hand: "Karima Hand", var(--font-display);
+  --lead: #161616;
   display: flex;
   flex-direction: column;
   width: 100%;
   min-height: 100svh;
-  background: #fff;
-  color: #15161c;
+  overflow-x: clip;
+  background: #f3f3f3;
+  color: var(--lead);
+  font-family: var(--font-display);
 }
 .page[data-embedded] {
   height: 100%;
@@ -14,25 +19,56 @@
   overflow-y: auto;
   overscroll-behavior: contain;
 }
-.bar {
+
+.head {
   flex: none;
-  min-height: 3.75rem;
-  padding: 1rem var(--gutter) 0;
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr;
+  gap: 1rem;
+  padding: 1.25rem var(--gutter) 0;
+  font-size: 1.0625rem;
+  line-height: 1.2;
+}
+.head p > * {
+  display: block;
+}
+.page[data-embedded] .head {
+  padding-right: 3.75rem;
 }
 
 .paper {
   flex: 1 0 auto;
   display: grid;
   align-items: center;
-  padding: 1rem var(--gutter) 2rem;
+  padding: 1rem var(--gutter);
 }
 .line {
+  --size: 25vw;
   display: grid;
   width: 100%;
-  max-width: 68rem;
+  max-width: 80rem;
   margin-inline: auto;
+  rotate: -5deg;
 }
-/* The field and the ink under it are the same box in the same face, so
+.line[data-long="line"] {
+  --size: clamp(4.75rem, 12.5vw, 13rem);
+}
+.line[data-long="long"] {
+  --size: clamp(3.5rem, 8vw, 8.5rem);
+  rotate: -2deg;
+}
+@media (min-width: 761px) {
+  .line {
+    --size: min(clamp(7.5rem, 23vw, 24rem), 38svh);
+  }
+  .line[data-long="line"] {
+    --size: min(clamp(4.75rem, 12.5vw, 13rem), 19svh);
+  }
+  .line[data-long="long"] {
+    --size: min(clamp(3.5rem, 8vw, 8.5rem), 13svh);
+  }
+}
+/* The field and the pencil under it are the same box in the same face, so
    they break lines in the same places. */
 .ink,
 .line textarea {
@@ -43,12 +79,12 @@
   padding: 0;
   border: 0;
   font-family: var(--hand);
-  font-size: clamp(2.75rem, 1.25rem + 6.2vw, 7rem);
+  font-size: var(--size);
   font-weight: 400;
-  line-height: 1.25;
+  line-height: 1.35;
   letter-spacing: 0;
   font-kerning: none;
-  text-align: left;
+  text-align: center;
   white-space: pre-wrap;
   overflow-wrap: break-word;
   word-break: normal;
@@ -68,7 +104,7 @@
   border-radius: 0;
 }
 .line textarea::placeholder {
-  color: var(--muted-3);
+  color: #cfcfcf;
   opacity: 1;
 }
 .line textarea::selection {
@@ -84,9 +120,9 @@
   top: 0;
   left: 0;
   max-width: none;
-  height: 1.25em;
+  height: 1.35em;
   overflow: visible;
-  fill: #15161c;
+  fill: var(--lead);
 }
 .wet polyline {
   fill: none;
@@ -110,41 +146,46 @@
   }
 }
 
-/* ----------------------------------------------------------- the sheet */
-.sheet {
+/* ------------------------------------------------------------ the foot */
+.foot {
   flex: none;
   display: grid;
-  gap: 0.25rem;
-  width: 100%;
-  max-width: calc(68rem + 2 * var(--gutter));
-  margin-inline: auto;
-  padding: 0 var(--gutter) 2rem;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem 3rem;
+  align-items: end;
+  padding: 0 var(--gutter) 1.5rem;
 }
-.page[data-embedded] .sheet {
-  padding-bottom: 5rem;
+.page[data-embedded] .foot {
+  padding-bottom: 4.5rem;
 }
 .tools {
+  grid-column: 1 / -1;
   display: flex;
   gap: 1.25rem;
-  padding-bottom: 0.75rem;
-  font-size: 0.875rem;
+  font-size: 1.0625rem;
 }
 .tools button {
   min-height: 2.75rem;
   text-decoration: underline;
+  text-decoration-thickness: 1px;
   text-underline-offset: 0.25em;
 }
 .tools button:disabled {
-  color: var(--muted);
+  color: var(--muted-5);
   cursor: default;
+}
+.about {
+  font-size: clamp(1.1875rem, 0.9rem + 0.75vw, 1.75rem);
+  line-height: 1.25;
+  text-wrap: pretty;
 }
 .row {
   display: grid;
-  grid-template-columns: repeat(26, minmax(0, 1fr));
+  grid-template-columns: repeat(13, minmax(0, 1fr));
 }
 .row button {
-  height: 3rem;
-  border-radius: 6px;
+  height: 2.5rem;
+  border-radius: 4px;
   font-family: var(--hand);
   font-size: 1.75rem;
   line-height: 1;
@@ -152,40 +193,31 @@
   transition: background-color 150ms ease-out;
 }
 .row .wide {
-  grid-column: span 3;
-  font-family: var(--font-text);
-  font-size: 0.875rem;
+  grid-column: span 2;
+  font-family: var(--font-display);
+  font-size: 1.0625rem;
 }
 .row button:active {
-  background: var(--blue-soft);
+  background: #e3e3e3;
 }
 @media (hover: hover) and (pointer: fine) {
   .row button:hover {
-    background: var(--blue-soft);
+    background: #e3e3e3;
   }
 }
-/* Ten across on a phone, so the numbers are one row and the whole sheet
-   sits under the writing without pushing it off the screen. */
 @media (max-width: 760px) {
-  .bar {
-    min-height: 3rem;
+  .head {
+    grid-template-columns: 1fr 1fr 1fr;
+    font-size: 0.9375rem;
   }
-  .paper {
-    padding-block: 0.5rem 1rem;
-  }
-  .sheet {
-    gap: 0;
-    padding-inline: 0.875rem;
-    padding-bottom: 1rem;
-  }
-  .tools {
-    padding: 0 calc(var(--gutter) - 0.875rem);
+  .foot {
+    grid-template-columns: 1fr;
+    gap: 0.5rem;
+    padding-bottom: 1.25rem;
   }
   .row {
-    grid-template-columns: repeat(10, minmax(0, 1fr));
-  }
-  .row button {
-    height: 2.5rem;
+    grid-template-columns: repeat(9, minmax(0, 1fr));
+    margin-inline: -0.75rem;
   }
 }
 
@@ -197,9 +229,10 @@
   place-items: center;
   container-type: size;
   overflow: hidden;
-  background: #fff;
-  color: #15161c;
+  background: #f3f3f3;
+  color: #161616;
 }
 .tile span {
-  font: 400 min(34cqw, 60cqh) / 1.25 "Karima Hand", var(--font-text);
+  font: 400 min(27cqw, 60cqh) / 1.35 "Karima Hand", var(--font-display);
+  rotate: -6deg;
 }

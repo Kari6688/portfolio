@@ -1,0 +1,143 @@
+"use client";
+
+import { useLayoutEffect, useRef, useState, type PointerEvent } from "react";
+import { through } from "./pencil";
+import type { Drawing, Note } from "./types";
+import styles from "./margins.module.css";
+
+const W = 240;
+const H = 120;
+
+const strokes = (d: Drawing) =>
+  d.map((s) => {
+    const pts: [number, number][] = [];
+    for (let i = 0; i + 1 < s.length; i += 2) pts.push([s[i], s[i + 1]]);
+    return through(pts);
+  });
+
+function Sketch({ drawing }: { drawing: Drawing }) {
+  return (
+    <svg className={styles.sketch} viewBox={`0 0 ${W} ${H}`} role="img" aria-label="A drawing">
+      {strokes(drawing).map((d, i) => (
+        <path key={i} d={d} />
+      ))}
+    </svg>
+  );
+}
+
+/** A scrap of the margin to draw on. */
+function Pad({ drawing, onChange }: { drawing: Drawing; onChange: (d: Drawing) => void }) {
+  const [live, setLive] = useState<number[] | null>(null);
+  const point = (e: PointerEvent<SVGSVGElement>) => {
+    const r = e.currentTarget.getBoundingClientRect();
+    return [
+      Math.round(((e.clientX - r.left) / r.width) * W * 10) / 10,
+      Math.round(((e.clientY - r.top) / r.height) * H * 10) / 10,
+    ];
+  };
+  const finish = () => {
+    if (live) onChange([...drawing, live]);
+    setLive(null);
+  };
+  return (
+    <svg
+      className={styles.pad}
+      viewBox={`0 0 ${W} ${H}`}
+      role="img"
+      aria-label="Draw here"
+      onPointerDown={(e) => {
+        if (!e.isPrimary || e.button !== 0) return;
+        e.currentTarget.setPointerCapture(e.pointerId);
+        setLive(point(e));
+      }}
+      onPointerMove={(e) => {
+        if (!live || !e.isPrimary) return;
+        const [x, y] = point(e);
+        /* Close points add weight to the note and nothing to the line. */
+        if (Math.hypot(x - live[live.length - 2], y - live[live.length - 1]) > 1.5)
+          setLive([...live, x, y]);
+      }}
+      onPointerUp={finish}
+      onPointerCancel={finish}
+    >
+      {strokes(live ? [...drawing, live] : drawing).map((d, i) => (
+        <path key={i} d={d} />
+      ))}
+    </svg>
+  );
+}
+
+/** One note: read, or, when it is the reader's and open, written. */
+export default function NoteCard({
+  note,
+  editing,
+  onChange,
+  onErase,
+  onDone,
+}: {
+  note: Note;
+  editing: boolean;
+  onChange: (note: Note) => void;
+  onErase: () => void;
+  onDone: () => void;
+}) {
+  const area = useRef<HTMLTextAreaElement>(null);
+  const [drawing, setDrawing] = useState(!!note.drawing?.length);
+
+  useLayoutEffect(() => {
+    const t = area.current;
+    if (!t) return;
+    t.style.height = "auto";
+    t.style.height = `${t.scrollHeight}px`;
+  }, [note.text, editing]);
+
+  if (!editing)
+    return (
+      <>
+        {note.text ? <p className={styles.words}>{note.text}</p> : null}
+        {note.drawing?.length ? <Sketch drawing={note.drawing} /> : null}
+      </>
+    );
+
+  return (
+    <div className={styles.editor}>
+      <textarea
+        ref={area}
+        className={styles.words}
+        rows={1}
+        value={note.text}
+        maxLength={600}
+        placeholder="Write a note"
+        aria-label="Your note"
+        autoFocus
+        onChange={(e) => onChange({ ...note, text: e.target.value })}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) onDone();
+        }}
+      />
+      {drawing ? (
+        <Pad
+          drawing={note.drawing ?? []}
+          onChange={(d) => onChange({ ...note, drawing: d })}
+        />
+      ) : null}
+      <div className={styles.tools}>
+        <button
+          type="button"
+          onClick={() => {
+            if (drawing) onChange({ ...note, drawing: undefined });
+            setDrawing(!drawing);
+          }}
+        >
+          {drawing ? "Clear drawing" : "Draw"}
+        </button>
+        <button type="button" onClick={onErase}>
+          Erase
+        </button>
+        <button type="button" className={styles.done} onClick={onDone}>
+          Done
+        </button>
+      </div>
+    </div>
+  );
+}

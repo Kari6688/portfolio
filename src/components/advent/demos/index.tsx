@@ -8,6 +8,8 @@ import CoffeeMapBoard from "./CoffeeMapBoard";
 import CoffeeMapTile from "./CoffeeMapTile";
 import FooterDoor from "./FooterDoor";
 import FooterTile from "./FooterTile";
+import FriendDoor from "./FriendDoor";
+import FriendTile from "./FriendTile";
 import FrostDoor from "./FrostDoor";
 import FrostTile from "./FrostTile";
 import GiftDoor from "./GiftDoor";
@@ -36,6 +38,8 @@ import LibraryShelf from "./LibraryShelf";
 import LampDoor from "./LampDoor";
 import LampTile from "./LampTile";
 import LibraryStack from "./LibraryStack";
+import MarginsDoor from "./MarginsDoor";
+import MarginsTile from "./MarginsTile";
 import MuseumDoor from "./MuseumDoor";
 import MuseumTile from "./MuseumTile";
 import RecorderDoor from "./RecorderDoor";
@@ -138,7 +142,7 @@ export const demos: Partial<Record<number, () => ReactNode>> = {
      It was day 19 until lace you draw came off the wall; the lace is
      still at /lace, in ./LaceDoor.tsx, but it is not being made. "A
      prompt you shape by hand", which was day 18 before the lace, is
-     at /shape and dated 30. "A carousel you can throw", which was
+     at /shape. "A carousel you can throw", which was
      day 19, waits for a day of its own. */
   18: XmasStampDoor,
   /* 19 is the Christmas postcard, also at /postcard. "A checkbox that
@@ -179,9 +183,18 @@ export const demos: Partial<Record<number, () => ReactNode>> = {
      which was day 27, waits for a day of its own. */
   27: HelloDoor,
   /* 28 is a typeface from Karima's handwriting, also at /handwriting,
-     built from a photo by scripts/handwriting. "A save that already
+     cut from a sheet of pencil words by scripts/handwriting. "A save that already
      happened", which was day 28, waits for a day of its own. */
   28: HandDoor,
+  /* 29 is margins you can write in, also at /margins, and in the case
+     studies once src/components/margins/open.ts opens them. Built, and
+     shut until Karima has read her drafted notes. "A way back that lands
+     where you left", which was day 29, waits for a day of its own. */
+  29: MarginsDoor,
+  /* 30 is a widget for two, also at /friend, which is where the notes
+     that get sent open. "A prompt you shape by hand", which was dated
+     30, waits for a day of its own at /shape, in ./ShapeDoor.tsx. */
+  30: FriendDoor,
   /* 31 is the learnings page, also at /learnings. Built, and shut until
      Karima's own takeaways are in it and it is added to `released`.
      "Thirty-one, played back", which was day 31, waits for a day of its
@@ -226,6 +239,8 @@ export const previews: Partial<Record<number, () => ReactNode>> = {
   26: MuseumTile,
   27: HelloTile,
   28: HandTile,
+  29: MarginsTile,
+  30: FriendTile,
   31: LearningsTile,
 };
 

@@ -5,11 +5,11 @@ import BackLink from "@/components/shell/BackLink";
 import { hand, strokesOf, useInk, type Mark } from "./useInk";
 import styles from "./handwriting.module.css";
 
-const FIRST = "Hello, this is my handwriting.";
+const FIRST = "Karima";
 const MAX = 160;
 
 /** The sheet, in the order it was written. */
-const SHEET = ["ABCDEFGHIJKLMNOPQRSTUVWXYZ", "abcdefghijklmnopqrstuvwxyz", "0123456789", ".,!?'\"-:;()&@/"].map(
+const SHEET = ["ABCDEFGHIJKLMNOPQRSTUVWXYZ", "abcdefghijklmnopqrstuvwxyz", ".,!'\"-:;"].map(
   (row) => [...row].filter((ch) => hand[ch]),
 );
 
@@ -19,14 +19,14 @@ function Writing({ mark, uid }: { mark: Mark; uid: string }) {
   const id = `${uid}-${mark.id}`;
   const turns = strokesOf(mark.ch);
   return (
-    <svg viewBox={`0 -900 ${g.w} 1250`} style={{ width: `${g.w / 1000}em` }}>
-      <mask id={id} maskUnits="userSpaceOnUse" x={-200} y={-1100} width={g.w + 400} height={1700}>
+    <svg viewBox={`0 -900 ${g.w} 1350`} style={{ width: `${g.w / 1000}em` }}>
+      <mask id={id} maskUnits="userSpaceOnUse" x={-600} y={-1100} width={g.w + 1200} height={1900}>
         {g.lines.map((l, i) => (
           <polyline
             key={i}
             points={l.join(" ")}
             pathLength={1}
-            strokeWidth={g.pen * 1.7 + 12}
+            strokeWidth={g.pen * 1.9 + 20}
             style={{
               animationDelay: `${(mark.wait ?? 0) + turns[i].at / mark.pace}ms`,
               animationDuration: `${turns[i].for / mark.pace}ms`,
@@ -34,7 +34,7 @@ function Writing({ mark, uid }: { mark: Mark; uid: string }) {
           />
         ))}
       </mask>
-      <path d={g.d} mask={`url(#${id})`} />
+      <text fontSize={1000} mask={`url(#${id})`}>{mark.ch}</text>
     </svg>
   );
 }
@@ -42,7 +42,7 @@ function Writing({ mark, uid }: { mark: Mark; uid: string }) {
 /**
  * Day 28 — a typeface from my handwriting.
  *
- * The letters come from a photo of a written sheet (scripts/handwriting).
+ * The letters are cut from words written in pencil (scripts/handwriting).
  * What you type into is a real text field set in the face, so the caret,
  * selection and wrapping are the browser's own; the ink is a copy laid
  * under it, where new letters are written stroke by stroke.
@@ -90,13 +90,25 @@ export default function Handwriting({ embedded = false }: { embedded?: boolean }
     else runs.push(m.ch);
   }
 
+  const long = marks.length > 26 ? "long" : marks.length > 11 ? "line" : "word";
+
   return (
     <main className={styles.page} data-embedded={embedded ? "" : undefined}>
-      <div className={styles.bar}>{embedded ? null : <BackLink />}</div>
+      <header className={styles.head}>
+        <div>{embedded ? null : <BackLink />}</div>
+        <p>
+          <i>Typeface,</i>
+          <span>Karima Hand</span>
+        </p>
+        <p>
+          <i>Pencil on paper</i>
+          <span>December 2026</span>
+        </p>
+      </header>
       <h1 className="visually-hidden">A typeface from my handwriting</h1>
 
       <div className={styles.paper}>
-        <div className={styles.line}>
+        <div className={styles.line} data-long={long}>
           <div className={styles.ink} aria-hidden="true">
             {runs.map((r, i) =>
               typeof r === "string" ? (
@@ -118,30 +130,36 @@ export default function Handwriting({ embedded = false }: { embedded?: boolean }
             spellCheck={false}
             autoComplete="off"
             aria-label="Write something"
-            placeholder="Write something"
+            placeholder="Write"
             onChange={(e) => write(e.target.value)}
           />
         </div>
       </div>
 
-      <div className={styles.sheet}>
+      <div className={styles.foot}>
         <div className={styles.tools}>
           <button type="button" onClick={again} disabled={!text}>Write it again</button>
           <button type="button" onClick={() => { write(""); field.current?.focus(); }} disabled={!text}>Clear</button>
         </div>
-        {SHEET.map((row, r) => (
-          <div key={r} className={styles.row}>
-            {row.map((ch) => (
-              <button key={ch} type="button" onClick={() => tap(ch)} aria-label={`Write ${ch}`}>{ch}</button>
-            ))}
-            {r === SHEET.length - 1 ? (
-              <>
-                <button type="button" className={styles.wide} onClick={() => tap(" ")}>Space</button>
-                <button type="button" className={styles.wide} onClick={back}>Delete</button>
-              </>
-            ) : null}
-          </div>
-        ))}
+        <div className={styles.sheet}>
+          {SHEET.map((row, r) => (
+            <div key={r} className={styles.row}>
+              {row.map((ch) => (
+                <button key={ch} type="button" onClick={() => tap(ch)} aria-label={`Write ${ch}`}>{ch}</button>
+              ))}
+              {r === SHEET.length - 1 ? (
+                <>
+                  <button type="button" className={styles.wide} onClick={() => tap(" ")}>Space</button>
+                  <button type="button" className={styles.wide} onClick={back}>Delete</button>
+                </>
+              ) : null}
+            </div>
+          ))}
+        </div>
+        <p className={styles.about}>
+          I wrote a page of words in pencil, Apricot to Zebra. Each letter was cut out of a word with the stroke that
+          leads to the next one still on it, so they join up again when you type.
+        </p>
       </div>
     </main>
   );

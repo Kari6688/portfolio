@@ -6,11 +6,9 @@ import json from "./hand.json";
 export type Glyph = {
   /** How far the pen moves on, in thousandths of the size. */
   w: number;
-  /** The outline, from the baseline, y down. */
-  d: string;
-  /** The width of the pen. */
+  /** The width of the pencil. */
   pen: number;
-  /** The path it took, a line for each time it was put down. */
+  /** The path it took, from the baseline, y down: a line for each stroke. */
   lines: number[][][];
 };
 

@@ -1,10 +1,10 @@
 import styles from "./handwriting.module.css";
 
-/** Day 28 on the wall: one word in the typeface, on a ruled line. */
+/** Day 28 on the wall: my name in the typeface. */
 export default function HandTile() {
   return (
     <div className={styles.tile} aria-hidden="true">
-      <span>hello</span>
+      <span>Karima</span>
     </div>
   );
 }

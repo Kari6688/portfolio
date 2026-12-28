@@ -1,15 +1,15 @@
 /**
- * A typeface from a photo of handwriting.
+ * Karima's handwriting as a typeface, with the grain of the pencil in it.
  *
- *   node scripts/handwriting/build.mjs sheet.jpg [second-sheet.jpg] [--proof dir]
+ *   node scripts/handwriting/build.mjs [--proof dir]
  *
- * The sheet is six rows, in the order in segment.mjs. A second one, if
- * there is one, gives every letter another shape, used for the second of a
- * double: the two l's in "hello" are then two l's somebody wrote.
+ * Reads sheet.png, cuts the letters out as letters.mjs says, and writes the
+ * font (public/fonts/KarimaHand.woff2) and the path of the pencil through
+ * each letter (src/components/handwriting/hand.json).
  *
- * Writes the font (public/fonts/KarimaHand.woff2) and the same outlines
- * with the path of the pen (src/components/handwriting/hand.json). With
- * --proof, also a picture of how the sheet was read, to check by eye.
+ * A font has no greys, so pressure becomes grain: the pencil is laid over a
+ * paper tooth and only what reaches it is kept. Pressed hard it is solid,
+ * lightly it breaks up, as it did on the page.
  */
 import fs from "node:fs/promises";
 import path from "node:path";
@@ -17,141 +17,184 @@ import { fileURLToPath } from "node:url";
 import opentype from "opentype.js";
 import sharp from "sharp";
 import wawoff2 from "wawoff2";
-import { level, readGrey, threshold, toInk } from "./image.mjs";
-import { characters } from "./segment.mjs";
-import { contours, crop, curves, strokes } from "./trace.mjs";
+import { LETTERS, MARKS } from "./letters.mjs";
+import { contours, simplify, strokes } from "./trace.mjs";
 
-const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "../..");
-const EM = 1000;
-const CAP = 680;
-const SIDE = 38;
-const SPACE = 270;
-const HANGS = new Set([..."gjpqyQJ,;()@/&'\"-"]);
+const here = path.dirname(fileURLToPath(import.meta.url));
+const root = path.join(here, "../..");
+/** Font units to a pixel of the sheet, and how far each is enlarged to trace. */
+const UNIT = 17;
+const UP = 5;
+/** How far a letter runs under the next, in sheet pixels, so strokes meet. */
+const LAP = 2;
+const PAD = 3;
+const X_HEIGHT = 20;
+
 /* Typed one way, written another. */
-const SAME = { "\u2018": "'", "\u2019": "'", "\u201c": '"', "\u201d": '"', "\u2013": "-", "\u2014": "-" };
+const SAME = { "'": "\u2018\u2019", '"': "\u201c\u201d", "-": "\u2013\u2014" };
 
-const median = (a) => [...a].sort((x, y) => x - y)[a.length >> 1];
-const r1 = (n) => Math.round(n * 10) / 10;
-
-/** The line a row was written along: through the feet, ignoring strays. */
-function baseline(row) {
-  const feet = row.filter((c) => !HANGS.has(c.name)).map((c) => [(c.x0 + c.x1) / 2, c.y1]);
-  if (feet.length < 3) return () => median(feet.map((f) => f[1]));
-  const slopes = [];
-  feet.forEach((a, i) => feet.slice(i + 1).forEach((b) => slopes.push((b[1] - a[1]) / (b[0] - a[0]))));
-  const m = median(slopes);
-  const k = median(feet.map(([x, y]) => y - m * x));
-  return (x) => m * x + k;
+/** Smooth noise, 0 to 1, the same every time it is built. */
+function tooth(x, y) {
+  const at = (i, j) => {
+    let h = Math.imul(i, 374761393) + Math.imul(j, 668265263);
+    h = Math.imul(h ^ (h >>> 13), 1274126177);
+    return ((h ^ (h >>> 16)) >>> 0) / 4294967295;
+  };
+  const noise = (u, v) => {
+    const i = Math.floor(u), j = Math.floor(v);
+    const s = (t) => t * t * (3 - 2 * t);
+    const a = s(u - i), b = s(v - j);
+    return (at(i, j) * (1 - a) + at(i + 1, j) * a) * (1 - b) + (at(i, j + 1) * (1 - a) + at(i + 1, j + 1) * a) * b;
+  };
+  return 0.65 * noise(x / 1.5, y / 1.5) + 0.35 * noise(x / 4 + 50, y / 4 + 50);
 }
 
-async function sheet(file, proof, n) {
-  const flat = await toInk(await readGrey(file));
-  const ink = await level(flat, threshold(flat));
-  const cut = threshold(ink);
-  const { chars, notes } = characters(ink, cut);
-  const caps = chars.filter((c) => c.row < 2 && !HANGS.has(c.name));
-  const scale = CAP / median(caps.map((c) => c.y1 - c.y0 + 1));
-  const glyphs = {};
-  for (let r = 0; r <= Math.max(...chars.map((c) => c.row)); r++) {
-    const row = chars.filter((c) => c.row === r);
-    const base = baseline(row);
-    for (const c of row) {
-      const img = crop(ink, c, cut);
-      const y0 = base((c.x0 + c.x1) / 2);
-      const place = ([x, y]) => [(x + img.ox - c.x0) * scale + SIDE, (y0 - (y + img.oy)) * scale];
-      const pen = strokes(img, cut);
-      glyphs[c.name] = {
-        adv: Math.round((c.x1 - c.x0 + 1) * scale + SIDE * 2),
-        paths: contours(img, cut).map((l) => curves(l).map((q) => q.map(place))),
-        pen: r1(pen.pen * scale),
-        lines: pen.lines.map((l) => l.map(place)),
-      };
-    }
+const inside = (x, y, poly) => {
+  let hit = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const [ax, ay] = poly[i];
+    const [bx, by] = poly[j];
+    if (ay > y !== by > y && x < ((bx - ax) * (y - ay)) / (by - ay) + ax) hit = !hit;
   }
-  if (proof) {
-    const boxes = chars.map((c) =>
-      `<rect x="${c.x0}" y="${c.y0}" width="${c.x1 - c.x0}" height="${c.y1 - c.y0}" fill="none" stroke="#2600ff" stroke-width="3"/>` +
-      `<text x="${c.x0}" y="${c.y0 - 8}" font-size="${ink.w / 60}" fill="#e0002a">${c.name.replace(/&/g, "&amp;")}</text>`);
-    await fs.mkdir(proof, { recursive: true });
-    await sharp(ink.px, { raw: { width: ink.w, height: ink.h, channels: 1 } })
-      .negate().toColourspace("srgb")
-      .composite([{ input: Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${ink.w}" height="${ink.h}">${boxes.join("")}</svg>`) }])
-      .png().toFile(path.join(proof, `sheet-${n}.png`));
-  }
-  notes.forEach((t) => console.log(`Sheet ${n}: ${t}`));
-  return glyphs;
-}
-
-const draw = (paths, dx = 0, into = new opentype.Path()) => {
-  for (const loop of paths) {
-    into.moveTo(Math.round(loop[0][0][0] + dx), Math.round(loop[0][0][1]));
-    for (const [, a, b, c] of loop)
-      into.curveTo(...[a, b, c].flatMap(([x, y]) => [Math.round(x + dx), Math.round(y)]));
-    into.close();
-  }
-  return into;
+  return hit;
 };
 
-/** For the page: y down, as SVG has it. */
-const svg = (paths) =>
-  paths.map((loop) => {
-    const at = ([x, y]) => `${Math.round(x)} ${Math.round(-y)}`;
-    return `M${at(loop[0][0])}${loop.map(([, a, b, c]) => `C${at(a)} ${at(b)} ${at(c)}`).join("")}Z`;
-  }).join("");
+/** One cut piece, enlarged, as darkness from 0 to 1. */
+async function cut(poly) {
+  const xs = poly.map((p) => p[0]);
+  const ys = poly.map((p) => p[1]);
+  const x0 = Math.min(...xs) - PAD, y0 = Math.min(...ys) - PAD;
+  const w = Math.max(...xs) + PAD - x0, h = Math.max(...ys) + PAD - y0;
+  const { data } = await sharp(path.join(here, "sheet.png"))
+    .greyscale()
+    .extend({ left: 8, top: 8, right: 8, bottom: 8, background: "#fff" })
+    .toColourspace("b-w").raw().toBuffer({ resolveWithObject: true }).then(({ data: d, info }) =>
+      sharp(d, { raw: { width: info.width, height: info.height, channels: info.channels } })
+        .extract({ left: x0 + 8, top: y0 + 8, width: w, height: h })
+        .resize(w * UP, h * UP, { kernel: "cubic", fit: "fill" })
+        .extractChannel(0).raw().toBuffer({ resolveWithObject: true }));
+  const W = w * UP, H = h * UP;
+  const dark = new Float32Array(W * H);
+  for (let y = 0; y < H; y++)
+    for (let x = 0; x < W; x++)
+      if (inside(x0 + (x + 0.5) / UP, y0 + (y + 0.5) / UP, poly)) dark[y * W + x] = 1 - data[y * W + x] / 255;
+  /* The start of a stroke is often barely there. Each part is brought most
+     of the way up to a firm one, so it breaks into grain and still reads. */
+  const near = 3 * UP;
+  const rows = new Float32Array(W * H);
+  for (let y = 0; y < H; y++)
+    for (let x = 0; x < W; x++)
+      for (let i = Math.max(0, x - near); i <= Math.min(W - 1, x + near); i += 3)
+        rows[y * W + x] = Math.max(rows[y * W + x], dark[y * W + i]);
+  const out = new Float32Array(W * H);
+  for (let y = 0; y < H; y++)
+    for (let x = 0; x < W; x++) {
+      let top = 0;
+      let n = 0;
+      let sum = 0;
+      for (let j = Math.max(0, y - near); j <= Math.min(H - 1, y + near); j += 3) {
+        sum += rows[j * W + x];
+        n++;
+      }
+      top = sum / n;
+      const d = dark[y * W + x];
+      out[y * W + x] = d < 0.04 ? 0 : d * Math.min(5, Math.pow(0.85 / Math.max(0.05, top), 0.85));
+    }
+  dark.set(out);
+  return { dark, W, H, x0, y0 };
+}
+
+const area = (l) => Math.abs(l.reduce((s, p, i) => {
+  const q = l[(i + 1) % l.length];
+  return s + p[0] * q[1] - q[0] * p[1];
+}, 0)) / 2;
+
+async function letter(def) {
+  const parts = [{ at: def.at, move: [0, 0] }, ...(def.also ? [def.also] : [])];
+  const k = def.size ?? 1;
+  const loops = [];
+  const lines = [];
+  const pens = [];
+  for (const part of parts) {
+    const p = await cut(part.at);
+    const place = ([x, y]) => [
+      (p.x0 + (x + 0.5) / UP + part.move[0]) * k,
+      (def.base - (p.y0 + (y + 0.5) / UP + part.move[1])) * k,
+    ];
+    const grain = new Uint8Array(p.W * p.H);
+    const whole = new Uint8Array(p.W * p.H);
+    p.dark.forEach((d, i) => {
+      const x = i % p.W, y = (i - x) / p.W;
+      whole[i] = d > 0.2 ? 255 : 0;
+      /* The tooth never reaches full height, so a firm stroke closes over. */
+      const t = 0.14 + 0.86 * tooth(x + p.x0 * UP, y + p.y0 * UP);
+      grain[i] = Math.max(0, Math.min(255, 127 + (d - t) * 420));
+    });
+    loops.push(...contours({ px: grain, w: p.W, h: p.H }, 127).filter((l) => area(l) > 2.2).map((l) => simplify(l, 0.45).map(place)));
+    const s = strokes({ px: whole, w: p.W, h: p.H }, 127);
+    pens.push((s.pen / UP) * k);
+    lines.push(...s.lines.map((l) => l.map(place)));
+  }
+  return { loops, lines, pen: pens[0] };
+}
+
+/** Where a letter begins and ends, by its body and not its tail or cap. */
+function sides(ch, g, def) {
+  const all = g.loops.flat();
+  const band = (lo, hi) => all.filter(([, y]) => y >= lo && y <= hi).map(([x]) => x);
+  const cap = ch >= "A" && ch <= "Z";
+  const mark = !/[a-z]/i.test(ch);
+  const body = mark ? all.map(([x]) => x) : band(0, cap ? 45 : X_HEIGHT * 0.9);
+  const left = Math.min(...body) - (def.l ?? (cap ? 1 : 0));
+  let right = Math.max(...body);
+  if (cap) right = Math.max(Math.max(...band(-1, X_HEIGHT)), Math.max(...all.map(([x]) => x)) - 9);
+  return { left, adv: right - left + (def.r ?? (mark ? 0 : cap ? 0 : -LAP)) };
+}
 
 async function main() {
-  const args = process.argv.slice(2);
-  const p = args.indexOf("--proof");
-  const proof = p >= 0 ? args.splice(p, 2)[1] : null;
-  if (!args.length) throw new Error("Which photo? node scripts/handwriting/build.mjs sheet.jpg [second.jpg]");
-  const first = await sheet(args[0], proof, 1);
-  const second = args[1] ? await sheet(args[1], proof, 2) : null;
-
-  const make = (name, unicodes, adv, path) =>
-    new opentype.Glyph({ name, ...(unicodes.length ? { unicode: unicodes[0], unicodes } : {}), advanceWidth: adv, path });
-  const list = [make(".notdef", [], 500, new opentype.Path()), make("space", [32, 160], SPACE, new opentype.Path())];
-  const index = {};
-  for (const [ch, g] of Object.entries(first)) {
-    const also = Object.entries(SAME).filter(([, to]) => to === ch).map(([from]) => from.codePointAt(0));
-    index[ch] = list.length;
-    list.push(make(`u${ch.codePointAt(0).toString(16).padStart(4, "0")}`, [ch.codePointAt(0), ...also], g.adv, draw(g.paths)));
-  }
-  const dot = first["."];
-  const three = new opentype.Path();
-  [0, 1, 2].forEach((i) => draw(dot.paths, dot.adv * i, three));
-  list.push(make("ellipsis", [0x2026], dot.adv * 3, three));
-
-  /* A double keeps the width of two singles, so nothing moves as it forms. */
-  const doubles = [];
-  if (second)
-    for (const ch of Object.keys(first)) {
-      if (!/[a-z0-9!.]/.test(ch)) continue;
-      const a = first[ch];
-      const b = second[ch];
-      doubles.push({ ch, by: list.length });
-      list.push(make(`${list[index[ch]].name}.double`, [], a.adv * 2, draw(b.paths, a.adv + (a.adv - b.adv) / 2, draw(a.paths))));
+  const p = process.argv.indexOf("--proof");
+  const proof = p > 0 ? process.argv[p + 1] : null;
+  const glyph = (name, unicodes, adv, shape = new opentype.Path()) =>
+    new opentype.Glyph({ name, ...(unicodes.length ? { unicode: unicodes[0], unicodes } : {}), advanceWidth: Math.round(adv), path: shape });
+  const list = [glyph("space", [32, 160], 13 * UNIT)];
+  const page = {};
+  const all = Object.entries({ ...LETTERS, ...MARKS });
+  const cutOut = await Promise.all(all.map(([, def]) => letter(def)));
+  let points = 0;
+  const shapeOf = (g, left, dx = 0, into = new opentype.Path()) => {
+    for (const l of g.loops) {
+      l.forEach(([x, y], i) => into[i ? "lineTo" : "moveTo"](Math.round((x - left) * UNIT + dx), Math.round(y * UNIT)));
+      into.close();
+      points += l.length;
     }
-
-  const font = new opentype.Font({
-    familyName: "Karima Hand", styleName: "Regular", unitsPerEm: EM, ascender: 900, descender: -350, glyphs: list,
+    return into;
+  };
+  all.forEach(([ch, def], i) => {
+    const g = cutOut[i];
+    const { left, adv } = sides(ch, g, def);
+    const codes = [ch, ...(SAME[ch] ?? "")].map((c) => c.codePointAt(0));
+    list.push(glyph(`u${codes[0].toString(16).padStart(4, "0")}`, codes, adv * UNIT, shapeOf(g, left)));
+    if (ch === ".") {
+      const three = new opentype.Path();
+      [0, 1, 2].forEach((n) => shapeOf(g, left, n * adv * UNIT, three));
+      list.push(glyph("ellipsis", [0x2026], adv * 3 * UNIT, three));
+    }
+    page[ch] = {
+      w: Math.round(adv * UNIT),
+      pen: Math.round(g.pen * UNIT),
+      lines: g.lines.map((l) => l.map(([x, y]) => [Math.round((x - left) * UNIT), Math.round(-y * UNIT)])),
+    };
   });
-  for (const { ch, by } of doubles) font.substitution.addLigature("liga", { sub: [index[ch], index[ch]], by });
-
+  const font = new opentype.Font({
+    familyName: "Karima Hand", styleName: "Regular", unitsPerEm: 1000, ascender: 900, descender: -450,
+    glyphs: [glyph(".notdef", [], 400), ...list],
+  });
   const otf = Buffer.from(font.toArrayBuffer());
   const woff2 = Buffer.from(await wawoff2.compress(otf));
   await fs.writeFile(path.join(root, "public/fonts/KarimaHand.woff2"), woff2);
-  if (proof) await fs.writeFile(path.join(proof, "KarimaHand.otf"), otf);
-
-  const page = {};
-  for (const [ch, g] of Object.entries(first))
-    page[ch] = {
-      w: g.adv,
-      d: svg(g.paths),
-      pen: Math.round(g.pen),
-      lines: g.lines.map((l) => l.map(([x, y]) => [Math.round(x), Math.round(-y)])),
-    };
   await fs.writeFile(path.join(root, "src/components/handwriting/hand.json"), JSON.stringify(page) + "\n");
-  console.log(`${Object.keys(first).length} characters, ${doubles.length} doubles, ${(woff2.length / 1024).toFixed(1)} KB.`);
+  if (proof) await fs.writeFile(path.join(proof, "KarimaHand.otf"), otf);
+  console.log(`${all.length} characters, ${points} points, ${(woff2.length / 1024).toFixed(0)} KB.`);
 }
 
 main().catch((e) => {

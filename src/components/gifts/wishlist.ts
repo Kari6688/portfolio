@@ -5,8 +5,8 @@ import type { Collection } from "./GiftGuide";
 export const wishlist: Collection = {
   id: "wishlist",
   items: wishes,
-  title: "the next things",
-  subtitle: "wishlist for 2027",
+  title: "Wishlist",
+  subtitle: "for 2027",
   example: "candle",
   link: { href: "/objects", label: "Favorites 2026 →" },
   /* opens as a list with a running total; the grid is a tap away */

@@ -4,10 +4,10 @@ import Link from "next/link";
 import { useRef, useState, type CSSProperties } from "react";
 import BackLink from "@/components/shell/BackLink";
 import { site } from "@/data/site";
-import { cleanName, jobs, linkFor, NAME_MAX, tints, ways, wins, works, type Way } from "./facts";
+import { cleanName, jobs, linkFor, NAME_MAX, tints, ways, wins, type Way } from "./facts";
 import LibraryPass from "./LibraryPass";
 import CardPack from "./CardPack";
-import StaffBadge from "./StaffBadge";
+import HelloCard from "./HelloCard";
 import styles from "./hello.module.css";
 
 type Props = {
@@ -18,12 +18,12 @@ type Props = {
   embedded?: boolean;
 };
 
-const parts = { library: LibraryPass, badge: StaffBadge, pack: CardPack };
+const parts = { library: LibraryPass, badge: HelloCard, pack: CardPack };
 
 /**
  * Day 27 — a cover letter you can play with.
  *
- * A staff badge, already made out to the company, to swing and turn over.
+ * A card, already made out to the company, that turns over to her work.
  * Bare, the page is where a letter is made: type who it is for, copy the
  * link. Opened from one of those links it is only the letter.
  *
@@ -125,9 +125,6 @@ export default function CoverLetter({ sent, to = "", tint = 0, embedded = false 
         <ul>
           {[...jobs].reverse().map((j) => (
             <li key={j.role}>{j.role}, {j.place}, {j.out} to {j.back || "now"}</li>
-          ))}
-          {works.map((w) => (
-            <li key={w.name}>{w.name}</li>
           ))}
           {wins.map((w) => (
             <li key={w.id}>{w.name}: {w.figure} {w.label}</li>

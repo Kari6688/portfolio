@@ -1,24 +1,3 @@
-/** One character on its own: only its own ink, with a clear border. */
-export function crop(ink, c, cut) {
-  const pad = 3;
-  const w = c.x1 - c.x0 + 1 + pad * 2;
-  const h = c.y1 - c.y0 + 1 + pad * 2;
-  const px = new Uint8Array(w * h);
-  /* Its own pixels and the soft edge round them, never a neighbour's. */
-  for (const p of c.px) {
-    const x = (p % ink.w) - c.x0 + pad;
-    const y = Math.floor(p / ink.w) - c.y0 + pad;
-    for (let dy = -1; dy <= 1; dy++)
-      for (let dx = -1; dx <= 1; dx++) {
-        const q = p + dy * ink.w + dx;
-        const v = ink.px[q] ?? 0;
-        const own = dx === 0 && dy === 0;
-        if (own || v <= cut) px[(y + dy) * w + x + dx] = v;
-      }
-  }
-  return { px, w, h, ox: c.x0 - pad, oy: c.y0 - pad };
-}
-
 /**
  * The edge of the ink, found between pixels rather than along them.
  * Marching squares, with the ink always on the same side, so a counter
@@ -68,111 +47,36 @@ export function contours({ px, w, h }, cut) {
 }
 
 const sub = (a, b) => [a[0] - b[0], a[1] - b[1]];
-const add = (a, b) => [a[0] + b[0], a[1] + b[1]];
-const mul = (a, s) => [a[0] * s, a[1] * s];
 const dot = (a, b) => a[0] * b[0] + a[1] * b[1];
 const len = (a) => Math.hypot(a[0], a[1]);
 const unit = (a) => { const l = len(a) || 1; return [a[0] / l, a[1] / l]; };
 
-/** A loop with the photo's grain smoothed out, evenly spaced. */
-function even(loop, gap) {
-  const total = loop.reduce((s, p, i) => s + len(sub(loop[(i + 1) % loop.length], p)), 0);
-  const n = Math.max(12, Math.round(total / gap));
-  const out = [];
-  let i = 0;
-  let done = 0;
-  for (let k = 0; k < n; k++) {
-    const want = (k / n) * total;
-    let l = len(sub(loop[(i + 1) % loop.length], loop[i]));
-    while (done + l < want && i < loop.length - 1) {
-      done += l;
-      i++;
-      l = len(sub(loop[(i + 1) % loop.length], loop[i]));
+/** A closed loop with only the points it needs, to within `far`. */
+export function simplify(loop, far) {
+  const keep = new Uint8Array(loop.length);
+  const half = loop.reduce((k, p, i) => (len(sub(p, loop[0])) > len(sub(loop[k], loop[0])) ? i : k), 0);
+  keep[0] = keep[half] = 1;
+  const jobs = [[0, half], [half, loop.length]];
+  while (jobs.length) {
+    const [a, b] = jobs.pop();
+    const p = loop[a];
+    const d = unit(sub(loop[b % loop.length], p));
+    let worst = far;
+    let at = -1;
+    for (let i = a + 1; i < b; i++) {
+      const v = sub(loop[i], p);
+      const off = Math.abs(v[0] * d[1] - v[1] * d[0]);
+      if (off > worst) {
+        worst = off;
+        at = i;
+      }
     }
-    const t = l ? (want - done) / l : 0;
-    out.push(add(loop[i], mul(sub(loop[(i + 1) % loop.length], loop[i]), t)));
+    if (at > 0) {
+      keep[at] = 1;
+      jobs.push([a, at], [at, b]);
+    }
   }
-  let s = out;
-  for (let pass = 0; pass < 2; pass++)
-    s = s.map((p, j) => add(mul(p, 0.5), mul(add(s[(j + n - 1) % n], s[(j + 1) % n]), 0.25)));
-  return s;
-}
-
-/* Schneider's curve fitting: as few cubics as hold the line to `err`. */
-function fit(pts, t1, t2, err, out) {
-  const n = pts.length;
-  if (n === 2) {
-    const d = len(sub(pts[1], pts[0])) / 3;
-    out.push([pts[0], add(pts[0], mul(t1, d)), add(pts[1], mul(t2, d)), pts[1]]);
-    return;
-  }
-  const u = [0];
-  for (let i = 1; i < n; i++) u.push(u[i - 1] + len(sub(pts[i], pts[i - 1])));
-  for (let i = 1; i < n; i++) u[i] /= u[n - 1] || 1;
-  let split = 0;
-  for (let round = 0; round < 4; round++) {
-    let c00 = 0, c01 = 0, c11 = 0, x0 = 0, x1 = 0;
-    const a = pts[0], d = pts[n - 1];
-    for (let i = 0; i < n; i++) {
-      const t = u[i], s = 1 - t;
-      const b1 = 3 * t * s * s, b2 = 3 * t * t * s;
-      const p1 = mul(t1, b1), p2 = mul(t2, b2);
-      const r = sub(pts[i], add(mul(a, s * s * s + b1), mul(d, t * t * t + b2)));
-      c00 += dot(p1, p1); c01 += dot(p1, p2); c11 += dot(p2, p2);
-      x0 += dot(p1, r); x1 += dot(p2, r);
-    }
-    const det = c00 * c11 - c01 * c01;
-    const chord = len(sub(d, a));
-    let l1 = det ? (x0 * c11 - x1 * c01) / det : 0;
-    let l2 = det ? (c00 * x1 - c01 * x0) / det : 0;
-    if (l1 < chord * 1e-3 || l2 < chord * 1e-3) l1 = l2 = chord / 3;
-    const q = [a, add(a, mul(t1, l1)), add(d, mul(t2, l2)), d];
-    let worst = 0;
-    split = n >> 1;
-    for (let i = 1; i < n - 1; i++) {
-      const t = u[i], s = 1 - t;
-      const p = [0, 1].map((k) => s ** 3 * q[0][k] + 3 * s * s * t * q[1][k] + 3 * s * t * t * q[2][k] + t ** 3 * q[3][k]);
-      const e = sub(p, pts[i]);
-      const m = dot(e, e);
-      if (m > worst) { worst = m; split = i; }
-      const d1 = [0, 1].map((k) => 3 * (s * s * (q[1][k] - q[0][k]) + 2 * s * t * (q[2][k] - q[1][k]) + t * t * (q[3][k] - q[2][k])));
-      const d2 = [0, 1].map((k) => 6 * (s * (q[2][k] - 2 * q[1][k] + q[0][k]) + t * (q[3][k] - 2 * q[2][k] + q[1][k])));
-      const den = dot(d1, d1) + dot(e, d2);
-      if (den) u[i] = Math.min(1, Math.max(0, t - dot(e, d1) / den));
-    }
-    if (worst < err * err) { out.push(q); return; }
-    if (worst > 16 * err * err) break;
-  }
-  const mid = unit(sub(pts[split - 1], pts[split + 1]));
-  fit(pts.slice(0, split + 1), t1, mid, err, out);
-  fit(pts.slice(split), mul(mid, -1), t2, err, out);
-}
-
-/** A loop as cubics: corners stay corners, everything between is a curve. */
-export function curves(loop, { gap = 1.5, err = 0.7 } = {}) {
-  const p = even(loop, gap);
-  const n = p.length;
-  const reach = 3;
-  const turn = p.map((q, i) => dot(unit(sub(q, p[(i + n - reach) % n])), unit(sub(p[(i + reach) % n], q))));
-  let marks = turn
-    .map((v, i) => i)
-    .filter((i) => turn[i] < 0.55 && [-3, -2, -1, 1, 2, 3].every((k) => turn[i] <= turn[(i + k + n) % n]));
-  const smooth = marks.length === 0;
-  if (smooth) marks = [0];
-  const out = [];
-  marks.forEach((m, k) => {
-    const to = marks[(k + 1) % marks.length];
-    const run = [];
-    for (let i = m; ; i = (i + 1) % n) {
-      run.push(p[i]);
-      if (i === to && run.length > 1) break;
-    }
-    const e = Math.min(2, run.length - 1);
-    const t1 = smooth ? unit(sub(p[1], p[n - 1])) : unit(sub(run[e], run[0]));
-    const t2 = smooth ? mul(t1, -1) : unit(sub(run[run.length - 1 - e], run[run.length - 1]));
-    fit(run, t1, t2, err, out);
-  });
-  return out;
+  return loop.filter((_, i) => keep[i]);
 }
 
 /**
