@@ -451,12 +451,11 @@
 /* ------------------------------------------------------------- the card */
 /* It grows as a project opens, so this page scrolls where the others fit. */
 .page[data-way="badge"] {
-  --bg: #dadada;
-  --fg: #1b1b1c;
+  --bg: #e8e8e8;
+  --fg: #151517;
   height: auto;
   min-height: 100svh;
   overflow: clip;
-  background-image: linear-gradient(#dedede, #d6d6d6);
 }
 .page[data-way="badge"][data-embedded] {
   height: 100%;
@@ -468,19 +467,16 @@
   flex: 1 0 auto;
   display: flex;
   container-type: normal;
-  padding: 0.75rem var(--gutter) 1.75rem;
+  padding: 0.25rem var(--gutter) 0.5rem;
 }
-/* The words come after the card, and quietly. */
+/* The card says hello itself; the heading stays for whoever is listening. */
 .page[data-way="badge"] .hello {
-  order: 1;
-  padding-top: 0;
-}
-.page[data-way="badge"] .hello h1 {
-  font-size: 1.25rem;
-  line-height: 1.2;
-}
-.page[data-way="badge"] .hello p {
-  margin-top: 0.125rem;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
 }
 .page[data-way="badge"] .act {
   order: 2;
@@ -716,11 +712,11 @@
   display: grid;
   place-items: center;
   overflow: hidden;
-  background: linear-gradient(#dedede, #d6d6d6);
+  background: #e8e8e8;
 }
 .tile .tileCard {
-  width: 82cqw;
-  height: 53.3cqw;
+  width: 68cqw;
+  height: 96.56cqw;
 }
 
 /* ------------------------------------------------------------ on a phone */
