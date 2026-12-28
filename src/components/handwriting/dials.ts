@@ -17,12 +17,12 @@ export function useDials(replay: () => void) {
       },
       writing: {
         /* Times the size it is given for its length. */
-        size: [1, 0.3, 2, 0.01],
-        tilt: [-5, -20, 20, 0.5],
+        size: [0.51, 0.3, 2, 0.01],
+        tilt: [0, -20, 20, 0.5],
         /* More of a slant than it was written with, or less. */
         lean: [0, -30, 30, 1],
-        /* In ems. Any space between letters pulls the joins apart. */
-        letterSpace: [0, -0.05, 0.3, 0.005],
+        /* In ems. The joins overlap, so less holds and more pulls them apart. */
+        letterSpace: [-0.05, -0.05, 0.3, 0.005],
         wordSpace: [0, -0.1, 1, 0.01],
         lineHeight: [1.35, 0.7, 2.2, 0.01],
         align: { type: "select", options: ["left", "center", "right"], default: "center" },
@@ -32,16 +32,17 @@ export function useDials(replay: () => void) {
       },
       pencil: {
         /* Thousandths of the size, laid round the outside. */
-        weight: [0, 0, 40, 1],
+        weight: [7, 0, 40, 1],
         pressure: [1, 0.1, 1, 0.01],
         /* On top of the grain already in the letters. */
-        wear: [0, 0, 1, 0.01],
+        wear: [0.04, 0, 1, 0.01],
         grainSize: [1.5, 0.8, 8, 0.1],
-        rough: [0, 0, 30, 0.5],
-        smudge: [0, 0, 6, 0.1],
+        /* In px at the size one word is on a desktop, and less as it shrinks. */
+        rough: [4.5, 0, 30, 0.5],
+        smudge: [0.2, 0, 6, 0.1],
       },
       motion: {
-        speed: [1, 0.15, 4, 0.05],
+        speed: [0.45, 0.15, 4, 0.05],
         /* ms off the paper between two strokes */
         lift: [30, 0, 400, 5],
         replay: { type: "action", label: "Write it again" },
@@ -88,6 +89,6 @@ export function inkFilter({ wear, grainSize, rough, smudge }: Pencil) {
     rough,
     soft: smudge,
     /* Where the noise is cut: 0 keeps all of it, 1 leaves only flecks. */
-    cut: wear ? -12 * (0.24 + 0.38 * wear) : 13,
+    cut: wear ? -12 * (0.16 + 0.46 * wear) : 13,
   };
 }
