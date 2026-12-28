@@ -26,33 +26,30 @@ const heart = (cx: number, cy: number, r: number): Point[] =>
 const ring = (cx: number, cy: number, r: number): Point[] =>
   curve(26, (t) => [cx + r * Math.cos(t * 6.6 - 1.4), cy + r * 0.96 * Math.sin(t * 6.6 - 1.4)]);
 const smile: Stroke[] = [
-  { ink: 0, points: ring(100, 104, 48) },
-  { ink: 0, points: [[84, 90], [84, 99]] },
-  { ink: 0, points: [[115, 89], [115, 98]] },
-  { ink: 2, points: curve(12, (t) => [78 + t * 44, 114 + Math.sin(t * Math.PI) * 18]) },
+  ring(100, 104, 48),
+  [[84, 90], [84, 99]],
+  [[115, 89], [115, 98]],
+  curve(12, (t) => [78 + t * 44, 114 + Math.sin(t * Math.PI) * 18]),
 ];
 const sun: Stroke[] = [
-  { ink: 1, points: ring(100, 104, 26) },
+  ring(100, 104, 26),
   ...Array.from({ length: 9 }, (_, i): Stroke => {
     const a = (i / 9) * Math.PI * 2;
     const at = (r: number): Point => [Math.round(100 + r * Math.cos(a)), Math.round(104 + r * Math.sin(a))];
-    return { ink: 1, points: [at(38), at(i % 2 ? 52 : 58)] };
+    return [at(38), at(i % 2 ? 52 : 58)];
   }),
 ];
 
 /** What comes back, in turn. */
 export const replies: Note[] = [
-  { strokes: [{ ink: 2, points: heart(100, 98, 46) }], words: "", picture: null },
-  { strokes: smile, words: "", picture: null },
-  { strokes: sun, words: "", picture: null },
+  { paper: "pink", strokes: [heart(100, 98, 46)], words: "", picture: null },
+  { paper: "yellow", strokes: smile, words: "", picture: null },
+  { paper: "green", strokes: [], words: "You made my day", picture: null },
+  { paper: "yellow", strokes: sun, words: "", picture: null },
 ];
 
-/** The doodle on the wall's tile. */
-export const tileNote: Note = {
-  strokes: [
-    { ink: 2, points: heart(104, 78, 34) },
-    { ink: 1, points: heart(156, 118, 18) },
-  ],
-  words: "",
-  picture: null,
-};
+/** The two on the wall's tile. */
+export const tileNotes: [Note, Note] = [
+  { paper: "blue", strokes: [heart(116, 82, 40)], words: "", picture: null },
+  { paper: "yellow", strokes: [], words: "Proud of you", picture: null },
+];

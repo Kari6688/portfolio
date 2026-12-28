@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, type CSSProperties } from "react";
-import { awake, callFile, clock, say, toneOf } from "./time";
+import { awake, callFile, clock, say } from "./time";
 import styles from "./friend.module.css";
 
 const CELLS = 48;
@@ -21,9 +21,8 @@ type Props = {
 /**
  * Both days on one ruler, to find an hour that suits two people.
  *
- * Each row is a day in the widgets' own colours: white by day, blue in
- * the evening, black at night. Dragging the line moves both widgets with
- * it, and the mark between the rows is where neither of them is black.
+ * Each row is a day, dark while that person is asleep and blue where the
+ * other one is up too. Dragging the line moves the times with it.
  */
 export default function CallRuler({ minute, at, live, zone, name, onPick }: Props) {
   const theirs = clock(at, zone);
@@ -33,7 +32,7 @@ export default function CallRuler({ minute, at, live, zone, name, onPick }: Prop
       Array.from({ length: CELLS }, (_, i) => {
         const mine = (i * 1440) / CELLS;
         const other = (((mine + shift) % 1440) + 1440) % 1440;
-        return { mine: toneOf(mine), other: toneOf(other), both: awake(mine) && awake(other) };
+        return { mine: awake(mine), other: awake(other) };
       }),
     [shift],
   );
@@ -42,7 +41,7 @@ export default function CallRuler({ minute, at, live, zone, name, onPick }: Prop
   const gap = theirs.day - Date.UTC(mineDay.getFullYear(), mineDay.getMonth(), mineDay.getDate()) / 86_400_000;
   const line = `${say(minute)} for you, ${say(theirs.minute)}${gap > 0 ? " the next day" : gap < 0 ? " the day before" : ""} for ${name}`;
   const [me, them] = [awake(minute), awake(theirs.minute)];
-  const verdict = me && them ? "A good time to call" : me ? `${name} is asleep` : them ? "You’d be asleep" : "You’re both asleep";
+  const verdict = me && them ? "A good time to call" : me ? `${name === "your friend" ? "Your friend" : name} is asleep` : them ? "You’d be asleep" : "You’re both asleep";
 
   const save = () => {
     const url = URL.createObjectURL(new Blob([callFile(at, name, line)], { type: "text/calendar" }));
@@ -75,13 +74,10 @@ export default function CallRuler({ minute, at, live, zone, name, onPick }: Prop
         <span className={styles.whose} data-row="me">You</span>
         <span className={styles.whose} data-row="them">{name === "your friend" ? "Them" : name}</span>
         <div className={styles.track}>
-          {cells.map((c, i) => <i key={i} data-tone={c.mine} />)}
-        </div>
-        <div className={styles.both}>
-          {cells.map((c, i) => <i key={i} data-on={c.both ? "" : undefined} />)}
+          {cells.map((c, i) => <i key={i} data-on={c.mine ? (c.other ? "both" : "one") : undefined} />)}
         </div>
         <div className={styles.track}>
-          {cells.map((c, i) => <i key={i} data-tone={c.other} />)}
+          {cells.map((c, i) => <i key={i} data-on={c.other ? (c.mine ? "both" : "one") : undefined} />)}
         </div>
         <span className={styles.needle} aria-hidden="true" />
         <input
