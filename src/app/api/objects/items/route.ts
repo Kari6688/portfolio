@@ -2,6 +2,7 @@ import { revalidatePath } from "next/cache";
 import { NextResponse, type NextRequest } from "next/server";
 import { categories, type Category } from "@/data/gifts";
 import { isAdmin } from "@/lib/objects/auth";
+import { isImagePath } from "@/lib/objects/cutout";
 import { remove, save, storeReady, type Added } from "@/lib/objects/store";
 
 export const runtime = "nodejs";
@@ -48,8 +49,10 @@ export async function POST(req: NextRequest) {
     category,
     price,
     href: link(b.href),
-    image: link(b.image),
-    fit: "photo",
+    /* a cut-out made by /api/objects/cutout, or a shop's photo */
+    ...(typeof b.image === "string" && isImagePath(b.image)
+      ? { image: b.image, fit: "contain" as const }
+      : { image: link(b.image), fit: "photo" as const }),
     list: b.list === "wishlist" ? "wishlist" : "objects",
     added: new Date().toISOString(),
   };
