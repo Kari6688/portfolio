@@ -1182,6 +1182,7 @@
 .lamp:has(.footerDoor),
 .lamp:has(.helloDoor),
 .lamp:has(.letteringDoor),
+.lamp:has(.friendDoor),
 .lamp:has(.postcardDoor) {
   padding: 0;
 }
@@ -1194,6 +1195,7 @@
 .lamp:has(.helloDoor) .lampBody,
 .lamp:has(.footerDoor) .lampBody,
 .lamp:has(.letteringDoor) .lampBody,
+.lamp:has(.friendDoor) .lampBody,
 .lamp:has(.postcardDoor) .lampBody {
   width: 100%;
   height: 100%;
@@ -1717,4 +1719,25 @@
 .lamp:has(.footerDoor) .lampArt,
 .footerDoor {
   min-width: 0;
+}
+
+/* Day 30 in the panel: the two widgets, their tools and the ruler. It
+   scrolls on a short window, so nothing here is cut. */
+.lamp:has(.friendDoor) .lampScroll {
+  flex: 1;
+  min-height: 0;
+}
+
+.lamp:has(.friendDoor) .lampArt {
+  display: block;
+  padding: 0;
+  border-radius: 0;
+}
+
+.lamp:has(.friendDoor) .lampNav {
+  z-index: 3;
+}
+
+.friendDoor {
+  width: 100%;
 }

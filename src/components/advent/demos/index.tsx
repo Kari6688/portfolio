@@ -7,6 +7,8 @@ import CoffeeMapBoard from "./CoffeeMapBoard";
 import CoffeeMapTile from "./CoffeeMapTile";
 import FooterDoor from "./FooterDoor";
 import FooterTile from "./FooterTile";
+import FriendDoor from "./FriendDoor";
+import FriendTile from "./FriendTile";
 import FrostDoor from "./FrostDoor";
 import FrostTile from "./FrostTile";
 import GiftDoor from "./GiftDoor";
@@ -133,7 +135,7 @@ export const demos: Partial<Record<number, () => ReactNode>> = {
      It was day 19 until lace you draw came off the wall; the lace is
      still at /lace, in ./LaceDoor.tsx, but it is not being made. "A
      prompt you shape by hand", which was day 18 before the lace, is
-     at /shape and dated 30. "A carousel you can throw", which was
+     at /shape. "A carousel you can throw", which was
      day 19, waits for a day of its own. */
   18: XmasStampDoor,
   /* 19 is the Christmas postcard, also at /postcard. "A checkbox that
@@ -173,6 +175,10 @@ export const demos: Partial<Record<number, () => ReactNode>> = {
      staff badge, which Karima picked to lead. "A filter that shows its work",
      which was day 27, waits for a day of its own. */
   27: HelloDoor,
+  /* 30 is a widget for two, also at /friend, which is where the notes
+     that get sent open. "A prompt you shape by hand", which was dated
+     30, waits for a day of its own at /shape, in ./ShapeDoor.tsx. */
+  30: FriendDoor,
 };
 
 /**
@@ -211,6 +217,7 @@ export const previews: Partial<Record<number, () => ReactNode>> = {
   25: FooterTile,
   26: MuseumTile,
   27: HelloTile,
+  30: FriendTile,
 };
 
 /**
