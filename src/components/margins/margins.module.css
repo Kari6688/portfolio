@@ -100,9 +100,15 @@
 
 .words {
   font-family: var(--font-hand);
-  /* Karima Hand is small on its body: this is the size of a note, not of
-     a heading. */
+  /* Her hand is small on its body: this is the size of a note, not of a
+     heading. */
   font-size: 1.6875rem;
+  /* The finish settled on for the typeface itself (handwriting/dials.ts):
+     drawn in close so the joins hold, and a little heavier. Letter spacing
+     turns the alternate letters off unless they are asked for. */
+  letter-spacing: -0.05em;
+  font-feature-settings: "calt" 1;
+  -webkit-text-stroke: 0.007em currentColor;
   line-height: 1.12;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
@@ -477,6 +483,9 @@
   width: 29cqw;
   font-family: var(--font-hand);
   font-size: 9.5cqw;
+  letter-spacing: -0.05em;
+  font-feature-settings: "calt" 1;
+  -webkit-text-stroke: 0.007em currentColor;
   line-height: 1.1;
   color: var(--blue);
   rotate: -3deg;
