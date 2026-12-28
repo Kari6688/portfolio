@@ -18,6 +18,12 @@ export type Anchor =
 
 export type Mark = "underline" | "circle" | "bracket";
 
+export type Tool = "pencil" | "type" | "eraser";
+
+/** A line drawn straight on the page: x, y and press, over and over,
+    measured from the middle of the words it was made on. */
+export type Stroke = { color: string; width: number; pts: number[] };
+
 /** A drawing is strokes, each a flat run of x, y in a 240 by 120 box. */
 export type Drawing = number[][];
 
@@ -25,9 +31,16 @@ export type Note = {
   id: string;
   by: "karima" | "you";
   anchor: Anchor;
-  mark: Mark;
+  /** "ink" is one put straight on the page: strokes, or words at a place. */
+  mark: Mark | "ink";
   text: string;
   drawing?: Drawing;
+  ink?: Stroke[];
+  /** Where typed words start, from the middle of what they are beside. */
+  place?: { x: number; y: number };
+  color?: string;
+  /** Times the ordinary size. */
+  size?: number;
 };
 
 export type Box = { x: number; y: number; w: number; h: number };

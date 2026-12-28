@@ -1,7 +1,20 @@
-import type { Note } from "./types";
+import type { Note, Stroke } from "./types";
 
 /** The reader's notes, in their own browser and nowhere else. */
 const key = (id: string) => `margins:${id}`;
+
+const isStroke = (v: unknown) => {
+  const s = v as Partial<Stroke> | null;
+  return (
+    !!s &&
+    typeof s.color === "string" &&
+    Number.isFinite(s.width) &&
+    Array.isArray(s.pts) &&
+    s.pts.length > 0 &&
+    s.pts.length % 3 === 0 &&
+    s.pts.every(Number.isFinite)
+  );
+};
 
 const isNote = (v: unknown): v is Note => {
   const n = v as Partial<Note> | null;
@@ -11,7 +24,13 @@ const isNote = (v: unknown): v is Note => {
     typeof n === "object" &&
     typeof n.id === "string" &&
     typeof n.text === "string" &&
-    ["underline", "circle", "bracket"].includes(String(n.mark)) &&
+    (n.mark === "ink"
+      ? n.place
+        ? Number.isFinite(n.place.x) && Number.isFinite(n.place.y)
+        : Array.isArray(n.ink) && n.ink.length > 0 && n.ink.every(isStroke)
+      : ["underline", "circle", "bracket"].includes(String(n.mark))) &&
+    (n.size === undefined || Number.isFinite(n.size)) &&
+    (n.color === undefined || typeof n.color === "string") &&
     !!a &&
     ((a.kind === "text" &&
       typeof a.quote === "string" &&
