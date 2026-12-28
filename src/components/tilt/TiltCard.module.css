@@ -53,21 +53,14 @@
 }
 
 /* ── the metal ──────────────────────────────────────────────
-   Three layers, all placed from the pointer in TiltCard.tsx:
-   an engraving, a colour shift, and the glare. */
-.cut,
+   Two layers, both placed from the pointer in TiltCard.tsx: a
+   colour shift, and the glare. */
 .foil,
 .glare {
   position: absolute;
   inset: 0;
   border-radius: inherit;
   pointer-events: none;
-}
-.cut {
-  /* on mid grey, which hard-light leaves alone: only the lit and
-     shaded sides of each line print */
-  background: url("/img/hello/engrave.webp") center / cover;
-  mix-blend-mode: hard-light;
 }
 .foil {
   background-image: linear-gradient(
@@ -86,17 +79,7 @@
   mix-blend-mode: soft-light;
 }
 .glare {
-  /* a hard band with a softer one behind it, and the lit bevel */
-  background-image: linear-gradient(
-    112deg,
-    rgba(255, 255, 255, 0) 38%,
-    rgba(214, 236, 222, 0.16) 43%,
-    rgba(255, 250, 235, 0.5) 48.5%,
-    rgba(255, 255, 255, 0.62) 50%,
-    rgba(255, 226, 224, 0.42) 51.5%,
-    rgba(196, 188, 255, 0.16) 57%,
-    rgba(255, 255, 255, 0) 63%
-  );
+  background-repeat: no-repeat;
   background-size: 300% 100%;
   box-shadow:
     inset 0 1px 1px rgba(255, 255, 255, 0.55),

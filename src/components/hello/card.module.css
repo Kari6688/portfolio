@@ -98,7 +98,7 @@
 }
 .intro {
   display: grid;
-  grid-template-columns: 8.25rem 1fr auto;
+  grid-template-columns: 8.25rem 1fr;
   grid-template-rows: auto 1fr;
   gap: 1.75rem 0.875rem;
   padding: 0.875rem;
@@ -110,8 +110,7 @@
   object-fit: cover;
   object-position: 50% 68%;
 }
-.who,
-.clock {
+.who {
   font-size: 0.9375rem;
   line-height: 1.3;
 }
@@ -120,10 +119,6 @@
 }
 .who span + span {
   color: #757575;
-}
-.clock {
-  min-width: 3.75rem;
-  text-align: right;
 }
 .say {
   grid-column: 1 / -1;
@@ -332,19 +327,7 @@
 @container (max-width: 24rem) {
   .intro {
     grid-template-columns: 7rem 1fr;
-    grid-template-rows: auto 1fr auto;
-    row-gap: 0;
-  }
-  .intro img {
-    grid-row: 1 / 3;
-  }
-  .clock {
-    grid-column: 2;
-    align-self: end;
-    text-align: left;
-  }
-  .say {
-    margin-top: 1.25rem;
+    row-gap: 1.25rem;
   }
   .jobs li {
     grid-template-columns: 1.15fr 1fr 5.375rem;

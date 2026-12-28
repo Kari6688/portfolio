@@ -1,13 +1,15 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { projects } from "./facts";
+import { liveDays, projects } from "./facts";
 import { calm } from "./sound";
 import styles from "./card.module.css";
 
 /** The projects, folded into one line until they are asked for. */
 export default function Projects() {
   const [open, setOpen] = useState(false);
+  /* Counted when it is opened, by the visitor's clock, as the wall does. */
+  const [live, setLive] = useState(0);
   const all = useRef<HTMLElement>(null);
   return (
     <section ref={all} className={styles.projects} data-open={open ? "" : undefined} data-panel="">
@@ -19,6 +21,7 @@ export default function Projects() {
           aria-controls="hello-projects-list"
           onClick={() => {
             setOpen(!open);
+            setLive(liveDays());
             /* Once it has grown, all of it in view, or its top if it can't be. */
             if (!open)
               setTimeout(() => {
@@ -46,7 +49,7 @@ export default function Projects() {
                   </span>
                   <span className={styles.point}>{p.point}</span>
                   <span>
-                    <b>{p.figure}</b> {p.impact}
+                    <b>{p.href === "/31" ? live : p.figure}</b> {p.impact}
                   </span>
                 </span>
                 <span className={styles.out} aria-hidden="true">↗</span>
