@@ -14,6 +14,8 @@ const nextConfig: NextConfig = {
       { source: "/25/:day", destination: "/31/:day", permanent: true },
       /* day 14 moved from /gifts; the images stay under /gifts/ */
       { source: "/gifts", destination: "/objects", permanent: false },
+      /* The list of notes is part of Learnings; each note keeps its own address. */
+      { source: "/notes", destination: "/learnings#notes", permanent: false },
       /* Echoes (was /knowledge) moved to its own app; a save link's ?text=… rides along. */
       { source: "/knowledge", destination: `${ECHOES_URL}/`, permanent: false },
     ];

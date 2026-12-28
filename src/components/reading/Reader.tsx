@@ -7,6 +7,7 @@ import { readBoard } from "@/components/knowledge/store";
 import { echoesSaveLink } from "@/lib/echoes";
 import { Button } from "@/components/playground/ui/button";
 import { SECTION_LABEL, type Section } from "@/content";
+import { viewHref } from "@/components/learnings/views";
 import styles from "./reading.module.css";
 import Ticks from "./Ticks";
 
@@ -153,7 +154,7 @@ export default function Reader({ title, section, children }: { title: string; se
         <nav aria-label="Breadcrumb" className="min-w-0 flex-1 lg:hidden">
           <ol className="flex min-w-0 items-center gap-1.5 text-[13px]">
             <li className="shrink-0">
-              <Link href={`/${section}`} className="text-muted-foreground transition-colors hover:text-foreground">
+              <Link href={section === "notes" ? viewHref("notes") : `/${section}`} className="text-muted-foreground transition-colors hover:text-foreground">
                 {SECTION_LABEL[section]}
               </Link>
             </li>
