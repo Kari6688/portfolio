@@ -3,10 +3,18 @@
 import { useEffect, useId, useRef, type CSSProperties } from "react";
 import BackLink from "@/components/shell/BackLink";
 import { hand, strokesOf, useInk, type Mark } from "./useInk";
+import { inkFilter, useDials } from "./dials";
 import styles from "./handwriting.module.css";
 
 const FIRST = "Karima";
 const MAX = 160;
+
+const TYPES: Record<string, string> = {
+  "Editorial Old": "var(--font-display)",
+  "Neue Montreal": "var(--font-text)",
+  "NeueBit": "var(--font-bit)",
+  "Karima Hand": "var(--hand)",
+};
 
 /** The sheet, in the order it was written. */
 const SHEET = ["ABCDEFGHIJKLMNOPQRSTUVWXYZ", "abcdefghijklmnopqrstuvwxyz", ".,!'\"-:;"].map(
@@ -17,7 +25,7 @@ const SHEET = ["ABCDEFGHIJKLMNOPQRSTUVWXYZ", "abcdefghijklmnopqrstuvwxyz", ".,!'
 function Writing({ mark, uid }: { mark: Mark; uid: string }) {
   const g = hand[mark.ch];
   const id = `${uid}-${mark.id}`;
-  const turns = strokesOf(mark.ch);
+  const turns = strokesOf(mark.ch, mark.lift);
   return (
     <svg viewBox={`0 -900 ${g.w} 1350`} style={{ width: `${g.w / 1000}em` }}>
       <mask id={id} maskUnits="userSpaceOnUse" x={-600} y={-1100} width={g.w + 1200} height={1900}>
@@ -48,19 +56,25 @@ function Writing({ mark, uid }: { mark: Mark; uid: string }) {
  * under it, where new letters are written stroke by stroke.
  */
 export default function Handwriting({ embedded = false }: { embedded?: boolean }) {
-  const { marks, write, again } = useInk(FIRST);
+  const replay = useRef(() => {});
+  const d = useDials(() => replay.current());
+  const { marks, write, again } = useInk(FIRST, d.motion);
   const uid = useId();
   const field = useRef<HTMLTextAreaElement>(null);
   const text = marks.map((m) => m.ch).join("");
 
+  useEffect(() => {
+    replay.current = again;
+  }, [again]);
+
   /* Written out once on arrival, when the face is there to write in. */
   useEffect(() => {
     let live = true;
-    void document.fonts.load('1em "Karima Hand"').then(() => live && again());
+    void document.fonts.load('1em "Karima Hand"').then(() => live && replay.current());
     return () => {
       live = false;
     };
-  }, [again]);
+  }, []);
 
   /** From the sheet: goes in at the caret, and leaves a phone's keyboard down. */
   const tap = (ch: string) => {
@@ -90,26 +104,62 @@ export default function Handwriting({ embedded = false }: { embedded?: boolean }
     else runs.push(m.ch);
   }
 
+  const filter = inkFilter(d.pencil);
   const long = marks.length > 26 ? "long" : marks.length > 11 ? "line" : "word";
 
   return (
-    <main className={styles.page} data-embedded={embedded ? "" : undefined}>
+    <main
+      className={styles.page}
+      data-embedded={embedded ? "" : undefined}
+      style={{
+        "--lead": d.colours.pencil,
+        "--sheet": d.colours.paper,
+        "--type": d.colours.type,
+        "--scale": d.writing.size,
+        "--tilt": `${d.writing.tilt}deg`,
+        "--lean": `${-d.writing.lean}deg`,
+        "--leading": d.writing.lineHeight,
+        "--track": `${d.writing.letterSpace}em`,
+        "--gap": `${d.writing.wordSpace}em`,
+        "--align": d.writing.align,
+        "--across": `${d.writing.across}%`,
+        "--down": `${d.writing.down}%`,
+        "--bold": `${d.pencil.weight / 1000}em`,
+        "--bold-units": d.pencil.weight,
+        "--press": d.pencil.pressure,
+        "--serif": TYPES[d.page.typeface],
+        "--small": d.page.smallType,
+        "--about": d.page.paragraph,
+        "--keys": d.page.alphabetSize,
+      } as CSSProperties}
+    >
+      {filter ? (
+        <svg className="visually-hidden" aria-hidden="true">
+          <filter id={`${uid}-lead`} x="-10%" y="-10%" width="120%" height="120%" colorInterpolationFilters="sRGB">
+            <feTurbulence type="fractalNoise" baseFrequency={filter.fine} numOctaves={2} seed={3} result="tooth" />
+            <feDisplacementMap in="SourceGraphic" in2="tooth" scale={filter.rough} xChannelSelector="R" yChannelSelector="G" result="edge" />
+            <feColorMatrix in="tooth" type="matrix" values={`0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  12 0 0 0 ${filter.cut}`} result="holes" />
+            <feComposite in="edge" in2="holes" operator="in" result="worn" />
+            <feGaussianBlur in="worn" stdDeviation={filter.soft} />
+          </filter>
+        </svg>
+      ) : null}
       <header className={styles.head}>
         <div>{embedded ? null : <BackLink />}</div>
         <p>
-          <i>Typeface,</i>
-          <span>Karima Hand</span>
+          <i>{d.words.label}</i>
+          <span>{d.words.name}</span>
         </p>
         <p>
-          <i>Pencil on paper</i>
-          <span>December 2026</span>
+          <i>{d.words.medium}</i>
+          <span>{d.words.date}</span>
         </p>
       </header>
       <h1 className="visually-hidden">A typeface from my handwriting</h1>
 
       <div className={styles.paper}>
         <div className={styles.line} data-long={long}>
-          <div className={styles.ink} aria-hidden="true">
+          <div className={styles.ink} aria-hidden="true" style={filter ? { filter: `url(#${uid}-lead)` } : undefined}>
             {runs.map((r, i) =>
               typeof r === "string" ? (
                 <span key={`s${i}`}>{r}</span>
@@ -141,7 +191,7 @@ export default function Handwriting({ embedded = false }: { embedded?: boolean }
           <button type="button" onClick={again} disabled={!text}>Write it again</button>
           <button type="button" onClick={() => { write(""); field.current?.focus(); }} disabled={!text}>Clear</button>
         </div>
-        <div className={styles.sheet}>
+        {d.page.alphabet ? <div className={styles.sheet}>
           {SHEET.map((row, r) => (
             <div key={r} className={styles.row}>
               {row.map((ch) => (
@@ -155,11 +205,8 @@ export default function Handwriting({ embedded = false }: { embedded?: boolean }
               ) : null}
             </div>
           ))}
-        </div>
-        <p className={styles.about}>
-          I wrote a page of words in pencil, Apricot to Zebra. Each letter was cut out of a word with the stroke that
-          leads to the next one still on it, so they join up again when you type.
-        </p>
+        </div> : null}
+        {d.page.about ? <p className={styles.about}>{d.words.paragraph}</p> : null}
       </div>
     </main>
   );
