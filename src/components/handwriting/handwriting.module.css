@@ -1,0 +1,205 @@
+/* Day 28. The writing takes the room; the sheet it came from is the foot. */
+.page {
+  --hand: "Karima Hand", var(--font-text);
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-height: 100svh;
+  background: #fff;
+  color: #15161c;
+}
+.page[data-embedded] {
+  height: 100%;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.bar {
+  flex: none;
+  min-height: 3.75rem;
+  padding: 1rem var(--gutter) 0;
+}
+
+.paper {
+  flex: 1 0 auto;
+  display: grid;
+  align-items: center;
+  padding: 1rem var(--gutter) 2rem;
+}
+.line {
+  display: grid;
+  width: 100%;
+  max-width: 68rem;
+  margin-inline: auto;
+}
+/* The field and the ink under it are the same box in the same face, so
+   they break lines in the same places. */
+.ink,
+.line textarea {
+  grid-area: 1 / 1;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font-family: var(--hand);
+  font-size: clamp(2.75rem, 1.25rem + 6.2vw, 7rem);
+  font-weight: 400;
+  line-height: 1.25;
+  letter-spacing: 0;
+  font-kerning: none;
+  text-align: left;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  word-break: normal;
+}
+.ink {
+  pointer-events: none;
+}
+.line textarea {
+  position: relative;
+  height: 100%;
+  resize: none;
+  overflow: hidden;
+  background: none;
+  color: transparent;
+  caret-color: var(--blue);
+  outline: none;
+  border-radius: 0;
+}
+.line textarea::placeholder {
+  color: var(--muted-3);
+  opacity: 1;
+}
+.line textarea::selection {
+  color: transparent;
+}
+
+.wet {
+  position: relative;
+  color: transparent;
+}
+.wet svg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  max-width: none;
+  height: 1.25em;
+  overflow: visible;
+  fill: #15161c;
+}
+.wet polyline {
+  fill: none;
+  stroke: #fff;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1 2;
+  stroke-dashoffset: 1;
+  /* A round cap shows even with no line to it, so it waits out of sight. */
+  visibility: hidden;
+  animation: write linear forwards;
+}
+@keyframes write {
+  from {
+    visibility: visible;
+    stroke-dashoffset: 1;
+  }
+  to {
+    visibility: visible;
+    stroke-dashoffset: 0;
+  }
+}
+
+/* ----------------------------------------------------------- the sheet */
+.sheet {
+  flex: none;
+  display: grid;
+  gap: 0.25rem;
+  width: 100%;
+  max-width: calc(68rem + 2 * var(--gutter));
+  margin-inline: auto;
+  padding: 0 var(--gutter) 2rem;
+}
+.page[data-embedded] .sheet {
+  padding-bottom: 5rem;
+}
+.tools {
+  display: flex;
+  gap: 1.25rem;
+  padding-bottom: 0.75rem;
+  font-size: 0.875rem;
+}
+.tools button {
+  min-height: 2.75rem;
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+.tools button:disabled {
+  color: var(--muted);
+  cursor: default;
+}
+.row {
+  display: grid;
+  grid-template-columns: repeat(26, minmax(0, 1fr));
+}
+.row button {
+  height: 3rem;
+  border-radius: 6px;
+  font-family: var(--hand);
+  font-size: 1.75rem;
+  line-height: 1;
+  touch-action: manipulation;
+  transition: background-color 150ms ease-out;
+}
+.row .wide {
+  grid-column: span 3;
+  font-family: var(--font-text);
+  font-size: 0.875rem;
+}
+.row button:active {
+  background: var(--blue-soft);
+}
+@media (hover: hover) and (pointer: fine) {
+  .row button:hover {
+    background: var(--blue-soft);
+  }
+}
+/* Ten across on a phone, so the numbers are one row and the whole sheet
+   sits under the writing without pushing it off the screen. */
+@media (max-width: 760px) {
+  .bar {
+    min-height: 3rem;
+  }
+  .paper {
+    padding-block: 0.5rem 1rem;
+  }
+  .sheet {
+    gap: 0;
+    padding-inline: 0.875rem;
+    padding-bottom: 1rem;
+  }
+  .tools {
+    padding: 0 calc(var(--gutter) - 0.875rem);
+  }
+  .row {
+    grid-template-columns: repeat(10, minmax(0, 1fr));
+  }
+  .row button {
+    height: 2.5rem;
+  }
+}
+
+/* ------------------------------------------------------------ the tile */
+.tile {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  container-type: size;
+  overflow: hidden;
+  background: #fff;
+  color: #15161c;
+}
+.tile span {
+  font: 400 min(34cqw, 60cqh) / 1.25 "Karima Hand", var(--font-text);
+}

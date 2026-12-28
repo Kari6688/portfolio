@@ -17,6 +17,8 @@ import GravityDoor from "./GravityDoor";
 import GravityTile from "./GravityTile";
 import HeroDoor from "./HeroDoor";
 import HeroTile from "./HeroTile";
+import HandDoor from "./HandDoor";
+import HandTile from "./HandTile";
 import HelloDoor from "./HelloDoor";
 import HelloTile from "./HelloTile";
 import LetteringDoor from "./LetteringDoor";
@@ -173,6 +175,10 @@ export const demos: Partial<Record<number, () => ReactNode>> = {
      staff badge, which Karima picked to lead. "A filter that shows its work",
      which was day 27, waits for a day of its own. */
   27: HelloDoor,
+  /* 28 is a typeface from Karima's handwriting, also at /handwriting,
+     built from a photo by scripts/handwriting. "A save that already
+     happened", which was day 28, waits for a day of its own. */
+  28: HandDoor,
 };
 
 /**
@@ -211,6 +217,7 @@ export const previews: Partial<Record<number, () => ReactNode>> = {
   25: FooterTile,
   26: MuseumTile,
   27: HelloTile,
+  28: HandTile,
 };
 
 /**
@@ -222,6 +229,7 @@ export const previews: Partial<Record<number, () => ReactNode>> = {
  */
 export const released: ReadonlySet<number> = new Set([
   1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27,
+  28,
 ]);
 
 export const isReleased = (day: number) => released.has(day) && !!demos[day];

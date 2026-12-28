@@ -231,10 +231,10 @@ export const doors: Door[] = [
   },
   {
     day: 28,
-    kind: "Feedback",
-    title: "A save that already happened",
+    kind: "Controls",
+    title: "A typeface from my handwriting",
     premise:
-      "Waiting on a round trip to colour a star is making someone watch your network. The change lands at once and reconciles quietly; if the server disagrees it comes back, says so, and leaves the retry where the click was.",
+      "What if this site could write in my own hand? I wrote the alphabet on a sheet of paper, took a photo of it, and it became a typeface. Type a line and each letter is written out along the path the pen took, or tap the letters on the sheet to write with those.",
   },
   {
     day: 29,
