@@ -252,10 +252,10 @@ export const doors: Door[] = [
   },
   {
     day: 31,
-    kind: "Feedback",
-    title: "Thirty-one, played back",
+    kind: "Layout",
+    title: "A place for what I learned",
     premise:
-      "The last door, on the last day. The wall folds in on itself and runs the whole month at once, small and in order. The argument all December was that none of these is worth a paragraph on its own and that all of them together are; this is that sentence said in one go.",
+      "What if a portfolio kept what it taught you? Every change since September, on one page: a strip with a bar for each day, taller the more that shipped, and a log under it that follows your finger as you drag along. Beside it, the things worth going back to: docs, agent skills, interactions, sites and the people who inspire me.",
   },
 ];
 

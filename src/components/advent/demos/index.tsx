@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { released } from "@/data/released";
 import BillDoor from "./BillDoor";
 import BillTile from "./BillTile";
 import CatDoor from "./CatDoor";
@@ -27,6 +28,8 @@ import EchoesMindDoor from "./EchoesMindDoor";
 import EchoesMindTile from "./EchoesMindTile";
 import EchoesPhotoTile from "./EchoesPhotoTile";
 import EchoesVoiceTile from "./EchoesVoiceTile";
+import LearningsDoor from "./LearningsDoor";
+import LearningsTile from "./LearningsTile";
 import LibraryShelf from "./LibraryShelf";
 import LampDoor from "./LampDoor";
 import LampTile from "./LampTile";
@@ -173,6 +176,11 @@ export const demos: Partial<Record<number, () => ReactNode>> = {
      staff badge, which Karima picked to lead. "A filter that shows its work",
      which was day 27, waits for a day of its own. */
   27: HelloDoor,
+  /* 31 is the learnings page, also at /learnings. Built, and shut until
+     Karima's own takeaways are in it and it is added to `released`.
+     "Thirty-one, played back", which was day 31, waits for a day of its
+     own; the strip of days here is what is left of it. */
+  31: LearningsDoor,
 };
 
 /**
@@ -211,18 +219,12 @@ export const previews: Partial<Record<number, () => ReactNode>> = {
   25: FooterTile,
   26: MuseumTile,
   27: HelloTile,
+  31: LearningsTile,
 };
 
-/**
- * The days Karima has said are done, and only those.
- *
- * Built is not the same as ready. A day stays shut and says "Coming
- * soon" — on its date and after it — until its number is added here by
- * hand, however finished the demo above looks. Nothing opens on its own.
- */
-export const released: ReadonlySet<number> = new Set([
-  1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27,
-]);
+/* The days that are open are listed in src/data/released.ts, on their own
+   so the learnings log can read them without loading every demo. */
+export { released };
 
 export const isReleased = (day: number) => released.has(day) && !!demos[day];
 
