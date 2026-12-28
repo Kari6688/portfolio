@@ -8,6 +8,7 @@ import {
   useMemo,
   useRef,
   useState,
+  type KeyboardEvent as ReactKeyboardEvent,
 } from "react";
 import { GeistSans } from "geist/font/sans";
 import { Search } from "lucide-react";
@@ -269,6 +270,16 @@ export default function AdventSurface({ open: from }: { open?: number }) {
     setOpen(day);
     window.history.pushState(null, "", day === null ? "/31" : `/31/${day}`);
   }, []);
+
+  /* Arriving on a link to a day that is a site of its own goes to it.
+     Here and not a redirect on the server, so the link keeps the day's
+     own card when it is pasted. */
+  useEffect(() => {
+    const door = from === undefined ? undefined : doorFor(from);
+    if (door?.href && demoFor(door.day) && Date.now() >= opensAt(door.day)) {
+      window.location.replace(door.href);
+    }
+  }, [from]);
 
   useEffect(() => {
     const onPop = () => {
@@ -696,6 +707,23 @@ export default function AdventSurface({ open: from }: { open?: number }) {
                 originRef.current = tileBox(door.day);
                 show(door.day);
               };
+              /* A day that is a site of its own opens there, in a new
+                 tab: its tile is a link, and the picture on it a preview. */
+              const away = st.open ? door.href : undefined;
+              const Tile = away ? "a" : "div";
+              const press = away
+                ? { href: away, target: "_blank", rel: "noreferrer" }
+                : {
+                    role: "button",
+                    tabIndex: 0,
+                    onClick: pick,
+                    onKeyDown: (e: ReactKeyboardEvent) => {
+                      if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        pick();
+                      }
+                    },
+                  };
               return (
                 <li
                   key={door.day}
@@ -715,23 +743,15 @@ export default function AdventSurface({ open: from }: { open?: number }) {
                     not HTML. `inert` keeps the demo from taking a click
                     or a tab, so the tile is the one thing to press.
                   */}
-                  <div
-                    role="button"
-                    tabIndex={0}
+                  <Tile
+                    {...press}
                     aria-label={
                       st.open
-                        ? `${door.day} of ${dayCount} — ${door.title}`
+                        ? `${door.day} of ${dayCount} — ${door.title}${away ? " (opens in a new tab)" : ""}`
                         : `${door.day} of ${dayCount} — ${st.label}`
                     }
                     className={`${styles.tile} group block w-full cursor-pointer text-left`}
                     data-shut={st.open ? undefined : ""}
-                    onClick={pick}
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter" || e.key === " ") {
-                        e.preventDefault();
-                        pick();
-                      }
-                    }}
                   >
                     <span className={styles.tileArt} data-art>
                       {/* Shut: frosted, with only its number on it.
@@ -757,13 +777,14 @@ export default function AdventSurface({ open: from }: { open?: number }) {
                       >
                         {st.open ? door.title : `Day ${door.day}`}
                       </span>
+                      {away ? <span className="-ml-2 mr-auto shrink-0">↗</span> : null}
                       <span
                         className={`shrink-0 tabular-nums ${st.ticking ? "text-foreground" : "text-muted-foreground"}`}
                       >
                         {st.label}
                       </span>
                     </span>
-                  </div>
+                  </Tile>
                 </li>
               );
             })}
