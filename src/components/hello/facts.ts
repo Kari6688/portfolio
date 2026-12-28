@@ -1,3 +1,5 @@
+import { released } from "@/data/released";
+
 /**
  * What the cover letter says, once, for every way of saying it.
  *
@@ -5,7 +7,7 @@
  * studies; change them there and here together.
  */
 export const ways = [
-  { id: "badge", label: "Staff badge", line: "I already made the badge." },
+  { id: "badge", label: "Card", line: "Here’s my card." },
   { id: "library", label: "Library card", line: "One designer, ready to borrow." },
   { id: "pack", label: "Card pack", line: "Everything I do, in six cards." },
 ] as const;
@@ -64,11 +66,82 @@ export const jobs = [
   { place: "Super.com", role: "Product designer", out: "JUL 25", back: "" },
 ];
 
-/** The back of the badge: three lines, each a way in. */
+/**
+ * The back of the card. Each opens to the one thing worth knowing, what
+ * she did and what came of it. The words and figures are the ones in the
+ * case studies, on /brand and on /resume.pdf.
+ */
 export const works = [
-  { name: "Super.com growth team", href: "/" },
-  { name: "Personal experiments", href: "/31" },
-  { name: "Brand design", href: "/brand" },
+  {
+    id: "rebates",
+    group: "Super.com growth team",
+    name: "Rebates",
+    href: "/work/rebates",
+    cta: "Read the case study",
+    art: "/img/rebates/cover-still.jpg",
+    at: "70% 50%",
+    point: "Signup converted well but set the wrong expectations. I made the membership clear up front, then guided people to their first reward.",
+    role: "Product designer, with 1 PM, 3 engineers and 1 content designer",
+    figure: "<1%",
+    peek: "<1% disputes",
+    impact: "disputed charges, and app opens after signup up from 33% to 52%",
+  },
+  {
+    id: "claims",
+    group: "Super.com growth team",
+    name: "Claims",
+    href: "/work/claims",
+    cta: "Read the case study",
+    art: "/img/protection/claim-card-still.jpg",
+    at: "50% 78%",
+    point: "I replaced a third-party form with an in-app flow that turns the policy rules into questions that adapt to each member.",
+    role: "Product designer, with 1 PM, 3 engineers and 1 ops lead",
+    figure: "~50%",
+    peek: "~50% fewer reviews",
+    impact: "fewer claims needing support review",
+  },
+  {
+    id: "protection",
+    group: "Super.com growth team",
+    name: "Protection",
+    href: "/work/protection",
+    cta: "Read the case study",
+    art: "/img/protection/sp-card-still.jpg",
+    at: "50% 50%",
+    point: "I took Shipment Protection from 0→1, tested three ways to say what it is worth, then grew it into a hub for more benefits.",
+    role: "Product designer, with 1 PM, 4 engineers and 1 data scientist",
+    figure: "+27.8%",
+    peek: "+27.8% trials",
+    impact: "trial signups against control",
+  },
+  {
+    id: "experiments",
+    group: "And beyond",
+    name: "Personal experiments",
+    href: "/31",
+    cta: "Play with them",
+    art: "/img/bill/linocut.jpg",
+    at: "50% 50%",
+    point: "One small idea a day through December, each one built to be used rather than looked at.",
+    role: "Idea, design and build",
+    figure: String(released.size),
+    peek: `${released.size} live`,
+    impact: "live so far. One of them, Echoes, grew into an app of its own",
+  },
+  {
+    id: "brand",
+    group: "And beyond",
+    name: "Brand design",
+    href: "/brand",
+    cta: "See the brand work",
+    art: "/img/brand/super-illustration.webp",
+    at: "50% 60%",
+    point: "At Super.com I turned the company slide deck into a library of reusable templates, and drew icons and social graphics.",
+    role: "Brand designer at Super.com, after leading design at Gorski Group",
+    figure: "Org-wide",
+    peek: "Org-wide",
+    impact: "presentation template, used across departments",
+  },
 ];
 
 export const wins = [
