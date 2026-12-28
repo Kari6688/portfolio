@@ -11,6 +11,7 @@ import {
 } from "react";
 import { site } from "@/data/site";
 import { OVERLAY, anchorFromRange, findSpot, pictureAt, readText, sentenceAt } from "./anchor";
+import { handStyle, useDials } from "./dials";
 import NoteCard from "./NoteCard";
 import { herNotes } from "./notes";
 import { HER_NOTES_OPEN, caseStudiesOpen, previewing } from "./open";
@@ -71,6 +72,10 @@ export default function Margins({
   const [pencil, setPencil] = useState(false);
   const [pending, setPending] = useState<Anchor | null>(null);
   const [erased, setErased] = useState<Note | null>(null);
+
+  const dials = useDials();
+  const { pictures } = dials.marks;
+  const allowed = MARKS.filter(({ mark }) => dials.marks[mark]);
 
   const root = () => overlay.current?.parentElement ?? null;
   const wide = laid.room >= NARROWEST;
@@ -146,7 +151,7 @@ export default function Margins({
     notesRef.current = notes;
     pendingRef.current = pending;
     if (on) measure();
-  }, [on, notes, pending, active, wide, measure]);
+  }, [on, notes, pending, active, wide, dials.hand, measure]);
 
   useEffect(() => {
     const el = root();
@@ -281,13 +286,13 @@ export default function Margins({
       }
       setActive(null);
       if (!pencil) return;
-      const picture = pictureAt(el, e.clientX, e.clientY);
+      const picture = pictures ? pictureAt(el, e.clientX, e.clientY) : null;
       if (picture) add(picture, "circle");
       else setPending(sentenceAt(el, e.clientX, e.clientY));
     };
     el.addEventListener("click", tap);
     return () => el.removeEventListener("click", tap);
-  }, [on, notes, laid.spots, pencil, add]);
+  }, [on, notes, laid.spots, pencil, pictures, add]);
 
   useEffect(() => {
     const el = root();
@@ -349,6 +354,7 @@ export default function Margins({
     <NoteCard
       key={note.id}
       note={note}
+      dials={dials}
       editing={note.by === "you" && active === note.id}
       onChange={(next) => update(mine.map((m) => (m.id === next.id ? next : m)))}
       onErase={() => {
@@ -389,7 +395,7 @@ export default function Margins({
 
   const picker = (
     <>
-      {MARKS.map(({ mark, label, icon }) => (
+      {(allowed.length ? allowed : MARKS.slice(0, 1)).map(({ mark, label, icon }) => (
         <button
           key={mark}
           type="button"
@@ -408,7 +414,7 @@ export default function Margins({
   );
 
   return (
-    <div ref={overlay} className={styles.overlay} {...{ [OVERLAY]: "" }}>
+    <div ref={overlay} className={styles.overlay} style={handStyle(dials.hand)} {...{ [OVERLAY]: "" }}>
       {on ? (
         <>
           <svg className={styles.marks} aria-hidden="true">
@@ -572,10 +578,10 @@ export default function Margins({
                     ) : null}
                     {!pencil && !erased && mine.length ? (
                       <button type="button" onClick={send}>
-                        Send to Karima
+                        {dials.words.send}
                       </button>
                     ) : null}
-                    {pencil ? <span className={styles.hint}>Tap a sentence or a picture</span> : null}
+                    {pencil ? <span className={styles.hint}>{dials.words.hint}</span> : null}
                     <button
                       type="button"
                       className={styles.pencil}
@@ -592,7 +598,7 @@ export default function Margins({
                           <svg viewBox="0 0 20 20" aria-hidden="true">
                             <path d="M3.500 16.500l1-4L14 3l3 3-9.500 9.500-4 1ZM12 5l3 3" />
                           </svg>
-                          {wide || !mine.length ? "Write in the margin" : "Write"}
+                          {wide || !mine.length ? dials.words.start : "Write"}
                         </>
                       )}
                     </button>

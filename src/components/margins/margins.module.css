@@ -5,7 +5,8 @@
 
 .overlay {
   --hers: var(--blue);
-  --yours: #3d3a3a;
+  /* --yours and the --note, --mark and --drawing values are the dials'
+     (dials.ts), set on the element. */
   position: absolute;
   inset: 0;
   z-index: 5;
@@ -24,7 +25,7 @@
 .marks path {
   fill: none;
   stroke: var(--yours);
-  stroke-width: 1.6;
+  stroke-width: var(--mark-line);
   stroke-linecap: round;
   stroke-linejoin: round;
   opacity: 0.75;
@@ -38,7 +39,7 @@
 .marks [data-active] path,
 .marks [data-lit] path {
   opacity: 1;
-  stroke-width: 2.1;
+  stroke-width: calc(var(--mark-line) + 0.5);
 }
 
 /* Drawn on, one line after another, the way it would be made. Hers wait
@@ -102,14 +103,14 @@
   font-family: var(--font-hand);
   /* Her hand is small on its body: this is the size of a note, not of a
      heading. */
-  font-size: 1.6875rem;
+  font-size: var(--note-size);
   /* The finish settled on for the typeface itself (handwriting/dials.ts):
      drawn in close so the joins hold, and a little heavier. Letter spacing
      turns the alternate letters off unless they are asked for. */
-  letter-spacing: -0.05em;
+  letter-spacing: var(--note-space);
   font-feature-settings: "calt" 1;
-  -webkit-text-stroke: 0.007em currentColor;
-  line-height: 1.12;
+  -webkit-text-stroke: var(--note-weight) currentColor;
+  line-height: var(--note-leading);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
@@ -131,7 +132,7 @@
 .pad path {
   fill: none;
   stroke: currentColor;
-  stroke-width: 1.8;
+  stroke-width: var(--drawing-line);
   stroke-linecap: round;
   stroke-linejoin: round;
 }
@@ -153,9 +154,13 @@
 
 .editor textarea {
   display: block;
-  width: 100%;
-  margin: 0;
-  padding: 0;
+  /* A text box cuts off whatever leaves it, and her tails and loops do.
+     The room is inside the box and taken back outside it, so the words
+     sit exactly where they will once they are only read. */
+  --room: 0.5em;
+  width: calc(100% + 2 * var(--room));
+  margin: calc(-1 * var(--room));
+  padding: var(--room);
   border: 0;
   border-radius: 0;
   outline: none;
@@ -312,7 +317,7 @@
 }
 
 .slip .words {
-  font-size: 1.9375rem;
+  font-size: calc(var(--note-size) * 1.15);
 }
 
 @keyframes slipIn {
