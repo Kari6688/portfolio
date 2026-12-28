@@ -13,12 +13,26 @@ export function useDials() {
   return useDialKit(
     "Margins",
     {
-      /* The ways to leave a mark. With all three off, underline stays. */
+      /* What the floating pencil does. With both off, it still draws. */
+      pencil: {
+        draw: true,
+        type: true,
+        line: [6, 1, 20, 0.1],
+        /* How much of the paper shows through the line, and how ragged it is. */
+        grain: [0.4, 0, 1, 0.01],
+        rough: [2.5, 0, 10, 0.1],
+      },
+      colours: {
+        blue: { type: "color", default: "#2600ff" },
+        red: { type: "color", default: "#d9402b" },
+        green: { type: "color", default: "#2c8a57" },
+        yellow: { type: "color", default: "#ffcf24" },
+      },
+      /* The ways to leave a mark by selecting words. With all three off, underline stays. */
       marks: {
         underline: true,
         circle: true,
         bracket: true,
-        pictures: true,
       },
       note: {
         writing: true,
@@ -38,7 +52,9 @@ export function useDials() {
       },
       words: {
         start: "Write in the margin",
-        hint: "Tap a sentence or a picture",
+        draw: "Draw anywhere on the page",
+        scroll: "Two fingers to scroll",
+        type: "Click anywhere and write",
         placeholder: "Write a note",
         send: "Send to Karima",
       },

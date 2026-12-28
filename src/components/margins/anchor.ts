@@ -60,53 +60,53 @@ export function anchorFromRange(root: HTMLElement, range: Range): Anchor | null 
   return from < 0 ? null : textAnchor(text, from, to);
 }
 
-/** The sentence under a point, for a tap. */
-export function sentenceAt(root: HTMLElement, x: number, y: number): Anchor | null {
-  const doc = document as Document & {
-    caretPositionFromPoint?: (x: number, y: number) => { offsetNode: Node; offset: number } | null;
-    caretRangeFromPoint?: (x: number, y: number) => Range | null;
-  };
-  let node: Node | undefined;
-  let offset = 0;
-  const pos = doc.caretPositionFromPoint?.(x, y);
-  if (pos) {
-    node = pos.offsetNode;
-    offset = pos.offset;
-  } else {
-    const r = doc.caretRangeFromPoint?.(x, y);
-    node = r?.startContainer;
-    offset = r?.startOffset ?? 0;
-  }
-  if (!(node instanceof Text) || !root.contains(node)) return null;
-
-  /* The caret goes to the nearest text however far off the tap was. */
-  const near = document.createRange();
-  near.selectNodeContents(node);
-  const hit = [...near.getClientRects()].some(
-    (r) => x > r.left - 8 && x < r.right + 8 && y > r.top - 6 && y < r.bottom + 6,
-  );
-  const block = node.parentElement?.closest(
-    "p, li, dd, dt, h1, h2, h3, blockquote, figcaption, td, th",
-  );
-  if (!hit || !block || !root.contains(block)) return null;
-
+/**
+ * What a line drawn on the page belongs to: the words inside it or just
+ * over it, else the picture under it, else the nearest word there is.
+ */
+export function anchorNear(root: HTMLElement, box: Box): Anchor | null {
+  const o = root.getBoundingClientRect();
   const { text, pieces } = readText(root);
-  const inside = pieces.filter((p) => block.contains(p.node));
-  const here = inside.find((p) => p.node === node);
-  if (!here) return null;
-  const from = inside[0].start;
-  const last = inside[inside.length - 1];
-  const whole = text.slice(from, last.start + last.node.length);
-  const target = here.start + offset - from;
+  const l = box.x + o.left;
+  const t = box.y + o.top;
+  const r = l + box.w;
+  const b = t + box.h;
+  const range = document.createRange();
+  let from = -1;
+  let to = -1;
+  let near: [number, number] | null = null;
+  let nearest = Infinity;
+  const far = (q: DOMRect) =>
+    Math.hypot(Math.max(0, q.left - r, l - q.right), Math.max(0, q.top - b, t - q.bottom));
 
-  if ("Segmenter" in Intl) {
-    for (const s of new Intl.Segmenter("en", { granularity: "sentence" }).segment(whole)) {
-      const end = s.index + s.segment.length;
-      if (target < end || end === whole.length)
-        return textAnchor(text, from + s.index, from + end);
+  for (const { node, start } of pieces) {
+    range.selectNodeContents(node);
+    const whole = range.getBoundingClientRect();
+    if (!whole.width || far(whole) > nearest) continue;
+    for (const word of node.data.matchAll(/\S+/g)) {
+      range.setStart(node, word.index);
+      range.setEnd(node, word.index + word[0].length);
+      const q = range.getBoundingClientRect();
+      if (!q.width) continue;
+      const at = start + word.index;
+      const x = (q.left + q.right) / 2;
+      const y = (q.top + q.bottom) / 2;
+      /* A flat line under some words is about the words over it. */
+      if (x > l && x < r && y < b && y > t - (box.h < q.height ? q.height : 0)) {
+        if (from < 0) from = at;
+        to = at + word[0].length;
+      }
+      const d = far(q);
+      if (d < nearest) {
+        nearest = d;
+        near = [at, at + word[0].length];
+      }
     }
   }
-  return textAnchor(text, from, from + whole.length);
+  if (from >= 0) return textAnchor(text, from, to);
+  return (
+    pictureAt(root, (l + r) / 2, (t + b) / 2) ?? (near && textAnchor(text, near[0], near[1]))
+  );
 }
 
 /* -------------------------------------------------------------- pictures */

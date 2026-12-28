@@ -258,7 +258,7 @@ export const doors: Door[] = [
     kind: "Layout",
     title: "Margins you can write in",
     premise:
-      "What if a portfolio had margins you could write in? Select a line of a case study, or tap a sentence or a picture with the pencil, and mark it the way you would a book: underline it, circle it, bracket it. The note goes in the margin beside it, in handwriting, written or drawn. Your notes stay in your browser until you choose to send them to me.",
+      "What if a portfolio had margins you could write in? Pick up the pencil at the bottom of the page, choose a colour, and draw straight on a case study, or click anywhere and type in my handwriting. Select a line and you can underline it, circle it or bracket it, with a note in the margin beside it. Your notes stay in your browser until you choose to send them to me.",
   },
   {
     day: 31,
