@@ -246,9 +246,9 @@ export const doors: Door[] = [
   {
     day: 30,
     kind: "Gesture",
-    title: "A prompt you shape by hand",
+    title: "A widget for two",
     premise:
-      "What if prompting were a gesture? One line asks for a Saturday in Montreal, and from then on the asking is done on the answer. Stretch a paragraph and it says more; squeeze it and it says less, down to a single word. Drag an idea up and the day is re-planned around it, each moved idea's first sentence rewritten for its new place. And push sideways while a paragraph is still writing, and the sentence under the cursor turns, practical one way and dreamy the other.",
+      "What if a friend in another time zone had a corner of your Home Screen? Two widgets, yours and theirs, each in the colours of its own hour. Draw something on yours, write a few kind words or add a photo, and it is drawn again on theirs. If it is night over there, it waits for their morning. Drag the ruler and both clocks move together until you find an hour when you are both awake. Then send it to someone for real: the whole note travels inside the link.",
   },
   {
     day: 31,
