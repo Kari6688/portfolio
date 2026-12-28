@@ -69,6 +69,8 @@ export default function HelloCard({ company }: { company: string }) {
   const card = useRef<HTMLDivElement>(null);
   const body = useRef<HTMLDivElement>(null);
   const rows = useRef<HTMLDivElement>(null);
+  const one = useRef<HTMLDivElement>(null);
+  const two = useRef<HTMLDivElement>(null);
   const pose = useRef({ a: 0, v: 0, to: 0, held: false, ease: 1 });
   const wake = useRef<(() => void) | null>(null);
   const grab = useRef<{ id: number; x: number; y: number; from: number; at: number; last: number; speed: number; moved: boolean } | null>(null);
@@ -88,6 +90,11 @@ export default function HelloCard({ company }: { company: string }) {
       const far = (1 - cos) / 2;
       el.style.height = `${front + (r.offsetHeight - front) * far}px`;
       b.style.transform = `rotateY(${p.a}deg)`;
+      /* Only the side being looked at is there at all. backface-visibility
+         should see to this, but Safari forgets it for what is inside a 3D
+         card inside this one, and the black front showed through. */
+      if (one.current) one.current.style.visibility = cos >= 0 ? "visible" : "hidden";
+      if (two.current) two.current.style.visibility = cos < 0 ? "visible" : "hidden";
     };
 
     const tick = (t: number) => {
@@ -205,7 +212,7 @@ export default function HelloCard({ company }: { company: string }) {
           }}
         >
           <div ref={body} className={styles.body}>
-            <div className={styles.face} inert={back}>
+            <div ref={one} className={styles.face} inert={back}>
               <TiltCard
                 greet
                 corner="5.3cqw"
@@ -226,7 +233,7 @@ export default function HelloCard({ company }: { company: string }) {
                 {front}
               </TiltCard>
             </div>
-            <div className={`${styles.face} ${styles.rear}`} inert={!back}>
+            <div ref={two} className={`${styles.face} ${styles.rear}`} inert={!back}>
               <div ref={rows} className={styles.sheet}>
                 <div className={styles.intro}>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
