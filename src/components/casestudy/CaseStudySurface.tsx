@@ -4,6 +4,7 @@ import Reveal from "@/components/Reveal";
 import type { CaseStudy } from "@/data/case-studies/types";
 import Blocks from "./Blocks";
 import SectionNav from "./SectionNav";
+import Margins from "@/components/margins/Margins";
 import CoverVideo from "@/components/ui/CoverVideo";
 import TopBar from "./TopBar";
 import ReadingProgress from "./ReadingProgress";
@@ -207,6 +208,10 @@ export default function CaseStudySurface({
               <Blocks blocks={section.blocks} />
             </section>
           ))}
+
+          {/* Notes beside the text, hers and the reader's (day 29).
+              Shut until margins/open.ts says otherwise. */}
+          <Margins id={study.slug} gated />
         </div>
       </div>
 

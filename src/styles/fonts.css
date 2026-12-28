@@ -109,3 +109,19 @@
   font-style: italic;
   font-display: swap;
 }
+
+/* --- the hand ------------------------------------------------------ */
+/*
+  A stand-in for Karima's own handwriting (day 28), used by the notes in
+  the margins (day 29) through --font-hand in tokens.css. It is Nanum
+  Pen Script by Sandoll, under the SIL Open Font License; the licence
+  sits beside the file. When her face lands, declare it here and
+  put it first in --font-hand; this one then only covers what hers lacks.
+*/
+@font-face {
+  font-family: "Margin Hand";
+  src: url("/fonts/MarginHand-standin.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
