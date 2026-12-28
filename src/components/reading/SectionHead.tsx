@@ -1,22 +1,20 @@
 import Link from "next/link";
 import BackLink from "@/components/shell/BackLink";
-import { LEARNINGS_LIVE } from "@/data/learnings";
 import { ECHOES_URL } from "@/lib/echoes";
 
 export type SectionId = "learnings" | "notes" | "writing" | "echoes";
 
 const TABS: { id: SectionId; label: string; href: string }[] = [
-  /* Only once day 31 is open. */
-  ...(LEARNINGS_LIVE ? [{ id: "learnings" as const, label: "Learnings", href: "/learnings" }] : []),
+  { id: "learnings", label: "Learnings", href: "/learnings" },
   { id: "notes", label: "Notes", href: "/notes" },
   { id: "writing", label: "Writing", href: "/writing" },
   { id: "echoes", label: "Echoes", href: ECHOES_URL },
 ];
 
 /**
- * The top of the sidebar on Notes, Writing and Echoes: the way back, the
- * switch between the three, and the section's own title. One component,
- * so the three pages line up exactly. Renders inside a `.kx` wrapper.
+ * The top of the sidebar on Notes and Writing: the way back, the switch
+ * between the four sections, and the section's own title. Renders inside
+ * a `.kx` wrapper.
  */
 export default function SectionHead({
   current,
@@ -40,7 +38,12 @@ export default function SectionHead({
   );
 }
 
-/** Notes | Writing | Echoes, as one pill switch. */
+/**
+ * Learnings | Notes | Writing | Echoes, as one pill switch, on all four.
+ * Echoes is another app, so it has its own copy of this
+ * (src/components/sections/SectionTabs.tsx in the echoes repo): change
+ * the two together.
+ */
 export function SectionTabs({ current, className = "" }: { current: SectionId; className?: string }) {
   return (
     <nav aria-label="Sections" className={`flex items-center rounded-full bg-muted p-0.5 text-[13px] ${className}`}>
