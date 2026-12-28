@@ -50,23 +50,19 @@ export function useDials(replay: () => void) {
       page: {
         typeface: {
           type: "select",
-          options: ["Editorial Old", "Neue Montreal", "NeueBit", "Karima Hand"],
+          options: ["Editorial Old", "Neue Montreal", "NeueBit", "Handtype"],
           default: "Editorial Old",
         },
         smallType: [1, 0.6, 2, 0.01],
-        paragraph: [1, 0.5, 2, 0.01],
         alphabetSize: [1, 0.6, 1.8, 0.01],
         alphabet: true,
-        about: true,
       },
       words: {
         _collapsed: true,
         label: "Typeface,",
-        name: "Karima Hand",
+        called: "Handtype",
         medium: "Pencil on paper",
         date: "December 2026",
-        paragraph:
-          "I wrote a page of words in pencil, Apricot to Zebra. Each letter was cut out of a word with the stroke that leads to the next one still on it, so they join up again when you type.",
       },
     },
     {

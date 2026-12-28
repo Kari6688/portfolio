@@ -15,7 +15,7 @@ const TYPES: Record<string, string> = {
   "Editorial Old": "var(--font-display)",
   "Neue Montreal": "var(--font-text)",
   "NeueBit": "var(--font-bit)",
-  "Karima Hand": "var(--hand)",
+  "Handtype": "var(--hand)",
 };
 
 /** The sheet: every key under the line. */
@@ -48,7 +48,7 @@ function Writing({ mark, shape, uid }: { mark: Mark; shape: string; uid: string 
 }
 
 /**
- * Day 29 — a typeface from my handwriting.
+ * Day 29 — Handtype, a typeface from my handwriting.
  *
  * The letters are KarimaInk's, which join, gone over in pencil
  * (scripts/handwriting).
@@ -94,6 +94,11 @@ export default function Handwriting({ embedded = false }: { embedded?: boolean }
     window.addEventListener("resize", measure);
     return () => window.removeEventListener("resize", measure);
   }, [long, d.writing.size]);
+
+  /* The sheet writes on from the end until the caret is put elsewhere. */
+  useEffect(() => {
+    field.current?.setSelectionRange(FIRST.length, FIRST.length);
+  }, []);
 
   /** From the sheet: goes in at the caret, and leaves a phone's keyboard down. */
   const tap = (ch: string) => {
@@ -150,7 +155,6 @@ export default function Handwriting({ embedded = false }: { embedded?: boolean }
         "--press": d.pencil.pressure,
         "--serif": TYPES[d.page.typeface],
         "--small": d.page.smallType,
-        "--about": d.page.paragraph,
         "--keys": d.page.alphabetSize,
       } as CSSProperties}
     >
@@ -169,14 +173,14 @@ export default function Handwriting({ embedded = false }: { embedded?: boolean }
         <div>{embedded ? null : <BackLink />}</div>
         <p>
           <i>{d.words.label}</i>
-          <span>{d.words.name}</span>
+          <span>{d.words.called}</span>
         </p>
         <p>
           <i>{d.words.medium}</i>
           <span>{d.words.date}</span>
         </p>
       </header>
-      <h1 className="visually-hidden">A typeface from my handwriting</h1>
+      <h1 className="visually-hidden">Handtype, a typeface from my handwriting</h1>
 
       <div className={styles.paper}>
         <div className={styles.line} data-long={long}>
@@ -227,7 +231,6 @@ export default function Handwriting({ embedded = false }: { embedded?: boolean }
             </div>
           ))}
         </div> : null}
-        {d.page.about ? <p className={styles.about}>{d.words.paragraph}</p> : null}
       </div>
     </main>
   );

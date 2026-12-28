@@ -249,9 +249,9 @@ export const doors: Door[] = [
   {
     day: 29,
     kind: "Controls",
-    title: "A typeface from my handwriting",
+    title: "Handtype",
     premise:
-      "What if this site could write in my own hand? I wrote a page of words in pencil, and each letter was cut out of them with its joining stroke still on, so they connect again when you type. The grain of the pencil is in the letters too, and each one is written out along the path the pencil took.",
+      "What if this site could write in my own hand? I drew every letter with the stroke that leads to the next, so they join up as you type. The grain of the pencil is in the letters too, and each one is written out along the path the pencil took.",
   },
   {
     day: 30,

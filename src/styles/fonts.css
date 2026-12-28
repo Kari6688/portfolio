@@ -110,7 +110,7 @@
   font-display: swap;
 }
 
-/* --- Karima Hand — Karima's own handwriting, from scripts/handwriting -- */
+/* --- Karima Hand — Handtype on the page: Karima's own handwriting, from scripts/handwriting -- */
 @font-face {
   font-family: "Karima Hand";
   src: url("/fonts/KarimaHand.woff2") format("woff2");
