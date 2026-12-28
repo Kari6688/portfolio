@@ -1,7 +1,7 @@
 /* Day 28. One big line in pencil on a pale sheet, and small serif type
    set round it. The alphabet it is written with is at the foot. */
 .page {
-  /* Numbers and the marks that were never written fall to the serif. */
+  /* The few marks it does not have fall to the serif. */
   --hand: "Karima Hand", var(--font-display);
   display: flex;
   flex-direction: column;
@@ -42,7 +42,7 @@
   padding: 1rem var(--gutter);
 }
 .line {
-  --size: 25vw;
+  --size: 44vw;
   display: grid;
   width: 100%;
   max-width: 80rem;
@@ -52,10 +52,10 @@
   transform: skewX(var(--lean));
 }
 .line[data-long="line"] {
-  --size: clamp(4.75rem, 12.5vw, 13rem);
+  --size: 6rem;
 }
 .line[data-long="long"] {
-  --size: clamp(3.5rem, 8vw, 8.5rem);
+  --size: 4.75rem;
   rotate: calc(var(--tilt) * 0.4);
 }
 @media (min-width: 761px) {
@@ -90,8 +90,12 @@
   white-space: pre-wrap;
   overflow-wrap: break-word;
   word-break: normal;
+  /* The second shapes and the endings, which spacing would switch off. */
+  font-feature-settings: "calt" 1;
 }
 .ink {
+  /* Here each shape is asked for by name: see shapes in useInk.ts. */
+  font-feature-settings: "calt" 0;
   color: var(--lead);
   opacity: var(--press);
   -webkit-text-stroke: var(--bold) var(--lead);
@@ -198,6 +202,7 @@
   border-radius: 4px;
   color: var(--lead);
   font-family: var(--hand);
+  font-feature-settings: "calt" 0;
   font-size: calc(1.75rem * var(--keys));
   line-height: 1;
   touch-action: manipulation;
@@ -245,6 +250,6 @@
   color: #161616;
 }
 .tile span {
-  font: 400 min(27cqw, 60cqh) / 1.35 "Karima Hand", var(--font-display);
+  font: 400 min(22cqw, 60cqh) / 1.35 "Karima Hand", var(--font-display);
   rotate: -6deg;
 }

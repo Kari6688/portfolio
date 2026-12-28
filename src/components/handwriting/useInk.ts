@@ -12,7 +12,31 @@ export type Glyph = {
   lines: number[][][];
 };
 
-export const hand = json as Record<string, Glyph>;
+export const hand = json.glyphs as Record<string, Glyph>;
+
+/** Small letters have four shapes, and build.mjs gives the other three a
+    character each from here: a second a, an a to end on, and one of each. */
+const FORMS = 0xe000;
+const place = new Map([...json.letters].map((ch, i) => [ch, i]));
+
+/**
+ * The shape each character takes among the others. The font does this by
+ * itself (calt), and does it in the text field; the ink is drawn letter by
+ * letter, so it has to be told. Every second small letter of a word has the
+ * second shape, and the last has a tail.
+ */
+export function shapes(text: string[]) {
+  let at = -1;
+  return text.map((ch, i) => {
+    const n = place.get(ch);
+    at = n === undefined ? -1 : at + 1;
+    if (n === undefined) return ch;
+    const second = at % 2;
+    const last = !place.has(text[i + 1]);
+    if (!second && !last) return ch;
+    return String.fromCharCode(FORMS + n * 3 + (last ? 1 + second : 0));
+  });
+}
 
 const reach = (line: number[][]) =>
   line.slice(1).reduce((s, p, i) => s + Math.hypot(p[0] - line[i][0], p[1] - line[i][1]), 0);

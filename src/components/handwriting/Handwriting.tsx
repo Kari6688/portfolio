@@ -1,13 +1,15 @@
 "use client";
 
-import { useEffect, useId, useRef, type CSSProperties } from "react";
+import { useEffect, useId, useRef, useState, type CSSProperties } from "react";
 import BackLink from "@/components/shell/BackLink";
-import { hand, strokesOf, useInk, type Mark } from "./useInk";
+import { hand, shapes, strokesOf, useInk, type Mark } from "./useInk";
 import { inkFilter, useDials } from "./dials";
 import styles from "./handwriting.module.css";
 
 const FIRST = "Karima";
 const MAX = 160;
+/** The px one word is set at on a desktop. */
+const WORD = 170;
 
 const TYPES: Record<string, string> = {
   "Editorial Old": "var(--font-display)",
@@ -16,16 +18,14 @@ const TYPES: Record<string, string> = {
   "Karima Hand": "var(--hand)",
 };
 
-/** The sheet, in the order it was written. */
-const SHEET = ["ABCDEFGHIJKLMNOPQRSTUVWXYZ", "abcdefghijklmnopqrstuvwxyz", ".,!'\"-:;"].map(
-  (row) => [...row].filter((ch) => hand[ch]),
-);
+/** The sheet: every key under the line. */
+const SHEET = ["ABCDEFGHIJKLMNOPQRSTUVWXYZ", "abcdefghijklmnopqrstuvwxyz", "0123456789.,!?'\"-:;&()"].map((row) => [...row]);
 
 /** A letter being written: its own shape, let through where the pen has been. */
-function Writing({ mark, uid }: { mark: Mark; uid: string }) {
-  const g = hand[mark.ch];
+function Writing({ mark, shape, uid }: { mark: Mark; shape: string; uid: string }) {
+  const g = hand[shape];
   const id = `${uid}-${mark.id}`;
-  const turns = strokesOf(mark.ch, mark.lift);
+  const turns = strokesOf(shape, mark.lift);
   return (
     <svg viewBox={`0 -900 ${g.w} 1350`} style={{ width: `${g.w / 1000}em` }}>
       <mask id={id} maskUnits="userSpaceOnUse" x={-600} y={-1100} width={g.w + 1200} height={1900}>
@@ -42,7 +42,7 @@ function Writing({ mark, uid }: { mark: Mark; uid: string }) {
           />
         ))}
       </mask>
-      <text fontSize={1000} mask={`url(#${id})`}>{mark.ch}</text>
+      <text fontSize={1000} mask={`url(#${id})`}>{shape}</text>
     </svg>
   );
 }
@@ -50,7 +50,8 @@ function Writing({ mark, uid }: { mark: Mark; uid: string }) {
 /**
  * Day 28 — a typeface from my handwriting.
  *
- * The letters are cut from words written in pencil (scripts/handwriting).
+ * The letters are KarimaInk's, which join, gone over in pencil
+ * (scripts/handwriting).
  * What you type into is a real text field set in the face, so the caret,
  * selection and wrapping are the browser's own; the ink is a copy laid
  * under it, where new letters are written stroke by stroke.
@@ -67,14 +68,32 @@ export default function Handwriting({ embedded = false }: { embedded?: boolean }
     replay.current = again;
   }, [again]);
 
+  const [ready, setReady] = useState(false);
+
   /* Written out once on arrival, when the face is there to write in. */
   useEffect(() => {
     let live = true;
-    void document.fonts.load('1em "Karima Hand"').then(() => live && replay.current());
+    void document.fonts.load('1em "Karima Hand"').then(() => {
+      if (!live) return;
+      setReady(true);
+      replay.current();
+    });
     return () => {
       live = false;
     };
   }, []);
+
+  /* The filter counts in px, so it is told how big the writing is. */
+  const [grown, setGrown] = useState(1);
+  const long = marks.length > 26 ? "long" : marks.length > 11 ? "line" : "word";
+  useEffect(() => {
+    const f = field.current;
+    if (!f) return;
+    const measure = () => setGrown(parseFloat(getComputedStyle(f).fontSize) / WORD);
+    measure();
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
+  }, [long, d.writing.size]);
 
   /** From the sheet: goes in at the caret, and leaves a phone's keyboard down. */
   const tap = (ch: string) => {
@@ -95,17 +114,19 @@ export default function Handwriting({ embedded = false }: { embedded?: boolean }
     requestAnimationFrame(() => f.setSelectionRange(from, from));
   };
 
-  /* Runs of settled letters stay whole, so doubles can form in them. */
-  const runs: (string | Mark)[] = [];
-  for (const m of marks) {
+  /* Only the face itself has the shapes, so until it is here they are letters. */
+  const chars = marks.map((m) => m.ch);
+  const shaped = ready ? shapes(chars) : chars;
+  const runs: (string | { mark: Mark; shape: string })[] = [];
+  marks.forEach((mark, i) => {
     const last = runs.length - 1;
-    if (m.wait !== undefined && hand[m.ch]) runs.push(m);
-    else if (typeof runs[last] === "string") runs[last] += m.ch;
-    else runs.push(m.ch);
-  }
+    const shape = shaped[i];
+    if (mark.wait !== undefined && hand[shape]) runs.push({ mark, shape });
+    else if (typeof runs[last] === "string") runs[last] += shape;
+    else runs.push(shape);
+  });
 
   const filter = inkFilter(d.pencil);
-  const long = marks.length > 26 ? "long" : marks.length > 11 ? "line" : "word";
 
   return (
     <main
@@ -136,11 +157,11 @@ export default function Handwriting({ embedded = false }: { embedded?: boolean }
       {filter ? (
         <svg className="visually-hidden" aria-hidden="true">
           <filter id={`${uid}-lead`} x="-10%" y="-10%" width="120%" height="120%" colorInterpolationFilters="sRGB">
-            <feTurbulence type="fractalNoise" baseFrequency={filter.fine} numOctaves={2} seed={3} result="tooth" />
-            <feDisplacementMap in="SourceGraphic" in2="tooth" scale={filter.rough} xChannelSelector="R" yChannelSelector="G" result="edge" />
+            <feTurbulence type="fractalNoise" baseFrequency={filter.fine} numOctaves={1} seed={3} result="tooth" />
+            <feDisplacementMap in="SourceGraphic" in2="tooth" scale={filter.rough * grown} xChannelSelector="R" yChannelSelector="G" result="edge" />
             <feColorMatrix in="tooth" type="matrix" values={`0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  12 0 0 0 ${filter.cut}`} result="holes" />
             <feComposite in="edge" in2="holes" operator="in" result="worn" />
-            <feGaussianBlur in="worn" stdDeviation={filter.soft} />
+            <feGaussianBlur in="worn" stdDeviation={filter.soft * grown} />
           </filter>
         </svg>
       ) : null}
@@ -164,9 +185,9 @@ export default function Handwriting({ embedded = false }: { embedded?: boolean }
               typeof r === "string" ? (
                 <span key={`s${i}`}>{r}</span>
               ) : (
-                <span key={r.id} className={styles.wet}>
-                  {r.ch}
-                  <Writing mark={r} uid={uid} />
+                <span key={r.mark.id} className={styles.wet}>
+                  {r.shape}
+                  <Writing mark={r.mark} shape={r.shape} uid={uid} />
                 </span>
               ),
             )}
