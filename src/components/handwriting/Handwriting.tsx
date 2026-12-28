@@ -172,12 +172,8 @@ export default function Handwriting({ embedded = false }: { embedded?: boolean }
       <header className={styles.head}>
         <div>{embedded ? null : <BackLink />}</div>
         <p>
-          <i>{d.words.label}</i>
+          <span>{d.words.label}</span>
           <span>{d.words.called}</span>
-        </p>
-        <p>
-          <i>{d.words.medium}</i>
-          <span>{d.words.date}</span>
         </p>
       </header>
       <h1 className="visually-hidden">Handtype, a typeface from my handwriting</h1>

@@ -61,8 +61,6 @@ export function useDials(replay: () => void) {
         _collapsed: true,
         label: "Typeface,",
         called: "Handtype",
-        medium: "Pencil on paper",
-        date: "December 2026",
       },
     },
     {
