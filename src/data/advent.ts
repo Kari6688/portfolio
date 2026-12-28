@@ -218,9 +218,9 @@ export const doors: Door[] = [
   {
     day: 26,
     kind: "Layout",
-    title: "A museum for a second look",
+    title: "An art corner in Echoes",
     premise:
-      "What if I could wander a museum from my desk? Second Look opens the Art Institute of Chicago's public collection, tens of thousands of works, live from its API. Search it in plain words, or go by colour, by movement or along a timeline. Keep the ones you like and they join your library in Echoes, beside the links and quotes.",
+      "What if I could wander a museum from my desk? Art Corner opens the Art Institute of Chicago's public collection, tens of thousands of works, live from its API. Search it in plain words, or go by colour, by movement or along a timeline. Keep the ones you like and they join your library in Echoes, beside the links and quotes.",
   },
   {
     day: 27,

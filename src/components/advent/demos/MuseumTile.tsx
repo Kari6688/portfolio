@@ -1,7 +1,7 @@
 import styles from "./museum-tile.module.css";
 
 /**
- * Day 26 on the wall: one painting hung on Second Look's gallery wall,
+ * Day 26 on the wall: one painting hung on Art Corner's gallery wall,
  * with its label, and the colours the museum can be searched by. The
  * picture is public domain (CC0) from the Art Institute of Chicago, kept
  * here so the wall never waits on the museum. Nothing moves.
@@ -11,7 +11,7 @@ export default function MuseumTile() {
     <div
       className={styles.tile}
       role="img"
-      aria-label="Second Look, with Paris Street; Rainy Day by Gustave Caillebotte on the wall"
+      aria-label="Art Corner, with Paris Street; Rainy Day by Gustave Caillebotte on the wall"
     >
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src="/img/museum/paris-street.jpg" alt="" className={styles.work} draggable={false} />

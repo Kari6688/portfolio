@@ -173,7 +173,7 @@ export const demos: Partial<Record<number, () => ReactNode>> = {
      shut until Karima picks one of its pictures. "A table that
      keeps its bearings", which was day 25, waits for a day of its own. */
   25: FooterDoor,
-  /* 26 is Second Look, the museum in Echoes, on the Art Institute of
+  /* 26 is Art Corner, the museum in Echoes, on the Art Institute of
      Chicago's API. "Swipe to delete, with a way back", which was day
      26, waits for a day of its own. */
   26: MuseumDoor,
