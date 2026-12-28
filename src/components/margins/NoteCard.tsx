@@ -1,6 +1,7 @@
 "use client";
 
 import { useLayoutEffect, useRef, useState, type PointerEvent } from "react";
+import type { Dials } from "./dials";
 import { through } from "./pencil";
 import type { Drawing, Note } from "./types";
 import styles from "./margins.module.css";
@@ -71,25 +72,37 @@ function Pad({ drawing, onChange }: { drawing: Drawing; onChange: (d: Drawing) =
 export default function NoteCard({
   note,
   editing,
+  dials,
   onChange,
   onErase,
   onDone,
 }: {
   note: Note;
   editing: boolean;
+  dials: Dials;
   onChange: (note: Note) => void;
   onErase: () => void;
   onDone: () => void;
 }) {
   const area = useRef<HTMLTextAreaElement>(null);
   const [drawing, setDrawing] = useState(!!note.drawing?.length);
+  const { writing, drawing: canDraw, longest } = dials.note;
+  /* What is already there can still be changed, whatever is allowed now. */
+  const write = writing || !!note.text;
+  const pad = drawing || (canDraw && !write);
 
   useLayoutEffect(() => {
     const t = area.current;
     if (!t) return;
-    t.style.height = "auto";
-    t.style.height = `${t.scrollHeight}px`;
-  }, [note.text, editing]);
+    const fit = () => {
+      t.style.height = "auto";
+      t.style.height = `${t.scrollHeight}px`;
+    };
+    fit();
+    /* The first note is often what fetches the hand, and it breaks its
+       lines elsewhere once it has come. */
+    void document.fonts?.ready.then(fit);
+  }, [note.text, editing, write, dials.hand]);
 
   if (!editing)
     return (
@@ -101,36 +114,40 @@ export default function NoteCard({
 
   return (
     <div className={styles.editor}>
-      <textarea
-        ref={area}
-        className={styles.words}
-        rows={1}
-        value={note.text}
-        maxLength={600}
-        placeholder="Write a note"
-        aria-label="Your note"
-        autoFocus
-        onChange={(e) => onChange({ ...note, text: e.target.value })}
-        onKeyDown={(e) => {
-          if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) onDone();
-        }}
-      />
-      {drawing ? (
+      {write ? (
+        <textarea
+          ref={area}
+          className={styles.words}
+          rows={1}
+          value={note.text}
+          maxLength={longest}
+          placeholder={dials.words.placeholder}
+          aria-label="Your note"
+          autoFocus
+          onChange={(e) => onChange({ ...note, text: e.target.value })}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) onDone();
+          }}
+        />
+      ) : null}
+      {pad ? (
         <Pad
           drawing={note.drawing ?? []}
           onChange={(d) => onChange({ ...note, drawing: d })}
         />
       ) : null}
       <div className={styles.tools}>
-        <button
-          type="button"
-          onClick={() => {
-            if (drawing) onChange({ ...note, drawing: undefined });
-            setDrawing(!drawing);
-          }}
-        >
-          {drawing ? "Clear drawing" : "Draw"}
-        </button>
+        {pad || canDraw ? (
+          <button
+            type="button"
+            onClick={() => {
+              if (pad) onChange({ ...note, drawing: undefined });
+              setDrawing(!pad);
+            }}
+          >
+            {pad ? "Clear drawing" : "Draw"}
+          </button>
+        ) : null}
         <button type="button" onClick={onErase}>
           Erase
         </button>
