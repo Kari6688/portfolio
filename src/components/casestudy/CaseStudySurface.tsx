@@ -210,7 +210,7 @@ export default function CaseStudySurface({
           ))}
 
           {/* Notes beside the text, hers and the reader's (day 30).
-              Shut until margins/open.ts says otherwise. */}
+              They open on the 30th: see margins/open.ts. */}
           <Margins id={study.slug} gated />
         </div>
       </div>
