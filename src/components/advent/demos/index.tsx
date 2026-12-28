@@ -20,6 +20,8 @@ import GravityDoor from "./GravityDoor";
 import GravityTile from "./GravityTile";
 import HeroDoor from "./HeroDoor";
 import HeroTile from "./HeroTile";
+import HandDoor from "./HandDoor";
+import HandTile from "./HandTile";
 import HelloDoor from "./HelloDoor";
 import HelloTile from "./HelloTile";
 import LetteringDoor from "./LetteringDoor";
@@ -180,6 +182,10 @@ export const demos: Partial<Record<number, () => ReactNode>> = {
      staff badge, which Karima picked to lead. "A filter that shows its work",
      which was day 27, waits for a day of its own. */
   27: HelloDoor,
+  /* 28 is a typeface from Karima's handwriting, also at /handwriting,
+     cut from a sheet of pencil words by scripts/handwriting. "A save that already
+     happened", which was day 28, waits for a day of its own. */
+  28: HandDoor,
   /* 29 is margins you can write in, also at /margins, and in the case
      studies once src/components/margins/open.ts opens them. Built, and
      shut until Karima has read her drafted notes. "A way back that lands
@@ -232,6 +238,7 @@ export const previews: Partial<Record<number, () => ReactNode>> = {
   25: FooterTile,
   26: MuseumTile,
   27: HelloTile,
+  28: HandTile,
   29: MarginsTile,
   30: FriendTile,
   31: LearningsTile,

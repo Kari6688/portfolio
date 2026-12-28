@@ -1181,6 +1181,7 @@
 .lamp:has(.giftDoor),
 .lamp:has(.footerDoor),
 .lamp:has(.helloDoor),
+.lamp:has(.handDoor),
 .lamp:has(.marginsDoor),
 .lamp:has(.learningsDoor),
 .lamp:has(.letteringDoor),
@@ -1195,6 +1196,7 @@
 .lamp:has(.rippleDoor) .lampBody,
 .lamp:has(.giftDoor) .lampBody,
 .lamp:has(.helloDoor) .lampBody,
+.lamp:has(.handDoor) .lampBody,
 .lamp:has(.marginsDoor) .lampBody,
 .lamp:has(.learningsDoor) .lampBody,
 .lamp:has(.footerDoor) .lampBody,
@@ -1232,6 +1234,7 @@
 .lamp:has(.connectDoor) .lampScroll,
 .lamp:has(.recorderDoor) .lampScroll,
 .lamp:has(.helloDoor) .lampScroll,
+.lamp:has(.handDoor) .lampScroll,
 .lamp:has(.marginsDoor) .lampScroll,
 .lamp:has(.learningsDoor) .lampScroll,
 .lamp:has(.footerDoor) .lampScroll {
@@ -1267,6 +1270,7 @@
 .lamp:has(.connectDoor) .lampArt,
 .lamp:has(.recorderDoor) .lampArt,
 .lamp:has(.helloDoor) .lampArt,
+.lamp:has(.handDoor) .lampArt,
 .lamp:has(.marginsDoor) .lampArt,
 .lamp:has(.learningsDoor) .lampArt,
 .lamp:has(.footerDoor) .lampArt {
@@ -1302,6 +1306,7 @@
 .lamp:has(.connectDoor) .lampNav,
 .lamp:has(.recorderDoor) .lampNav,
 .lamp:has(.helloDoor) .lampNav,
+.lamp:has(.handDoor) .lampNav,
 .lamp:has(.marginsDoor) .lampNav,
 .lamp:has(.learningsDoor) .lampNav,
 .lamp:has(.footerDoor) .lampNav {
@@ -1334,6 +1339,7 @@
 .connectDoor,
 .recorderDoor,
 .helloDoor,
+.handDoor,
 .marginsDoor,
 .learningsDoor,
 .footerDoor {
@@ -1506,6 +1512,7 @@
 .knowledgeDoor,
 .recorderDoor,
 .helloDoor,
+.handDoor,
 .marginsDoor,
 .footerDoor {
   display: flex;
