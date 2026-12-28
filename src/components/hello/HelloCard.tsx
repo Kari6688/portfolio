@@ -1,8 +1,9 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { site } from "@/data/site";
 import CardFront from "./CardFront";
+import Clock from "./Clock";
+import WorkRow from "./WorkRow";
 import { works } from "./facts";
 import { calm } from "./sound";
 import styles from "./card.module.css";
@@ -10,9 +11,11 @@ import page from "./hello.module.css";
 
 /** Degrees of turn for a pixel of drag. */
 const PULL = 0.55;
+/** The pass, height over width. */
+const TALL = 1.42;
 
 /**
- * A card with her name on one side and her work on the other.
+ * A pass on one side, and on the other who she is and her work.
  *
  * It turns in the hand: drag it round and it follows, let go and it
  * settles on the nearer side; tap it and it goes over by itself. The two
@@ -28,7 +31,6 @@ export default function HelloCard({ company }: { company: string }) {
 
   const card = useRef<HTMLDivElement>(null);
   const body = useRef<HTMLDivElement>(null);
-  const shade = useRef<HTMLSpanElement>(null);
   const rows = useRef<HTMLDivElement>(null);
   const pose = useRef({ a: 0, v: 0, to: 0, held: false, tx: 0, ty: 0, wx: 0, wy: 0 });
   const wake = useRef<(() => void) | null>(null);
@@ -37,20 +39,18 @@ export default function HelloCard({ company }: { company: string }) {
   useEffect(() => {
     const el = card.current;
     const b = body.current;
-    const s = shade.current;
     const r = rows.current;
-    if (!el || !b || !s || !r) return;
+    if (!el || !b || !r) return;
     const p = pose.current;
     let raf = 0;
     let last = 0;
 
     const draw = () => {
-      const front = (el.clientWidth * 208) / 320;
+      const front = el.clientWidth * TALL;
       const cos = Math.cos((p.a * Math.PI) / 180);
       const far = (1 - cos) / 2;
       el.style.height = `${front + (r.offsetHeight - front) * far}px`;
       b.style.transform = `rotateX(${p.tx}deg) rotateY(${p.a + p.ty}deg)`;
-      s.style.transform = `scaleX(${Math.max(0.03, Math.abs(cos))})`;
     };
 
     const tick = (t: number) => {
@@ -183,65 +183,28 @@ export default function HelloCard({ company }: { company: string }) {
             wake.current?.();
           }}
         >
-          <span ref={shade} className={styles.shade} />
           <div ref={body} className={styles.body}>
             <div className={`${styles.face} ${styles.front}`} inert={back}>
               <CardFront company={company} />
             </div>
             <div className={`${styles.face} ${styles.rear}`} inert={!back}>
               <div ref={rows} className={styles.sheet}>
-                <p className={styles.head}>
-                  <span>My work</span>
-                  <span>{site.name}</span>
-                </p>
-                <div className={styles.box}>
-                  {works.map((w, i) => {
-                    const on = open === w.id;
-                    return (
-                      <section key={w.id} className={styles.work} data-open={on ? "" : undefined}>
-                        {w.group !== works[i - 1]?.group ? <p className={styles.group}>{w.group}</p> : null}
-                        <h2>
-                          <button
-                            type="button"
-                            id={`work-${w.id}`}
-                            aria-expanded={on}
-                            aria-controls={`panel-${w.id}`}
-                            onClick={(e) => {
-                              setOpen(on ? null : w.id);
-                              const row = e.currentTarget.closest("section");
-                              /* Once it has grown, all of it in view. */
-                              if (!on) setTimeout(() => row?.scrollIntoView({ block: "nearest", behavior: calm() ? "auto" : "smooth" }), 380);
-                            }}
-                          >
-                            <span>{w.name}</span>
-                            <span className={styles.peek}>{w.peek}</span>
-                            <i aria-hidden="true" />
-                          </button>
-                        </h2>
-                        <div id={`panel-${w.id}`} className={styles.panel} role="region" aria-labelledby={`work-${w.id}`} inert={!on} data-panel="">
-                          <div>
-                            <div className={styles.inside}>
-                              {/* eslint-disable-next-line @next/next/no-img-element */}
-                              <img src={w.art} alt="" draggable={false} style={{ objectPosition: w.at }} />
-                              <dl>
-                                <dt>The important part</dt>
-                                <dd>{w.point}</dd>
-                                <dt>My role</dt>
-                                <dd>{w.role}</dd>
-                                <dt>Impact</dt>
-                                <dd className={styles.impact}>
-                                  <strong>{w.figure}</strong> {w.impact}
-                                </dd>
-                              </dl>
-                              <a href={w.href} target="_blank" rel="noreferrer" draggable={false}>
-                                {w.cta} <span aria-hidden="true">↗</span>
-                              </a>
-                            </div>
-                          </div>
-                        </div>
-                      </section>
-                    );
-                  })}
+                <div className={styles.intro}>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src="/img/about/portrait.jpg" alt="Karima" draggable={false} />
+                  <p className={styles.who}>
+                    <span>Karima Afghoul</span>
+                    <span>Product designer</span>
+                  </p>
+                  <Clock className={styles.clock} />
+                  <p className={styles.say}>
+                    Hello {company === "Your team" ? "there" : company}. I’m a product designer in Toronto, on the growth team at Super.com. I came to it from brand design, and I build small things of my own on the side.
+                  </p>
+                </div>
+                <div className={styles.rows}>
+                  {works.map((w) => (
+                    <WorkRow key={w.id} work={w} open={open === w.id} onToggle={() => setOpen(open === w.id ? null : w.id)} />
+                  ))}
                 </div>
               </div>
             </div>
