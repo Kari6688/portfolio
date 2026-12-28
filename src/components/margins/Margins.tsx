@@ -21,7 +21,7 @@ import styles from "./margins.module.css";
 
 /** Under this there is no margin, and a note opens on a slip instead. */
 const NARROWEST = 150;
-const WIDEST = 250;
+const WIDEST = 300;
 const GAP = 26;
 const EDGE = 14;
 

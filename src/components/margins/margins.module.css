@@ -100,8 +100,11 @@
 
 .words {
   font-family: var(--font-hand);
-  font-size: 1.375rem;
-  line-height: 1.15;
+  /* Karima Hand is small on its body: this is the size of a note, not of
+     a heading. */
+  font-size: 1.9375rem;
+  line-height: 0.98;
+  word-spacing: 0.14em;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
@@ -304,7 +307,7 @@
 }
 
 .slip .words {
-  font-size: 1.5rem;
+  font-size: 2.25rem;
 }
 
 @keyframes slipIn {
@@ -474,8 +477,8 @@
   top: 38%;
   width: 29cqw;
   font-family: var(--font-hand);
-  font-size: 8cqw;
-  line-height: 1.1;
+  font-size: 11.5cqw;
+  line-height: 0.95;
   color: var(--blue);
   rotate: -3deg;
 }
