@@ -7,7 +7,7 @@ import { list } from "@/lib/objects/store";
 
 export const metadata: Metadata = {
   ...share(
-    "The next things",
+    "Wishlist",
     "Wishlist for 2027: the things I want next, and where to get them.",
   ),
   manifest: "/objects.webmanifest",
