@@ -17,6 +17,8 @@ type Draft = {
   name: string;
   maker: string;
   image: string;
+  /** the cut-out of `image`, when its background came away */
+  cutout: string;
   price: string;
   category: Category;
   list: List;
@@ -45,6 +47,11 @@ export default function AddObject({
   const [authed, setAuthed] = useState(signedIn);
   const [code, setCode] = useState("");
   const [busy, setBusy] = useState<"" | "auth" | "read" | "save">("");
+  /* the photo being cut out, if any; the form stays usable meanwhile */
+  const [cutting, setCutting] = useState("");
+  /* keep the shop's photo as it is instead of the cut-out */
+  const [original, setOriginal] = useState(false);
+  const [cutNote, setCutNote] = useState("");
   const [error, setError] = useState("");
   const [draft, setDraft] = useState<Draft | null>(null);
   const [url, setUrl] = useState("");
@@ -59,6 +66,7 @@ export default function AddObject({
     name: "",
     maker: "",
     image: "",
+    cutout: "",
     price: "",
     category: "Everyday",
     list: startList,
@@ -80,6 +88,30 @@ export default function AddObject({
         ((await res.json().catch(() => ({}))) as { error?: string }).error ??
           "That didn't work.",
       );
+  }
+
+  /** Take the photo's background away, in the background. */
+  async function cut(image: string) {
+    setCutNote("");
+    setOriginal(false);
+    setDraft((d) => (d ? { ...d, cutout: "" } : d));
+    if (!image) return;
+    setCutting(image);
+    try {
+      const res = await fetch("/api/objects/cutout", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ url: image }),
+      });
+      const out = (await res.json()) as { image?: string; error?: string };
+      setDraft((d) =>
+        d && d.image === image ? { ...d, cutout: out.image ?? "" } : d,
+      );
+      if (!out.image) setCutNote(out.error ?? "");
+    } catch {
+      setCutNote("Couldn't cut the photo out.");
+    }
+    setCutting((c) => (c === image ? "" : c));
   }
 
   async function read(link: string) {
@@ -107,8 +139,10 @@ export default function AddObject({
         name: p.name ?? "",
         maker: p.brand ?? "",
         image: p.image ?? "",
+        cutout: "",
         price: p.price ? String(p.price) : "",
       });
+      void cut(p.image ?? "");
     } catch {
       setError("Couldn't reach the page. Fill it in by hand.");
       setDraft(blank(href));
@@ -125,7 +159,11 @@ export default function AddObject({
     const res = await fetch("/api/objects/items", {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ ...draft, price: price > 0 ? price : null }),
+      body: JSON.stringify({
+        ...draft,
+        image: draft.cutout && !original ? draft.cutout : draft.image,
+        price: price > 0 ? price : null,
+      }),
     });
     if (!res.ok) {
       setBusy("");
@@ -141,6 +179,7 @@ export default function AddObject({
 
   const set = <K extends keyof Draft>(k: K, v: Draft[K]) =>
     setDraft((d) => (d ? { ...d, [k]: v } : d));
+  const useCut = !!draft?.cutout && !original;
   const preview: Gift | null = draft
     ? {
         id: "draft",
@@ -148,8 +187,8 @@ export default function AddObject({
         maker: draft.maker,
         category: draft.category,
         price: null,
-        image: draft.image || undefined,
-        fit: "photo",
+        image: (useCut ? draft.cutout : draft.image) || undefined,
+        fit: useCut ? "contain" : "photo",
       }
     : null;
 
@@ -263,8 +302,38 @@ export default function AddObject({
                 onSubmit={save}
                 className="mt-6 flex animate-in flex-col gap-5 duration-300 fade-in slide-in-from-bottom-2"
               >
-                <div className="mx-auto w-40">
-                  <Picture gift={preview} />
+                <div className="mx-auto flex w-40 flex-col items-center gap-2">
+                  <div className="relative w-full">
+                    <Picture
+                      gift={preview}
+                      className={`transition-opacity duration-300 ${cutting ? "opacity-40" : ""}`}
+                    />
+                    {cutting && (
+                      <span className="absolute inset-0 grid place-items-center">
+                        <Loader2 className="size-5 animate-spin text-muted-foreground" />
+                      </span>
+                    )}
+                  </div>
+                  <p
+                    className="min-h-4 text-center text-xs text-muted-foreground"
+                    aria-live="polite"
+                  >
+                    {cutting ? (
+                      "Taking the background away…"
+                    ) : draft.cutout ? (
+                      <button
+                        type="button"
+                        onClick={() => setOriginal((o) => !o)}
+                        className="cursor-pointer underline-offset-4 hover:text-foreground hover:underline"
+                      >
+                        {original
+                          ? "Use the cut-out"
+                          : "Keep the original photo"}
+                      </button>
+                    ) : (
+                      cutNote
+                    )}
+                  </p>
                 </div>
                 <div className="grid grid-cols-2 gap-3">
                   <label className="col-span-2 flex flex-col gap-1.5 text-[13px] text-muted-foreground">
@@ -300,7 +369,15 @@ export default function AddObject({
                       type="url"
                       placeholder="https://"
                       value={draft.image}
-                      onChange={(e) => set("image", e.target.value)}
+                      onChange={(e) =>
+                        setDraft((d) =>
+                          d ? { ...d, image: e.target.value, cutout: "" } : d,
+                        )
+                      }
+                      onBlur={(e) => {
+                        const v = e.target.value.trim();
+                        if (v && v !== cutting && !draft.cutout) void cut(v);
+                      }}
                       className={field}
                     />
                   </label>
@@ -325,7 +402,7 @@ export default function AddObject({
                 <Button
                   type="submit"
                   className="mt-2 h-11 cursor-pointer rounded-lg"
-                  disabled={!draft.name.trim() || busy === "save"}
+                  disabled={!draft.name.trim() || busy === "save" || !!cutting}
                 >
                   {busy === "save" ? (
                     <Loader2 className="animate-spin" />

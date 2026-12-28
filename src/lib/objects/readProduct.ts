@@ -48,7 +48,7 @@ function privateAddress(ip: string): boolean {
   );
 }
 
-async function safe(url: URL): Promise<boolean> {
+export async function safe(url: URL): Promise<boolean> {
   if (url.protocol !== "http:" && url.protocol !== "https:") return false;
   if (url.username || url.password) return false;
   if (url.port && url.port !== "80" && url.port !== "443") return false;
