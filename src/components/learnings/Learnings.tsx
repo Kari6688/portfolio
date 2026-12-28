@@ -5,19 +5,17 @@ import { useEffect, useRef, useState } from "react";
 import { GeistSans } from "geist/font/sans";
 import BackLink from "@/components/shell/BackLink";
 import { SectionTabs } from "@/components/reading/SectionHead";
-import { entries, longDate } from "@/content";
 import { takeaways } from "@/data/learnings";
 import "@/components/knowledge/library/library-ui.css";
 import Log from "./Log";
 import Saved from "./Saved";
 
-type View = "log" | "takeaways" | "saved" | "notes";
+type View = "log" | "takeaways" | "saved";
 
 const VIEWS: { id: View; label: string }[] = [
   { id: "log", label: "Log" },
   ...(takeaways.length ? [{ id: "takeaways" as const, label: "Takeaways" }] : []),
   { id: "saved", label: "Saved" },
-  { id: "notes", label: "Notes" },
 ];
 
 /**
@@ -59,14 +57,11 @@ export default function Learnings({ embedded = false }: { embedded?: boolean }) 
       ref={root}
       className={`kx ${embedded ? "kx-light relative isolate h-full overflow-y-auto overscroll-contain" : "min-h-svh"} ${GeistSans.variable} @container`}
     >
-      <div className="@3xl:grid @3xl:grid-cols-[minmax(240px,320px)_minmax(0,1fr)]">
-        <header className="px-5 pt-[calc(env(safe-area-inset-top)+1.25rem)] @3xl:sticky @3xl:top-0 @3xl:self-start @3xl:px-8">
-          {embedded ? null : (
-            <>
-              <BackLink className="leading-none text-foreground!" />
-              <SectionTabs current="learnings" className="mt-8 w-full" />
-            </>
-          )}
+      <div className="@3xl:grid @3xl:grid-cols-[minmax(300px,380px)_minmax(0,1fr)]">
+        <header className="px-5 pt-[calc(env(safe-area-inset-top)+1.25rem)] @3xl:sticky @3xl:top-0 @3xl:h-svh @3xl:border-r @3xl:border-border @3xl:px-8">
+          {embedded ? null : <BackLink className="leading-none text-foreground!" />}
+          {/* In the panel it starts under the panel's close button. */}
+          <SectionTabs current="learnings" className={`w-full ${embedded ? "mt-8 @3xl:mt-4" : "mt-8"}`} />
           <h1 className="mt-8 text-2xl leading-tight font-medium tracking-tight">learnings</h1>
           <nav aria-label="Learnings" className="-ml-1 mt-3 flex gap-1 @3xl:mt-5 @3xl:-ml-3 @3xl:flex-col">
             {VIEWS.map((v) => (
@@ -97,19 +92,6 @@ export default function Learnings({ embedded = false }: { embedded?: boolean }) 
                         Day {t.day}
                       </Link>
                     ) : null}
-                  </li>
-                ))}
-              </ul>
-            ) : null}
-            {view === "notes" ? (
-              <ul className="pt-5 pb-24 @3xl:pt-14">
-                {[...entries("notes"), ...entries("writing")].map((e) => (
-                  <li key={e.slug} className="border-t border-border first:border-t-0">
-                    <Link href={`/${e.section}/${e.slug}`} className="group block py-4">
-                      <span className="block text-lg leading-snug font-medium tracking-tight underline-offset-4 group-hover:underline">{e.title}</span>
-                      {e.dek ? <span className="mt-1 block text-[15px] leading-snug text-pretty text-muted-foreground">{e.dek}</span> : null}
-                      <span className="mt-2 block text-[13px] text-muted-foreground">{longDate(e.date)}</span>
-                    </Link>
                   </li>
                 ))}
               </ul>

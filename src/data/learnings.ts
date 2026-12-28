@@ -20,7 +20,7 @@ import { released } from "./released";
  * `node scripts/learnings-activity.mjs` to bring them up to date.
  */
 
-/** The page is linked, and in search, once day 31 is open. */
+/** The page is in search once day 31 is open. It is linked already, from Notes, Writing and Echoes. */
 export const LEARNINGS_LIVE = released.has(31);
 
 export type Takeaway = { text: string; day?: number };
