@@ -124,10 +124,12 @@
   Behind Karima Hand in --font-hand (tokens.css), for what it does not
   have yet: numbers and a few marks in the margin notes (day 29). It is
   Nanum Pen Script by Sandoll, under the SIL Open Font License; the
-  licence sits beside the file.
+  licence sits beside the file. Cut down to her size, so a number does
+  not stand over the words it is in.
 */
 @font-face {
   font-family: "Margin Hand";
+  size-adjust: 82%;
   src: url("/fonts/MarginHand-standin.woff2") format("woff2");
   font-weight: 400;
   font-style: normal;
