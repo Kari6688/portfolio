@@ -17,6 +17,8 @@
  * is the whole of what an advent calendar is, and the page is still one
  * link: everything is on it, and what is shut is shut in public.
  */
+import { MUSEUM_URL } from "@/lib/echoes";
+
 export type Kind = "Controls" | "Feedback" | "Gesture" | "Layout";
 
 export const kinds: Kind[] = ["Controls", "Feedback", "Gesture", "Layout"];
@@ -33,6 +35,12 @@ export type Door = {
    * falls into one of them without being pushed.
    */
   kind: Kind;
+  /**
+   * Where the day itself is, when that is a site of its own. Its tile is
+   * a preview that opens it in a new tab, and a link to the day goes
+   * straight there.
+   */
+  href?: string;
 };
 
 /** December 2026: the month they are dated to. */
@@ -219,6 +227,7 @@ export const doors: Door[] = [
     day: 26,
     kind: "Layout",
     title: "An art corner in Echoes",
+    href: MUSEUM_URL,
     premise:
       "What if I could wander a museum from my desk? Art Corner opens the Art Institute of Chicago's public collection, tens of thousands of works, live from its API. Search it in plain words, narrow it down by artist, place or period, or let it pick something for you. Keep the ones you like and they join your library in Echoes, beside the links and quotes.",
   },
@@ -226,6 +235,7 @@ export const doors: Door[] = [
     day: 27,
     kind: "Gesture",
     title: "A timeline and a spectrum",
+    href: `${MUSEUM_URL}/museum/timeline`,
     premise:
       "What if a museum could be walked by year, or by colour? Two ways into Art Corner. The timeline scrolls sideways, with each movement a strip of one of its own paintings, laid over the years most of its works here were made. The spectrum is the whole collection sorted by main colour: slide along it and the works change, and so does the wall they hang on.",
   },
