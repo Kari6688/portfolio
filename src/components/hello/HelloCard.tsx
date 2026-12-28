@@ -1,10 +1,11 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import TiltCard from "@/components/tilt/TiltCard";
 import CardFront from "./CardFront";
 import Clock from "./Clock";
-import WorkRow from "./WorkRow";
-import { works } from "./facts";
+import Projects from "./Projects";
+import { jobs, skills } from "./facts";
 import { calm } from "./sound";
 import styles from "./card.module.css";
 import page from "./hello.module.css";
@@ -18,21 +19,24 @@ const TALL = 1.42;
  * A pass on one side, and on the other who she is and her work.
  *
  * It turns in the hand: drag it round and it follows, let go and it
- * settles on the nearer side; tap it and it goes over by itself. The two
- * sides are not the same height, and a project opening on the back makes
+ * settles on the nearer side; tap it and it goes over by itself. The tip
+ * and the glare on the front are TiltCard's. The two
+ * sides are not the same height, and the projects opening on the back make
  * that side taller still, so the card's height is read off the angle: the
  * front's face on, the back's at half a turn, in between on the way.
  */
 export default function HelloCard({ company }: { company: string }) {
   /* Half turns, counted up or down without end. Odd is the back. */
   const [half, setHalf] = useState(0);
-  const [open, setOpen] = useState<string | null>(null);
+  /* One element for as long as the name is the same: the tilt renders
+     every frame and what is printed on the card does not. */
+  const front = useMemo(() => <CardFront company={company} />, [company]);
   const back = half % 2 !== 0;
 
   const card = useRef<HTMLDivElement>(null);
   const body = useRef<HTMLDivElement>(null);
   const rows = useRef<HTMLDivElement>(null);
-  const pose = useRef({ a: 0, v: 0, to: 0, held: false, tx: 0, ty: 0, wx: 0, wy: 0 });
+  const pose = useRef({ a: 0, v: 0, to: 0, held: false });
   const wake = useRef<(() => void) | null>(null);
   const grab = useRef<{ id: number; x: number; y: number; from: number; at: number; last: number; speed: number; moved: boolean } | null>(null);
 
@@ -50,7 +54,7 @@ export default function HelloCard({ company }: { company: string }) {
       const cos = Math.cos((p.a * Math.PI) / 180);
       const far = (1 - cos) / 2;
       el.style.height = `${front + (r.offsetHeight - front) * far}px`;
-      b.style.transform = `rotateX(${p.tx}deg) rotateY(${p.a + p.ty}deg)`;
+      b.style.transform = `rotateY(${p.a}deg)`;
     };
 
     const tick = (t: number) => {
@@ -68,18 +72,8 @@ export default function HelloCard({ company }: { company: string }) {
           }
         }
       }
-      p.tx += (p.wx - p.tx) * Math.min(1, dt * 10);
-      p.ty += (p.wy - p.ty) * Math.min(1, dt * 10);
-      const rest =
-        !p.held &&
-        Math.abs(p.to - p.a) < 0.05 &&
-        Math.abs(p.v) < 0.5 &&
-        Math.abs(p.wx - p.tx) + Math.abs(p.wy - p.ty) < 0.02;
-      if (rest) {
-        p.a = p.to;
-        p.tx = p.wx;
-        p.ty = p.wy;
-      }
+      const rest = !p.held && Math.abs(p.to - p.a) < 0.05 && Math.abs(p.v) < 0.5;
+      if (rest) p.a = p.to;
       draw();
       raf = rest ? 0 : requestAnimationFrame(tick);
     };
@@ -106,7 +100,6 @@ export default function HelloCard({ company }: { company: string }) {
   const turnTo = useCallback((n: number) => {
     const p = pose.current;
     p.to = n * 180;
-    p.wx = p.wy = 0;
     setHalf(n);
     wake.current?.();
   }, []);
@@ -132,16 +125,7 @@ export default function HelloCard({ company }: { company: string }) {
           onPointerMove={(e) => {
             const p = pose.current;
             const g = grab.current;
-            if (!g || g.id !== e.pointerId) {
-              /* Only the front leans to the pointer: the back is for reading. */
-              if (e.pointerType === "mouse" && !back && !calm()) {
-                const r = e.currentTarget.getBoundingClientRect();
-                p.wy = ((e.clientX - r.left) / r.width - 0.5) * 14;
-                p.wx = (0.5 - (e.clientY - r.top) / r.height) * 10;
-                wake.current?.();
-              }
-              return;
-            }
+            if (!g || g.id !== e.pointerId) return;
             if (!g.moved) {
               if (Math.abs(e.clientX - g.x) < 6) return;
               g.moved = true;
@@ -149,7 +133,6 @@ export default function HelloCard({ company }: { company: string }) {
               g.from = p.a;
               p.held = true;
               p.v = 0;
-              p.wx = p.wy = 0;
               e.currentTarget.setPointerCapture(e.pointerId);
             }
             const dt = e.timeStamp - g.at;
@@ -179,13 +162,13 @@ export default function HelloCard({ company }: { company: string }) {
           onPointerLeave={() => {
             /* A press that wanders off before it is a drag is dropped. */
             if (grab.current && !grab.current.moved) grab.current = null;
-            pose.current.wx = pose.current.wy = 0;
-            wake.current?.();
           }}
         >
           <div ref={body} className={styles.body}>
-            <div className={`${styles.face} ${styles.front}`} inert={back}>
-              <CardFront company={company} />
+            <div className={styles.face} inert={back}>
+              <TiltCard metal greet corner="5.3cqw">
+                {front}
+              </TiltCard>
             </div>
             <div className={`${styles.face} ${styles.rear}`} inert={!back}>
               <div ref={rows} className={styles.sheet}>
@@ -201,11 +184,29 @@ export default function HelloCard({ company }: { company: string }) {
                     Hello {company === "Your team" ? "there" : company}. I’m a product designer in Toronto, on the growth team at Super.com. I came to it from brand design, and I build small things of my own on the side.
                   </p>
                 </div>
-                <div className={styles.rows}>
-                  {works.map((w) => (
-                    <WorkRow key={w.id} work={w} open={open === w.id} onToggle={() => setOpen(open === w.id ? null : w.id)} />
-                  ))}
-                </div>
+                <section className={styles.part}>
+                  <h2>Skills</h2>
+                  <ul className={styles.skills}>
+                    {skills.map((k) => (
+                      <li key={k}>{k}</li>
+                    ))}
+                  </ul>
+                </section>
+                <section className={styles.part}>
+                  <h2>Experience</h2>
+                  <ul className={styles.jobs}>
+                    {[...jobs].reverse().map((j) => (
+                      <li key={j.place + j.role}>
+                        <span>{j.role}</span>
+                        <span>{j.place}</span>
+                        <span>
+                          20{j.out.slice(4)} – {j.back ? `20${j.back.slice(4)}` : "now"}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+                <Projects />
               </div>
             </div>
           </div>
