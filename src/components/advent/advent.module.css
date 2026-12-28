@@ -1741,7 +1741,7 @@
   min-width: 0;
 }
 
-/* Day 30 in the panel: the two widgets, their tools and the ruler. It
+/* The widget for two in the panel: the two widgets, their tools and the ruler. It
    scrolls on a short window, so nothing here is cut. */
 .lamp:has(.friendDoor) .lampScroll {
   flex: 1;

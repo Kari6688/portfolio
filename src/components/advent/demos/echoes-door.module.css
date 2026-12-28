@@ -60,3 +60,47 @@
     transition: none;
   }
 }
+
+/* Day 27: a row over the app, clear of the panel's close button. */
+.barred {
+  flex-direction: column;
+}
+
+.bar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  height: 3.5rem;
+  padding: 0 1rem;
+  background: #ffffff;
+}
+
+.switch {
+  display: flex;
+  padding: 3px;
+  border-radius: 999px;
+  background: #f0f1f7;
+}
+
+.switch button {
+  padding: 0 1rem;
+  height: 2.25rem;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: #6b7488;
+  font: inherit;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+.switch button[aria-pressed="true"] {
+  background: #ffffff;
+  color: #161b18;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+}
+
+.switch button:focus-visible {
+  outline: 2px solid #111111;
+  outline-offset: 2px;
+}

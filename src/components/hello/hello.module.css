@@ -1,4 +1,4 @@
-/* Day 27. One page, three objects. Everything on an object is measured in
+/* Day 28. One page, three objects. Everything on an object is measured in
    --u, a unit set from the room the stage has, so each is one drawing at
    any size rather than a layout that reflows. */
 .page {

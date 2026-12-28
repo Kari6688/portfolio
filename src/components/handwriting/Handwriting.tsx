@@ -48,7 +48,7 @@ function Writing({ mark, shape, uid }: { mark: Mark; shape: string; uid: string 
 }
 
 /**
- * Day 28 — a typeface from my handwriting.
+ * Day 29 — a typeface from my handwriting.
  *
  * The letters are KarimaInk's, which join, gone over in pencil
  * (scripts/handwriting).

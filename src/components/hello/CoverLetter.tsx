@@ -21,7 +21,7 @@ type Props = {
 const parts = { library: LibraryPass, badge: HelloCard, pack: CardPack };
 
 /**
- * Day 27 — a cover letter you can play with.
+ * Day 28 — a cover letter you can play with.
  *
  * A card, already made out to the company, that turns over to her work.
  * Bare, the page is where a letter is made: type who it is for, copy the
