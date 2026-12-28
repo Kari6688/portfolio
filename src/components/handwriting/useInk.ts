@@ -17,29 +17,26 @@ export const hand = json as Record<string, Glyph>;
 const reach = (line: number[][]) =>
   line.slice(1).reduce((s, p, i) => s + Math.hypot(p[0] - line[i][0], p[1] - line[i][1]), 0);
 
-/** Each stroke's turn, in ms from when the letter is begun. */
-const timing = new Map<string, { at: number; for: number }[]>();
-export const strokesOf = (ch: string) => {
-  let t = timing.get(ch);
-  if (!t) {
-    let at = 0;
-    t = hand[ch].lines.map((l) => {
-      const time = 50 + reach(l) * 0.1;
-      const s = { at, for: time };
-      at += time + 30;
-      return s;
-    });
-    timing.set(ch, t);
-  }
-  return t;
+/** Each stroke's turn, in ms from when the letter is begun, `lift` apart. */
+export const strokesOf = (ch: string, lift: number) => {
+  let at = 0;
+  return hand[ch].lines.map((l) => {
+    const time = 50 + reach(l) * 0.1;
+    const s = { at, for: time };
+    at += time + lift;
+    return s;
+  });
 };
-const timeOf = (ch: string) => {
-  const last = hand[ch] ? strokesOf(ch).at(-1) : undefined;
+const timeOf = (ch: string, lift: number) => {
+  const last = hand[ch] ? strokesOf(ch, lift).at(-1) : undefined;
   return last ? last.at + last.for : 40;
 };
 
 /** One typed character. `wait` is set while it is still being written. */
-export type Mark = { id: number; ch: string; wait?: number; pace: number };
+export type Mark = { id: number; ch: string; wait?: number; pace: number; lift: number };
+
+/** How fast the pencil goes, and how long it is off the paper, in ms. */
+export type Pace = { speed: number; lift: number };
 
 /** However much arrives at once, it is written in about this long. */
 const LONGEST = 3200;
@@ -48,8 +45,8 @@ const LONGEST = 3200;
  * Text that knows which of its characters are new. Only those are
  * written; the rest stay as they are, wherever in the line you type.
  */
-export function useInk(first: string) {
-  const [marks, setMarks] = useState<Mark[]>(() => [...first].map((ch, id) => ({ id, ch, pace: 1 })));
+export function useInk(first: string, { speed, lift }: Pace) {
+  const [marks, setMarks] = useState<Mark[]>(() => [...first].map((ch, id) => ({ id, ch, pace: 1, lift })));
   const now = useRef(marks);
   const ids = useRef(marks.length);
   /** When the pen is next free. */
@@ -63,15 +60,15 @@ export function useInk(first: string) {
 
   const queue = useCallback((fresh: Mark[]) => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return fresh;
-    const total = fresh.reduce((s, m) => s + timeOf(m.ch), 0);
+    const total = fresh.reduce((s, m) => s + timeOf(m.ch, lift), 0);
     const t0 = performance.now();
     const behind = Math.max(0, free.current - t0);
     /* A fast typist is kept up with rather than queued behind. */
-    const pace = Math.max(1, total / LONGEST, 1 + behind / 250);
+    const pace = speed * Math.max(1, total / LONGEST, 1 + behind / 250);
     let wait = Math.min(behind, 400);
     const out = fresh.map((m) => {
-      const it = { ...m, wait, pace };
-      wait += timeOf(m.ch) / pace;
+      const it = { ...m, wait, pace, lift };
+      wait += timeOf(m.ch, lift) / pace;
       return it;
     });
     free.current = t0 + wait;
@@ -82,7 +79,7 @@ export function useInk(first: string) {
     }, wait + 60);
     timers.current.add(timer);
     return out;
-  }, [put]);
+  }, [put, speed, lift]);
 
   const write = useCallback((text: string) => {
     const old = now.current;
@@ -91,14 +88,14 @@ export function useInk(first: string) {
     while (a < old.length && a < next.length && old[a].ch === next[a]) a++;
     let b = 0;
     while (b < old.length - a && b < next.length - a && old[old.length - 1 - b].ch === next[next.length - 1 - b]) b++;
-    const fresh = next.slice(a, next.length - b).map((ch) => ({ id: ids.current++, ch, pace: 1 }));
+    const fresh = next.slice(a, next.length - b).map((ch) => ({ id: ids.current++, ch, pace: 1, lift }));
     put([...old.slice(0, a), ...queue(fresh), ...old.slice(old.length - b)]);
-  }, [put, queue]);
+  }, [put, queue, lift]);
 
   const again = useCallback(() => {
     free.current = 0;
-    put(queue(now.current.map((m) => ({ id: ids.current++, ch: m.ch, pace: 1 }))));
-  }, [put, queue]);
+    put(queue(now.current.map((m) => ({ id: ids.current++, ch: m.ch, pace: 1, lift }))));
+  }, [put, queue, lift]);
 
   useEffect(() => {
     const all = timers.current;
