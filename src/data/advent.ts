@@ -141,7 +141,7 @@ export const doors: Door[] = [
   {
     day: 15,
     kind: "Layout",
-    title: "The next things",
+    title: "Wishlist",
     premise:
       "The other half of the small things: a wishlist for 2027, set on the same page. The things I want next, each a picture with its name under it, with the same search, tabs and sort. Open one and it comes forward with its brand, its name and where to find it; the top bar links back to what I loved this year.",
   },
