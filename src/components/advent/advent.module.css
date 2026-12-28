@@ -1182,6 +1182,7 @@
 .lamp:has(.footerDoor),
 .lamp:has(.helloDoor),
 .lamp:has(.handDoor),
+.lamp:has(.learningsDoor),
 .lamp:has(.letteringDoor),
 .lamp:has(.postcardDoor) {
   padding: 0;
@@ -1194,6 +1195,7 @@
 .lamp:has(.giftDoor) .lampBody,
 .lamp:has(.helloDoor) .lampBody,
 .lamp:has(.handDoor) .lampBody,
+.lamp:has(.learningsDoor) .lampBody,
 .lamp:has(.footerDoor) .lampBody,
 .lamp:has(.letteringDoor) .lampBody,
 .lamp:has(.postcardDoor) .lampBody {
@@ -1229,6 +1231,7 @@
 .lamp:has(.recorderDoor) .lampScroll,
 .lamp:has(.helloDoor) .lampScroll,
 .lamp:has(.handDoor) .lampScroll,
+.lamp:has(.learningsDoor) .lampScroll,
 .lamp:has(.footerDoor) .lampScroll {
   display: flex;
   flex: 1;
@@ -1263,6 +1266,7 @@
 .lamp:has(.recorderDoor) .lampArt,
 .lamp:has(.helloDoor) .lampArt,
 .lamp:has(.handDoor) .lampArt,
+.lamp:has(.learningsDoor) .lampArt,
 .lamp:has(.footerDoor) .lampArt {
   flex: 1;
   min-height: 0;
@@ -1297,6 +1301,7 @@
 .lamp:has(.recorderDoor) .lampNav,
 .lamp:has(.helloDoor) .lampNav,
 .lamp:has(.handDoor) .lampNav,
+.lamp:has(.learningsDoor) .lampNav,
 .lamp:has(.footerDoor) .lampNav {
   z-index: 3;
 }
@@ -1328,6 +1333,7 @@
 .recorderDoor,
 .helloDoor,
 .handDoor,
+.learningsDoor,
 .footerDoor {
   width: 100%;
   height: 100%;
@@ -1724,4 +1730,10 @@
 .lamp:has(.footerDoor) .lampArt,
 .footerDoor {
   min-width: 0;
+}
+
+/* Day 31 scrolls inside itself, under its own strip, so its row is the
+   panel's height and not the log's. */
+.lamp:has(.learningsDoor) .lampArt {
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
 }
