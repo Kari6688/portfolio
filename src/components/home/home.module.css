@@ -131,13 +131,51 @@
 }
 
 /* Last in the margin and against its foot, where the design sets it —
-   the one line on the page that belongs to the page rather than to the
-   work, so it sits below everything and holds the bottom corner. */
-.credit {
+   the lines that belong to the page rather than to the work, so they sit
+   below everything and hold the bottom corner. */
+.signoff {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.75rem;
   margin-top: auto;
+}
+
+.credit {
   font-size: 0.8125rem;
   line-height: 1.5;
   color: var(--muted-3);
+}
+
+.logLink {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3125rem;
+  padding: 0.375rem 0.75rem;
+  border: 1px solid var(--chip-line);
+  border-radius: 999px;
+  color: var(--ink);
+  transition: border-color var(--dur-fast) var(--ease-out);
+}
+
+/* Small to look at, a full 44px to tap. */
+.logLink::after {
+  content: "";
+  position: absolute;
+  inset: -0.5625rem -0.375rem;
+}
+
+.logLink:hover {
+  border-color: var(--ink);
+}
+
+.logArrow {
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+
+.logLink:hover .logArrow {
+  transform: translateX(3px);
 }
 
 /* ------------------------------------------------------- library shelf */
@@ -1008,7 +1046,7 @@
     order: 2;
   }
 
-  .credit {
+  .signoff {
     order: 3;
     margin-top: 0;
   }

@@ -1,3 +1,4 @@
+import Link from "next/link";
 import Identity from "@/components/shell/Identity";
 import NavBar from "@/components/shell/NavBar";
 import { site } from "@/data/site";
@@ -50,9 +51,16 @@ export default function HomeSurface() {
             <Identity />
           </div>
 
-          <p className={`${styles.credit} ${styles.enter}`} style={{ ["--d" as string]: "420ms" }}>
-            © {site.name} 2026
-          </p>
+          <div className={`${styles.signoff} ${styles.enter}`} style={{ ["--d" as string]: "420ms" }}>
+            {/* The log of everything that has changed on the site. */}
+            <Link href="/learnings" className={`${styles.logLink} bit`}>
+              Log
+              <span className={styles.logArrow} aria-hidden="true">
+                →
+              </span>
+            </Link>
+            <p className={styles.credit}>© {site.name} 2026</p>
+          </div>
         </div>
 
         <div className={styles.cards}>
