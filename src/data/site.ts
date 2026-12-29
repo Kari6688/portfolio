@@ -23,7 +23,7 @@ export const site = {
   now: "Currently designing at Super.com",
   links: [
     { label: "Linkedin", href: "https://www.linkedin.com/in/karima-afghoul/" },
-    { label: "X", href: "https://x.com/" },
+    { label: "X", href: "https://x.com/karima_svg" },
     { label: "Resume", href: "/resume.pdf" },
     { label: "Email", href: "mailto:karima.afghoul@gmail.com" },
   ],

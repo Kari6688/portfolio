@@ -279,6 +279,11 @@
   .contactCta {
     display: none;
   }
+  /* but a copy is said to have happened */
+  .contactItem[data-done] .contactCta {
+    display: block;
+    opacity: 1;
+  }
 }
 
 /* ----------------------------------------------------------- back button */

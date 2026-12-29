@@ -49,17 +49,6 @@ export const cleanName = (v: unknown) =>
         .slice(0, LONGEST)
     : "";
 
-export const NAME_MAX = LONGEST;
-
-export function linkFor(way: Way, company: string, tint: number) {
-  const q = new URLSearchParams();
-  const to = cleanName(company).trim();
-  if (to) q.set("to", to);
-  q.set("as", way);
-  if (tint && way === "pack") q.set("c", String(tint));
-  return `/hello?${q}`;
-}
-
 export const jobs = [
   { place: "Dynamite Group", role: "Graphic designer", out: "JUN 21", back: "JUN 22" },
   { place: "Gorski Group", role: "Lead designer", out: "JUN 22", back: "JUN 24" },

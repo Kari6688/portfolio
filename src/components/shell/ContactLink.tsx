@@ -1,14 +1,14 @@
 "use client";
 
-import { useState, type MouseEvent } from "react";
+import { useState, type MouseEvent, type ReactNode } from "react";
 import Pill from "@/components/ui/Pill";
 import styles from "./shell.module.css";
 
 type Props = {
-  label: string;
+  label: ReactNode;
   href: string;
-  /** Copy for the badge that names the action. */
-  cta: string;
+  /** Copy for the badge that names the action. Without it, no badge. */
+  cta?: string;
   /**
    * When set, the link copies this instead of navigating. The href stays a
    * real mailto so right-click, middle-click and no-clipboard browsers
@@ -17,6 +17,8 @@ type Props = {
   copy?: string;
   /** Fetch the file rather than opening it in a tab. */
   download?: boolean;
+  /** A page of this site, opened in a tab of its own. */
+  newTab?: boolean;
   /** Extra classes for the link itself, so a menu can style its own rows. */
   className?: string;
 };
@@ -40,10 +42,11 @@ export default function ContactLink({
   cta,
   copy,
   download,
+  newTab,
   className,
 }: Props) {
   const [done, setDone] = useState(false);
-  const external = href.startsWith("http");
+  const external = newTab || href.startsWith("http");
 
   const onClick = (e: MouseEvent<HTMLAnchorElement>) => {
     if (!copy) return;
@@ -63,7 +66,7 @@ export default function ContactLink({
   };
 
   return (
-    <span className={styles.contactItem}>
+    <span className={styles.contactItem} data-done={done ? "" : undefined}>
       <a
         href={href}
         className={`${styles.navItem}${className ? ` ${className}` : ""}`}
@@ -76,9 +79,11 @@ export default function ContactLink({
         {label}
       </a>
 
-      <span className={styles.contactCta} aria-hidden="true">
-        <Pill arrow={!copy}>{done ? "Copied" : cta}</Pill>
-      </span>
+      {cta ? (
+        <span className={styles.contactCta} aria-hidden="true">
+          <Pill arrow={!copy}>{done ? "Copied" : cta}</Pill>
+        </span>
+      ) : null}
     </span>
   );
 }

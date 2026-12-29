@@ -244,7 +244,7 @@ export const doors: Door[] = [
     kind: "Gesture",
     title: "A cover letter you can play with",
     premise:
-      "What if a cover letter were a card? It starts as a black card with my initials up the side of it. It is foil, so it catches the light as it tips. Drag it round or tap it and it turns over to a hello, by name, and who I am: skills, experience, and a drawer of projects that each lead to the whole story. Type a company's name and the card greets them, and so does the link that goes to them.",
+      "What if a cover letter were a card? It starts as a black card with my initials up the side of it. It is foil, so it catches the light as it tips. Drag it round or tap it and it turns over to a hello, by name, and who I am: skills, experience, and a drawer of projects that each lead to the whole story. Put a company's name in the link and the card greets them.",
   },
   {
     day: 29,
