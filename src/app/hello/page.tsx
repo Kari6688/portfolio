@@ -24,7 +24,7 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
     url: `/hello/og?${new URLSearchParams({ ...(to ? { to } : {}) })}`,
     width: 1200,
     height: 630,
-    alt: to ? `Karima’s staff badge, made out for ${to}` : "Karima’s staff badge",
+    alt: to ? `Karima’s card, made out for ${to}` : "Karima’s card, with K.A up the side",
   };
   return {
     ...base,

@@ -1,10 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useRef, useState, type CSSProperties } from "react";
+import type { CSSProperties } from "react";
 import BackLink from "@/components/shell/BackLink";
+import ContactLink from "@/components/shell/ContactLink";
 import { site } from "@/data/site";
-import { cleanName, jobs, linkFor, NAME_MAX, tints, ways, wins, type Way } from "./facts";
+import { jobs, tints, ways, wins, type Way } from "./facts";
 import LibraryPass from "./LibraryPass";
 import CardPack from "./CardPack";
 import HelloCard from "./HelloCard";
@@ -20,37 +21,28 @@ type Props = {
 
 const parts = { library: LibraryPass, badge: HelloCard, pack: CardPack };
 
+/** A foot link's words, with the arrow that says it leads out. */
+const out = (words: string) => (
+  <>
+    {words} <span className={styles.out} aria-hidden="true">↗</span>
+  </>
+);
+
 /**
  * Day 28 — a cover letter you can play with.
  *
- * A card, already made out to the company, that turns over to her work.
- * Bare, the page is where a letter is made: type who it is for, copy the
- * link. Opened from one of those links it is only the letter.
+ * A card that turns over to her work, and greets the company its link
+ * names: /hello?to=Figma&as=badge.
  *
  * Two earlier ways of saying it, the library card and the card pack, are
  * off the page but still open from a link (?as=library, ?as=pack).
  */
 export default function CoverLetter({ sent, to = "", tint = 0, embedded = false }: Props) {
   const way = sent ?? "badge";
-  const [name, setName] = useState(to);
-  const [making, setMaking] = useState(false);
-  const [copied, setCopied] = useState<"" | "yes" | "no">("");
-  const maker = useRef<HTMLButtonElement>(null);
-
-  const company = name.trim();
+  const company = to.trim();
   const now = ways.find((w) => w.id === way)!;
   const Part = parts[way];
-  const link = linkFor(way, company, tint);
   const mail = `mailto:${site.email}?subject=${encodeURIComponent(company ? `Hello from ${company}` : "Hello")}`;
-
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(window.location.origin + link);
-      setCopied("yes");
-    } catch {
-      setCopied("no");
-    }
-  };
 
   return (
     <main
@@ -64,45 +56,8 @@ export default function CoverLetter({ sent, to = "", tint = 0, embedded = false 
           <Link href="/" className={styles.name}>
             {site.name}
           </Link>
-        ) : (
-          <>
-            {embedded ? <span /> : <BackLink className={styles.back} />}
-            <div
-              className={styles.make}
-              onKeyDown={(e) => {
-                if (e.key === "Escape" && making) {
-                  e.preventDefault();
-                  setMaking(false);
-                  maker.current?.focus();
-                }
-              }}
-            >
-              <button ref={maker} type="button" className={styles.makeOpen} aria-expanded={making} onClick={() => setMaking((v) => !v)}>
-                {making ? "Done" : "Address it"}
-              </button>
-              {making ? (
-                <form className={styles.maker} onSubmit={(e) => { e.preventDefault(); void copy(); }}>
-                  <label>
-                    Who is it for?
-                    <input
-                      autoFocus
-                      value={name}
-                      maxLength={NAME_MAX}
-                      placeholder="Company name"
-                      autoComplete="off"
-                      onChange={(e) => { setName(cleanName(e.target.value)); setCopied(""); }}
-                    />
-                  </label>
-                  <button type="submit" className={styles.copy}>
-                    {copied === "yes" ? "Copied" : "Copy link"}
-                  </button>
-                  <a href={link} target="_blank" rel="noreferrer" className={styles.see}>
-                    {copied === "no" ? "Couldn’t copy. Open it instead" : "See what they see"}
-                  </a>
-                </form>
-              ) : null}
-            </div>
-          </>
+        ) : embedded ? null : (
+          <BackLink className={styles.back} />
         )}
       </div>
 
@@ -113,10 +68,13 @@ export default function CoverLetter({ sent, to = "", tint = 0, embedded = false 
 
       <Part key={way} company={company || "Your team"} mail={mail} />
 
-      <footer className={styles.foot}>
-        <a href={mail}>Email me</a>
-        <a href="/resume.pdf" target="_blank" rel="noreferrer">Resume</a>
-        <Link href="/" target={embedded ? "_blank" : undefined}>All my work</Link>
+      <footer className={`${styles.foot} bit bit-14`}>
+        {site.links.filter((l) => l.href.startsWith("http")).map((l) => (
+          <ContactLink key={l.label} label={out(l.label === "Linkedin" ? "LinkedIn" : l.label)} href={l.href} />
+        ))}
+        <ContactLink label={out("Email")} href={mail} cta="Copy email" copy={site.email} />
+        <ContactLink label={out("Resume")} href="/resume.pdf" cta="Download" download />
+        <ContactLink label={out("My work")} href="/" newTab={embedded} />
       </footer>
 
       {/* The same letter for a screen reader, in the order it is worth hearing. */}

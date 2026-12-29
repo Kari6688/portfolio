@@ -274,9 +274,9 @@ export default function HelloCard({ company }: { company: string }) {
           </div>
         </div>
       </div>
-      <div className={page.act}>
-        <button type="button" onClick={() => turnTo(half + 1, true)}>{back ? "Flip it back" : "Flip it over"}</button>
-      </div>
+      <button type="button" className={`visually-hidden ${page.flip}`} onClick={() => turnTo(half + 1, true)}>
+        {back ? "Flip it back" : "Flip it over"}
+      </button>
     </>
   );
 }
