@@ -94,6 +94,7 @@ export default function Margins({
   const [picked, setPicked] = useState<string | null>(null);
   const [size, setSize] = useState(1);
   const [past, setPast] = useState<Note[][]>([]);
+  const [ahead, setAhead] = useState<Note[][]>([]);
   const [touch, setTouch] = useState(false);
   const latest = useRef<{ id: string; at: number } | null>(null);
   const grainId = useId();
@@ -135,20 +136,11 @@ export default function Margins({
     setHers(HER_NOTES_OPEN || look ? (herNotes[id] ?? []) : []);
     setMine(load(id));
     setPast([]);
+    setAhead([]);
     setTouch(matchMedia("(pointer: coarse)").matches);
   }, [id, gated]);
 
   const notes = useMemo(() => [...hers, ...mine], [hers, mine]);
-
-  const update = useCallback(
-    (next: Note[]) => {
-      setMine(next);
-      save(id, next);
-      /* Undo in the pencil case is for lines, and never takes words back. */
-      setPast([]);
-    },
-    [id],
-  );
 
   /* Several rubs, or a line and the next, can land before a render. */
   const mineRef = useRef(mine);
@@ -156,12 +148,35 @@ export default function Margins({
     mineRef.current = mine;
   }, [mine]);
 
-  const updateInk = (next: Note[], remember: boolean) => {
-    const was = mineRef.current;
-    if (remember) setPast((p) => [...p.slice(-39), was]);
+  const keep = (next: Note[]) => {
     mineRef.current = next;
     setMine(next);
     save(id, next);
+  };
+
+  /* The note whose letters are already part of a step. */
+  const typing = useRef<string | null>(null);
+
+  /** Remembered, it is a step that undo goes back over. */
+  const change = (next: Note[], remember: boolean) => {
+    const was = mineRef.current;
+    if (remember) setPast((p) => [...p.slice(-39), was]);
+    if (remember) typing.current = null;
+    setAhead([]);
+    keep(next);
+  };
+
+  /* All that is typed in one go is one step, and the first letters of a new
+     note are part of making it. */
+  useEffect(() => {
+    if (active !== typing.current) typing.current = null;
+  }, [active]);
+  const retype = (next: Note) => {
+    change(
+      mineRef.current.map((n) => (n.id === next.id ? next : n)),
+      typing.current !== next.id,
+    );
+    typing.current = next.id;
   };
 
   const stroke = (pts: number[]) => {
@@ -184,7 +199,7 @@ export default function Margins({
       if (before.ink.some((s) => apart(boxOf(s.pts), boxOf(here)) < TOGETHER_PX)) {
         latest.current = { id: before.id, at: now };
         const ink = [...before.ink, { ...made, pts: here }];
-        updateInk(
+        change(
           all.map((n) => (n.id === before.id ? { ...n, ink } : n)),
           true,
         );
@@ -206,7 +221,7 @@ export default function Margins({
     latest.current = { id: note.id, at: now };
     /* Placed now, so the line is not gone for a frame. */
     setLaid((was) => ({ ...was, spots: { ...was.spots, [note.id]: place } }));
-    updateInk([...all, note], true);
+    change([...all, note], true);
   };
 
   const rubbed = useRef(false);
@@ -225,7 +240,7 @@ export default function Margins({
     const lines = rubOut(all, laid.spots, x, y);
     const next = words ? lines.filter((n) => n.id !== words) : lines;
     if (next === all) return;
-    updateInk(next, !rubbed.current);
+    change(next, !rubbed.current);
     rubbed.current = true;
   };
 
@@ -255,7 +270,8 @@ export default function Margins({
       size,
     };
     setLaid((was) => ({ ...was, spots: { ...was.spots, [note.id]: spot } }));
-    updateInk([...mineRef.current, note], true);
+    change([...mineRef.current, note], true);
+    typing.current = note.id;
     setActive(note.id);
   };
 
@@ -265,8 +281,12 @@ export default function Margins({
     const all = mineRef.current;
     const next = all.filter((n) => !n.place || n.text.trim());
     if (next.length === all.length) return;
-    updateInk(next, false);
-    setPast((p) => p.slice(0, -1));
+    change(next, false);
+    /* Unless it had words once, and emptying it is a step of its own. */
+    setPast((p) => {
+      const was = p.at(-1);
+      return was?.every((n) => next.some((m) => m.id === n.id)) ? p.slice(0, -1) : p;
+    });
   };
 
   /* Colour and thickness go to what is in hand as well as what is next. */
@@ -286,14 +306,14 @@ export default function Margins({
           })),
         }
       : { ...note, ...with_ };
-    updateInk(
+    change(
       all.map((n) => (n.id === id ? next : n)),
       !active,
     );
   };
 
   const remove = (id: string) => {
-    updateInk(
+    change(
       mineRef.current.filter((n) => n.id !== id),
       true,
     );
@@ -338,7 +358,7 @@ export default function Margins({
       };
       setLaid((was) => ({ ...was, spots: { ...was.spots, [note.id]: at } }));
     }
-    updateInk(
+    change(
       mineRef.current.map((n) => (n.id === note.id ? next : n)),
       true,
     );
@@ -434,15 +454,34 @@ export default function Margins({
         }
       : undefined;
 
-  const undo = () => {
-    const was = past[past.length - 1];
-    if (!was) return;
-    updateInk(was, false);
-    setPast(past.slice(0, -1));
+  const go = (back: boolean) => {
+    const to = (back ? past : ahead).at(-1);
+    if (!to) return;
+    const was = mineRef.current;
+    setPast(back ? past.slice(0, -1) : [...past, was]);
+    setAhead(back ? [...ahead, was] : ahead.slice(0, -1));
+    keep(to);
     latest.current = null;
     setActive(null);
     setHeld(null);
+    setErased(null);
   };
+  const undo = () => go(true);
+
+  /* Command or Control Z, and with Shift to do it again. In words being
+     typed it is the browser's, until there are none left. */
+  useEffect(() => {
+    if (!on || (!past.length && !ahead.length)) return;
+    const key = (e: KeyboardEvent) => {
+      if (e.key.toLowerCase() !== "z" || !(e.metaKey || e.ctrlKey) || e.altKey) return;
+      const field = (e.target as Element).closest?.("input, textarea");
+      if (field && (!overlay.current?.contains(field) || (field as HTMLTextAreaElement).value)) return;
+      e.preventDefault();
+      go(!e.shiftKey);
+    };
+    document.addEventListener("keydown", key);
+    return () => document.removeEventListener("keydown", key);
+  }, [on, past, ahead]); // eslint-disable-line react-hooks/exhaustive-deps
 
   /* ------------------------------------------------------------ measuring */
   const notesRef = useRef<Note[]>(notes);
@@ -541,25 +580,23 @@ export default function Margins({
   }, [on, measure]);
 
   /* -------------------------------------------------------------- marking */
-  const add = useCallback(
-    (anchor: Anchor, mark: Mark) => {
-      const note: Note = {
-        id: newId(),
-        by: "you",
-        anchor,
-        mark,
-        text: "",
-        color: picked ?? undefined,
-      };
-      update([...mine, note]);
-      setFresh(note.id);
-      setActive(note.id);
-      setPending(null);
-      setErased(null);
-      window.getSelection()?.removeAllRanges();
-    },
-    [mine, update, picked],
-  );
+  const add = (anchor: Anchor, mark: Mark) => {
+    const note: Note = {
+      id: newId(),
+      by: "you",
+      anchor,
+      mark,
+      text: "",
+      color: picked ?? undefined,
+    };
+    change([...mineRef.current, note], true);
+    typing.current = note.id;
+    setFresh(note.id);
+    setActive(note.id);
+    setPending(null);
+    setErased(null);
+    window.getSelection()?.removeAllRanges();
+  };
 
   /* Words picked out the ordinary way, with or without the pencil. */
   useEffect(() => {
@@ -761,11 +798,10 @@ export default function Margins({
       note={note}
       dials={dials}
       editing={note.by === "you" && active === note.id}
-      onChange={(next) => update(mine.map((m) => (m.id === next.id ? next : m)))}
+      onChange={retype}
       onErase={() => {
-        update(mine.filter((m) => m.id !== note.id));
+        remove(note.id);
         setErased(note);
-        setActive(null);
       }}
       onDone={() => setActive(null)}
     />
@@ -1036,12 +1072,7 @@ export default function Margins({
                 placeholder={dials.words.placeholder}
                 editing={active === note.id}
                 still={tool === "pencil" || tool === "eraser"}
-                onChange={(text) =>
-                  updateInk(
-                    mineRef.current.map((n) => (n.id === note.id ? { ...n, text } : n)),
-                    false,
-                  )
-                }
+                onChange={(text) => retype({ ...note, text })}
                 transform={lift(note.id)}
                 held={held === note.id}
                 onPress={(e, corner) => {
@@ -1135,7 +1166,7 @@ export default function Margins({
                     <button
                       type="button"
                       onClick={() => {
-                        update([...mine, erased]);
+                        change([...mineRef.current, erased], true);
                         setErased(null);
                       }}
                     >

@@ -127,11 +127,16 @@ export default function NoteCard({
           rows={1}
           value={note.text}
           maxLength={longest}
+          enterKeyHint="done"
           placeholder={dials.words.placeholder}
           aria-label="Your note"
           onChange={(e) => onChange({ ...note, text: e.target.value })}
           onKeyDown={(e) => {
-            if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) onDone();
+            /* Shift is a new line, and an Enter that settles a word being
+               composed is not one of ours. */
+            if (e.key !== "Enter" || e.shiftKey || e.nativeEvent.isComposing) return;
+            e.preventDefault();
+            onDone();
           }}
         />
       ) : null}
