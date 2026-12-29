@@ -81,7 +81,7 @@ export default function ContactLink({
 
       {cta ? (
         <span className={styles.contactCta} aria-hidden="true">
-          <Pill arrow={!copy}>{done ? "Copied" : cta}</Pill>
+          <Pill arrow={!copy && !download}>{done ? "Copied" : cta}</Pill>
         </span>
       ) : null}
     </span>
