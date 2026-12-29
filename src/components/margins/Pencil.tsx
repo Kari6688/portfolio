@@ -1,7 +1,7 @@
 /** The pencil itself, point up, in whatever colour it draws. */
-export default function Pencil({ color }: { color: string }) {
+export default function Pencil({ color, short }: { color: string; short?: boolean }) {
   return (
-    <svg viewBox="0 0 28 132" aria-hidden="true">
+    <svg viewBox={short ? "0 0 28 84" : "0 0 28 132"} aria-hidden="true">
       {/* wood, then lead */}
       <path d="M3 38 11.600 9.500h4.800L25 38Z" fill="#ecd2a8" />
       <path d="M14 38 13 9.500h3.400L25 38Z" fill="#d9b983" />

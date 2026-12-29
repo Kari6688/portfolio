@@ -1,6 +1,7 @@
 "use client";
 
-import type { CSSProperties } from "react";
+import type { CSSProperties, PointerEvent } from "react";
+import Frame, { type Corner } from "./Frame";
 import type { Note } from "./types";
 import styles from "./margins.module.css";
 
@@ -10,12 +11,16 @@ export default function Written({
   x,
   y,
   most,
+  transform,
   longest,
   placeholder,
   editing,
+  held,
   still,
   onChange,
-  onOpen,
+  onPress,
+  onClick,
+  onRemove,
   onDone,
 }: {
   note: Note;
@@ -23,54 +28,67 @@ export default function Written({
   y: number;
   /** How wide it can get before it meets the edge of the page. */
   most: number;
+  /** While it is being dragged. */
+  transform?: CSSProperties;
   longest: number;
   placeholder: string;
   editing: boolean;
-  /** Not to be opened just now: something else is being done to it. */
+  held: boolean;
+  /** Not to be picked up just now: something else is being done to it. */
   still: boolean;
   onChange: (text: string) => void;
-  onOpen: () => void;
+  onPress: (e: PointerEvent<HTMLElement>, corner: Corner | null) => void;
+  onClick: () => void;
+  onRemove: () => void;
   onDone: () => void;
 }) {
-  const style = {
-    left: x,
-    top: y,
-    maxWidth: most,
-    color: note.color,
-    "--by": note.size ?? 1,
-  } as CSSProperties;
-
-  if (!editing)
-    return (
-      <button
-        type="button"
-        className={`${styles.written} ${styles.words}`}
-        style={style}
-        data-note={note.id}
-        data-still={still || undefined}
-        aria-label={`Edit: ${note.text}`}
-        onClick={onOpen}
-      >
-        {note.text}
-      </button>
-    );
-
-  /* The copy behind it is what gives the box its size as it fills. */
   return (
-    <div className={`${styles.written} ${styles.words}`} style={style} data-note={note.id}>
-      <span aria-hidden="true">{`${note.text || placeholder}\u200b`}</span>
-      <textarea
-        rows={1}
-        value={note.text}
-        maxLength={longest}
-        placeholder={placeholder}
-        aria-label="Write here"
-        autoFocus
-        onChange={(e) => onChange(e.target.value)}
-        onKeyDown={(e) => {
-          if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) onDone();
-        }}
-      />
+    <div
+      className={`${styles.written} ${styles.words}`}
+      style={
+        {
+          left: x,
+          top: y,
+          maxWidth: most,
+          color: note.color,
+          "--by": note.size ?? 1,
+          ...transform,
+        } as CSSProperties
+      }
+      data-note={note.id}
+      data-still={still || undefined}
+      data-keep=""
+    >
+      {editing ? (
+        <>
+          {/* What gives the box its size as it fills. */}
+          <span aria-hidden="true">{`${note.text || placeholder}\u200b`}</span>
+          <textarea
+            rows={1}
+            value={note.text}
+            maxLength={longest}
+            placeholder={placeholder}
+            aria-label="Write here"
+            autoFocus
+            onChange={(e) => onChange(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) onDone();
+            }}
+          />
+        </>
+      ) : (
+        <button
+          type="button"
+          aria-label={`Move or edit: ${note.text}`}
+          onPointerDown={(e) => e.pointerType === "mouse" && onPress(e, null)}
+          onClick={onClick}
+        >
+          {note.text}
+        </button>
+      )}
+      {editing || held ? (
+        <Frame hollow={editing} onPress={onPress} onRemove={onRemove} />
+      ) : null}
     </div>
   );
 }

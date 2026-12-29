@@ -18,7 +18,7 @@ export type Anchor =
 
 export type Mark = "underline" | "circle" | "bracket";
 
-export type Tool = "pencil" | "type" | "eraser";
+export type Tool = "move" | "pencil" | "type" | "eraser";
 
 /** A line drawn straight on the page: x, y and press, over and over,
     measured from the middle of the words it was made on. */
@@ -38,6 +38,8 @@ export type Note = {
   ink?: Stroke[];
   /** Where typed words start, from the middle of what they are beside. */
   place?: { x: number; y: number };
+  /** A margin note that has been moved out of its column, likewise. */
+  moved?: { x: number; y: number };
   color?: string;
   /** Times the ordinary size. */
   size?: number;
