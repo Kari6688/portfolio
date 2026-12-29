@@ -37,6 +37,8 @@ const GRAIN = 0.38;
 /** Half a hairline, in pixels, and how far wider strokes come in toward it. */
 const HAIR = 4;
 const SLIM = 0.5;
+/** Where a letter takes over from the one before it, in font units. */
+const JOIN = [0, 172];
 /** Where the second shapes and the endings can be typed directly. */
 const FORMS = 0xe000;
 
@@ -89,7 +91,7 @@ function widest(d, w, h, r) {
 }
 
 /** One letter, redrawn: its loops, and the lines a pencil would take. */
-async function pencil(glyph) {
+async function pencil(glyph, joins) {
   const cmds = glyph.path.commands;
   if (!cmds.length) return null;
   const drop = (y) => (y < 0 ? y * TAIL : y);
@@ -118,7 +120,8 @@ async function pencil(glyph) {
   }
   const place = ([x, y]) => [Math.round((x + 0.5 + x0) * PX), Math.round(-(y + 0.5 + y0) * PX)];
   const loops = contours({ px, w, h }, 127).filter((l) => area(l) > 1.6).map((l) => simplify(l, 0.32).map(place)).filter((l) => l.length > 2);
-  const bone = strokes({ px: ink, w, h }, 127);
+  const spot = (p) => p && [p[0] / PX - x0 - 0.5, -p[1] / PX - y0 - 0.5];
+  const bone = strokes({ px: ink, w, h }, 127, joins && joins.map(spot));
   return { loops, pen: bone.pen * PX, lines: bone.lines.map((l) => simplifyLine(l).map(place)) };
 }
 
@@ -128,8 +131,15 @@ function simplifyLine(l) {
   let from = 0;
   for (let to = 2; to < l.length; to++) {
     const a = l[from], b = l[to];
-    const n = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
-    const far = l.slice(from + 1, to).some((p) => Math.abs((p[0] - a[0]) * (b[1] - a[1]) - (p[1] - a[1]) * (b[0] - a[0])) / n > 1.5);
+    const d = [b[0] - a[0], b[1] - a[1]];
+    const n = d[0] ** 2 + d[1] ** 2 || 1;
+    /* From the piece between them, not the line through them: a stroke
+       that goes back the way it came turns at its end. */
+    const far = l.slice(from + 1, to).some((p) => {
+      const v = [p[0] - a[0], p[1] - a[1]];
+      const k = Math.max(0, Math.min(1, (v[0] * d[0] + v[1] * d[1]) / n));
+      return Math.hypot(v[0] - k * d[0], v[1] - k * d[1]) > 1.5;
+    });
     if (far) {
       out.push(l[to - 1]);
       from = to - 1;
@@ -226,9 +236,11 @@ async function main() {
   /* Not carried over: whole words and print capitals, which are not used. */
   const glyphs = Array.from({ length: n }, (_, i) => font.glyphs.get(i));
   const skip = (g) => g.name.startsWith("hand.") || g.name.endsWith(".print");
+  const named = new Map(glyphs.map((g, i) => [g.name, i]));
+  const joins = (g) => named.has(`${g.name.split(".")[0]}.last`);
   const drawn = [];
   for (let i = 0; i < n; i += 24)
-    drawn.push(...(await Promise.all(glyphs.slice(i, i + 24).map((g) => (skip(g) ? null : pencil(g))))));
+    drawn.push(...(await Promise.all(glyphs.slice(i, i + 24).map((g) => (skip(g) ? null : pencil(g, joins(g) && [JOIN, /\.(end|last)$/.test(g.name) ? null : [g.advanceWidth + 40, JOIN[1]]]))))));
 
   const loca = Buffer.alloc((n + 1) * 4);
   const parts = [];
@@ -268,7 +280,6 @@ async function main() {
   /* a, then the other three shapes of it: see formsOf in useInk.ts. */
   const ends = [".alt", ".end", ".last"];
   const letters = [];
-  const named = new Map(glyphs.map((g, i) => [g.name, i]));
   glyphs.forEach((g) => {
     if (!g.unicode || !named.has(`${g.name}.last`)) return;
     ends.forEach((e, k) => {
