@@ -54,19 +54,24 @@ export default function NoteView({ note, replay = false, words = true }: { note:
         </svg>
       ) : null}
       <svg className={styles.strokes} viewBox={`0 0 ${SIDE} ${SIDE}`} data-over={note.picture ? "" : undefined} aria-hidden="true">
-        {note.strokes.map((s, i) => (
-          <path
-            key={i}
-            d={strokePath(s)}
-            {...(replay
-              ? {
-                  pathLength: 1,
-                  className: styles.replay,
-                  style: { "--at": `${when[i].delay}ms`, "--ms": `${when[i].ms}ms` } as CSSProperties,
-                }
-              : {})}
-          />
-        ))}
+        {/* A photo from a link is dots of the paper and the ink, so a line in
+            the paper's colour gets lost in it. It has an edge of the ink first. */}
+        {(squares ? ["edge", "line"] : ["line"]).map((layer) =>
+          note.strokes.map((s, i) => (
+            <path
+              key={`${layer}${i}`}
+              data-layer={layer}
+              d={strokePath(s)}
+              {...(replay
+                ? {
+                    pathLength: 1,
+                    className: styles.replay,
+                    style: { "--at": `${when[i].delay}ms`, "--ms": `${when[i].ms}ms` } as CSSProperties,
+                  }
+                : {})}
+            />
+          )),
+        )}
       </svg>
       {words && note.words ? (
         <p className={styles.words} data-size={wordSize(note.words)} data-over={note.picture ? "" : undefined}>

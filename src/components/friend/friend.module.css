@@ -110,6 +110,11 @@ img.picture {
 .strokes[data-over] path {
   stroke: var(--g);
 }
+
+.strokes[data-over] path[data-layer="edge"] {
+  stroke: var(--i);
+  stroke-width: 10;
+}
 /* The dash gap is over 1 so a round cap does not peek out before its turn. */
 .replay {
   stroke-dasharray: 1 2;
