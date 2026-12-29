@@ -45,7 +45,8 @@ const reach = (line: number[][]) =>
 export const strokesOf = (ch: string, lift: number) => {
   let at = 0;
   return hand[ch].lines.map((l) => {
-    const time = 50 + reach(l) * 0.1;
+    /* One speed all along, so a word is a single line and not a row of jerks. */
+    const time = Math.max(50, reach(l) * 0.2);
     const s = { at, for: time };
     at += time + lift;
     return s;
@@ -54,6 +55,13 @@ export const strokesOf = (ch: string, lift: number) => {
 const timeOf = (ch: string, lift: number) => {
   const last = hand[ch] ? strokesOf(ch, lift).at(-1) : undefined;
   return last ? last.at + last.for : 40;
+};
+/** When the next letter can begin: a dot goes on while the word goes on. */
+const nextOf = (ch: string, lift: number) => {
+  const lines = hand[ch]?.lines ?? [];
+  const dot = lines.length > 1 && reach(lines[lines.length - 1]) < 120;
+  const body = dot ? strokesOf(ch, lift).at(-2) : undefined;
+  return body ? body.at + body.for : timeOf(ch, lift);
 };
 
 /** One typed character. `wait` is set while it is still being written. */
@@ -82,17 +90,20 @@ export function useInk(first: string, { speed, lift }: Pace) {
     setMarks(next);
   }, []);
 
-  const queue = useCallback((fresh: Mark[]) => {
+  /** `forms` are the shapes the new letters take, which is what is drawn. */
+  const queue = useCallback((fresh: Mark[], forms: string[]) => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return fresh;
-    const total = fresh.reduce((s, m) => s + timeOf(m.ch, lift), 0);
+    const total = forms.reduce((s, ch) => s + nextOf(ch, lift), 0);
     const t0 = performance.now();
     const behind = Math.max(0, free.current - t0);
     /* A fast typist is kept up with rather than queued behind. */
     const pace = speed * Math.max(1, total / LONGEST, 1 + behind / 250);
     let wait = Math.min(behind, 400);
-    const out = fresh.map((m) => {
+    let end = wait;
+    const out = fresh.map((m, i) => {
       const it = { ...m, wait, pace, lift };
-      wait += timeOf(m.ch, lift) / pace;
+      end = Math.max(end, wait + timeOf(forms[i], lift) / pace);
+      wait += nextOf(forms[i], lift) / pace;
       return it;
     });
     free.current = t0 + wait;
@@ -100,7 +111,7 @@ export function useInk(first: string, { speed, lift }: Pace) {
     const timer = window.setTimeout(() => {
       timers.current.delete(timer);
       put(now.current.map((m) => (done.has(m.id) ? { ...m, wait: undefined } : m)));
-    }, wait + 60);
+    }, end + 60);
     timers.current.add(timer);
     return out;
   }, [put, speed, lift]);
@@ -113,12 +124,13 @@ export function useInk(first: string, { speed, lift }: Pace) {
     let b = 0;
     while (b < old.length - a && b < next.length - a && old[old.length - 1 - b].ch === next[next.length - 1 - b]) b++;
     const fresh = next.slice(a, next.length - b).map((ch) => ({ id: ids.current++, ch, pace: 1, lift }));
-    put([...old.slice(0, a), ...queue(fresh), ...old.slice(old.length - b)]);
+    put([...old.slice(0, a), ...queue(fresh, shapes(next).slice(a, next.length - b)), ...old.slice(old.length - b)]);
   }, [put, queue, lift]);
 
   const again = useCallback(() => {
     free.current = 0;
-    put(queue(now.current.map((m) => ({ id: ids.current++, ch: m.ch, pace: 1, lift }))));
+    const all = now.current;
+    put(queue(all.map((m) => ({ id: ids.current++, ch: m.ch, pace: 1, lift })), shapes(all.map((m) => m.ch))));
   }, [put, queue, lift]);
 
   useEffect(() => {
