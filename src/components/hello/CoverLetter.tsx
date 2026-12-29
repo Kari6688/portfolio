@@ -68,7 +68,7 @@ export default function CoverLetter({ sent, to = "", tint = 0, embedded = false 
 
       <Part key={way} company={company || "Your team"} mail={mail} />
 
-      <footer className={`${styles.foot} bit bit-14`}>
+      <footer className={`${styles.foot} bit`}>
         {site.links.filter((l) => l.href.startsWith("http")).map((l) => (
           <ContactLink key={l.label} label={out(l.label === "Linkedin" ? "LinkedIn" : l.label)} href={l.href} />
         ))}

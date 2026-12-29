@@ -130,7 +130,6 @@
   /* all five on one line, down to 320 */
   .foot.foot {
     gap: 0 calc(8vw - 1rem);
-    font-size: 0.75rem;
   }
 }
 .foot a {
