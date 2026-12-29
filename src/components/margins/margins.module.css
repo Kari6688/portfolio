@@ -260,6 +260,18 @@
   color: var(--blue);
 }
 
+.bar a {
+  padding: 0.75rem 0.875rem 0.75rem 0.25rem;
+  font-weight: 500;
+}
+
+.who {
+  max-width: 14rem;
+  overflow: hidden;
+  padding: 0.75rem 0.5rem 0.75rem 0.875rem;
+  text-overflow: ellipsis;
+}
+
 .popover svg,
 .bar svg {
   width: 1rem;
@@ -673,6 +685,91 @@
 .pill[data-open] .toggle .icon {
   opacity: 1;
   transform: none;
+}
+
+/* ------------------------------------------------------------- sending */
+.send {
+  position: relative;
+  flex: 0 1 17rem;
+  padding: 1rem;
+  border-radius: 14px;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 0.875rem;
+  line-height: 1.4;
+  box-shadow:
+    0 0 0 1px rgba(20, 18, 40, 0.07),
+    0 1rem 2.5rem -0.75rem rgba(20, 18, 40, 0.32);
+  pointer-events: auto;
+  animation: slipIn 220ms var(--ease-out);
+}
+
+.send > p,
+.send form > p {
+  padding-right: 1.75rem;
+  overflow-wrap: anywhere;
+}
+
+.send strong {
+  font-weight: 500;
+}
+
+.send [role="alert"] {
+  margin-top: 0.625rem;
+  color: #b3261e;
+}
+
+.send input {
+  width: 100%;
+  height: 2.5rem;
+  margin-top: 0.75rem;
+  padding: 0 0.75rem;
+  border: 0;
+  border-radius: 9px;
+  background: var(--chip);
+  font-size: 0.875rem;
+}
+
+.sendRow {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 0.75rem;
+}
+
+.sendGo {
+  height: 2.25rem;
+  padding: 0 0.875rem;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.sendGo:disabled {
+  opacity: 0.4;
+}
+
+.sendClose {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  color: var(--muted-5);
+}
+
+@media (pointer: coarse) {
+  /* Under 16px an iPhone zooms in on it. */
+  .send input {
+    height: 2.75rem;
+    font-size: 1rem;
+  }
+
+  .sendGo {
+    height: 2.75rem;
+  }
 }
 
 /* The tools lie in from the right, and the one in hand further out. */

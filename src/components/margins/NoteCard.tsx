@@ -16,7 +16,7 @@ const strokes = (d: Drawing) =>
     return through(pts);
   });
 
-function Sketch({ drawing }: { drawing: Drawing }) {
+export function Sketch({ drawing }: { drawing: Drawing }) {
   return (
     <svg className={styles.sketch} viewBox={`0 0 ${W} ${H}`} role="img" aria-label="A drawing">
       {strokes(drawing).map((d, i) => (

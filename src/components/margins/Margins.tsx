@@ -11,7 +11,7 @@ import {
   type CSSProperties,
   type PointerEvent as Press,
 } from "react";
-import { site } from "@/data/site";
+import Link from "next/link";
 import { OVERLAY, anchorFromRange, anchorNear, findSpot, readText } from "./anchor";
 import { handStyle, useDials } from "./dials";
 import { apart, boxOf, origin, outline, rubOut, shift } from "./ink";
@@ -22,9 +22,10 @@ import { herNotes } from "./notes";
 import { HER_NOTES_OPEN, caseStudiesOpen, previewing } from "./open";
 import { drawMark } from "./pencil";
 import { load, save } from "./store";
+import SendPanel from "./SendPanel";
 import Tray from "./Tray";
 import Written from "./Written";
-import type { Anchor, Box, Mark, Note, Spot, Tool } from "./types";
+import type { Anchor, Box, Mark, Note, Sent, Spot, Tool } from "./types";
 import styles from "./margins.module.css";
 
 /** Under this there is no margin, and a note opens on a slip instead. */
@@ -95,6 +96,9 @@ export default function Margins({
   const [size, setSize] = useState(1);
   const [past, setPast] = useState<Note[][]>([]);
   const [ahead, setAhead] = useState<Note[][]>([]);
+  const [sending, setSending] = useState(false);
+  /* Karima looking at what someone sent, in place: who from, and no pencil. */
+  const [reading, setReading] = useState<string | null>(null);
   const [touch, setTouch] = useState(false);
   const latest = useRef<{ id: string; at: number } | null>(null);
   const grainId = useId();
@@ -131,6 +135,23 @@ export default function Margins({
      URL and the reader's notes are in their storage. */
   useEffect(() => {
     const look = previewing();
+    const sent = new URLSearchParams(window.location.search).get("sent");
+    if (sent && gated) {
+      setReading("Opening their notes");
+      setOn(true);
+      let here = true;
+      fetch(`/api/margins?id=${encodeURIComponent(sent)}`)
+        .then(async (res) => {
+          const got = (await res.json()) as Sent & { error?: string };
+          if (!here) return;
+          if (res.ok) setHers(got.notes);
+          setReading(res.ok ? `From ${got.from || "someone"}` : (got.error ?? "That didn’t work."));
+        })
+        .catch(() => here && setReading("Couldn’t reach the inbox."));
+      return () => {
+        here = false;
+      };
+    }
     if (gated && !caseStudiesOpen() && !look) return;
     setOn(true);
     setHers(HER_NOTES_OPEN || look ? (herNotes[id] ?? []) : []);
@@ -601,7 +622,7 @@ export default function Margins({
   /* Words picked out the ordinary way, with or without the pencil. */
   useEffect(() => {
     const el = root();
-    if (!on || !el) return;
+    if (!on || reading || !el) return;
     let timer = 0;
     let down = false;
     let fromSelection = false;
@@ -642,7 +663,7 @@ export default function Margins({
       document.removeEventListener("pointerup", release, true);
       document.removeEventListener("pointercancel", release, true);
     };
-  }, [on]);
+  }, [on, reading]);
 
   /* A tap opens a mark that is there. */
   useEffect(() => {
@@ -715,6 +736,7 @@ export default function Margins({
       if (e.key !== "Escape" || e.defaultPrevented) return;
       e.preventDefault();
       if (active) putDown();
+      else if (sending) setSending(false);
       else if (held) setHeld(null);
       else if (pending) {
         setPending(null);
@@ -723,7 +745,7 @@ export default function Margins({
     };
     document.addEventListener("keydown", key, true);
     return () => document.removeEventListener("keydown", key, true);
-  }, [active, pending, tool, held]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [active, pending, tool, held, sending]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     if (!erased) return;
@@ -819,21 +841,6 @@ export default function Margins({
     });
   };
 
-  const send = () => {
-    const body = mine
-      .map((n) => {
-        const what = n.anchor.kind === "text" ? `“${n.anchor.quote}”` : "On a picture";
-        return [what, n.text, n.drawing?.length ? "(and a drawing)" : "", n.ink ? "(drawn by hand)" : ""]
-          .filter(Boolean)
-          .join("\n");
-      })
-      .join("\n\n")
-      .slice(0, 1500);
-    window.location.href = `mailto:${site.email}?subject=${encodeURIComponent(
-      `Notes in your margins: ${id}`,
-    )}&body=${encodeURIComponent(body)}`;
-  };
-
   const picker = (
     <>
       {(allowed.length ? allowed : MARKS.slice(0, 1)).map(({ mark, label, icon }) => (
@@ -871,7 +878,7 @@ export default function Margins({
                 <feComposite in="line" operator="in" />
               </filter>
             </defs>
-            {mine.map((note) => {
+            {notes.map((note) => {
               const spot = laid.spots[note.id];
               if (!note.ink || !spot?.shown) return null;
               const o = origin(spot);
@@ -889,12 +896,12 @@ export default function Margins({
                   }
                   filter={texture}
                   onPointerDown={(e) => {
-                    if (e.pointerType !== "mouse" || !box) return;
+                    if (e.pointerType !== "mouse" || !box || reading) return;
                     e.preventDefault();
                     hold(note);
                     press(e, note, box, null);
                   }}
-                  onClick={() => hold(note)}
+                  onClick={() => !reading && hold(note)}
                 >
                   {note.ink.map((s, i) => (
                     <path
@@ -998,7 +1005,7 @@ export default function Margins({
                         {card(note)}
                         <Frame hollow corners={false} onPress={grab} />
                       </>
-                    ) : note.by === "karima" ? (
+                    ) : note.by !== "you" ? (
                       card(note)
                     ) : (
                       <button
@@ -1047,7 +1054,7 @@ export default function Margins({
             />
           ) : null}
 
-          {mine.map((note) => {
+          {notes.map((note) => {
             const spot = laid.spots[note.id];
             if (!note.place || !spot?.shown) return null;
             const o = origin(spot);
@@ -1071,7 +1078,7 @@ export default function Margins({
                 longest={dials.note.longest}
                 placeholder={dials.words.placeholder}
                 editing={active === note.id}
-                still={tool === "pencil" || tool === "eraser"}
+                still={tool === "pencil" || tool === "eraser" || !!reading}
                 onChange={(text) => retype({ ...note, text })}
                 transform={lift(note.id)}
                 held={held === note.id}
@@ -1120,7 +1127,7 @@ export default function Margins({
               <div
                 className={styles.slip}
                 role="dialog"
-                aria-label={current.by === "karima" ? "Karima’s note" : "Your note"}
+                aria-label={current.by === "karima" ? "Karima’s note" : current.by === "you" ? "Your note" : "Their note"}
                 data-by={current.by}
                 style={tint(current)}
               >
@@ -1128,7 +1135,7 @@ export default function Margins({
                   {current.anchor.kind === "text" ? current.anchor.quote : "On this picture"}
                 </p>
                 {card(current)}
-                {current.by === "karima" || placed.length > 1 ? (
+                {current.by !== "you" || placed.length > 1 ? (
                   <div className={styles.slipNav}>
                     {placed.length > 1 ? (
                       <>
@@ -1143,7 +1150,7 @@ export default function Margins({
                         </button>
                       </>
                     ) : null}
-                    {current.by === "karima" ? (
+                    {current.by !== "you" ? (
                       <button
                         type="button"
                         className={styles.done}
@@ -1154,6 +1161,16 @@ export default function Margins({
                     ) : null}
                   </div>
                 ) : null}
+              </div>
+            ) : reading ? (
+              <div className={styles.bar}>
+                {!wide && placed.length ? (
+                  <button type="button" onClick={() => step(1)}>
+                    {placed.length} {placed.length === 1 ? "note" : "notes"}
+                  </button>
+                ) : null}
+                <p className={styles.who}>{reading}</p>
+                <Link href="/margins/inbox">Inbox</Link>
               </div>
             ) : !wide && pend ? (
               <div className={styles.bar} role="toolbar" aria-label="Mark this">
@@ -1173,6 +1190,13 @@ export default function Margins({
                       Undo erase
                     </button>
                   </div>
+                ) : sending ? (
+                  <SendPanel
+                    study={id}
+                    notes={mine}
+                    title={dials.words.send}
+                    onClose={() => setSending(false)}
+                  />
                 ) : caption ? (
                   <p className={styles.hint}>{caption}</p>
                 ) : null}
@@ -1203,13 +1227,23 @@ export default function Margins({
                       : undefined
                   }
                   sendLabel={dials.words.send}
-                  onSend={mine.length ? send : undefined}
+                  onSend={
+                    mine.length
+                      ? () => {
+                          putDown();
+                          setHeld(null);
+                          setErased(null);
+                          setSending(!sending);
+                        }
+                      : undefined
+                  }
                   onToggle={() => {
                     if (tool === null) take(tools.includes(kept) ? kept : tools[0]);
                     else {
                       putDown();
                       setHeld(null);
                       setTool(null);
+                      setSending(false);
                     }
                   }}
                 />

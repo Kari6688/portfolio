@@ -16,7 +16,7 @@ const isStroke = (v: unknown) => {
   );
 };
 
-const isNote = (v: unknown): v is Note => {
+export const isNote = (v: unknown): v is Note => {
   const n = v as Partial<Note> | null;
   const a = n?.anchor as Record<string, unknown> | undefined;
   return (

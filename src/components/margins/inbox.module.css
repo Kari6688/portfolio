@@ -1,0 +1,126 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1.5rem;
+  width: 100%;
+  max-width: 40rem;
+  min-height: 100svh;
+  margin: 0 auto;
+  padding: clamp(3rem, 10vh, 6rem) 1.25rem 6rem;
+  line-height: 1.45;
+}
+
+.page h1 {
+  font-size: clamp(1.75rem, 3.4vw, 2.375rem);
+  line-height: 1.1;
+  letter-spacing: -0.015em;
+}
+
+.page ol {
+  width: 100%;
+  list-style: none;
+}
+
+.page form {
+  display: flex;
+  gap: 0.75rem;
+}
+
+.page input {
+  height: 2.75rem;
+  padding: 0 0.875rem;
+  border: 0;
+  border-radius: 10px;
+  background: var(--chip);
+  /* Under 16px an iPhone zooms in on it. */
+  font-size: 1rem;
+}
+
+.page form button {
+  height: 2.75rem;
+  padding: 0 1.125rem;
+  border-radius: 10px;
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.entry {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  padding: 2rem 0;
+  border-top: 1px solid rgba(20, 18, 40, 0.1);
+}
+
+.entry h2 {
+  overflow-wrap: anywhere;
+  font-size: 1.125rem;
+  font-weight: 500;
+}
+
+.entry header p,
+.quote {
+  font-size: 0.875rem;
+  color: var(--muted-5);
+}
+
+.note {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.quote {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.words {
+  font-family: var(--font-hand);
+  font-size: 1.75rem;
+  letter-spacing: -0.05em;
+  font-feature-settings: "calt" 1;
+  -webkit-text-stroke: 0.007em currentColor;
+  line-height: 1.3;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.lines {
+  display: block;
+  max-width: 100%;
+  max-height: 20rem;
+}
+
+.note svg:not(.lines) {
+  width: 15rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.entry footer {
+  display: flex;
+  gap: 1.25rem;
+  font-size: 0.875rem;
+}
+
+.entry footer a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.entry footer button {
+  color: var(--muted-5);
+}
+
+@media (hover: hover) {
+  .entry footer > :hover {
+    color: var(--blue);
+  }
+}

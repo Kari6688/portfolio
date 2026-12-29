@@ -29,7 +29,8 @@ export type Drawing = number[][];
 
 export type Note = {
   id: string;
-  by: "karima" | "you";
+  /** "them" is a visitor, once their notes have been sent and she is reading. */
+  by: "karima" | "you" | "them";
   anchor: Anchor;
   /** "ink" is one put straight on the page: strokes, or words at a place. */
   mark: Mark | "ink";
@@ -55,3 +56,17 @@ export type Spot = {
   /** False while the block it is in has yet to scroll into view. */
   shown: boolean;
 };
+
+/** A set of notes a visitor sent, as it is listed. */
+export type SentLine = {
+  id: string;
+  /** When, ISO. */
+  at: string;
+  study: string;
+  /** Whatever name or address they left, if any. */
+  from: string;
+  phone: boolean;
+  count: number;
+};
+
+export type Sent = SentLine & { notes: Note[] };
