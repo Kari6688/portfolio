@@ -9,21 +9,22 @@ import {
   useRef,
   useState,
   type CSSProperties,
+  type PointerEvent as Press,
 } from "react";
 import { site } from "@/data/site";
 import { OVERLAY, anchorFromRange, anchorNear, findSpot, readText } from "./anchor";
 import { handStyle, useDials } from "./dials";
 import { apart, boxOf, origin, outline, rubOut, shift } from "./ink";
+import Frame, { type Corner } from "./Frame";
 import InkSurface from "./InkSurface";
 import NoteCard from "./NoteCard";
 import { herNotes } from "./notes";
 import { HER_NOTES_OPEN, caseStudiesOpen, previewing } from "./open";
 import { drawMark } from "./pencil";
 import { load, save } from "./store";
-import Pencil from "./Pencil";
 import Tray from "./Tray";
 import Written from "./Written";
-import type { Anchor, Mark, Note, Spot, Tool } from "./types";
+import type { Anchor, Box, Mark, Note, Spot, Tool } from "./types";
 import styles from "./margins.module.css";
 
 /** Under this there is no margin, and a note opens on a slip instead. */
@@ -41,6 +42,9 @@ const MARKS: { mark: Mark; label: string; icon: string }[] = [
 const useClient = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
 type Laid = { spots: Record<string, Spot>; tops: Record<string, number>; room: number; left: number; right: number };
+
+/** Dragged by dx, dy, and k times the size it was about a still point. */
+type Drag = { id: string; dx: number; dy: number; k: number; ax: number; ay: number; from: string };
 
 /** Strokes this close in time and place are one piece of writing. */
 const TOGETHER_MS = 1600;
@@ -93,6 +97,10 @@ export default function Margins({
   const [touch, setTouch] = useState(false);
   const latest = useRef<{ id: string; at: number } | null>(null);
   const grainId = useId();
+  /* What has the box round it, and where a drag has got it to. */
+  const [held, setHeld] = useState<string | null>(null);
+  const [drag, setDrag] = useState<Drag | null>(null);
+  const dragged = useRef(false);
   const [pending, setPending] = useState<Anchor | null>(null);
   const [erased, setErased] = useState<Note | null>(null);
 
@@ -101,6 +109,7 @@ export default function Margins({
 
   const { draw, type, line, grain, rough } = dials.pencil;
   const tools: Tool[] = [
+    "move",
     ...(draw || !type ? (["pencil"] as const) : []),
     ...(type ? (["type"] as const) : []),
     "eraser",
@@ -260,14 +269,170 @@ export default function Margins({
     setPast((p) => p.slice(0, -1));
   };
 
-  const dress = (with_: Pick<Note, "color"> | Pick<Note, "size">) => {
+  /* Colour and thickness go to what is in hand as well as what is next. */
+  const dress = (with_: { color?: string; size?: number }) => {
     const all = mineRef.current;
-    if (all.some((n) => n.id === active && n.place))
-      updateInk(
-        all.map((n) => (n.id === active ? { ...n, ...with_ } : n)),
-        false,
-      );
+    const id = active ?? held;
+    const note = all.find((n) => n.id === id && n.mark === "ink");
+    if (!note) return;
+    const width = with_.size && Math.round(line * with_.size * 10) / 10;
+    const next = note.ink
+      ? {
+          ...note,
+          ink: note.ink.map((s) => ({
+            ...s,
+            color: with_.color ?? s.color,
+            width: width ?? s.width,
+          })),
+        }
+      : { ...note, ...with_ };
+    updateInk(
+      all.map((n) => (n.id === id ? next : n)),
+      !active,
+    );
   };
+
+  const remove = (id: string) => {
+    updateInk(
+      mineRef.current.filter((n) => n.id !== id),
+      true,
+    );
+    setHeld(null);
+    setActive(null);
+  };
+
+  const hold = (note: Note) => {
+    setHeld(note.id);
+    setPending(null);
+    setPicked(note.color ?? note.ink?.[0].color ?? null);
+  };
+
+  /** Somewhere else on the page, and beside different words from now on. */
+  const settle = (note: Note, { dx, dy, k, ax, ay }: Omit<Drag, "id" | "from">, box: Box) => {
+    const el = root();
+    const spot = laid.spots[note.id];
+    if (!el || !spot) return;
+    const o = origin(spot);
+    const x = (v: number) => ax + (v - ax) * k + dx;
+    const y = (v: number) => ay + (v - ay) * k + dy;
+    let next: Note = note;
+    if (note.mark !== "ink") {
+      next = { ...note, moved: { x: Math.round(x(box.x) - o.x), y: Math.round(y(box.y) - o.y) } };
+    } else {
+      const lines = note.ink?.map((s) => ({
+        ...s,
+        width: Math.round(s.width * k * 10) / 10,
+        pts: s.pts.map((v, i) => (i % 3 === 0 ? x(v + o.x) : i % 3 === 1 ? y(v + o.y) : v)),
+      }));
+      const now = lines ? boxOf(lines.flatMap((s) => s.pts)) : { x: x(box.x), y: y(box.y), w: 1, h: box.h * k };
+      const anchor = anchorNear(el, now);
+      const at = anchor && findSpot(el, readText(el), anchor);
+      if (!anchor || !at) return;
+      const to = origin(at);
+      next = {
+        ...note,
+        anchor,
+        ink: lines?.map((s) => ({ ...s, pts: shift(s.pts, -to.x, -to.y) })),
+        place: note.place && { x: Math.round(now.x - to.x), y: Math.round(now.y - to.y) },
+        size: note.place && Math.round((note.size ?? 1) * k * 100) / 100,
+      };
+      setLaid((was) => ({ ...was, spots: { ...was.spots, [note.id]: at } }));
+    }
+    updateInk(
+      mineRef.current.map((n) => (n.id === note.id ? next : n)),
+      true,
+    );
+  };
+
+  /** As far as something can go without leaving the page. */
+  const reach = (box: Box, dx: number, dy: number) => {
+    const el = root();
+    const within = (v: number, lo: number, hi: number) => Math.max(Math.min(v, Math.max(hi, 0)), Math.min(lo, 0));
+    return {
+      dx: within(dx, -laid.left - box.x, (el?.clientWidth ?? 0) + laid.right - box.x - box.w),
+      dy: within(dy, -24 - box.y, (el?.clientHeight ?? 0) + 24 - box.y - box.h),
+    };
+  };
+
+  const press = (
+    e: Press<Element>,
+    note: Note,
+    box: Box,
+    corner: Corner | null,
+    tapped?: () => void,
+  ) => {
+    if (e.button !== 0 || !e.isPrimary) return;
+    e.stopPropagation();
+    dragged.current = false;
+    const [x0, y0, pid] = [e.clientX, e.clientY, e.pointerId];
+    const slack = e.pointerType === "mouse" ? 3 : 6;
+    /* The corner across from the one in hand stays where it is. */
+    const west = corner === "nw" || corner === "sw";
+    const north = corner === "nw" || corner === "ne";
+    const ax = west ? box.x + box.w : box.x;
+    const ay = north ? box.y + box.h : box.y;
+    const from = `${west ? "100%" : "0"} ${north ? "100%" : "0"}`;
+    const edge = west ? ax + laid.left : (root()?.clientWidth ?? 0) + laid.right - ax;
+    const across = Math.hypot(box.w, box.h) || 1;
+    let now: Drag | null = null;
+
+    const move = (m: globalThis.PointerEvent) => {
+      if (m.pointerId !== pid) return;
+      const [dx, dy] = [m.clientX - x0, m.clientY - y0];
+      if (!now && Math.hypot(dx, dy) < slack) return;
+      dragged.current = true;
+      if (corner) {
+        /* Along the diagonal, so it keeps its shape. */
+        const out = ((west ? -dx : dx) * box.w + (north ? -dy : dy) * box.h) / across;
+        const size = note.size ?? 1;
+        const least = note.place ? 0.4 / size : Math.min(1, 14 / across);
+        const most = Math.min(note.place ? 6 / size : 8, Math.max(1, edge / (box.w || 1)));
+        const k = Math.max(least, Math.min(most, 1 + out / across));
+        now = { id: note.id, dx: 0, dy: 0, k, ax, ay, from };
+      } else now = { id: note.id, ...reach(box, dx, dy), k: 1, ax, ay, from };
+      setDrag(now);
+    };
+    const end = (m: globalThis.PointerEvent) => {
+      if (m.pointerId !== pid) return;
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", end);
+      window.removeEventListener("pointercancel", end);
+      setDrag(null);
+      /* The click a drag ends in comes first, and is the one to ignore. */
+      window.setTimeout(() => {
+        dragged.current = false;
+      }, 50);
+      const latest = mineRef.current.find((n) => n.id === note.id);
+      if (now && m.type === "pointerup" && latest) settle(latest, now, box);
+      else if (!now) tapped?.();
+    };
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", end);
+    window.addEventListener("pointercancel", end);
+  };
+
+  /** Where one of ours is on the page, from the element it is in. */
+  const boxIn = (at: Element): Box | null => {
+    const el = root()?.getBoundingClientRect();
+    const own = at.closest("[data-note]")?.getBoundingClientRect();
+    return el && own ? { x: own.x - el.x, y: own.y - el.y, w: own.width, h: own.height } : null;
+  };
+
+  const inkBox = (note: Note): Box | null => {
+    const spot = laid.spots[note.id];
+    if (!note.ink || !spot) return null;
+    const o = origin(spot);
+    const b = boxOf(note.ink.flatMap((s) => s.pts));
+    return { ...b, x: b.x + o.x, y: b.y + o.y };
+  };
+
+  const lift = (id: string): CSSProperties | undefined =>
+    drag?.id === id
+      ? {
+          transform: `translate(${drag.dx}px, ${drag.dy}px) scale(${drag.k})`,
+          transformOrigin: drag.from,
+        }
+      : undefined;
 
   const undo = () => {
     const was = past[past.length - 1];
@@ -276,6 +441,7 @@ export default function Margins({
     setPast(past.slice(0, -1));
     latest.current = null;
     setActive(null);
+    setHeld(null);
   };
 
   /* ------------------------------------------------------------ measuring */
@@ -316,7 +482,7 @@ export default function Margins({
     const tops: Record<string, number> = {};
     let floor = -Infinity;
     notesRef.current
-      .filter((note) => spots[note.id] && cards.current.has(note.id))
+      .filter((note) => spots[note.id] && !note.moved && cards.current.has(note.id))
       .sort((a, b) => spots[a.id].lines[0].y - spots[b.id].lines[0].y)
       .forEach((note) => {
         const top = Math.max(spots[note.id].lines[0].y - 2, floor);
@@ -473,13 +639,46 @@ export default function Margins({
     return () => el.removeEventListener("click", tap);
   }, [on, notes, laid.spots]);
 
+  /* A press anywhere else lets go. */
+  useEffect(() => {
+    if (!held) return;
+    const away = (e: globalThis.PointerEvent) => {
+      if (!(e.target as Element).closest?.("[data-keep]")) setHeld(null);
+    };
+    const key = (e: KeyboardEvent) => {
+      if (active || (e.target as Element).closest?.("input, textarea")) return;
+      const note = mineRef.current.find((n) => n.id === held);
+      if (!note) return;
+      const by = e.shiftKey ? 10 : 1;
+      const step = { ArrowLeft: [-by, 0], ArrowRight: [by, 0], ArrowUp: [0, -by], ArrowDown: [0, by] }[
+        e.key
+      ];
+      const element = overlay.current?.querySelector(`[data-note="${held}"]`);
+      const box = inkBox(note) ?? (element && boxIn(element));
+      if (e.key === "Delete" || e.key === "Backspace") remove(held);
+      else if (step && box)
+        settle(note, { ...reach(box, step[0], step[1]), k: 1, ax: box.x, ay: box.y }, box);
+      else return;
+      /* The advent wall turns its days with the same arrows. */
+      e.preventDefault();
+      e.stopPropagation();
+    };
+    document.addEventListener("pointerdown", away, true);
+    document.addEventListener("keydown", key, true);
+    return () => {
+      document.removeEventListener("pointerdown", away, true);
+      document.removeEventListener("keydown", key, true);
+    };
+  }, [held, active, laid]); // eslint-disable-line react-hooks/exhaustive-deps
+
   /* Escape puts down one thing at a time, and only then is the page's. */
   useEffect(() => {
-    if (!active && !pending && !tool) return;
+    if (!active && !pending && !tool && !held) return;
     const key = (e: KeyboardEvent) => {
       if (e.key !== "Escape" || e.defaultPrevented) return;
       e.preventDefault();
       if (active) putDown();
+      else if (held) setHeld(null);
       else if (pending) {
         setPending(null);
         window.getSelection()?.removeAllRanges();
@@ -487,7 +686,7 @@ export default function Margins({
     };
     document.addEventListener("keydown", key, true);
     return () => document.removeEventListener("keydown", key, true);
-  }, [active, pending, tool]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [active, pending, tool, held]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     if (!erased) return;
@@ -524,11 +723,37 @@ export default function Margins({
 
   const take = (t: Tool) => {
     putDown();
+    setHeld(null);
     setTool(t);
     if (t !== "eraser") setKept(t);
     setPending(null);
     window.getSelection()?.removeAllRanges();
   };
+
+  const edit = (note: Note) => {
+    take("type");
+    setPicked(note.color ?? null);
+    setSize(note.size ?? 1);
+    setActive(note.id);
+  };
+
+  const mineOnPage = mine.some((n) => n.mark === "ink");
+  const caption =
+    tool === null
+      ? mine.length || gated
+        ? null
+        : dials.words.start
+      : tool === "move"
+        ? mineOnPage && !held
+          ? dials.words.move
+          : null
+        : tool === "eraser" || mineOnPage
+          ? null
+          : tool === "type"
+            ? dials.words.type
+            : touch
+              ? `${dials.words.draw}. ${dials.words.scroll}.`
+              : dials.words.draw;
 
   const card = (note: Note) => (
     <NoteCard
@@ -614,11 +839,26 @@ export default function Margins({
               const spot = laid.spots[note.id];
               if (!note.ink || !spot?.shown) return null;
               const o = origin(spot);
+              const d = drag?.id === note.id ? drag : null;
+              const box = inkBox(note);
               return (
                 <g
                   key={note.id}
-                  transform={`translate(${o.x} ${o.y})`}
+                  data-keep=""
+                  className={styles.made}
+                  transform={
+                    d
+                      ? `translate(${d.dx + d.ax} ${d.dy + d.ay}) scale(${d.k}) translate(${o.x - d.ax} ${o.y - d.ay})`
+                      : `translate(${o.x} ${o.y})`
+                  }
                   filter={texture}
+                  onPointerDown={(e) => {
+                    if (e.pointerType !== "mouse" || !box) return;
+                    e.preventDefault();
+                    hold(note);
+                    press(e, note, box, null);
+                  }}
+                  onClick={() => hold(note)}
                 >
                   {note.ink.map((s, i) => (
                     <path
@@ -677,6 +917,12 @@ export default function Margins({
                 const editing = note.by === "you" && active === note.id;
                 const blank = !note.text && !note.drawing?.length;
                 if (blank && !editing) return null;
+                const o = origin(laid.spots[note.id]);
+                const width = overlay.current?.clientWidth ?? 0;
+                const grab = (e: Press<HTMLElement>) => {
+                  const box = boxIn(e.currentTarget);
+                  if (box) press(e, note, box, null);
+                };
                 return (
                   <div
                     key={note.id}
@@ -693,21 +939,41 @@ export default function Margins({
                     data-by={note.by}
                     data-shown={laid.spots[note.id].shown || undefined}
                     data-active={active === note.id || undefined}
-                    style={{ ...tint(note), top: laid.tops[note.id] ?? 0, width: laid.room }}
+                    data-note={note.id}
+                    style={{
+                      ...tint(note),
+                      width: laid.room,
+                      ...(note.moved
+                        ? {
+                            top: o.y + note.moved.y,
+                            left: Math.min(o.x + note.moved.x, width + laid.right - laid.room),
+                          }
+                        : { top: laid.tops[note.id] ?? 0 }),
+                      ...lift(note.id),
+                    }}
                     onPointerEnter={(e) => {
                       if (e.pointerType === "mouse")
                         marks.current.get(note.id)?.setAttribute("data-lit", "");
                     }}
                     onPointerLeave={() => marks.current.get(note.id)?.removeAttribute("data-lit")}
                   >
-                    {editing || note.by === "karima" ? (
+                    {editing ? (
+                      <>
+                        {card(note)}
+                        <Frame hollow corners={false} onPress={grab} />
+                      </>
+                    ) : note.by === "karima" ? (
                       card(note)
                     ) : (
                       <button
                         type="button"
                         className={styles.reopen}
                         aria-label={`Edit your note: ${note.text || "a drawing"}`}
-                        onClick={() => setActive(note.id)}
+                        onPointerDown={(e) => e.pointerType === "mouse" && grab(e)}
+                        onClick={() => {
+                          if (!dragged.current) setActive(note.id);
+                          dragged.current = false;
+                        }}
                       >
                         {card(note)}
                       </button>
@@ -731,7 +997,7 @@ export default function Margins({
             </div>
           ) : null}
 
-          {tool ? (
+          {tool && tool !== "move" ? (
             <InkSurface
               tool={tool}
               color={color}
@@ -762,7 +1028,7 @@ export default function Margins({
                 most={Math.max(
                   90,
                   Math.min(
-                    420,
+                    420 * Math.max(1, note.size ?? 1),
                     width + laid.right - x - 4 - (dials.hand.size * (note.size ?? 1)) / 2,
                   ),
                 )}
@@ -776,13 +1042,44 @@ export default function Margins({
                     false,
                   )
                 }
-                onOpen={() => {
-                  take("type");
-                  setPicked(note.color ?? null);
-                  setSize(note.size ?? 1);
-                  setActive(note.id);
+                transform={lift(note.id)}
+                held={held === note.id}
+                onPress={(e, corner) => {
+                  const box = boxIn(e.currentTarget);
+                  const again = held === note.id || tool === "type";
+                  if (!again) hold(note);
+                  if (box)
+                    press(e, note, box, corner, () => {
+                      if (again && !corner && active !== note.id) edit(note);
+                    });
                 }}
+                onClick={() => {
+                  if (dragged.current) dragged.current = false;
+                  else if (held === note.id || tool === "type") edit(note);
+                  else hold(note);
+                }}
+                onRemove={() => remove(note.id)}
                 onDone={putDown}
+              />
+            );
+          })}
+
+          {mine.map((note) => {
+            const box = held === note.id && laid.spots[note.id]?.shown ? inkBox(note) : null;
+            if (!box || !note.ink) return null;
+            const pad = Math.max(...note.ink.map((s) => s.width)) / 2 + 7;
+            return (
+              <Frame
+                key={note.id}
+                style={{
+                  left: box.x - pad,
+                  top: box.y - pad,
+                  width: box.w + pad * 2,
+                  height: box.h + pad * 2,
+                  ...lift(note.id),
+                }}
+                onPress={(e, corner) => press(e, note, box, corner)}
+                onRemove={() => remove(note.id)}
               />
             );
           })}
@@ -827,18 +1124,29 @@ export default function Margins({
                   </div>
                 ) : null}
               </div>
-            ) : tool ? (
-              <div className={styles.case}>
-                {tool !== "eraser" && !mine.some((n) => n.mark === "ink") ? (
-                  <p className={styles.hint}>
-                    {tool === "type"
-                      ? dials.words.type
-                      : touch
-                        ? `${dials.words.draw}. ${dials.words.scroll}.`
-                        : dials.words.draw}
-                  </p>
+            ) : !wide && pend ? (
+              <div className={styles.bar} role="toolbar" aria-label="Mark this">
+                {picker}
+              </div>
+            ) : (
+              <>
+                {erased ? (
+                  <div className={styles.bar}>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        update([...mine, erased]);
+                        setErased(null);
+                      }}
+                    >
+                      Undo erase
+                    </button>
+                  </div>
+                ) : caption ? (
+                  <p className={styles.hint}>{caption}</p>
                 ) : null}
                 <Tray
+                  label={dials.words.start}
                   tools={tools}
                   tool={tool}
                   onTool={take}
@@ -854,55 +1162,27 @@ export default function Margins({
                     dress({ size: by });
                   }}
                   onUndo={past.length ? undo : undefined}
-                  onDone={() => {
-                    putDown();
-                    setTool(null);
+                  onNotes={
+                    !wide && placed.length
+                      ? () => {
+                          putDown();
+                          setTool(null);
+                          step(1);
+                        }
+                      : undefined
+                  }
+                  sendLabel={dials.words.send}
+                  onSend={mine.length ? send : undefined}
+                  onToggle={() => {
+                    if (tool === null) take(tools.includes(kept) ? kept : tools[0]);
+                    else {
+                      putDown();
+                      setHeld(null);
+                      setTool(null);
+                    }
                   }}
                 />
-              </div>
-            ) : !wide && pend ? (
-              <div className={styles.bar} role="toolbar" aria-label="Mark this">
-                {picker}
-              </div>
-            ) : (
-              <div className={styles.rest}>
-                {erased || mine.length || (!wide && placed.length) ? (
-                  <div className={styles.bar} role="toolbar" aria-label="Margin notes">
-                    {erased ? (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          update([...mine, erased]);
-                          setErased(null);
-                        }}
-                      >
-                        Undo erase
-                      </button>
-                    ) : null}
-                    {!wide && placed.length ? (
-                      <button type="button" onClick={() => step(1)}>
-                        {placed.length} {placed.length === 1 ? "note" : "notes"}
-                      </button>
-                    ) : null}
-                    {!erased && mine.length ? (
-                      <button type="button" onClick={send}>
-                        {dials.words.send}
-                      </button>
-                    ) : null}
-                  </div>
-                ) : gated ? null : (
-                  <p className={styles.hint}>{dials.words.start}</p>
-                )}
-                <button
-                  type="button"
-                  className={styles.pencil}
-                  aria-label={dials.words.start}
-                  title={dials.words.start}
-                  onClick={() => take(tools.includes(kept) ? kept : tools[0])}
-                >
-                  <Pencil color={color} />
-                </button>
-              </div>
+              </>
             )}
           </div>
         </>

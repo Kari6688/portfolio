@@ -54,6 +54,7 @@ export function useDials() {
         start: "Write in the margin",
         draw: "Draw anywhere on the page",
         scroll: "Two fingers to scroll",
+        move: "Click something you made to move it",
         type: "Click anywhere and write",
         placeholder: "Write a note",
         send: "Send to Karima",

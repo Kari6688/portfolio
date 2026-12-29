@@ -29,6 +29,8 @@ const isNote = (v: unknown): v is Note => {
         ? Number.isFinite(n.place.x) && Number.isFinite(n.place.y)
         : Array.isArray(n.ink) && n.ink.length > 0 && n.ink.every(isStroke)
       : ["underline", "circle", "bracket"].includes(String(n.mark))) &&
+    (n.moved === undefined ||
+      (Number.isFinite(n.moved?.x) && Number.isFinite(n.moved?.y))) &&
     (n.size === undefined || Number.isFinite(n.size)) &&
     (n.color === undefined || typeof n.color === "string") &&
     !!a &&
