@@ -5,6 +5,11 @@ import Frame, { type Corner } from "./Frame";
 import type { Note } from "./types";
 import styles from "./margins.module.css";
 
+/* Where it was pressed is already in view. Only a phone may move the page,
+   to clear its keyboard. */
+const focus = (t: HTMLTextAreaElement | null) =>
+  t?.focus({ preventScroll: matchMedia("(pointer: fine)").matches });
+
 /** Words typed straight onto the page, in Handtype, where it was tapped. */
 export default function Written({
   note,
@@ -69,7 +74,7 @@ export default function Written({
             maxLength={longest}
             placeholder={placeholder}
             aria-label="Write here"
-            autoFocus
+            ref={focus}
             onChange={(e) => onChange(e.target.value)}
             onKeyDown={(e) => {
               if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) onDone();

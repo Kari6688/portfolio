@@ -9,7 +9,9 @@
      (dials.ts), set on the element. */
   position: absolute;
   inset: 0;
-  z-index: 5;
+  /* Over the foot of a case study (21), which would otherwise cover the
+     controls at the end of the page on a phone. */
+  z-index: 22;
   pointer-events: none;
 }
 

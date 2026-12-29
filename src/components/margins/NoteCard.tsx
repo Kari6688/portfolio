@@ -91,6 +91,12 @@ export default function NoteCard({
   const write = writing || !!note.text;
   const pad = drawing || (canDraw && !write);
 
+  /* Not autoFocus: a new note is at the top of the page until its place has
+     been measured, and the browser would scroll up there to show it. */
+  useLayoutEffect(() => {
+    if (editing) area.current?.focus({ preventScroll: true });
+  }, [editing]);
+
   useLayoutEffect(() => {
     const t = area.current;
     if (!t) return;
@@ -123,7 +129,6 @@ export default function NoteCard({
           maxLength={longest}
           placeholder={dials.words.placeholder}
           aria-label="Your note"
-          autoFocus
           onChange={(e) => onChange({ ...note, text: e.target.value })}
           onKeyDown={(e) => {
             if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) onDone();
