@@ -25,7 +25,7 @@ const TUNE: StackTune = {
  * with weight and grip. Drag one, or tap one to pull it out, and the
  * ones lying on it come down. The label under it goes to /library.
  */
-export default function BookStack() {
+export default function BookStack({ count }: { count: number }) {
   const shelf = useMemo(() => arrange(library), []);
   const [selected, setSelected] = useState(() =>
     Math.max(
@@ -52,7 +52,7 @@ export default function BookStack() {
         draggable={false}
       >
         <span>Library</span>
-        <span>{library.length} books</span>
+        <span>{count} books</span>
       </Link>
     </div>
   );
