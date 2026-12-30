@@ -37,7 +37,7 @@ export const imagePath = (id: string) => `/api/objects/img/${id}`;
 export const isImagePath = (s: string) =>
   /^\/api\/objects\/img\/[a-f0-9]{24}$/.test(s);
 
-async function fetchImage(raw: string): Promise<Buffer | null> {
+export async function fetchImage(raw: string): Promise<Buffer | null> {
   let url: URL;
   try {
     url = new URL(raw);
