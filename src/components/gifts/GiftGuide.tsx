@@ -96,6 +96,7 @@ export default function GiftGuide({
   collection = favourites,
   added = [],
   canAdd = false,
+  standalone = false,
 }: {
   embedded?: boolean;
   collection?: Collection;
@@ -103,6 +104,8 @@ export default function GiftGuide({
   added?: Gift[];
   /** signed in on this device: show Add, and Remove on added things */
   canAdd?: boolean;
+  /** on the app's own address (src/lib/objects/app.ts): no Back link */
+  standalone?: boolean;
 }) {
   const router = useRouter();
   const items = useMemo(
@@ -182,9 +185,11 @@ export default function GiftGuide({
       >
         {/* top bar */}
         <nav
-          className={`relative h-16 items-center gap-6 px-5 @3xl:px-8 ${embedded ? "hidden @2xl:flex" : "flex"}`}
+          className={`relative h-16 items-center gap-6 px-5 @3xl:px-8 ${embedded || (standalone && !canAdd) ? "hidden @2xl:flex" : "flex"}`}
         >
-          {!embedded && <BackLink className="shrink-0 leading-none" />}
+          {!embedded && !standalone && (
+            <BackLink className="shrink-0 leading-none [@media(display-mode:standalone)]:hidden" />
+          )}
           {search(
             "absolute top-1/2 left-1/2 hidden w-[min(24rem,40%)] -translate-x-1/2 -translate-y-1/2 @2xl:block",
           )}
