@@ -177,7 +177,7 @@ export async function decode(code: string): Promise<Postcard | null> {
     else if (v !== "3") return null;
     const o = JSON.parse(new TextDecoder().decode(bytes));
     if (!o || typeof o !== "object") return null;
-    const stamp = decodeXmas(typeof o.s === "string" ? o.s : null);
+    const stamp = decodeXmas(typeof o.s === "string" ? o.s : null, true);
     if (!stamp) return null;
     const a = Array.isArray(o.a) ? o.a : [];
     const stitches: Stitches = new Map();
@@ -213,7 +213,7 @@ export async function decode(code: string): Promise<Postcard | null> {
       more: Array.isArray(o.xs)
         ? o.xs.slice(0, STAMPS_MAX - 1).flatMap((x: unknown) => {
             if (!Array.isArray(x)) return [];
-            const st = decodeXmas(typeof x[0] === "string" ? x[0] : null);
+            const st = decodeXmas(typeof x[0] === "string" ? x[0] : null, true);
             if (!st) return [];
             return [{ stamp: st, at: { x: num(x[1], -20, 96, 70), y: num(x[2], -20, 96, 4) }, scale: num(x[3], 0.5, 2, 1), rot: num(x[4], -180, 180, STAMP_ROT) }];
           })
@@ -224,7 +224,8 @@ export async function decode(code: string): Promise<Postcard | null> {
   }
 }
 
-/** The link for a card: its own page, with the card after the `#`. */
-export async function linkFor(p: Postcard) {
-  return `${window.location.origin}/postcard/open#${await encode(p)}`;
+/** The link for a card: its own page, with the card after the `#`.
+ *  `path` is the desk it was made at, which is where it opens. */
+export async function linkFor(p: Postcard, path = "/postcard") {
+  return `${window.location.origin}${path}/open#${await encode(p)}`;
 }

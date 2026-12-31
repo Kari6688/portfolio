@@ -1,7 +1,7 @@
 "use client";
 
 import { borders } from "./art";
-import { christmasInks, christmasMotifs, wordsFor, type XmasStamp } from "./christmas";
+import { stampInks, stampMotifs, wordsFor, type XmasStamp } from "./christmas";
 import { type Press } from "./defaults";
 import { tunedBorder, tunedInk, tunedMotif, XMAS_TUNE, type XmasTune } from "./christmasTune";
 import PostageStamp from "./PostageStamp";
@@ -34,8 +34,8 @@ export default function ChristmasStamp({
 }) {
   const b0 = borders[stamp.b] ?? borders[0];
   const border = scalloped && !b0.perforated ? { ...b0, perforated: true } : b0;
-  const motif = christmasMotifs[stamp.m] ?? christmasMotifs[0];
-  const ink = christmasInks[stamp.k] ?? christmasInks[0];
+  const motif = stampMotifs[stamp.m] ?? stampMotifs[0];
+  const ink = stampInks[stamp.k] ?? stampInks[0];
   return (
     <PostageStamp
       border={tunedBorder(border, tune.borders[border.id])}

@@ -4,7 +4,8 @@ import { borders, perforated } from "@/components/postage/art";
 import { christmasInks, christmasMotifs, WORDS_MAX, XMAS_WORDS, type XmasStamp } from "@/components/postage/christmas";
 import CrossStitch, { type Mirror, type Stitches } from "./CrossStitch";
 import type { Lettering } from "./Greeting";
-import { allThreads, CHART_CODE, CHARTS, CLOTH, THREADS, type StitchMode, type Thread } from "./kit";
+import { useEdition } from "./edition";
+import { allThreads, CHART_CODE, CLOTH, THREADS, type StitchMode, type Thread } from "./kit";
 import type { Palette } from "./palette";
 import styles from "./postcard.module.css";
 
@@ -387,9 +388,10 @@ export function ChartTiles({
   canClear: boolean;
   onClear: () => void;
 }) {
+  const { charts } = useEdition();
   return (
     <div className={styles.charts}>
-      {CHARTS.map((c) => (
+      {charts.map((c) => (
         <button
           key={c.id}
           type="button"

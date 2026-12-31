@@ -20,6 +20,10 @@ export const PAPERS = [
   { id: "sky", name: "Sky", paper: "#a9c6de", shade: "#99b9d3", text: "#1f2a3a", dark: false },
   { id: "mustard", name: "Mustard", paper: "#d8a23a", shade: "#c99430", text: "#2b2116", dark: false },
   { id: "plum", name: "Plum", paper: "#4b2430", shade: "#3e1d27", text: "#f4e6dc", dark: true },
+  /* the New Year's; a link names a paper by its place, so add to the end */
+  { id: "midnight", name: "Midnight", paper: "#2f3e7c", shade: "#28366d", text: "#f4ecdc", dark: true },
+  { id: "champagne", name: "Champagne", paper: "#ecdcb8", shade: "#dfcda6", text: "#2b2520", dark: false },
+  { id: "silver", name: "Silver", paper: "#d3d9e4", shade: "#c4cbd8", text: "#1f2a3a", dark: false },
 ] as const;
 
 export const DOODLES = [
@@ -30,6 +34,7 @@ export const DOODLES = [
   { id: "vines", name: "Vines" },
   { id: "bow", name: "Bow" },
   { id: "none", name: "Plain" },
+  { id: "bursts", name: "Fireworks" },
 ] as const;
 export type DoodleId = (typeof DOODLES)[number]["id"];
 
@@ -46,7 +51,9 @@ export const SEALS: { wax: Wax; name: string }[] = [
   { wax: "gold", name: "Gold" },
   { wax: "midnight", name: "Midnight" },
 ];
-export const SEAL_MOTIFS: Motif[] = ["holly", "star", "snowflake"];
+/* "initial" is the year, for a New Year card */
+export const SEAL_MOTIFS: Motif[] = ["holly", "star", "snowflake", "initial"];
+export const SEAL_YEAR = "27";
 
 export type Deco = { paper: number; doodle: number; pen: number; seal: number; motif: number };
 export const DECO_DEFAULT: Deco = { paper: 0, doodle: 0, pen: 2, seal: 0, motif: 0 };
@@ -260,6 +267,26 @@ function vine(L: Look, x: number, y: number, len0: number, pen: number): Stroke[
   ];
 }
 
+/* A firework in the same pen: spokes, every other one short, and sparks. */
+function firework(L: Look, x: number, y: number, r: number, pen: number, k = 0): Stroke[] {
+  const n = 16;
+  let d = "";
+  let sparks = "";
+  for (let i = 0; i < n; i++) {
+    const a = ((i + 0.12 * Math.sin(i * 5 + x)) / n) * Math.PI * 2;
+    const R = r * (i % 2 ? 0.66 : 1);
+    const p = (q: number) => `${f(x + Math.cos(a) * q)} ${f(y + Math.sin(a) * q)}`;
+    d += `M${p(r * 0.28)}L${p(R)}`;
+    const [sx, sy] = [x + Math.cos(a) * (R + 2.6), y + Math.sin(a) * (R + 2.6)];
+    sparks += `<circle cx="${f(sx)}" cy="${f(sy)}" r=".7"/>`;
+  }
+  const color = nth(L, pen, k);
+  return [
+    { d, color, width: 0.7 },
+    { d: sparks, color: nth(L, pen, k + 1), fill: nth(L, pen, k + 1), width: 0.4 },
+  ];
+}
+
 const bow = (L: Look, x: number, y: number, color: string): Stroke => {
   const b = L.bow;
   const n = (v: number) => f(v * b);
@@ -295,6 +322,12 @@ export function backDoodle(d: Deco, L: Look = LOOK_DEFAULT): { body: Stroke[]; f
       flap: [...holly(L, EW / 2 - 3, 14, 30, d.pen, 0.9), ...holly(L, EW / 2 + 3, 14, 150, d.pen, 0.9)],
     };
   }
+  if (id === "bursts") {
+    return {
+      body: [...firework(L, 30, EH - 34, 17, d.pen), ...firework(L, EW - 34, EH - 40, 20, d.pen, 2), ...firework(L, EW - 72, EH - 19, 9, d.pen, 1), ...firework(L, 66, EH - 18, 8, d.pen, 3)],
+      flap: [...firework(L, EW / 2, 27, 16, d.pen, 1), ...firework(L, 62, 20, 9, d.pen, 2), ...firework(L, EW - 62, 20, 9, d.pen)],
+    };
+  }
   if (id === "vines") {
     return {
       body: [
@@ -325,6 +358,13 @@ export function frontDoodle(d: Deco, L: Look = LOOK_DEFAULT): Stroke[] {
       ...holly(L, i + 7, i + 7, 45, d.pen),
       ...holly(L, i + 7, EH - i - 7, -45, d.pen),
       ...holly(L, EW - i - 7, EH - i - 7, -135, d.pen),
+    ];
+  if (id === "bursts")
+    return [
+      ...firework(L, 32, 32, 19, d.pen),
+      ...firework(L, 68, 21, 9, d.pen, 1),
+      ...firework(L, EW - 32, EH - 34, 21, d.pen, 2),
+      ...firework(L, EW - 24, EH - 72, 9, d.pen, 3),
     ];
   if (id === "vines")
     return [

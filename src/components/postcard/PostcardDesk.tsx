@@ -10,15 +10,16 @@ import PeelSheet from "@/components/postage/PeelSheet";
 import { LIMITS, linkFor, STAMP_ROT, STAMPS_MAX } from "./code";
 import CrossStitch, { type Mirror, type Stitches } from "./CrossStitch";
 import { Doodle, EnvelopeFront, EnvelopePreview, envVars, isAirmail, StitchBorder, WaxSeal } from "./EnvelopeArt";
-import { backDoodle, type Deco, DECO_DEFAULT, type Look, LOOK_DEFAULT, DOODLES, EH, EW, PAPERS, PENS, SEAL_MOTIFS, SEALS, strokesSvg, TIP } from "./envelope";
+import { backDoodle, type Deco, type Look, LOOK_DEFAULT, DOODLES, EH, EW, PAPERS, PENS, SEAL_MOTIFS, SEALS, strokesSvg, TIP } from "./envelope";
 import Dither from "./Dither";
 import { inter, serif } from "./font";
 import Greeting, { GREET_AT, GREET_ROT, LETTERING_DEFAULT, type Lettering } from "./Greeting";
+import { CHRISTMAS, type Edition, EditionContext, editionVars } from "./edition";
 import { postcardPicture, sharePicture } from "./picture";
 import Workshop, { ChartTiles, type ShopTab } from "./Workshop";
 import Guides, { transformKey } from "./Guides";
 import { type Palette, PALETTE_DEFAULT, PaletteContext } from "./palette";
-import { PICKED, PICTURES, STAMPS, stitchesOf, THREADS, threadIds, type Picture, type StitchMode, type Thread } from "./kit";
+import { PICTURES, stitchesOf, THREADS, type Picture, type StitchMode, type Thread } from "./kit";
 import styles from "./postcard.module.css";
 
 type Side = "front" | "back";
@@ -53,22 +54,25 @@ const reduced = () =>
  * an envelope that seals itself and turns over to show who it is for.
  *
  * Nothing leaves the page: a photo of your own is read where it is.
+ *
+ * The New Year card (/new-year) is this same desk with other things on
+ * it: see ./edition.ts.
  */
-export default function PostcardDesk({ embedded = false }: { embedded?: boolean }) {
+export default function PostcardDesk({ embedded = false, edition = CHRISTMAS }: { embedded?: boolean; edition?: Edition }) {
   const [side, setSide] = useState<Side>("front");
   const [tab, setTab] = useState<Tab>("front");
-  const [deco, setDeco] = useState<Deco>(DECO_DEFAULT);
+  const [deco, setDeco] = useState<Deco>(edition.deco);
   const [envTurned, setEnvTurned] = useState(false);
   const [phase, setPhase] = useState<Phase>("edit");
 
-  const [pic, setPic] = useState(PICKED[0] ?? 0);
+  const [pic, setPic] = useState(edition.pictures[0] ?? 0);
   const [own, setOwn] = useState<string | null>(null);
-  const [stamps, setStamps] = useState(STAMPS);
+  const [stamps, setStamps] = useState(edition.stamps);
   const [stamp, setStamp] = useState(0);
   /* Whether a stamp is on the card at all: one put back on the sheet is not. */
   const [stamped, setStamped] = useState(true);
-  const [seed, setSeed] = useState(STAMPS[0].stamp.seed);
-  const [at, setAt] = useState({ x: 70, y: 4 });
+  const [seed, setSeed] = useState(edition.stamps[0].stamp.seed);
+  const [at, setAt] = useState(edition.stampAt);
   const [greeting, setGreeting] = useState("Merry & bright");
   const [greetThread, setGreetThread] = useState<Thread>("red");
   const [greetAt, setGreetAt] = useState(GREET_AT);
@@ -95,10 +99,10 @@ export default function PostcardDesk({ embedded = false }: { embedded?: boolean 
 
   const [message, setMessage] = useState("");
   const [to, setTo] = useState("");
-  const [thread, setThread] = useState<Thread>("red");
+  const [thread, setThread] = useState<Thread>(edition.threads[0]);
   const [stitches, setStitches] = useState<Stitches>(() => new Map());
   const [stitchMode, setStitchMode] = useState<StitchMode>("both");
-  const [borderThread, setBorderThread] = useState<Thread>("green");
+  const [borderThread, setBorderThread] = useState<Thread>(edition.id === "christmas" ? "green" : edition.borderThreads[0]);
   const [nudge, setNudge] = useState(0);
 
   const stageRef = useRef<HTMLDivElement>(null);
@@ -114,11 +118,11 @@ export default function PostcardDesk({ embedded = false }: { embedded?: boolean 
   /* A stamp made on day 18 comes along in its link, as ?s=, and is the
      one on the card to start with. */
   useEffect(() => {
-    const mine = decodeXmas(new URLSearchParams(window.location.search).get("s"));
+    const mine = decodeXmas(new URLSearchParams(window.location.search).get("s"), true);
     if (!mine) return;
-    setStamps([{ name: "Yours", stamp: { ...mine, mark: false } }, ...STAMPS]);
+    setStamps([{ name: "Yours", stamp: { ...mine, mark: false } }, ...edition.stamps]);
     setSeed(mine.seed);
-  }, []);
+  }, [edition]);
 
   /* The card is as big as the stage lets a 5:7 card be, with room left
      round it for the envelope to come up under it. */
@@ -229,6 +233,9 @@ export default function PostcardDesk({ embedded = false }: { embedded?: boolean 
     return { k, inside };
   })();
 
+  /* Each edition keeps its own settings of the two panels below. */
+  const dialSet = edition.id === "christmas" ? "" : `-${edition.id}`;
+
   /* The envelope's drawing, on dials of its own: the pen, the size of
      each pattern, and the colours of the papers and pens. */
   const e = useDialKit(
@@ -255,7 +262,7 @@ export default function PostcardDesk({ embedded = false }: { embedded?: boolean 
         vine: [LOOK_DEFAULT.vine, 0.5, 2, 0.05],
         bow: [LOOK_DEFAULT.bow, 0.5, 2.5, 0.05],
       },
-      papers: Object.fromEntries(PAPERS.map((p, i) => [p.id, { type: "color" as const, default: LOOK_DEFAULT.papers[i] }])),
+      papers: Object.fromEntries(edition.papers.map((i) => [PAPERS[i].id, { type: "color" as const, default: LOOK_DEFAULT.papers[i] }])),
       pens: {
         white: { type: "color", default: LOOK_DEFAULT.pens[0][0] },
         gold: { type: "color", default: LOOK_DEFAULT.pens[1][0] },
@@ -266,36 +273,37 @@ export default function PostcardDesk({ embedded = false }: { embedded?: boolean 
         many4: { type: "color", default: LOOK_DEFAULT.pens[3][3] },
       },
     },
-    { id: "postcard-envelope", persist: true },
+    { id: `postcard-envelope${dialSet}`, persist: true },
   );
   /* Every other colour, on a third panel: the desk, the card, the
      threads, the envelope's lining and stripes and ink, and the wax. */
   const col = (v: string) => ({ type: "color" as const, default: v });
+  const dialThreads = [...new Set([...edition.threads, ...edition.borderThreads])];
   const c = useDialKit(
     "Postcard colours",
     {
       desk: {
-        background: col("#ebe6dc"),
-        glow: col("#f6f2ea"),
-        ink: col("#23211e"),
-        dim: col("#7a746b"),
+        background: col(edition.colours.desk.background),
+        glow: col(edition.colours.desk.glow),
+        ink: col(edition.colours.desk.ink),
+        dim: col(edition.colours.desk.dim),
       },
       card: {
-        front: col("#fbf8f1"),
-        back: col("#f8f3e8"),
-        writing: col("#2b2520"),
-        labels: col("#8a8276"),
-        rules: col("#503c23"),
-        aida: col(PALETTE_DEFAULT.aida),
-        tacking: col(PALETTE_DEFAULT.tack),
+        front: col(edition.colours.card.front),
+        back: col(edition.colours.card.back),
+        writing: col(edition.colours.card.writing),
+        labels: col(edition.colours.card.labels),
+        rules: col(edition.colours.card.rules),
+        aida: col(edition.colours.card.aida),
+        tacking: col(edition.colours.card.tacking),
         dots: col("#0b0b0c"),
       },
-      threads: Object.fromEntries(threadIds.map((t) => [t, col(PALETTE_DEFAULT.threads[t])])),
+      threads: Object.fromEntries(dialThreads.map((t) => [t, col(PALETTE_DEFAULT.threads[t])])),
       envelope: {
-        lining: col("#8f1d27"),
-        liningDots: col("#e8be6e"),
-        airmailA: col("#a3222c"),
-        airmailB: col("#2f6b45"),
+        lining: col(edition.colours.envelope.lining),
+        liningDots: col(edition.colours.envelope.liningDots),
+        airmailA: col(edition.colours.envelope.airmailA),
+        airmailB: col(edition.colours.envelope.airmailB),
         berries: col(LOOK_DEFAULT.berry),
         nameOnLight: col(LOOK_DEFAULT.textLight),
         nameOnDark: col(LOOK_DEFAULT.textDark),
@@ -304,33 +312,18 @@ export default function PostcardDesk({ embedded = false }: { embedded?: boolean 
       },
       wax: Object.fromEntries(SEALS.map((w, i) => [w.wax, col(LOOK_DEFAULT.wax[i])])),
     },
-    { id: "postcard-colours", persist: true },
+    { id: `postcard-colours${dialSet}`, persist: true },
   );
   const str = (o: unknown, k: string, fallback: string) => {
     const v = (o as Record<string, unknown>)?.[k];
     return typeof v === "string" && v ? v : fallback;
   };
   const palette: Palette = {
-    threads: { ...PALETTE_DEFAULT.threads, ...Object.fromEntries(threadIds.map((t) => [t, str(c.threads, t, PALETTE_DEFAULT.threads[t])])) },
+    threads: { ...PALETTE_DEFAULT.threads, ...Object.fromEntries(dialThreads.map((t) => [t, str(c.threads, t, PALETTE_DEFAULT.threads[t])])) },
     aida: c.card.aida,
     tack: c.card.tacking,
   };
-  const colourVars = {
-    "--pcDesk": c.desk.background,
-    "--pcGlow": c.desk.glow,
-    "--ink": c.desk.ink,
-    "--dim": c.desk.dim,
-    "--paper": c.card.front,
-    "--pcCardBack": c.card.back,
-    "--pcCardText": c.card.writing,
-    "--pcCardLabel": c.card.labels,
-    "--pcCardRule": c.card.rules,
-    "--pcDots": c.card.dots,
-    "--pcLining": c.envelope.lining,
-    "--pcLiningDot": `color-mix(in srgb, ${c.envelope.liningDots} 55%, transparent)`,
-    "--pcAirA": c.envelope.airmailA,
-    "--pcAirB": c.envelope.airmailB,
-  } as React.CSSProperties;
+  const colourVars = { ...editionVars(c), "--pcDots": c.card.dots } as React.CSSProperties;
 
   const look: Look = {
     ...e.pen,
@@ -451,20 +444,20 @@ export default function PostcardDesk({ embedded = false }: { embedded?: boolean 
     const f = facesOf();
     if (!f) return;
     let live = true;
-    postcardPicture(f.front, f.back)
+    postcardPicture(f.front, f.back, edition.pictureDesk)
       .then((b) => live && setShot(b))
       .catch(() => {});
     return () => {
       live = false;
     };
-  }, [phase]);
+  }, [phase, edition]);
   const savePicture = async () => {
     if (saving) return;
     const f = facesOf();
     let blob = shot;
     if (!blob && f) {
       setSaving(true);
-      blob = await postcardPicture(f.front, f.back).catch(() => null);
+      blob = await postcardPicture(f.front, f.back, edition.pictureDesk).catch(() => null);
       setSaving(false);
     }
     if (blob) await sharePicture(blob, to.trim() ? `Postcard for ${to.trim()}` : "Postcard");
@@ -478,7 +471,7 @@ export default function PostcardDesk({ embedded = false }: { embedded?: boolean 
     const top: Placed | null = stamped ? { i: stamp, seed, at, k: stampScale, rot: stampRot } : (others[others.length - 1] ?? null);
     const rest = stamped ? others : others.slice(0, -1);
     const url = await linkFor({
-      pic: Math.max(0, pic),
+      pic: pic === -1 ? edition.standIn : pic,
       stamp: top ? { ...stamps[top.i].stamp, seed: top.seed } : s,
       at: top?.at ?? at,
       stampScale: top?.k ?? stampScale,
@@ -492,7 +485,7 @@ export default function PostcardDesk({ embedded = false }: { embedded?: boolean 
       greetScale,
       greetRot,
       greetLook,
-      stamped: !!top, stitches, stitchMode, borderThread, deco, dither: dither && pic !== -1 });
+      stamped: !!top, stitches, stitchMode, borderThread, deco, dither: dither && pic !== -1 }, edition.path);
     setLink(url);
     try {
       await navigator.clipboard.writeText(url);
@@ -790,8 +783,9 @@ export default function PostcardDesk({ embedded = false }: { embedded?: boolean 
   const setD = (k: keyof Deco, v: number) => setDeco((o) => ({ ...o, [k]: v }));
 
   return (
+    <EditionContext.Provider value={edition}>
     <PaletteContext.Provider value={palette}>
-    <div ref={deskRef} className={`${styles.desk} ${inter.variable} ${serif.variable} ${embedded ? styles.embedded : ""}`} style={colourVars}>
+    <div ref={deskRef} data-edition={edition.id} className={`${styles.desk} ${inter.variable} ${serif.variable} ${embedded ? styles.embedded : ""}`} style={colourVars}>
       <div className={styles.layout}>
       <div
         ref={stageRef}
@@ -869,7 +863,7 @@ export default function PostcardDesk({ embedded = false }: { embedded?: boolean 
                     value={message}
                     onChange={(e) => setMessage(e.target.value)}
                     maxLength={180}
-                    placeholder="Write something warm…"
+                    placeholder={edition.prompt}
                     aria-label="Your message"
                   />
                   <div className={styles.lower} data-lower>
@@ -1015,7 +1009,7 @@ export default function PostcardDesk({ embedded = false }: { embedded?: boolean 
               />
             )}
             {pic === -1 && (
-              <p className={styles.hint}>Your own photo stays with you, so the link carries the snowy street instead.</p>
+              <p className={styles.hint}>{edition.ownNote}</p>
             )}
             <button type="button" className={styles.secondary} onClick={savePicture} disabled={saving}>
               {saving ? "Making the picture…" : "Save as a picture"}
@@ -1078,7 +1072,7 @@ export default function PostcardDesk({ embedded = false }: { embedded?: boolean 
             {tab === "envelope" ? (
               <>
                 <Row label="Paper">
-                  {PAPERS.map((p, i) => (
+                  {edition.papers.map((i) => [PAPERS[i], i] as const).map(([p, i]) => (
                     <button
                       key={p.id}
                       type="button"
@@ -1092,7 +1086,7 @@ export default function PostcardDesk({ embedded = false }: { embedded?: boolean 
                   ))}
                 </Row>
                 <Row label="Doodle">
-                  {DOODLES.map((o, i) => (
+                  {edition.doodles.map((i) => [DOODLES[i], i] as const).map(([o, i]) => (
                     <button
                       key={o.id}
                       type="button"
@@ -1105,7 +1099,7 @@ export default function PostcardDesk({ embedded = false }: { embedded?: boolean 
                   ))}
                 </Row>
                 <Row label="Pen">
-                  {PENS.map((o, i) => (
+                  {edition.pens.map((i) => [PENS[i], i] as const).map(([o, i]) => (
                     <button
                       key={o.id}
                       type="button"
@@ -1125,7 +1119,7 @@ export default function PostcardDesk({ embedded = false }: { embedded?: boolean 
                   ))}
                 </Row>
                 <Row label="Wax">
-                  {SEALS.map((o, i) => (
+                  {edition.seals.map((i) => [SEALS[i], i] as const).map(([o, i]) => (
                     <button
                       key={o.wax}
                       type="button"
@@ -1138,16 +1132,16 @@ export default function PostcardDesk({ embedded = false }: { embedded?: boolean 
                       <WaxSeal deco={{ ...deco, seal: i }} className={styles.waxChipArt} look={look} />
                     </button>
                   ))}
-                  {SEAL_MOTIFS.map((m, i) => (
+                  {edition.motifs.map((i) => [SEAL_MOTIFS[i], i] as const).map(([m, i]) => (
                     <button
                       key={m}
                       type="button"
                       className={styles.chip}
                       aria-pressed={deco.motif === i}
-                      aria-label={`${m} pressed into the wax`}
+                      aria-label={`${m === "initial" ? "The year" : m} pressed into the wax`}
                       onClick={() => setD("motif", i)}
                     >
-                      {m === "snowflake" ? "Snow" : m[0].toUpperCase() + m.slice(1)}
+                      {m === "initial" ? "’27" : m === "snowflake" ? "Snow" : m[0].toUpperCase() + m.slice(1)}
                     </button>
                   ))}
                 </Row>
@@ -1156,15 +1150,15 @@ export default function PostcardDesk({ embedded = false }: { embedded?: boolean 
             ) : tab === "front" ? (
               <>
                 <Row label="Picture">
-                  {PICKED.map((i) => PICTURES[i]).map((p, k) => (
+                  {edition.pictures.map((i) => [PICTURES[i], i] as const).map(([p, i]) => (
                     <button
                       key={p.id}
                       type="button"
                       className={styles.thumb}
-                      aria-pressed={pic === PICKED[k]}
+                      aria-pressed={pic === i}
                       aria-label={p.name}
                       title={p.name}
-                      onClick={() => setPic(PICKED[k])}
+                      onClick={() => setPic(i)}
                       disabled={busy}
                     >
                       <PictureView picture={p} small />
@@ -1212,7 +1206,7 @@ export default function PostcardDesk({ embedded = false }: { embedded?: boolean 
                       />
                     </Row>
                     <Row label="Thread">
-                      {threadIds.map((t) => (
+                      {edition.threads.map((t) => (
                         <button
                           key={t}
                           type="button"
@@ -1230,7 +1224,7 @@ export default function PostcardDesk({ embedded = false }: { embedded?: boolean 
                 )}
                 {border && (
                   <Row label="Border">
-                    {threadIds.map((t) => (
+                    {edition.borderThreads.map((t) => (
                       <button
                         key={t}
                         type="button"
@@ -1277,6 +1271,7 @@ export default function PostcardDesk({ embedded = false }: { embedded?: boolean 
       )}
     </div>
     </PaletteContext.Provider>
+    </EditionContext.Provider>
   );
 }
 

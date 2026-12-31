@@ -13,10 +13,12 @@ import {
   LOOK_DEFAULT,
   PAPERS,
   SEAL_MOTIFS,
+  SEAL_YEAR,
   SEALS,
   strokesSvg,
   TIP,
 } from "./envelope";
+import { useEdition } from "./edition";
 import type { Thread } from "./kit";
 import { mixHex, usePalette } from "./palette";
 import { WAXES } from "@/components/letter/code";
@@ -74,7 +76,7 @@ export function WaxSeal({
       wax={wax}
       colors={colors}
       motif={SEAL_MOTIFS[deco.motif] ?? "holly"}
-      initial=""
+      initial={SEAL_YEAR}
       pour={0.85}
       seed={7}
       pressed
@@ -86,10 +88,11 @@ export function WaxSeal({
 
 /** The address side: the doodle round it, a postmark, and the name. */
 export function EnvelopeFront({ deco, name, look = LOOK_DEFAULT }: { deco: Deco; name: string; look?: Look }) {
+  const { postmark } = useEdition();
   return (
     <>
       <Doodle svg={strokesSvg(frontDoodle(deco, look), look)} />
-      <Postmark className={styles.postmark} ink={paperOf(deco).dark ? look.postmarkDark : look.postmarkLight} />
+      <Postmark className={styles.postmark} town={postmark.town} line={postmark.line} ink={paperOf(deco).dark ? look.postmarkDark : look.postmarkLight} />
       <div className={styles.envTo}>
         <span className={styles.envToWord}>To</span>
         <span className={styles.envName}>{name || "someone dear"}</span>
