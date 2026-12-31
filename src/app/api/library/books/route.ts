@@ -5,7 +5,6 @@ import {
   TAG,
   isCoverPath,
   isRecId,
-  isWritten,
   newSlug,
   readBook,
   removeBook,
@@ -52,7 +51,7 @@ function coverOf(v: unknown, slug: string): Cover | undefined {
 /**
  * POST adds a book, or with a `slug` changes one. `rec` is the
  * recommendation it came from, which is then done with. DELETE ?slug=
- * takes away one that was added here. Karima only.
+ * takes one off the shelf. Karima only.
  */
 export async function POST(req: NextRequest) {
   if (!(await isAdmin())) return say("Sign in first.", 401);
@@ -80,6 +79,8 @@ export async function POST(req: NextRequest) {
       rating: rating >= 1 && rating <= 5 ? rating : undefined,
       favorite: b.favorite === true || undefined,
       review: review || undefined,
+      /* Kept even when empty, or the file's own line would come back. */
+      note: line(b.note, 600),
       cover: coverOf(b.cover, slug),
       ground: old?.ground ?? base?.ground ?? cloth[0],
       ink: old?.ink ?? base?.ink ?? cloth[1],
@@ -99,7 +100,6 @@ export async function DELETE(req: NextRequest) {
   if (!(await isAdmin())) return say("Sign in first.", 401);
   if (!storeReady()) return say("There’s nowhere to save yet.", 503);
   const slug = req.nextUrl.searchParams.get("slug") ?? "";
-  if (isWritten(slug)) return say("That one is part of the site.", 400);
   try {
     if (!(await removeBook(slug))) return say("That isn’t here any more.", 404);
     revalidateTag(TAG);

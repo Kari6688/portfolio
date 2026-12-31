@@ -92,7 +92,7 @@ function Soon({
   the page is her call and not mine: put the block back and it rejoins
   the pile.
 */
-const items = (books: number): ScatterItem[] => [
+const items = (books: string[]): ScatterItem[] => [
   {
     /*
       First in the array and in the middle of the band — two different
@@ -220,7 +220,7 @@ const items = (books: number): ScatterItem[] => [
     its count sits in the overlap and was being read through the corner
     of a picture.
   */
-  { id: "books", x: 55.4, y: 66.4, tilt: 0, w: 21.6, lift: 6, node: <BookStack count={books} /> },
+  { id: "books", x: 55.4, y: 66.4, tilt: 0, w: 21.6, lift: 6, node: <BookStack slugs={books} /> },
 ];
 
 /**
@@ -232,7 +232,7 @@ const items = (books: number): ScatterItem[] => [
  * reach her, which used to hang off the nav and belong on the page about
  * the person.
  */
-export default function AboutSurface({ books }: { books: number }) {
+export default function AboutSurface({ books }: { books: string[] }) {
   return (
     <div className={styles.page}>
       <header className={styles.head}>

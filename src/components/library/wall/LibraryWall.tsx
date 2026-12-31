@@ -1,16 +1,17 @@
 "use client";
 
-import { useEffect, useMemo, useState, useTransition } from "react";
+import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Dialog } from "@base-ui/react/dialog";
 import { Menu } from "@base-ui/react/menu";
 import { ChevronDown, Plus, X } from "lucide-react";
 import { order, type Recommendation, type WallBook } from "@/lib/library/types";
-import { ask, when } from "./ask";
+import { ask, post, when } from "./ask";
 import BookForm, { type Draft } from "./BookForm";
 import Cover from "./Cover";
 import Recommend from "./Recommend";
-import { Star, Stars } from "./Stars";
+import { RateStars, Star, Stars } from "./Stars";
+import { usePanel, useWide } from "./usePanel";
 import styles from "./wall.module.css";
 
 export type WallProps = {
@@ -30,6 +31,12 @@ const inUrl = () => new URLSearchParams(window.location.search).get("book");
 
 export default function LibraryWall({ books: sent, recs: sentRecs, mine, ready, open }: WallProps) {
   const router = useRouter();
+  const wide = useWide();
+  const edge = usePanel();
+  const panel = useRef<HTMLDivElement>(null);
+  const picked = useRef<HTMLButtonElement>(null);
+  /* Something typed and not saved, which a tap on a book must not lose. */
+  const typed = useRef(false);
   const [, start] = useTransition();
   /* Kept here as well as sent, so a save shows at once. The refresh behind
      it can be dropped by the router when the address changes with it. */
@@ -87,9 +94,41 @@ export default function LibraryWall({ books: sent, recs: sentRecs, mine, ready, 
             (!(favorites && anyFavorite) || b.favorite),
         );
   const book = slug ? books.find((b) => b.slug === slug) : undefined;
+  const isOpen = !!draft || !!book;
+  const docked = wide && isOpen;
+
+  /* A new book starts at its top, and the books having moved over, the one
+     that was picked is brought back into view. */
+  const editing = !!draft;
+  useEffect(() => {
+    typed.current = false;
+    panel.current?.scrollTo(0, 0);
+    if (docked) picked.current?.scrollIntoView({ block: "nearest" });
+  }, [slug, editing, docked]);
+
+  const openBook = (next: string) => {
+    if (draft && typed.current) return setError("Save or cancel the book you’re editing first.");
+    setError("");
+    setDraft(null);
+    show(next);
+  };
+  const openDraft = (d: Draft) => {
+    if (draft && typed.current) return setError("Save or cancel the book you’re editing first.");
+    setError("");
+    setDraft(d);
+  };
+
+  const put = (b: WallBook) =>
+    setBooks((all) =>
+      (all.some((x) => x.slug === b.slug)
+        ? all.map((x) => (x.slug === b.slug ? b : x))
+        : [...all, b]
+      ).sort(order),
+    );
 
   const refresh = () => start(() => router.refresh());
   const close = () => {
+    setError("");
     setDraft(null);
     show(null);
   };
@@ -112,7 +151,7 @@ export default function LibraryWall({ books: sent, recs: sentRecs, mine, ready, 
   const [, shelfName, shelfCount] = shelves.find(([id]) => id === on)!;
 
   return (
-    <section className={styles.wall}>
+    <section className={styles.wall} data-docked={docked || undefined}>
       <header className={styles.head}>
         <div>
           <h1 className={`${styles.title} display`}>Library.</h1>
@@ -123,7 +162,7 @@ export default function LibraryWall({ books: sent, recs: sentRecs, mine, ready, 
             type="button"
             className={styles.plus}
             aria-label="Add a book"
-            onClick={() => setDraft({ shelf: view === "tbr" ? "tbr" : "read" })}
+            onClick={() => openDraft({ shelf: view === "tbr" ? "tbr" : "read" })}
           >
             <Plus aria-hidden="true" />
           </button>
@@ -199,7 +238,7 @@ export default function LibraryWall({ books: sent, recs: sentRecs, mine, ready, 
                 <button
                   type="button"
                   className={styles.button}
-                  onClick={() => setDraft({ shelf: "tbr", title: r.title, from: r.from, rec: r.id })}
+                  onClick={() => openDraft({ shelf: "tbr", title: r.title, from: r.from, rec: r.id })}
                 >
                   Add to list
                 </button>
@@ -216,7 +255,13 @@ export default function LibraryWall({ books: sent, recs: sentRecs, mine, ready, 
         <ul className={styles.grid}>
           {shown.map((b, i) => (
             <li key={b.slug}>
-              <button type="button" className={styles.book} onClick={() => show(b.slug)}>
+              <button
+                type="button"
+                ref={b.slug === slug ? picked : undefined}
+                className={styles.book}
+                aria-current={b.slug === slug || undefined}
+                onClick={() => openBook(b.slug)}
+              >
                 <span className={styles.stand}>
                   <Cover book={b} eager={i < 6} />
                 </span>
@@ -240,22 +285,27 @@ export default function LibraryWall({ books: sent, recs: sentRecs, mine, ready, 
       )}
 
       <Dialog.Root
-        open={!!draft || !!book}
+        open={isOpen}
+        /* Beside the books rather than over them, so they can still be used. */
+        modal={!wide}
+        disablePointerDismissal={wide}
         onOpenChange={(o, e) => {
           if (o) return;
           /* A stray tap outside should not throw away a half-written review. */
           if (draft && e.reason === "outside-press") return;
+          if (draft && typed.current && e.reason === "escape-key") return;
           if (draft && book) setDraft(null);
           else close();
         }}
       >
         <Dialog.Portal>
-          <Dialog.Backdrop className={styles.backdrop} />
+          {wide ? null : <Dialog.Backdrop className={styles.backdrop} />}
           <Dialog.Viewport className={styles.viewport}>
-            <Dialog.Popup className={styles.sheet}>
+            <Dialog.Popup ref={panel} className={styles.sheet} onInput={() => (typed.current = !!draft)}>
               <Dialog.Close className={`${styles.icon} ${styles.close}`} aria-label="Close">
                 <X aria-hidden="true" />
               </Dialog.Close>
+              <div className={styles.inside}>
               {draft ? (
                 <>
                   <Dialog.Title className={styles.formTitle}>{draft.slug ? "Edit book" : "Add a book"}</Dialog.Title>
@@ -263,16 +313,8 @@ export default function LibraryWall({ books: sent, recs: sentRecs, mine, ready, 
                     key={draft.slug ?? draft.rec ?? "new"}
                     start={draft}
                     onCancel={() => (book ? setDraft(null) : close())}
-                    onDeleted={() => {
-                      setBooks((all) => all.filter((b) => b.slug !== draft.slug));
-                      close();
-                      refresh();
-                    }}
                     onSaved={(b) => {
-                      const { note, builtIn } = draft;
-                      setBooks((all) =>
-                        [...all.filter((x) => x.slug !== b.slug), { note, builtIn, ...b }].sort(order),
-                      );
+                      put(b);
                       setRecs((all) => all.filter((r) => r.id !== draft.rec));
                       /* Over to wherever the book now is. */
                       setView(b.shelf === "tbr" ? "tbr" : "read");
@@ -284,9 +326,22 @@ export default function LibraryWall({ books: sent, recs: sentRecs, mine, ready, 
                   />
                 </>
               ) : book ? (
-                <Details book={book} mine={mine && ready} onEdit={setDraft} />
+                <Details
+                  key={book.slug}
+                  book={book}
+                  mine={mine && ready}
+                  onEdit={setDraft}
+                  onChanged={put}
+                  onRemoved={() => {
+                    setBooks((all) => all.filter((b) => b.slug !== book.slug));
+                    close();
+                    refresh();
+                  }}
+                />
               ) : null}
+              </div>
             </Dialog.Popup>
+            {wide ? <div className={styles.edge} {...edge} /> : null}
           </Dialog.Viewport>
         </Dialog.Portal>
       </Dialog.Root>
@@ -294,9 +349,56 @@ export default function LibraryWall({ books: sent, recs: sentRecs, mine, ready, 
   );
 }
 
-function Details({ book, mine, onEdit }: { book: WallBook; mine: boolean; onEdit: (d: Draft) => void }) {
+function Details({
+  book,
+  mine,
+  onEdit,
+  onChanged,
+  onRemoved,
+}: {
+  book: WallBook;
+  mine: boolean;
+  onEdit: (d: Draft) => void;
+  onChanged: (b: WallBook) => void;
+  onRemoved: () => void;
+}) {
+  const [sure, setSure] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+
+  /* Shown at once, and put back if it could not be kept. */
+  const rate = async (n: number) => {
+    if (busy) return;
+    setBusy(true);
+    setError("");
+    onChanged({ ...book, rating: n || undefined });
+    try {
+      onChanged(await post<WallBook>("/api/library/books", { ...book, rating: n }));
+    } catch (e) {
+      onChanged(book);
+      setError((e as Error).message);
+    }
+    setBusy(false);
+  };
+
+  const remove = async () => {
+    if (!sure) return setSure(true);
+    if (busy) return;
+    setBusy(true);
+    setError("");
+    try {
+      await ask(`/api/library/books?slug=${encodeURIComponent(book.slug)}`, { method: "DELETE" });
+      onRemoved();
+    } catch (e) {
+      setError((e as Error).message);
+      setBusy(false);
+    }
+  };
+
   const rows: [string, React.ReactNode][] = [];
-  if (book.rating) rows.push(["Rating", <Stars key="r" n={book.rating} />]);
+  if (mine && book.shelf !== "tbr")
+    rows.push(["Rating", <RateStars key="r" value={book.rating ?? 0} onChange={rate} />]);
+  else if (book.rating) rows.push(["Rating", <Stars key="r" n={book.rating} />]);
   rows.push([
     "Shelf",
     <span key="s" className={styles.tag}>
@@ -331,8 +433,12 @@ function Details({ book, mine, onEdit }: { book: WallBook; mine: boolean; onEdit
                 </button>
               ) : null}
               <button type="button" className={styles.button} onClick={() => onEdit(book)}>Edit</button>
+              <button type="button" className={styles.button} onClick={remove} onBlur={() => setSure(false)}>
+                {sure ? "Remove this book?" : "Remove"}
+              </button>
             </div>
           ) : null}
+          {error ? <p className={styles.error} role="alert">{error}</p> : null}
         </div>
       </div>
       {book.note || book.review ? (

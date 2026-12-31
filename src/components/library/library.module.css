@@ -737,6 +737,20 @@
   text-wrap: pretty;
 }
 
+/*
+  With a book open its panel stands where the identity does, so the books
+  give up that column and not their own. The width is set by usePanel.
+*/
+@media (min-width: 821px) {
+  .body:has([data-docked]) {
+    padding-left: calc(var(--library-panel, 420px) + clamp(1.75rem, 4vw, 3.5rem));
+  }
+
+  .body:has([data-docked]) .bodyLeft {
+    display: none;
+  }
+}
+
 /* ------------------------------------------------------------- footer */
 .footer {
   display: grid;

@@ -25,12 +25,14 @@ const TUNE: StackTune = {
  * with weight and grip. Drag one, or tap one to pull it out, and the
  * ones lying on it come down. The label under it goes to /library.
  */
-export default function BookStack({ count }: { count: number }) {
-  const shelf = useMemo(() => arrange(library), []);
+export default function BookStack({ slugs }: { slugs: string[] }) {
+  /* Only the ones still on the shelf: she can take a book off /library. */
+  const books = useMemo(() => library.filter((b) => slugs.includes(b.slug)), [slugs]);
+  const shelf = useMemo(() => arrange(books), [books]);
   const [selected, setSelected] = useState(() =>
     Math.max(
       0,
-      library.findIndex((b) => b.status === "reading"),
+      books.findIndex((b) => b.status === "reading"),
     ),
   );
   const [restack, setRestack] = useState(0);
@@ -52,7 +54,7 @@ export default function BookStack({ count }: { count: number }) {
         draggable={false}
       >
         <span>Library</span>
-        <span>{count} books</span>
+        <span>{slugs.length} books</span>
       </Link>
     </div>
   );
