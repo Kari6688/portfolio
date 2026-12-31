@@ -13,6 +13,7 @@
  */
 
 import { borders, type Ink, type Motif } from "./art";
+import { newYearInks, newYearMotifs } from "./newYear";
 
 /* ------------------------------------------------------------ helpers */
 
@@ -350,6 +351,11 @@ export const christmasInks: Ink[] = [
 
 /* ---------------------------------------------------- a stamp as data */
 
+/* Everything a stamp can be printed with: day 18's pictures and inks, then
+   the New Year postcard's. A stamp's code is its place in these. */
+export const stampMotifs: Motif[] = [...christmasMotifs, ...newYearMotifs];
+export const stampInks: Ink[] = [...christmasInks, ...newYearInks];
+
 /** The longest line a stamp will carry. */
 export const WORDS_MAX = 22;
 
@@ -374,7 +380,7 @@ export const XMAS_DEFAULT: XmasStamp = { m: 0, k: 0, b: 0, seed: 1, words: XMAS_
 
 /** The words that will be printed, cleaned up. */
 export const wordsFor = (s: XmasStamp) =>
-  (s.words ?? christmasMotifs[s.m]?.caption ?? "").replace(/\s+/g, " ").trim().slice(0, WORDS_MAX);
+  (s.words ?? stampMotifs[s.m]?.caption ?? "").replace(/\s+/g, " ").trim().slice(0, WORDS_MAX);
 
 const clampI = (n: number, len: number) => (Number.isInteger(n) && n >= 0 && n < len ? n : 0);
 
@@ -388,7 +394,9 @@ export function encodeXmas(s: XmasStamp) {
   return s.words === null ? head : `${head}~${s.words.slice(0, WORDS_MAX)}`;
 }
 
-export function decodeXmas(code: string | null | undefined): XmasStamp | null {
+/** `all` lets in the New Year's pictures and inks too, for a postcard;
+ *  day 18's press has only its own. */
+export function decodeXmas(code: string | null | undefined, all = false): XmasStamp | null {
   if (!code) return null;
   const cut = code.indexOf("~");
   const head = cut < 0 ? code : code.slice(0, cut);
@@ -396,8 +404,8 @@ export function decodeXmas(code: string | null | undefined): XmasStamp | null {
   if (n.length < 4 || n.some((x) => !Number.isFinite(x))) return null;
   const words = cut < 0 ? null : code.slice(cut + 1).slice(0, WORDS_MAX);
   return {
-    m: clampI(n[0], christmasMotifs.length),
-    k: clampI(n[1], christmasInks.length),
+    m: clampI(n[0], (all ? stampMotifs : christmasMotifs).length),
+    k: clampI(n[1], (all ? stampInks : christmasInks).length),
     b: clampI(n[2], borders.length),
     seed: Math.max(1, Math.floor(n[3]) || 1),
     words,

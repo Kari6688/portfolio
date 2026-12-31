@@ -5,8 +5,10 @@ import ChristmasStamp from "@/components/postage/ChristmasStamp";
 import CrossStitch, { type Stitches } from "./CrossStitch";
 import { decode, type Postcard } from "./code";
 import { EnvelopePreview, StitchBorder } from "./EnvelopeArt";
+import { CHRISTMAS, type Edition, EditionContext, editionVars, paletteOf } from "./edition";
 import Greeting from "./Greeting";
 import { PICTURES, THREADS } from "./kit";
+import { PaletteContext } from "./palette";
 import { PictureView } from "./PostcardDesk";
 import { inter, serif } from "./font";
 import styles from "./postcard.module.css";
@@ -22,7 +24,23 @@ import styles from "./postcard.module.css";
  * your name and the postmark, then turned over to the wax, which breaks
  * when you tap it and lets the card out.
  */
-export default function PostcardOpen() {
+export default function PostcardOpen({ edition = CHRISTMAS }: { edition?: Edition }) {
+  return (
+    <EditionContext.Provider value={edition}>
+      <PaletteContext.Provider value={paletteOf(edition)}>
+        <Opened edition={edition} />
+      </PaletteContext.Provider>
+    </EditionContext.Provider>
+  );
+}
+
+function Opened({ edition }: { edition: Edition }) {
+  /* the page, in the edition's colours */
+  const page = {
+    className: `${styles.open} ${inter.variable} ${serif.variable}`,
+    "data-edition": edition.id,
+    style: editionVars(edition.colours),
+  };
   const [card, setCard] = useState<Postcard | null | "none">(null);
   const [back, setBack] = useState(false);
   const [sewn, setSewn] = useState<Stitches | null>(null);
@@ -54,15 +72,15 @@ export default function PostcardOpen() {
     }
   };
 
-  if (card === null) return <div className={`${styles.open} ${inter.variable} ${serif.variable}`} />;
+  if (card === null) return <div {...page} />;
 
   if (card === "none") {
     return (
-      <div className={`${styles.open} ${inter.variable} ${serif.variable}`}>
+      <div {...page}>
         <div className={styles.lost}>
           <p className={styles.doneLine}>This postcard got lost on the way.</p>
           <p className={styles.hint}>The link may have been cut short when it was copied.</p>
-          <a className={styles.primary} href="/postcard">
+          <a className={styles.primary} href={edition.path}>
             Make one of your own
           </a>
         </div>
@@ -81,7 +99,7 @@ export default function PostcardOpen() {
       }
     };
     return (
-      <div className={`${styles.open} ${inter.variable} ${serif.variable}`}>
+      <div {...page}>
         <p className={styles.openFor}>{name ? `For ${name}` : "For you"}</p>
         <div className={styles.openEnv} data-tab="envelope" data-env={env}>
           <button
@@ -94,7 +112,7 @@ export default function PostcardOpen() {
           </button>
         </div>
         <p className={styles.openHint}>{env === "front" ? "Tap to turn it over" : "Tap the seal to open it"}</p>
-        <a className={styles.openOwn} href="/postcard">
+        <a className={styles.openOwn} href={edition.path}>
           Make your own postcard
         </a>
       </div>
@@ -102,7 +120,7 @@ export default function PostcardOpen() {
   }
 
   return (
-    <div className={`${styles.open} ${inter.variable} ${serif.variable}`}>
+    <div {...page}>
       <p className={styles.openFor}>{name ? `For ${name}` : "For you"}</p>
 
       <div
@@ -164,7 +182,7 @@ export default function PostcardOpen() {
       </div>
 
       <p className={styles.openHint}>{back ? "Tap to see the front" : "Tap to turn it over"}</p>
-      <a className={styles.openOwn} href="/postcard">
+      <a className={styles.openOwn} href={edition.path}>
         Make your own postcard
       </a>
     </div>

@@ -248,8 +248,8 @@ async function drawBack(ctx: CanvasRenderingContext2D, face: HTMLElement, k: num
   }
 }
 
-/** The card's front and back, side by side on the desk, as a PNG. */
-export async function postcardPicture(front: HTMLElement, back: HTMLElement): Promise<Blob> {
+/** The card's front and back, side by side on the desk, as a PNG. `onto` is the desk's colour, middle and edge. */
+export async function postcardPicture(front: HTMLElement, back: HTMLElement, onto: [string, string] = ["#f6f2ea", "#e4ded2"]): Promise<Blob> {
   await document.fonts?.ready;
   const W = front.offsetWidth;
   const H = front.offsetHeight;
@@ -262,8 +262,8 @@ export async function postcardPicture(front: HTMLElement, back: HTMLElement): Pr
   const ctx = canvas.getContext("2d")!;
 
   const desk = ctx.createRadialGradient(canvas.width / 2, canvas.height * 0.45, 0, canvas.width / 2, canvas.height * 0.45, canvas.width * 0.7);
-  desk.addColorStop(0, "#f6f2ea");
-  desk.addColorStop(1, "#e4ded2");
+  desk.addColorStop(0, onto[0]);
+  desk.addColorStop(1, onto[1]);
   ctx.fillStyle = desk;
   ctx.fillRect(0, 0, canvas.width, canvas.height);
 

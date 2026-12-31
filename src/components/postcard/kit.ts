@@ -1,4 +1,4 @@
-import { XMAS_WORDS, type XmasStamp } from "@/components/postage/christmas";
+import { christmasInks, christmasMotifs, XMAS_WORDS, type XmasStamp } from "@/components/postage/christmas";
 import { flosses } from "@/components/stitch/patterns";
 
 /**
@@ -43,7 +43,20 @@ export const PICTURES: Picture[] = [
   pic("ducks", "Ducks", "45% 50%"),
   pic("sleigh", "Sleigh", "40% 45%"),
   pic("hare", "Hare", "45% 50%"),
+  /* the New Year card's: some of these again, at midnight, with fireworks
+     (scripts/postcard/new-year.py). Only ever add to the end. */
+  pic("ny-mountain", "Fireworks over the mountain", "50% 8%"),
+  pic("ny-flatiron", "Fireworks over the Flatiron", "50% 20%"),
+  pic("ny-bridge", "Fireworks over the park"),
+  pic("ny-hare", "Hare at midnight", "45% 0%"),
+  pic("ny-ducks", "Ducks at midnight", "66% 50%"),
 ];
+
+const indexOf = (id: string) => PICTURES.findIndex((p) => p.id === id);
+/** What the New Year desk offers: those, and the night train as it is. */
+export const PICKED_NEW_YEAR = ["ny-mountain", "ny-flatiron", "ny-bridge", "ny-hare", "ny-ducks", "night-train"]
+  .map(indexOf)
+  .filter((i) => i >= 0);
 
 /* The pictures the desk offers for the front, in this order. The rest
    stay in PICTURES so that a link made with one still opens on it. */
@@ -68,6 +81,22 @@ export const STAMPS: { name: string; stamp: XmasStamp }[] = [
   xmas("Bauble", 4, 3, 2, 4),
   xmas("Snowflake", 6, 4, 3, 6),
   xmas("Cottage", 7, 0, 0, 7),
+];
+
+/** The New Year pack. `m` and `k` count on from the Christmas ones. */
+const M = christmasMotifs.length;
+const K = christmasInks.length;
+const newYear = (name: string, m: number, k: number, b: number, seed: number) => ({
+  name,
+  stamp: { m: M + m, k, b, seed, words: "Happy New Year", mark: false } satisfies XmasStamp,
+});
+export const STAMPS_NEW_YEAR: { name: string; stamp: XmasStamp }[] = [
+  newYear("Fireworks", 0, 2, 0, 3),
+  newYear("Clock", 1, K + 1, 1, 5),
+  newYear("Coupes", 2, K + 4, 0, 2),
+  newYear("2027", 3, K + 3, 0, 4),
+  newYear("Mirror ball", 4, K, 0, 6),
+  newYear("Bottle", 5, K + 2, 0, 7),
 ];
 
 /* ------------------------------------------------------------ stitch */
@@ -101,9 +130,11 @@ export const allThreads: Thread[] = ["red", "garnet", "rose", "gold", "green", "
 /** The cloth: a square of aida, this many holes across. */
 export const CLOTH = 11;
 
-/* Charts, one character a cell: r g y b for a thread, x for whichever
+/* Charts, one character a cell: r g y b o s w for a thread, x for whichever
    thread is picked, . for bare cloth. */
 const chart = (rows: string[]) => rows;
+
+export type Chart = { id: string; name: string; rows: string[] };
 
 export const CHARTS: { id: string; name: string; rows: string[] }[] = [
   {
@@ -227,7 +258,82 @@ export const CHARTS: { id: string; name: string; rows: string[] }[] = [
   },
 ];
 
-export const CHART_CODE: Record<string, Thread> = { r: "red", g: "green", y: "gold", b: "blue" };
+/** The New Year's charts, for a midnight cloth. */
+export const CHARTS_NEW_YEAR: Chart[] = [
+  {
+    id: "firework",
+    name: "Firework",
+    rows: [
+      ".....y.....",
+      ".w...y...w.",
+      "..y..y..y..",
+      "...y...y...",
+      "....o.o....",
+      "yyy..w..yyy",
+      "....o.o....",
+      "...y...y...",
+      "..y..y..y..",
+      ".w...y...w.",
+      ".....y.....",
+    ],
+  },
+  {
+    id: "year",
+    name: "’27",
+    rows: [
+      "w.........w",
+      "...........",
+      ".xxx..xxxx.",
+      "x...x....x.",
+      "....x....x.",
+      "...x....x..",
+      "..x.....x..",
+      ".x.....x...",
+      "xxxxx..x...",
+      "...........",
+      "w.........w",
+    ],
+  },
+  {
+    id: "clock",
+    name: "Midnight",
+    rows: [
+      "...yyyyy...",
+      "..y..w..y..",
+      ".y...w...y.",
+      "y....w....y",
+      "y....w....y",
+      "yw...w...wy",
+      "y.........y",
+      "y.........y",
+      ".y.......y.",
+      "..y..w..y..",
+      "...yyyyy...",
+    ],
+  },
+  {
+    id: "coupe",
+    name: "Coupe",
+    rows: [
+      "...w...w...",
+      ".....w.....",
+      ".xyyyyyyyx.",
+      ".xyywyyyyx.",
+      "..xyyywyx..",
+      "...xxxxx...",
+      ".....x.....",
+      ".....x.....",
+      ".....x.....",
+      "....xxx....",
+      "...xxxxx...",
+    ],
+  },
+  CHARTS.find((c) => c.id === "star")!,
+  CHARTS.find((c) => c.id === "heart")!,
+  CHARTS.find((c) => c.id === "flake")!,
+];
+
+export const CHART_CODE: Record<string, Thread> = { r: "red", g: "green", y: "gold", b: "blue", o: "rose", s: "sky", w: "white" };
 
 /** A chart as stitches, in the order a hand would sew them: row by row. */
 export function stitchesOf(rows: string[], current: Thread): [number, Thread][] {
