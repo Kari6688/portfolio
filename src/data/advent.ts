@@ -35,6 +35,8 @@ export type Door = {
    * falls into one of them without being pushed.
    */
   kind: Kind;
+  /** An extra after the last day: on the wall, and not counted in the month. */
+  bonus?: boolean;
   /**
    * Where the day itself is, when that is a site of its own. Its tile is
    * a preview that opens it in a new tab, and a link to the day goes
@@ -267,20 +269,37 @@ export const doors: Door[] = [
     premise:
       "What if a portfolio kept what it taught you? Every change since September, on one page: a strip with a bar for each day, taller the more that shipped, and a log under it that follows your finger as you drag along. Beside it, the things worth going back to: docs, agent skills, interactions, sites and the people who inspire me.",
   },
+  /* One more, after the thirty-one: it has a tile at the end of the wall
+     but is not one of the days, so nothing counts it as one. */
+  {
+    day: 32,
+    bonus: true,
+    kind: "Controls",
+    title: "A New Year postcard",
+    premise:
+      "The Christmas postcard, at midnight. Pick a picture with fireworks over it, stamp it with a clock, a mirror ball or the year itself, and cross-stitch a firework on the back. Send it, and it goes into a midnight blue envelope sealed in gold.",
+  },
 ];
 
 export const doorFor = (day: number) => doors.find((d) => d.day === day);
 
 /**
- * How many doors there are, and the number of the last one.
+ * How many days there are, and the number of the last tile, which may be
+ * a bonus after them.
  *
  * Read off the list rather than written down beside it. The wall counts
  * what is left to come with one and steps to the end with the other,
  * and a month that grew from twenty-five days to thirty-one should not
  * need either of them found and changed by hand.
  */
-export const dayCount = doors.length;
+export const dayCount = doors.filter((d) => !d.bonus).length;
 export const lastDay = doors[doors.length - 1].day;
+
+/** "7 of 31" for a day, and "Bonus" for one past the end of them. */
+export const placeOf = (d: Door) => (d.bonus ? "Bonus" : `${d.day} of ${dayCount}`);
+
+/* A bonus opens with the last day of the month. */
+const dateOf = (day: number) => new Date(ADVENT_YEAR, ADVENT_MONTH - 1, Math.min(day, dayCount));
 
 /**
  * Midnight on the day it opens, in whoever is reading's own time.
@@ -290,11 +309,11 @@ export const lastDay = doors[doors.length - 1].day;
  * door on the morning of the second would be right to think it broken.
  */
 export const opensAt = (day: number) =>
-  new Date(ADVENT_YEAR, ADVENT_MONTH - 1, day).getTime();
+  dateOf(day).getTime();
 
 /** The date on a shut tile, for anything more than a day out. */
 export const openDate = (day: number) =>
-  new Date(ADVENT_YEAR, ADVENT_MONTH - 1, day).toLocaleDateString(undefined, {
+  dateOf(day).toLocaleDateString(undefined, {
     day: "numeric",
     month: "long",
   });

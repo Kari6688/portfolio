@@ -25,6 +25,7 @@ import {
   lastDay,
   openDate,
   opensAt,
+  placeOf,
   type Kind,
 } from "@/data/advent";
 import { demoFor, previewFor } from "./demos";
@@ -245,7 +246,7 @@ export default function AdventSurface({ open: from }: { open?: number }) {
     () =>
       now === null
         ? 0
-        : doors.filter((d) => now >= opensAt(d.day) && demoFor(d.day)).length,
+        : doors.filter((d) => !d.bonus && now >= opensAt(d.day) && demoFor(d.day)).length,
     [now],
   );
 
@@ -582,7 +583,8 @@ export default function AdventSurface({ open: from }: { open?: number }) {
     /* Its day has come but nothing is behind it yet: it stays shut and
        says so, rather than wearing a date that has already passed. */
     if (left <= 0 && !demoFor(day)) return { open: false, label: "Coming soon" };
-    if (left <= 0) return { open: true, label: date };
+    /* one past the end of the month has no date of its own */
+    if (left <= 0) return { open: true, label: doorFor(day)?.bonus ? "Bonus" : date };
     if (left < DAY) return { open: false, label: clockTo(left), ticking: true };
     return { open: false, label: date };
   };
@@ -747,8 +749,8 @@ export default function AdventSurface({ open: from }: { open?: number }) {
                     {...press}
                     aria-label={
                       st.open
-                        ? `${door.day} of ${dayCount} — ${door.title}${away ? " (opens in a new tab)" : ""}`
-                        : `${door.day} of ${dayCount} — ${st.label}`
+                        ? `${placeOf(door)} — ${door.title}${away ? " (opens in a new tab)" : ""}`
+                        : `${placeOf(door)} — ${st.label}`
                     }
                     className={`${styles.tile} group block w-full cursor-pointer text-left`}
                     data-shut={st.open ? undefined : ""}
@@ -832,8 +834,8 @@ export default function AdventSurface({ open: from }: { open?: number }) {
              to announce, which is all there is to see. */
           aria-label={
             litOpen && Lit
-              ? `${lit.day} of ${dayCount} — ${lit.title}`
-              : `${lit.day} of ${dayCount} — opens ${openDate(lit.day)}`
+              ? `${placeOf(lit)} — ${lit.title}`
+              : `${placeOf(lit)} — opens ${openDate(lit.day)}`
           }
         >
           <button
