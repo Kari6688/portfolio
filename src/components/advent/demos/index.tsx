@@ -45,6 +45,8 @@ import MuseumWaysTile from "./MuseumWaysTile";
 import RecorderDoor from "./RecorderDoor";
 import RecorderTile from "./RecorderTile";
 import PostcardDoor from "./PostcardDoor";
+import NewYearDoor from "./NewYearDoor";
+import NewYearTile from "./NewYearTile";
 import PostcardTile from "./PostcardTile";
 import RippleDoor from "./RippleDoor";
 import RippleTile from "./RippleTile";
@@ -202,6 +204,9 @@ export const demos: Partial<Record<number, () => ReactNode>> = {
      "Thirty-one, played back", which was day 31, waits for a day of its
      own; the strip of days here is what is left of it. */
   31: LearningsDoor,
+  /* the bonus after the thirty-one: the New Year postcard, also at
+     /new-year */
+  32: NewYearDoor,
 };
 
 /**
@@ -244,6 +249,7 @@ export const previews: Partial<Record<number, () => ReactNode>> = {
   29: HandTile,
   30: MarginsTile,
   31: LearningsTile,
+  32: NewYearTile,
 };
 
 /* The days that are open are listed in src/data/released.ts, on their own

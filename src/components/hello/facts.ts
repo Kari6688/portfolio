@@ -1,4 +1,4 @@
-import { opensAt } from "@/data/advent";
+import { dayCount, opensAt } from "@/data/advent";
 import { released } from "@/data/released";
 
 /**
@@ -175,4 +175,4 @@ export const fit = (name: string, big: number, small: number) => {
 };
 
 /** The challenge days that are open now: marked done, and their date has come. */
-export const liveDays = () => [...released].filter((day) => opensAt(day) <= Date.now()).length;
+export const liveDays = () => [...released].filter((day) => day <= dayCount && opensAt(day) <= Date.now()).length;

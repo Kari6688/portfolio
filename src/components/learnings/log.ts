@@ -1,5 +1,5 @@
 import activity from "@/data/activity.json";
-import { ADVENT_MONTH, ADVENT_YEAR, doors, opensAt } from "@/data/advent";
+import { ADVENT_MONTH, ADVENT_YEAR, dayCount, doors, opensAt } from "@/data/advent";
 import { released } from "@/data/released";
 import { takeaways, updates, type Update } from "@/data/learnings";
 
@@ -37,14 +37,17 @@ export const busiest = Math.max(...bars.map((b) => b.count));
 export function logDays(now: number | null): LogDay[] {
   const last = bars[bars.length - 1].date;
   const challenge: LogItem[] = doors
+    .filter((d) => released.has(d.day))
     .map((d) => ({
-      date: `${ADVENT_YEAR}-${pad(ADVENT_MONTH)}-${pad(d.day)}`,
+      date: `${ADVENT_YEAR}-${pad(ADVENT_MONTH)}-${pad(Math.min(d.day, dayCount))}`,
       title: d.title,
       kind: "Challenge" as const,
       href: `/31/${d.day}`,
-      day: d.day,
+      /* a bonus is part of the challenge, but not one of its days */
+      day: d.bonus ? undefined : d.day,
+      opens: opensAt(d.day),
     }))
-    .filter((d) => released.has(d.day) && (now === null ? d.date <= last : opensAt(d.day) <= now));
+    .filter((d) => (now === null ? d.date <= last : d.opens <= now));
 
   const byDate = new Map<string, LogItem[]>();
   for (const item of [...challenge, ...updates]) {

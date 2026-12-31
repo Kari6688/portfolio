@@ -19,6 +19,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { day } = await params;
   const door = doorFor(Number(day));
   if (!door) return {};
+  const place = door.bonus ? "Bonus" : `${door.day}/${dayCount}`;
   /* The card for a day is the day: the number names which one it is and
      the premise is the line worth reading before the thing itself.
 
@@ -27,11 +28,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
      link card any more than on the wall. */
   if (!isReleased(door.day) || Date.now() < opensAt(door.day)) {
     return share(
-      `${door.day}/${dayCount} — Coming soon`,
+      `${place} — Coming soon`,
       "Thirty-one interactions, one a day through December.",
     );
   }
-  return share(`${door.day}/${dayCount} — ${door.title}`, door.premise);
+  return share(`${place} — ${door.title}`, door.premise);
 }
 
 /**
