@@ -2,15 +2,15 @@
 
 import { useCallback, useEffect, useRef, useSyncExternalStore, type KeyboardEvent, type PointerEvent } from "react";
 
-const WIDE = "(min-width: 821px)";
+const WIDE = "(min-width: 1000px)";
 const KEY = "library:panel";
 const VAR = "--library-panel";
 const START = 420;
 const LEAST = 320;
-/* What the books are always left with beside it. */
-const BOOKS = 380;
+/* What the menu and the books are always left with beside it. */
+const PAGE = 660;
 
-const most = () => Math.max(LEAST, Math.min(820, window.innerWidth - BOOKS));
+const most = () => Math.max(LEAST, Math.min(820, document.documentElement.clientWidth - PAGE));
 const fit = (w: number) => Math.round(Math.max(LEAST, Math.min(most(), w)));
 
 function subscribe(changed: () => void) {
@@ -83,7 +83,7 @@ export function usePanel() {
       e.currentTarget.setPointerCapture(e.pointerId);
     },
     onPointerMove: (e: PointerEvent<HTMLDivElement>) => {
-      if (e.currentTarget.hasPointerCapture(e.pointerId)) set(e.clientX);
+      if (e.currentTarget.hasPointerCapture(e.pointerId)) set(document.documentElement.clientWidth - e.clientX);
     },
     onLostPointerCapture: keep,
     onDoubleClick: () => {
@@ -91,7 +91,7 @@ export function usePanel() {
       keep();
     },
     onKeyDown: (e: KeyboardEvent) => {
-      const to = { ArrowLeft: width.current - 24, ArrowRight: width.current + 24, Home: LEAST, End: most() }[e.key];
+      const to = { ArrowLeft: width.current + 24, ArrowRight: width.current - 24, Home: LEAST, End: most() }[e.key];
       if (to === undefined) return;
       e.preventDefault();
       set(to);
