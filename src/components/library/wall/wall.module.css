@@ -361,13 +361,15 @@
   }
 
   .book:hover .caption,
-  .book:focus-visible .caption {
+  .book:focus-visible .caption,
+  .book[aria-current] .caption {
     opacity: 1;
     transform: none;
   }
 
   .book:hover .cover,
-  .book:focus-visible .cover {
+  .book:focus-visible .cover,
+  .book[aria-current] .cover {
     transform: translateY(-0.375rem) scale(1.02);
     box-shadow:
       0 0 0 1px rgba(20, 18, 40, 0.05),
@@ -516,34 +518,92 @@ textarea.input {
   opacity: 0;
 }
 
+/* On a phone, up from the foot of the screen. */
 .viewport {
   position: fixed;
   inset: 0;
   z-index: 51;
   display: grid;
-  place-items: center;
-  padding: 2.5rem 1.5rem;
+  place-items: end stretch;
+  padding-top: 2.5rem;
 }
 
 .sheet {
   position: relative;
-  width: min(46rem, 100%);
   max-height: 100%;
-  padding: clamp(1.5rem, 5vw, 3.5rem);
+  padding: 1.75rem 1.25rem calc(1.75rem + env(safe-area-inset-bottom));
   overflow-y: auto;
   overscroll-behavior: contain;
-  border-radius: 1rem;
+  border-radius: 1rem 1rem 0 0;
   background: #fff;
   outline: 0;
-  transition:
-    opacity 220ms var(--ease-out),
-    transform 280ms var(--ease-out);
+  transition: transform 280ms var(--ease-out);
 }
 
 .sheet[data-starting-style],
 .sheet[data-ending-style] {
-  opacity: 0;
-  transform: translateY(0.75rem) scale(0.985);
+  transform: translateY(100%);
+}
+
+/* Laid out by the room it has, since that is hers to change. */
+.inside {
+  container-type: inline-size;
+}
+
+/* Beside the books, down the left of the window. */
+@media (min-width: 821px) {
+  .viewport {
+    inset: 0 auto 0 0;
+    width: var(--library-panel, 420px);
+    padding: 0;
+    place-items: stretch;
+  }
+
+  .sheet {
+    height: 100%;
+    padding: 4rem 1.75rem 2.5rem;
+    border-radius: 0;
+    border-right: 1px solid var(--ph-line);
+    transition: transform 260ms var(--ease-out);
+  }
+
+  .sheet[data-starting-style],
+  .sheet[data-ending-style] {
+    transform: translateX(-100%);
+  }
+
+  /* Wider to take hold of than it is to look at. */
+  .edge {
+    position: absolute;
+    inset: 0 -0.5rem 0 auto;
+    display: grid;
+    place-items: center;
+    width: 1rem;
+    cursor: col-resize;
+    touch-action: none;
+  }
+
+  .edge::after {
+    content: "";
+    width: 0.25rem;
+    height: 2.5rem;
+    border-radius: 999px;
+    background: var(--muted-3);
+    transition:
+      height 180ms var(--ease-out),
+      background 180ms var(--ease-out);
+  }
+
+  .edge:hover::after,
+  .edge:active::after,
+  .edge:focus-visible::after {
+    height: 4rem;
+    background: var(--blue);
+  }
+
+  .edge:focus-visible {
+    outline: 0;
+  }
 }
 
 .close {
@@ -836,23 +896,7 @@ textarea.input {
   }
 }
 
-@media (max-width: 600px) {
-  .viewport {
-    place-items: end stretch;
-    padding: 2.5rem 0 0;
-  }
-
-  .sheet {
-    padding: 1.75rem 1.25rem calc(1.75rem + env(safe-area-inset-bottom));
-    border-radius: 1rem 1rem 0 0;
-  }
-
-  .sheet[data-starting-style],
-  .sheet[data-ending-style] {
-    opacity: 1;
-    transform: translateY(100%);
-  }
-
+@container (max-width: 30rem) {
   .detailTop {
     grid-template-columns: 6.5rem 1fr;
     gap: 1.25rem;
@@ -896,6 +940,7 @@ textarea.input {
 
 @media (prefers-reduced-motion: reduce) {
   .sheet,
+  .edge::after,
   .backdrop,
   .menu,
   .suggest,
@@ -903,4 +948,18 @@ textarea.input {
   .stand .cover {
     transition-duration: 1ms;
   }
+}
+
+/* In a book's facts, close enough to fit a phone and tall enough for a thumb. */
+.facts .rate {
+  width: 1.75rem;
+}
+
+.facts .rate:first-child {
+  margin-left: -0.25rem;
+}
+
+.facts .rate .star {
+  width: 1.25rem;
+  height: 1.25rem;
 }

@@ -40,12 +40,10 @@ async function shrink(file: File): Promise<Blob> {
 export default function BookForm({
   start,
   onSaved,
-  onDeleted,
   onCancel,
 }: {
   start: Draft;
   onSaved: (book: WallBook) => void;
-  onDeleted: () => void;
   onCancel: () => void;
 }) {
   const isNew = !start.slug;
@@ -56,6 +54,7 @@ export default function BookForm({
   const [rating, setRating] = useState(start.rating ?? 0);
   const [favorite, setFavorite] = useState(start.favorite ?? false);
   const [review, setReview] = useState(start.review ?? "");
+  const [note, setNote] = useState(start.note ?? "");
   const [from, setFrom] = useState(start.from ?? "");
 
   const now = new Date();
@@ -74,7 +73,6 @@ export default function BookForm({
   const [found, setFound] = useState<Found[] | null>(null);
   const [looking, setLooking] = useState(false);
   const [busy, setBusy] = useState<"" | "cover" | "save">("");
-  const [sure, setSure] = useState(false);
   const [error, setError] = useState("");
   const file = useRef<HTMLInputElement>(null);
   /* Which cover was asked for last, so a slow one cannot land over it. */
@@ -149,27 +147,13 @@ export default function BookForm({
           rating,
           favorite,
           review,
+          note,
           from,
           read: [year, year && month, year && month && day && Number(day) <= days ? day : ""]
             .filter(Boolean)
             .join("-"),
         }),
       );
-    } catch (err) {
-      setError((err as Error).message);
-      setBusy("");
-    }
-  };
-
-  const remove = async () => {
-    if (!sure) {
-      setSure(true);
-      return;
-    }
-    setBusy("save");
-    try {
-      await ask(`/api/library/books?slug=${encodeURIComponent(start.slug!)}`, { method: "DELETE" });
-      onDeleted();
     } catch (err) {
       setError((err as Error).message);
       setBusy("");
@@ -278,6 +262,11 @@ export default function BookForm({
         </div>
       </div>
 
+      <label className={styles.field}>
+        <span>Description</span>
+        <textarea className={styles.input} rows={2} maxLength={600} value={note} onChange={(e) => setNote(e.target.value)} />
+      </label>
+
       {shelf === "read" ? (
         <div className={styles.field} role="group" aria-label="Date read">
           <span>Date read</span>
@@ -330,11 +319,6 @@ export default function BookForm({
       {error ? <p className={styles.error} role="alert">{error}</p> : null}
 
       <div className={styles.actions}>
-        {start.slug && !start.builtIn ? (
-          <button type="button" className={styles.textButton} onClick={remove} onBlur={() => setSure(false)}>
-            {sure ? "Delete for good" : "Delete"}
-          </button>
-        ) : null}
         <span />
         <button type="button" className={styles.button} onClick={onCancel}>Cancel</button>
         <button type="submit" className={styles.button} data-main disabled={!title.trim() || busy !== ""}>

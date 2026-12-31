@@ -15,7 +15,7 @@ export type WallBook = {
   rating?: number;
   favorite?: boolean;
   review?: string;
-  /** What it is, in one sentence. Written in src/data/library.ts. */
+  /** What it is, in a sentence or two. */
   note?: string;
   cover?: Cover;
   /** For the cover drawn when there is no picture of one. */
@@ -25,8 +25,8 @@ export type WallBook = {
   from?: string;
   /** When it was added in the app, ISO. */
   added?: string;
-  /** In src/data/library.ts, so the app can change it but not delete it. */
-  builtIn?: boolean;
+  /** One from src/data/library.ts that she has taken off the shelf. */
+  removed?: boolean;
 };
 
 export type Recommendation = {

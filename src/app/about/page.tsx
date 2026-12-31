@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import AboutSurface from "@/components/about/AboutSurface";
-import { bookCount } from "@/lib/library/store";
+import { shelfSlugs } from "@/lib/library/store";
 import { share } from "@/lib/meta";
 
 export const metadata: Metadata = share(
@@ -9,5 +9,5 @@ export const metadata: Metadata = share(
 );
 
 export default async function AboutPage() {
-  return <AboutSurface books={await bookCount()} />;
+  return <AboutSurface books={await shelfSlugs()} />;
 }

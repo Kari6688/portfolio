@@ -19,7 +19,7 @@ const BOOKS = "library:books:v1";
 const RECS = "library:recs:v1";
 const coverKey = (id: string) => `library:cover:v1:${id}`;
 
-/** Cache tag on the count that /about shows. */
+/** Cache tag on the list that /about shows. */
 export const TAG = "library";
 
 const MOST_RECS = 500;
@@ -36,7 +36,6 @@ const written: WallBook[] = library
     cover: b.cover,
     ground: b.ground,
     ink: b.ink,
-    builtIn: true,
   }))
   .reverse();
 
@@ -55,9 +54,11 @@ async function everything(): Promise<WallBook[]> {
     : [];
   const bySlug = new Map(kept.map((b) => [b.slug, b]));
   return [
-    ...written.map((b) => ({ ...b, ...bySlug.get(b.slug), builtIn: true })),
+    ...written.map((b) => ({ ...b, ...bySlug.get(b.slug) })),
     ...kept.filter((b) => !written.some((w) => w.slug === b.slug)),
-  ].sort(order);
+  ]
+    .filter((b) => !b.removed)
+    .sort(order);
 }
 
 /** Every book, her list included. Only for a signed-in Karima. */
@@ -76,14 +77,12 @@ export async function publicBooks(): Promise<WallBook[]> {
     .map((b) => ({ ...b, from: undefined, added: undefined }));
 }
 
-/** How many are on the shelf, for /about, without asking on every visit. */
-export const bookCount = unstable_cache(
-  async () => (await publicBooks()).length,
-  ["library-count"],
+/** Which are on the shelf, for /about, without asking on every visit. */
+export const shelfSlugs = unstable_cache(
+  async () => (await publicBooks()).map((b) => b.slug),
+  ["library-slugs"],
   { tags: [TAG], revalidate: 3600 },
 );
-
-export const isWritten = (slug: string) => written.some((b) => b.slug === slug);
 
 export async function readBook(slug: string): Promise<WallBook | null> {
   const raw = await command(["HGET", BOOKS, slug]);
@@ -94,7 +93,12 @@ export async function saveBook(book: WallBook) {
   await command(["HSET", BOOKS, book.slug, JSON.stringify(book)]);
 }
 
+/** A book written in the file cannot be deleted from it, so it is marked. */
 export async function removeBook(slug: string) {
+  if (written.some((b) => b.slug === slug)) {
+    await command(["HSET", BOOKS, slug, JSON.stringify({ slug, removed: true })]);
+    return true;
+  }
   return Number(await command(["HDEL", BOOKS, slug])) > 0;
 }
 
