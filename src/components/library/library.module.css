@@ -738,16 +738,12 @@
 }
 
 /*
-  With a book open its panel stands where the identity does, so the books
-  give up that column and not their own. The width is set by usePanel.
+  With a book open its panel stands down the right of the window, and the
+  books draw in to make room for it. The width is set by usePanel.
 */
-@media (min-width: 821px) {
+@media (min-width: 1000px) {
   .body:has([data-docked]) {
-    padding-left: calc(var(--library-panel, 420px) + clamp(1.75rem, 4vw, 3.5rem));
-  }
-
-  .body:has([data-docked]) .bodyLeft {
-    display: none;
+    padding-right: calc(var(--library-panel, 420px) + clamp(1.5rem, 3vw, 3rem));
   }
 }
 
